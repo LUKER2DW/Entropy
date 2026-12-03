@@ -146,6 +146,8 @@ windows = { version = "0.62", features = [
 
 [dev-dependencies]
 tempfile = "3.27"
+# The breach service's answers built in closed_watch.rs's tests (the core's own SHA-1).
+sha1 = "0.11"
 # Release manifests signed with test keys (updates.rs's tests).
 vault-sync-wire = { path = "../sync-wire", features = ["test-signing"] }
 # A small WebDAV server for the WebDAV target's end-to-end test.

@@ -15,6 +15,7 @@ pub mod clipboard;
 #[cfg(target_os = "android")]
 #[path = "clipboard_android.rs"]
 pub mod clipboard;
+pub mod closed_watch;
 pub mod device;
 pub mod dpapi;
 pub mod extension_folder;

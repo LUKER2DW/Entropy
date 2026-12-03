@@ -36,4 +36,20 @@
     <string name="passkey_open_app">Desbloqueie o Vault e tente de novo.</string>
     <string name="passkey_not_saved">O Vault não conseguiu salvar esta passkey. Abra o Vault e tente de novo.</string>
     <string name="passkey_exists">Esta conta já tem uma passkey no Vault.</string>
+
+    <!-- As verificações com o app fechado (Background.java, Notices.java). Nunca dizem o nome
+         de um login, site ou cofre. -->
+    <string name="notify_channel_leaks">Senhas vazadas</string>
+    <string name="notify_channel_leaks_detail">Uma senha salva apareceu em um novo vazamento de dados.</string>
+    <string name="notify_channel_updates">Nova versão</string>
+    <string name="notify_channel_updates_detail">Saiu uma nova versão do Vault.</string>
+    <plurals name="notify_leaks_title">
+        <item quantity="one">Uma senha salva está em um novo vazamento</item>
+        <item quantity="many">%d senhas salvas estão em novos vazamentos</item>
+        <item quantity="other">%d senhas salvas estão em novos vazamentos</item>
+    </plurals>
+    <string name="notify_leaks_text">Abra o Vault para ver quais e troque-as onde você as usa.</string>
+    <string name="notify_update_title">Saiu o Vault %1$s</string>
+    <string name="notify_update_text">Abra o Vault para instalar: o Android pergunta antes.</string>
+    <string name="notify_public">O Vault tem algo para avisar</string>
 </resources>

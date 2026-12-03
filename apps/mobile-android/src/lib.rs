@@ -12,6 +12,7 @@ use slint::ComponentHandle;
 use vault_mobile::{Controller, ui::PhoneWindow};
 
 mod autofill;
+mod background;
 mod passkeys;
 mod scan;
 mod shell;

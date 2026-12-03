@@ -6219,3 +6219,117 @@ msgstr "PIN atual"
 msgctxt "PhoneWindow"
 msgid "Current item password"
 msgstr "Senha do item atual"
+
+msgctxt "PhoneWindow"
+msgid "A new version is out"
+msgstr "Saiu uma nova versão"
+
+msgctxt "PhoneWindow"
+msgid "A saved password is in a new leak"
+msgstr "Uma senha salva está em um novo vazamento"
+
+msgctxt "PhoneWindow"
+msgid "Allow notifications"
+msgstr "Permitir notificações"
+
+msgctxt "PhoneWindow"
+msgid "Android doesn't let Vault show them. Allow them in the app's settings, under Notifications."
+msgstr "O Android não deixa o Vault mostrá-las. Permita nas configurações do app, em Notificações."
+
+msgctxt "PhoneWindow"
+msgid "Asks for the master password"
+msgstr "Pede a senha mestra"
+
+msgctxt "PhoneWindow"
+msgid "Battery and background"
+msgstr "Bateria e segundo plano"
+
+msgctxt "PhoneWindow"
+msgid "Check every password"
+msgstr "Verificar todas as senhas"
+
+msgctxt "PhoneWindow"
+msgid "Daily"
+msgstr "Todo dia"
+
+msgctxt "PhoneWindow"
+msgid "GitHub is asked twice a day, with nothing about you or your vault in the request. Installing stays in the app, where Android asks you."
+msgstr "O GitHub é consultado duas vezes por dia, sem nada sobre você ou seu cofre no pedido. A instalação continua no app, onde o Android pergunta a você."
+
+msgctxt "PhoneWindow"
+msgid "Needs the daily leak watch"
+msgstr "Precisa da vigilância diária de vazamentos"
+
+msgctxt "PhoneWindow"
+msgid "New version"
+msgstr "Nova versão"
+
+msgctxt "PhoneWindow"
+msgid "Not allowed by Android"
+msgstr "Não permitidas pelo Android"
+
+msgctxt "PhoneWindow"
+msgid "Notifications"
+msgstr "Notificações"
+
+msgctxt "PhoneWindow"
+msgid "Notifications are off for Vault"
+msgstr "As notificações do Vault estão desligadas"
+
+msgctxt "PhoneWindow"
+msgid "Off: nothing is checked while the app is closed"
+msgstr "Desligadas: nada é verificado com o app fechado"
+
+msgctxt "PhoneWindow"
+msgid "On while the app is closed"
+msgstr "Ligadas com o app fechado"
+
+msgctxt "PhoneWindow"
+msgid "Only for updates from GitHub: your vault server is asked only while the app is open. Settings, About and updates."
+msgstr "Só para atualizações do GitHub: seu servidor do cofre só é consultado com o app aberto. Configurações, Sobre e atualizações."
+
+msgctxt "PhoneWindow"
+msgid "Only strong passwords are watched. The phone keeps 13 characters of each one's SHA-1 fingerprint, nothing of its login, sealed by its secure hardware and readable only while the phone is unlocked. Weaker ones are checked while the app is open. Turning it off deletes that file; so do 14 days without opening the app."
+msgstr "Só as senhas fortes são vigiadas. O celular guarda 13 caracteres da impressão SHA-1 de cada uma, nada do login dela, selados pelo hardware seguro e legíveis só com o celular desbloqueado. As mais fracas são verificadas com o app aberto. Desligar apaga esse arquivo, e 14 dias sem abrir o app também."
+
+msgctxt "PhoneWindow"
+msgid "Open the app's settings"
+msgstr "Abrir as configurações do app"
+
+msgctxt "PhoneWindow"
+msgid "Some phones stop apps in the background to save battery. If notifications come late or not at all, let Vault run in the background in the app's settings."
+msgstr "Alguns celulares param apps em segundo plano para poupar bateria. Se as notificações chegarem atrasadas ou não chegarem, deixe o Vault rodar em segundo plano nas configurações do app."
+
+msgctxt "PhoneWindow"
+msgid "This phone can't keep it sealed: nothing is watched"
+msgstr "Este celular não consegue guardar isso selado: nada é vigiado"
+
+msgctxt "PhoneWindow"
+msgid "Turn on the daily leak watch first, in Password health."
+msgstr "Ligue antes a vigilância diária de vazamentos, em Saúde das senhas."
+
+msgctxt "PhoneWindow"
+msgid "Twice a day"
+msgstr "Duas vezes por dia"
+
+msgctxt "PhoneWindow"
+msgid "Weekly"
+msgstr "Toda semana"
+
+msgctxt "PhoneWindow"
+msgid "With the app closed and the vault locked, Android lets Vault look about once an hour, when the phone has a network and the battery isn't low. Notifications say what happened, never which login or site."
+msgstr "Com o app fechado e o cofre trancado, o Android deixa o Vault verificar cerca de uma vez por hora, quando o celular tem rede e a bateria não está baixa. As notificações dizem o que aconteceu, nunca qual login ou site."
+
+msgctxt "Words"
+msgid "For each strong login password, this phone keeps 13 characters of its SHA-1 fingerprint and how often it was found in breaches, outside the vault, sealed by its secure hardware. Nothing says which login it belongs to. While the app is closed, Android checks them against new breaches and Vault tells you if one turns up. Turning it off deletes that file, and so do 14 days without opening the app."
+msgstr "Para cada senha forte de login, este celular guarda 13 caracteres da impressão SHA-1 dela e quantas vezes foi achada em vazamentos, fora do cofre, selados pelo hardware seguro. Nada diz de qual login ela é. Com o app fechado, o Android as compara com novos vazamentos e o Vault avisa se alguma aparecer. Desligar apaga esse arquivo, e 14 dias sem abrir o app também."
+
+msgctxt "Words"
+msgid "Watch for leaks while the app is closed?"
+msgstr "Vigiar vazamentos com o app fechado?"
+
+msgctxt "PhoneWindow"
+msgid "{n} strong password watched"
+msgid_plural "{n} strong passwords watched"
+msgstr[0] "{n} senha forte vigiada"
+msgstr[1] "{n} senhas fortes vigiadas"

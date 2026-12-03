@@ -145,6 +145,7 @@ impl Controller {
         self.forget_sync_here(vault_id);
         self.forget_biometrics(vault_id);
         self.forget_lock_biometrics(vault_id);
+        let _ = self.system().keep_closed_watch(vault_id, None);
         let _ = crate::platform::secret_store::forget(vault_id);
         files::remove(&path);
         files::remove(&super::settings::bak(&path));

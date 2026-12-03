@@ -5905,3 +5905,128 @@ const RSA_Q: &str = concat!(
     "85d504ec524a05dc2ed76ff881668f49c7f8b6573c5a8be3985c3310677d5d16514d3066c4c223d21468c73cfdbd4c8e",
     "7cf224ab214c3e26a2ef065f92a06235",
 );
+
+/// A system that runs the checks while the app is closed: what the app asked of it.
+#[derive(Default)]
+struct NotifySystem {
+    allowed: Cell<bool>,
+    asked: Cell<u32>,
+    running: RefCell<Vec<bool>>,
+    /// Every closed-app leak watch kept (`Some`) or deleted (`None`), per vault, in order.
+    kept: RefCell<Vec<(String, Option<Vec<u8>>)>>,
+    forgot_all: Cell<u32>,
+}
+
+impl System for NotifySystem {
+    fn notifies(&self) -> bool {
+        true
+    }
+
+    fn notifications_allowed(&self) -> bool {
+        self.allowed.get()
+    }
+
+    fn ask_notifications(&self) {
+        self.asked.set(self.asked.get() + 1);
+    }
+
+    fn run_in_background(&self, on: bool) {
+        self.running.borrow_mut().push(on);
+    }
+
+    fn keep_closed_watch(&self, vault_id: &str, plain: Option<&[u8]>) -> bool {
+        self.kept
+            .borrow_mut()
+            .push((vault_id.to_owned(), plain.map(<[u8]>::to_vec)));
+        true
+    }
+
+    fn forget_closed_watches(&self) {
+        self.forgot_all.set(self.forgot_all.get() + 1);
+    }
+}
+
+/// A strong password and a weak one: only the strong one may be watched while the app is closed.
+fn notify_vault(vault: &mut Vault, _: &SecretKey) {
+    for (title, password) in [("bank", "q7#Vb!2xLp9$Rt4@Wm8&Zk3^"), ("forum", "password1")] {
+        let mut item = ItemData::new(ItemKind::Login, title);
+        item.username = "test-user".into();
+        item.password = password.into();
+        vault.add_item(&item).unwrap();
+    }
+}
+
+#[test]
+fn notifications_are_off_until_turned_on_and_the_leak_watch_asks_the_master_password() {
+    use vault_platform::closed_watch::ClosedWatch;
+
+    let phone = Phone::open(notify_vault);
+    let (app, controller) = (&phone.app, &phone.controller);
+    controller.set_leak_batch(|queries| Ok(queries.iter().map(|(i, _)| (*i, 0)).collect()));
+    let system = Rc::new(NotifySystem::default());
+    controller.set_system(system.clone());
+    assert!(app.get_notify_available());
+    assert!(!app.get_notify_updates() && !app.get_notify_leaks());
+    assert_eq!(
+        *system.running.borrow(),
+        [false],
+        "nothing runs until turned on"
+    );
+    assert_eq!(
+        system.asked.get(),
+        0,
+        "Android isn't asked before a switch is on"
+    );
+
+    // A new version: Android is asked for notifications once, and the job starts.
+    app.invoke_notify_updates_changed(true);
+    assert_eq!(system.asked.get(), 1);
+    assert_eq!(system.running.borrow().last(), Some(&true));
+
+    // New leaks: only with the leak watch, and only after the master password.
+    app.invoke_leak_watch_changed(true);
+    assert!(system.kept.borrow().is_empty(), "not turned on yet");
+    app.invoke_ask(26);
+    type_secret(app, 10, "not the master password");
+    app.invoke_confirmed(26);
+    assert!(
+        system.kept.borrow().is_empty(),
+        "a wrong master password keeps nothing"
+    );
+    assert!(!app.get_notify_leaks());
+    type_secret(app, 10, PASSWORD);
+    app.invoke_confirmed(26);
+    assert!(app.get_notify_leaks());
+    let first = system.kept.borrow().last().cloned().unwrap();
+    assert_eq!(first.0, phone.vault_id);
+    let watch = ClosedWatch::from_bytes(first.1.as_deref().unwrap()).unwrap();
+    assert_eq!(watch.len(), 1, "the strong password only");
+    assert_eq!(app.get_closed_watched(), 1);
+    let bytes = first.1.unwrap();
+    for word in ["bank", "forum", "test-user", "password1"] {
+        assert!(
+            !String::from_utf8_lossy(&bytes).contains(word),
+            "{word} is in the closed-app watch"
+        );
+    }
+
+    let writes = system.kept.borrow().len();
+    app.invoke_lock_now();
+    phone.unlock(PASSWORD);
+    assert!(
+        system.kept.borrow().len() > writes,
+        "written again at unlock: a fresh 14 days"
+    );
+
+    // Turned off: every file and its key go.
+    let forgot = system.forgot_all.get();
+    app.invoke_notify_leaks_changed(false);
+    assert!(system.forgot_all.get() > forgot);
+    assert_eq!(app.get_closed_watched(), -1);
+    app.invoke_notify_updates_changed(false);
+    assert_eq!(
+        system.running.borrow().last(),
+        Some(&false),
+        "the job stops"
+    );
+}

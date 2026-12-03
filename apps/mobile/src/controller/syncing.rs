@@ -1032,6 +1032,8 @@ mod native {
             app.set_update_source(i32::from(source));
             app.set_update_state(0);
             app.set_update_version(SharedString::new());
+            // Only GitHub's updates are looked for while the app is closed.
+            self.background_changed();
         }
 
         /// Settings → About and updates → "Look for updates by itself".

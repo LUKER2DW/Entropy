@@ -38,4 +38,19 @@
     <string name="passkey_open_app">Unlock Vault, then try again.</string>
     <string name="passkey_not_saved">Vault couldn\'t save this passkey. Open Vault and try again.</string>
     <string name="passkey_exists">This account already has a passkey in Vault.</string>
+
+    <!-- The checks while the app is closed (Background.java, Notices.java). They never name a
+         login, a site or a vault. -->
+    <string name="notify_channel_leaks">Leaked passwords</string>
+    <string name="notify_channel_leaks_detail">A saved password turned up in a new data breach.</string>
+    <string name="notify_channel_updates">New version</string>
+    <string name="notify_channel_updates_detail">A new version of Vault is out.</string>
+    <plurals name="notify_leaks_title">
+        <item quantity="one">A saved password is in a new leak</item>
+        <item quantity="other">%d saved passwords are in new leaks</item>
+    </plurals>
+    <string name="notify_leaks_text">Open Vault to see which, and change them where you use them.</string>
+    <string name="notify_update_title">Vault %1$s is out</string>
+    <string name="notify_update_text">Open Vault to install it: Android asks you first.</string>
+    <string name="notify_public">Vault has something to tell you</string>
 </resources>

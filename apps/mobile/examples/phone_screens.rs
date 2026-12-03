@@ -1107,6 +1107,54 @@ fn main() {
     app.set_update_source(0);
     app.set_updates_available(false);
     app.set_update_state(0);
+    // Settings → Notifications, as on Android: the groups' row, both switches on, and the
+    // state where Android doesn't allow them.
+    app.set_notify_available(true);
+    app.set_notify_allowed(true);
+    app.set_leak_watch(true);
+    app.set_notify_updates(true);
+    app.set_notify_leaks(true);
+    app.set_closed_watched(12);
+    app.set_settings_section(-1);
+    camera.shot(
+        "settings-notify-row",
+        "Settings: the Notifications group, on",
+    );
+    app.set_settings_section(9);
+    camera.shot(
+        "settings-notifications",
+        "Notifications while the app is closed: a new version, new leaks",
+    );
+    camera.shot_down(
+        "settings-notifications-more",
+        "How often, and the battery limits",
+        2,
+    );
+    app.set_notify_allowed(false);
+    app.set_settings_section(-1);
+    app.set_settings_section(9);
+    camera.shot(
+        "settings-notifications-refused",
+        "Android doesn't allow them: the way to the app's settings",
+    );
+    app.set_notify_updates(false);
+    app.set_notify_leaks(false);
+    app.set_leak_watch(false);
+    app.set_closed_watched(-1);
+    app.set_settings_section(9);
+    camera.shot(
+        "settings-notifications-off",
+        "Everything off, and the leaks waiting for the leak watch",
+    );
+    app.invoke_ask(26);
+    camera.shot(
+        "sheet-notify-leaks",
+        "Watching leaks while closed: what is kept, and the master password",
+    );
+    app.set_confirming(0);
+    app.set_notify_available(false);
+    app.set_notify_allowed(true);
+    app.set_settings_section(-1);
     app.set_settings_section(7);
     app.invoke_health_opened();
     camera.shot(

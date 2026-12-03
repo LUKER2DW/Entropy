@@ -105,6 +105,9 @@ impl Controller {
             self.app().set_app_version(version.into());
         }
         self.apply_language(&language);
+        // The job of the notifications turned on keeps running (an update of the app, a new
+        // phone's restore of nothing: it is asked again here).
+        self.background_changed();
         self.app().set_can_scan(self.system().scans_codes());
         self.app().set_can_make_rsa(self.system().makes_rsa());
         self.refresh_autofill();
@@ -154,6 +157,8 @@ impl Controller {
     /// app comes back from one of its own system screens, a picker or a settings page).
     pub fn came_back(&self, ask_fingerprint: bool) {
         self.refresh_autofill();
+        // Notifications may have been allowed or refused in Android's settings meanwhile.
+        self.publish_notifications();
         self.refresh_each_use();
         if self.app().get_screen() == Screen::Unlock {
             self.offer_biometrics(ask_fingerprint);
@@ -708,6 +713,7 @@ impl Controller {
                     sheet::REMOVE_BACKUP => c.sync_remove_backup(),
                     sheet::ADD_DEVICE => c.sync_add_device(),
                     sheet::REMOVE_AFTER_FAILURES => c.remove_after_confirmed(),
+                    sheet::NOTIFY_LEAKS => c.notify_leaks_on(),
                     _ => {}
                 }
             },
@@ -836,7 +842,9 @@ impl Controller {
         self.forget_biometrics(&id);
         self.forget_lock_biometrics(&id);
         let _ = secret_store::forget(&id);
+        self.state.borrow_mut().closed_dirty = false;
         self.lock();
+        let _ = self.system().keep_closed_watch(&id, None);
         files::remove(&path);
         files::remove(&bak(&path));
         self.remove_security_log(&id);

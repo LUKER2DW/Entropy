@@ -270,6 +270,70 @@ impl System for AndroidSystem {
             .map(|_| ())
         });
     }
+
+    /// Android's job scheduler runs the checks while the app is closed (`Background.java`).
+    fn notifies(&self) -> bool {
+        true
+    }
+
+    fn notifications_allowed(&self) -> bool {
+        with_activity(|env, activity| {
+            env.call_method(activity, "notificationsAllowed", "()Z", &[])?
+                .z()
+        })
+        .unwrap_or(false)
+    }
+
+    fn ask_notifications(&self) {
+        let _ = with_activity(|env, activity| {
+            env.call_method(activity, "askNotifications", "()V", &[])
+                .map(|_| ())
+        });
+    }
+
+    fn run_in_background(&self, on: bool) {
+        let _ = with_activity(|env, activity| {
+            env.call_method(
+                activity,
+                "runInBackground",
+                "(Z)V",
+                &[JValue::Bool(u8::from(on))],
+            )
+            .map(|_| ())
+        });
+    }
+
+    fn keep_closed_watch(&self, vault_id: &str, plain: Option<&[u8]>) -> bool {
+        with_activity(|env, activity| {
+            let id = env.new_string(vault_id)?;
+            let data = match plain {
+                Some(plain) => JObject::from(env.byte_array_from_slice(plain)?),
+                None => JObject::null(),
+            };
+            env.call_method(
+                activity,
+                "keepClosedWatch",
+                "(Ljava/lang/String;[B)Z",
+                &[JValue::Object(&id), JValue::Object(&data)],
+            )?
+            .z()
+        })
+        .unwrap_or(false)
+    }
+
+    fn forget_closed_watches(&self) {
+        let _ = with_activity(|env, activity| {
+            env.call_method(activity, "forgetClosedWatches", "()V", &[])
+                .map(|_| ())
+        });
+    }
+
+    fn open_app_settings(&self) {
+        let _ = with_activity(|env, activity| {
+            env.call_method(activity, "openAppSettings", "()V", &[])
+                .map(|_| ())
+        });
+    }
 }
 
 /// `VaultActivity.rsaMade`: an RSA key's numbers, made by Android's own generator, or why not.
@@ -399,6 +463,17 @@ pub extern "system" fn Java_org_passwordvault_phone_VaultActivity_appBack<'local
 ) {
     let ask = from_own_screen == 0;
     on_ui(move |controller| controller.came_back(ask));
+}
+
+/// `VaultActivity.notificationsAnswered`: the person answered Android's question about the
+/// app's notifications.
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_passwordvault_phone_VaultActivity_notificationsAnswered<'local>(
+    _env: JNIEnv<'local>,
+    _class: JClass<'local>,
+) {
+    on_ui(|controller| controller.notifications_answered());
 }
 
 /// `VaultActivity.installStatus`: Android asks the person (""), or the update can't go in.

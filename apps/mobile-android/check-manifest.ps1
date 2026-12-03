@@ -49,7 +49,8 @@ foreach ($name in @("debuggable", "testOnly")) {
     }
 }
 
-# What the app asks for (AndroidManifest.xml says why), and what the libraries add: the
+# What the app asks for (AndroidManifest.xml says why: notifications and the restart that keeps
+# their job are asked only by Settings, Notifications), and what the libraries add: the
 # fingerprint's older name (AndroidX), the network's state (Play services' code scanner) and a
 # permission of the app's own that keeps its receivers to itself (AndroidX).
 $permissions = @(
@@ -57,6 +58,8 @@ $permissions = @(
     "android.permission.USE_BIOMETRIC",
     "android.permission.REQUEST_INSTALL_PACKAGES",
     "android.permission.HIDE_OVERLAY_WINDOWS",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
     "android.permission.USE_FINGERPRINT",
     "android.permission.ACCESS_NETWORK_STATE",
     "org.passwordvault.phone.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"

@@ -257,7 +257,9 @@ fn advise(id: ItemId, item: &ItemData, advice: &mut Vec<(ItemId, Advice)>) {
     }
 }
 
-fn context_words(item: &ItemData) -> Vec<&str> {
+/// The words an attacker would try first for a login's password (its title, username and
+/// sites), for [`strength`].
+pub fn context_words(item: &ItemData) -> Vec<&str> {
     let mut words = vec![item.title.as_str(), item.username.as_str()];
     words.extend(item.urls.iter().map(String::as_str));
     if let Some((local, _)) = item.username.split_once('@') {
@@ -382,6 +384,9 @@ impl AuditInput {
     }
 }
 
+/// How many hex characters of the suffix [`BreachQuery::short_suffix`] gives.
+pub const SHORT_SUFFIX_LEN: usize = 8;
+
 /// A k-anonymous breach lookup for one password: only the first 5 hex characters of its
 /// SHA-1 leave the device; the service answers with every known suffix in that range.
 #[derive(Clone)]
@@ -412,6 +417,14 @@ impl BreachQuery {
     /// The 5 hex characters sent to the service.
     pub fn prefix(&self) -> &str {
         &self.prefix
+    }
+
+    /// The first [`SHORT_SUFFIX_LEN`] hex characters after the prefix: with it, 52 bits of the
+    /// SHA-1. What the phone's leak watch keeps while the app is closed
+    /// (`vault_platform::closed_watch`): enough to tell its password's line in the service's
+    /// answer, too little to stand for one password among the strong ones it keeps.
+    pub fn short_suffix(&self) -> &str {
+        &self.suffix[..SHORT_SUFFIX_LEN]
     }
 
     /// How many times the password appears in the breaches, from the service's answer
@@ -614,6 +627,7 @@ mod tests {
         // SHA-1("password") = 5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8
         let query = BreachQuery::new("password");
         assert_eq!(query.prefix(), "5BAA6");
+        assert_eq!(query.short_suffix(), "1E4C9B93");
         let response = "0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n\
                         1E4C9B93F3F0682250B6CF8331B7EE68FD8:9545824\r\n\
                         FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:0\r\n";

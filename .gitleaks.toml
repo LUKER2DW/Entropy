@@ -54,6 +54,9 @@ id = "generic-api-key"
         '''^S\d-ABCDEFG-HJKMNPQ-RSTVWXY-Z012345''',
         # A test key or pin of counting bytes (00112233…eeff, repeated).
         '''^(?:00112233445566778899aabbccddeeff)+$''',
+        # zxcvbn's own test password, in the tests of the vendored copy (vendor/zxcvbn, as
+        # upstream wrote them): public, a sample the estimator is checked against.
+        '''^r0sebudmaelstrom11/20/91aaaa$''',
     ]
     stopwords = ["poly1305", "xsalsa20", "xchacha20", "chacha20", "argon2id"]
 

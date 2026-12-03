@@ -1064,6 +1064,22 @@ On top of that:
   Residual risk: an accessibility tool the person turned on (a screen reader) sees what the
   app shows, as it must; a toast or a notification another app shows is still drawn; a phone
   with root is out of scope (§4).
+- **Notifications while the phone app is closed** (Settings → Notifications, off until turned
+  on): a job of Android's job scheduler asks GitHub for a new version and the breach service
+  for new leaks, without the vault, the sync key or the network beyond those two. For the
+  leaks the phone keeps a file outside the vault (`closed-<vault id>.bin`): 52 bits of the
+  SHA-1 of each strong login password (10^18 guesses at least, so a dictionary run against it
+  finds nothing and a brute force leaves many candidates per entry) and how often it was
+  found, nothing of the login, shared passwords once. It is sealed under a Keystore key that
+  works only while the phone is unlocked, so a phone taken locked or a copy of its storage
+  reads nothing; it goes with its key when the switch or the leak watch is turned off, the
+  vault leaves the phone, or 14 days pass without the app being opened, and turning it on
+  asks the master password. Notifications name no login, site or vault and show a generic
+  line on a locked screen. Residual risk: code running as the app on an unlocked phone can
+  read which of the strong passwords were found in a breach, and for those (whose full hash
+  the breach service publishes) look up the hash and, where a breach list has it, the
+  password: the passwords the notification asks the person to change. It gets no way into
+  the vault.
 - **The phone in the recent apps view** shows no picture of the app's screen (Android 13+
   turns it off for the app; before that, the secure flag is set while the app is in the
   background), so an open vault isn't on show to someone who looks over the app switcher,

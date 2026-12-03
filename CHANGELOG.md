@@ -7,6 +7,14 @@ never use the apps with real passwords yet.
 ## [Unreleased]
 
 ### Added
+- **The phone tells you while the app is closed.** Settings → Notifications, each off until
+  you turn it on: a new version of the app is out, and a saved password turned up in a new
+  data breach. Android checks about once an hour, with a network and the battery not low;
+  nothing stays on screen and the vault is never opened. For the leaks the phone keeps 13
+  characters of each strong password's SHA-1 fingerprint, nothing of its login, sealed by its
+  secure hardware and readable only while it is unlocked; turning it on asks your master
+  password, and it goes by itself after 14 days without opening the app. Notifications never
+  name a login or a site.
 - **AI agents can sign in for you without seeing a password.** An agent that drives your
   browser (Claude Code with Claude in Chrome, Codex) asks the app through `vault-mcp.exe`, the
   new MCP server: a program of its own with no vault code in it, installed only when you

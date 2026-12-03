@@ -23,10 +23,14 @@ an identity's and an SSH key's sections, the setup key and its live code, the CE
 code linked to a login), `extra_fields.rs` (the editor's extra fields: added, renamed,
 hidden, removed; a hidden one typed in the secure field), `folders.rs`, `health.rs`
 (password health and the unsaved-password check), `generated.rs` (the generator's sealed history) and `passkeys.rs` (passkeys
-for other apps from the open vault), `security.rs` (the security log on the phone). `prefs.rs` is the
+for other apps from the open vault), `security.rs` (the security log on the phone), `notify.rs`
+(Settings → Notifications: the switches, the job started and stopped, Android's permission;
+`watch.rs` writes the closed-app leak watch at unlock, after changes and at lock). `prefs.rs` is the
 phone's own settings file, `bio.rs` a vault's fingerprint unlock file and the item lock's fingerprint copy (`item-lock-<vault id>.json`, its own hardware key; Settings → Security → Item lock, saved by `settings.rs`), `autofill.rs` which
 logins belong to the app or site asking, including signed app addresses from password exports.
 It also handles logins saved while locked and the one-time code offered to a code's field.
+`background.rs` is what Android's job asks while the app is closed (a new version on GitHub,
+a run of the closed-app leak watch, `vault_platform::closed_watch`), answering with codes only.
 `asset_links.rs` checks whether a site lists an app for
 its sign-ins (Digital Asset Links, kept a day or an hour),
 `passkeys.rs` which passkeys answer a browser's page or an app through Android's Credential
@@ -37,14 +41,16 @@ code also runs as the web preview in `apps/mobile-web` (build: `apps/mobile-web/
 
 `apps/mobile-android` is the APK: `src/lib.rs` starts Slint's Android backend with the same
 screens, `src/shell.rs` talks to the activity over JNI, `src/system.rs` is the `System` the
-controller asks, `src/autofill.rs` answers autofill and `src/passkeys.rs` the passkey
-provider. The Java side is in
+controller asks, `src/autofill.rs` answers autofill, `src/passkeys.rs` the passkey
+provider and `src/background.rs` the job of the checks while the app is closed. The Java side is in
 `java/org/passwordvault/phone/`: `VaultActivity` (Android's `NativeActivity` plus the file
 picker, "save as", Back, screenshots, updates), `AppIcons` (drawing a verified installed app's icon), `Biometrics` (the Keystore key behind the
 fingerprint), `VaultAutofillService`, `AutofillActivity`, `Autofill`, `Fields` and `Place`
 (autofill, and who would receive a login), `VaultCredentialService`, `PasskeyActivity` and
 `Passkeys` (passkeys through the Credential Manager, Android 14+), `PdfPreview` and `Wipe`
-(previews of attached PDFs), `Updates` and `InstallReceiver` (updates), `Shield` (what every
+(previews of attached PDFs), `Updates` and `InstallReceiver` (updates), `Background` (the job scheduler's job, the closed-app
+leak watch sealed under a Keystore key that needs an unlocked phone) and `Notices` (its
+channels and notifications), `Shield` (what every
 window of the app gets: other apps' overlays hidden, accessibility tools only). `res/` holds
 the launcher icon and the words and layouts of autofill and the passkey provider. Build:
 `apps/mobile-android/build.ps1` (docs/MOBILE.md §7.2), which runs `check-library.ps1` (the

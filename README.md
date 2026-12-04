@@ -37,6 +37,12 @@ is optional and only ever moves sealed copies.
   full-screen interface, items, `vault://` references for scripts (`read`, `run` with `.env`
   files, `inject`), JSON output, generator, codes, recovery, import and sync; SSH keys, files and
   export are still only in the apps ([docs/CLI.md](docs/CLI.md)).
+- **AI agents (optional, off by default):** an agent that drives your browser (Claude Code
+  with Claude in Chrome, Codex) can sign in to a site for you without ever seeing a password,
+  through `vault-mcp`, an MCP server add-on with no vault code in it. You approve each sign-in
+  in the desktop app with Windows Hello; the extension fills the page. It can also change the
+  weak, reused or leaked passwords you pick, saving each new one before it is typed
+  ([docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)).
 - **Sync (optional):** through a folder, a WebDAV host or a small server you run yourself
   (Docker, behind Tailscale or with its own HTTPS). The server never sees anything that opens
   the vault.
@@ -60,12 +66,15 @@ it.
 | [`apps/mobile-web`](apps/mobile-web) | The phone app in a web page (WebAssembly), with a demo vault |
 | [`apps/extension`](apps/extension) | The browser extension for Chrome, Edge and Firefox (plain JavaScript); see its [README](apps/extension/README.md) |
 | [`apps/cli`](apps/cli) | The `vault` command-line client |
+| [`apps/mcp`](apps/mcp) | `vault-mcp`, the MCP server add-on AI agents use (no vault code) |
+| [`apps/updater`](apps/updater) | The installed copy's update service (Windows) |
 | [`apps/server`](apps/server) | The self-hosted sync server; setup in [docs/SERVER.md](docs/SERVER.md) |
 | [`crates/core`](crates/core) | Cryptography, the vault file format, items, merge, generator, TOTP, health (no UI, no network) |
 | [`crates/platform`](crates/platform) | OS integration: credential store, device state, clipboard, capture blocking, secure input, Windows Hello, kit PDF, sync targets |
 | [`crates/import`](crates/import) | Import and export: JSON, CSV and KDBX files, and browsers' own stores on request |
 | [`crates/browser`](crates/browser) | What the extension may ask the app, and its native host |
 | [`crates/sync-wire`](crates/sync-wire) | The signed requests devices and the sync server exchange |
+| [`tools`](tools) | The release manifest tool, the bundled site lists, a test website, `ci-local.ps1` |
 | [`docs`](docs) | Threat model, architecture, design, plans and the normative specs |
 
 ## Installing it (Windows)

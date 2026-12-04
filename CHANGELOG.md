@@ -4,7 +4,13 @@ What each release brought, newest first. A version's section is the text of its 
 release (`.github/workflows/release.yml`), so write it for the people who install it. Alpha:
 never use the apps with real passwords yet.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-03
+
+**Update every device.** This version saves vaults in format v18 (website icons kept in the
+vault, sync that merges field by field, items kept out of autofill, "Lock every item" stored
+in the vault): devices still on 0.6.1 or older stop syncing that vault until they update. The
+browser extension must be 0.6.0 or newer (the app hands it 0.7.0). **Install this version
+before 0.7.1**, the first one signed by the new keys (Security, below).
 
 ### Added
 - **AI agents can sign in for you without seeing a password.** An agent that drives your
@@ -46,6 +52,64 @@ never use the apps with real passwords yet.
 - **Phone: the vault says when it is about to lock by itself.** The last 30 seconds count
   down at the bottom of the screen, and the unlock screen says after how many minutes
   without use it locked.
+- **Check a password without saving it.** Password health → "Check a password" (computer and
+  phone) measures a password you type or paste with the generator's strength meter (its bits,
+  the time to crack it and why it is weak) and, only when you click "Check for leaks", looks it
+  up in the breach service by the first characters of its hash, as for saved passwords. It is
+  masked until you show it, and cleared when you hide the form, leave the page or lock.
+- **Sync merges field by field.** When two devices change different fields of the same item
+  (the username on the computer, the note on the phone), both changes stay. When both change
+  the same field, the newer one wins and the other goes to the item's history, as before.
+- **Website icons travel with the vault.** An icon one device found is kept, compressed, inside
+  the encrypted vault (up to 256), so every device shows it without asking the site again.
+  The per-device cache stays as a fallback.
+- **Keep an item out of autofill and AI agents.** "Keep out of autofill and AI agents" on an
+  item means the browser extension, the phone's autofill and agents never see it; bank items
+  always are.
+- **Identities and bank accounts ask every time.** Opening one asks for the item check again
+  (Windows Hello, the fingerprint, the PIN or the master password), even while "One right
+  answer lasts" is running, wherever it is opened from (the list, search, a link). Once you're
+  through, an identity shows its values without revealing each one; "Fields to hide on the
+  item page" picks the ones that stay masked.
+- **The authenticator's setup key stays hidden.** The editor no longer reveals it with a
+  click: "View or replace setup key" asks you to confirm and to prove it's you first, for
+  standalone authenticators and a login's two-step key alike, and it hides again when you
+  leave the item or lock.
+- **Open a protected Vault export (.vaultx)** from Import, on the computer and the phone, with
+  its password typed in a secure field.
+- **The backup server takes a `vaultsync:` link.** "Add backup server" accepts the link (or
+  its QR code: a picture on the computer, the camera on the phone) that `vault-server invite
+  --address` prints, and fills the address, pin and invite, as signing in to the main server
+  does.
+- **Part C when you create the vault.** The recovery parts step can save A, B and C as
+  separate PDFs or hide part C in a picture, as the kit page does; "Save each part as file"
+  says when it saves only A and B because part C went into a picture.
+- **The emergency kit prints without a PDF on disk.** On Windows the kit goes to the printer
+  you pick in the system's print dialog, rendered in memory, so no browser or PDF reader keeps
+  it in its history; the app reminds you that the print queue may keep a copy.
+- **Installed apps' icons on the phone.** Logins linked to an Android app show that app's
+  verified icon in the vault and in autofill suggestions.
+- **KeePass import brings tags, attachments and groups** (as folders); the KDBX export writes
+  native tags.
+- **New vaults go to Documents\Vaults** on an installed copy.
+- **The browser extension with several vaults.** Each browser profile keeps a connection per
+  vault (up to 16 per vault, each named and revocable in Settings), finds the open vault again
+  when its window opens, and keeps a fill, a save or a passkey on the connection it began on.
+  Locking or switching vaults ends the checks the window was waiting for.
+- **The sync server can update itself, if you ask.** An opt-in systemd timer reads the signed
+  release manifest and the image's build attestation, and pulls the server's image only when
+  both check out (docs/SERVER.md).
+
+### Fixed
+- Android autofill fills the field it was asked for, checks the app or site again while you
+  confirm, uses each confirmed answer once, shows the accounts by name with a picker when a
+  site has several, and the quick unlock also fills addresses and other personal fields.
+- The password strength bars and the detailed meter agree on the computer and the phone (a
+  35-bit password no longer shows four green bars while the meter says it breaks at once).
+- Revealing a card's number no longer shows it in the CVV row too.
+- A locked card opened from its bank account is laid out correctly while it waits for the check.
+- Long labels (Bank password, Routing number or sort code…) no longer overlap their values:
+  the values of a page start at one line.
 
 ### Security
 - **The master password session.** Windows Hello now stands in for your master password for

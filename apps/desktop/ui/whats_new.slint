@@ -37,6 +37,17 @@ export global WhatsNew {
     }
     out property <[DesktopNotes]> releases: [
         {
+            version: "0.7.0",
+            summary: @tr("AI agents can sign in for you without seeing a password, and the vault takes new safety checks. Update every device: this version saves vaults in format v18."),
+            points: "• " + @tr("AI agents (off by default): an agent that drives your browser asks the app through the MCP server add-on; you approve each sign-in with Windows Hello, and it can change the weak passwords you pick on Password health.")
+                + "\n• " + @tr("Windows Hello stands in for your master password for a few hours after you type it (Settings → Security), and filling while locked keeps nothing on disk.")
+                + "\n• " + @tr("Password health: check a password without saving it, with the generator's strength meter and a leak check only when you ask.")
+                + "\n• " + @tr("Sync keeps changes to different fields of one item, website icons travel inside the vault, and an item can be kept out of autofill and AI agents.")
+                + "\n• " + @tr("Identities and bank accounts ask for the item check every time, and the authenticator's setup key stays hidden until you prove it's you.")
+                + "\n• " + @tr("Import a protected Vault export (.vaultx), add a backup server with its vaultsync: link, save part C when you create a vault, and print the kit without a PDF on disk.")
+                + "\n• " + @tr("The installer offers the add-ons (browser link, vault command, MCP server), and the extension keeps a connection per vault."),
+        },
+        {
             version: "0.6.1",
             summary: @tr("Fixes for the browser extension, the Authenticator and the sync server, and the vault command on Windows."),
             points: "• " + @tr("Save bank accounts, copy a Pix key or IBAN, and link cards to their account. Update every device before saving a vault in the new format (v14). The extension fills document and bank fields after verification and now includes house number, address complement, neighbourhood and mobile number in address forms.")

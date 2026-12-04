@@ -7814,6 +7814,38 @@ msgid "The vault command works on Windows and Linux, with a full-screen interfac
 msgstr "O comando vault funciona no Windows e no Linux, com uma interface em tela cheia no terminal, por SSH também."
 
 msgctxt "WhatsNew"
+msgid "AI agents can sign in for you without seeing a password, and the vault takes new safety checks. Update every device: this version saves vaults in format v18."
+msgstr "Agentes de IA podem entrar nos sites por você sem ver uma senha, e o cofre ganha novas verificações de segurança. Atualize todos os aparelhos: esta versão salva cofres no formato v18."
+
+msgctxt "WhatsNew"
+msgid "AI agents (off by default): an agent that drives your browser asks the app through the MCP server add-on; you approve each sign-in with Windows Hello, and it can change the weak passwords you pick on Password health."
+msgstr "Agentes de IA (desligados por padrão): um agente que controla o seu navegador pede ao app pelo complemento do servidor MCP; você aprova cada login com o Windows Hello, e ele pode trocar as senhas fracas que você escolher na Saúde das senhas."
+
+msgctxt "WhatsNew"
+msgid "Windows Hello stands in for your master password for a few hours after you type it (Settings → Security), and filling while locked keeps nothing on disk."
+msgstr "O Windows Hello substitui a senha mestra por algumas horas depois que você a digita (Configurações → Segurança), e o preenchimento com o cofre bloqueado não guarda nada no disco."
+
+msgctxt "WhatsNew"
+msgid "Password health: check a password without saving it, with the generator's strength meter and a leak check only when you ask."
+msgstr "Saúde das senhas: verifique uma senha sem salvá-la, com o medidor de força do gerador e a consulta de vazamentos só quando você pedir."
+
+msgctxt "WhatsNew"
+msgid "Sync keeps changes to different fields of one item, website icons travel inside the vault, and an item can be kept out of autofill and AI agents."
+msgstr "A sincronização mantém as mudanças em campos diferentes de um mesmo item, os ícones dos sites vão dentro do cofre, e um item pode ficar fora do preenchimento automático e dos agentes de IA."
+
+msgctxt "WhatsNew"
+msgid "Identities and bank accounts ask for the item check every time, and the authenticator's setup key stays hidden until you prove it's you."
+msgstr "Identidades e contas bancárias pedem a verificação do item toda vez, e a chave de configuração do autenticador fica oculta até você provar que é você."
+
+msgctxt "WhatsNew"
+msgid "Import a protected Vault export (.vaultx), add a backup server with its vaultsync: link, save part C when you create a vault, and print the kit without a PDF on disk."
+msgstr "Importe uma exportação protegida do Vault (.vaultx), adicione um servidor de backup pelo link vaultsync:, salve a parte C ao criar um cofre e imprima o kit sem um PDF no disco."
+
+msgctxt "WhatsNew"
+msgid "The installer offers the add-ons (browser link, vault command, MCP server), and the extension keeps a connection per vault."
+msgstr "O instalador oferece os complementos (conexão com a extensão do navegador, comando vault, servidor MCP), e a extensão mantém uma conexão por cofre."
+
+msgctxt "WhatsNew"
 msgid "Fixes for the browser extension, the Authenticator and the sync server, and the vault command on Windows."
 msgstr "Correções na extensão do navegador, no Autenticador e no servidor de sincronização, e o comando vault no Windows."
 

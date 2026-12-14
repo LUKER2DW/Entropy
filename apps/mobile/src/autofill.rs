@@ -781,9 +781,23 @@ pub fn website_with_secret(
     let vault = open_locked(home, secret, now)?;
     if let Some(choice) = choice {
         let (_, login, _) = chosen_website(&vault, to, choice)?;
-        Some(vec![login.username.clone(), login.password.to_string()])
+        (!unlocked_only(&vault, &login.id))
+            .then(|| vec![login.username.clone(), login.password.to_string()])
     } else {
-        Some(website_choices(&vault, to))
+        // (choice, website, username) for each login; the choice names its item.
+        Some(
+            website_choices(&vault, to)
+                .chunks(3)
+                .filter(|row| {
+                    row[0]
+                        .split(':')
+                        .nth(1)
+                        .is_some_and(|id| !unlocked_only(&vault, id))
+                })
+                .flatten()
+                .cloned()
+                .collect(),
+        )
     }
 }
 
@@ -791,10 +805,14 @@ fn offerable_login(vault: &Vault, item: &ItemData) -> bool {
     eligible_account(vault, item) && (!item.password.is_empty() || !item.username.is_empty())
 }
 
+/// A login autofill may offer from the open vault. A critical one (U100) is among them: every
+/// fill asks the phone's check first. Only what is read while the vault is locked (the labels
+/// kept after the lock, the vault the fingerprint opens for one fill) leaves it out
+/// ([`unlocked_only`]).
 fn eligible_account(vault: &Vault, item: &ItemData) -> bool {
     item.kind == ItemKind::Login
         && item.is_active()
-        && !item.is_critical()
+        && !item.no_browser
         && !behind_lock(vault, item)
 }
 
@@ -885,7 +903,8 @@ impl LoginLabel {
             .item_ids()
             .filter_map(|id| {
                 let item = vault.get_item(&id).ok()?;
-                if !eligible_account(vault, &item) {
+                // Offered while locked: never a critical login (U100).
+                if !eligible_account(vault, &item) || item.is_critical() {
                     return None;
                 }
                 let has_login = !item.username.is_empty() || !item.password.is_empty();

@@ -295,8 +295,8 @@ fn a_critical_login_is_never_filled_while_the_vault_is_locked() {
     )
     .unwrap();
     let to = site("mail.example.test");
-    // The exclusion applies even with the vault open.
-    assert_eq!(logins_for(&vault, &to).len(), 1);
+    // With the vault open both are offered (each fill asks the phone's check first).
+    assert_eq!(logins_for(&vault, &to).len(), 2);
     // Locked: only the other one, by label and by the fingerprint's one-fill vault.
     let labels = LoginLabel::snapshot(&vault);
     assert_eq!(
@@ -316,6 +316,61 @@ fn a_critical_login_is_never_filled_while_the_vault_is_locked() {
     );
     assert!(login_with_secret(dir.path(), &secret[..], &to, &mail, now).is_none());
     assert!(login_with_secret(dir.path(), &secret[..], &to, &forum, now).is_some());
+}
+
+/// The phone's "Fill from Vault" loop, as the authentication flow asks: `openLogins`
+/// ([`logins_for`], then [`has_protected_login`] for "Protected login · Open Vault") and, once
+/// one is chosen and the phone's check passed, `openLogin` ([`login_by_id`]). A critical login
+/// with the vault open fills (U100 keeps it out only while locked, and every phone fill asks
+/// first); one behind the item lock is never offered, even with its check just passed in the
+/// app: the trip into Vault can't make the next request succeed.
+#[test]
+fn an_open_vault_fills_a_critical_login_but_never_one_behind_the_item_lock() {
+    let package = "com.example.fixture.bank";
+    let facet = app_address(package, [7; 32]);
+    let to = app(package);
+    let mut vault = test_vault();
+    vault
+        .set_item_guard(false, GuardCheck::Pin, Some("4821"), Some("pw"))
+        .unwrap();
+    let mut bank = ItemData::login("Bank", "test-user", "bank-test-pw", &facet);
+    bank.critical = true;
+    let bank = vault.add_item(&bank).unwrap().to_hex();
+    let mut guarded = ItemData::login("Guarded", "other-user", "guarded-test-pw", &facet);
+    guarded.reprompt = true;
+    let guarded = vault.add_item(&guarded).unwrap().to_hex();
+
+    // The critical login is offered and filled from the open vault.
+    let offered = logins_for(&vault, &to);
+    assert_eq!(
+        offered.iter().map(|l| l.id.as_str()).collect::<Vec<_>>(),
+        [bank.as_str()]
+    );
+    let filled = login_by_id(&vault, &bank, &to).unwrap();
+    assert_eq!(filled.password.as_str(), "bank-test-pw");
+    // While locked it stays out of the labels kept for quick unlock.
+    assert!(
+        LoginLabel::snapshot(&vault)
+            .iter()
+            .all(|label| label.id != bank)
+    );
+
+    // The item's check passed in the app: still not offered, nor filled by its id.
+    vault.lock_secrets();
+    assert!(vault.unlock_secrets("4821").unwrap());
+    assert!(login_by_id(&vault, &guarded, &to).is_none());
+    assert!(
+        logins_for(&vault, &to)
+            .iter()
+            .all(|login| login.id != guarded)
+    );
+    let mut only_guarded = vault.get_item(&ItemId::from_hex(&bank).unwrap()).unwrap();
+    only_guarded.urls.clear();
+    vault
+        .update_item(&ItemId::from_hex(&bank).unwrap(), &only_guarded)
+        .unwrap();
+    assert!(logins_for(&vault, &to).is_empty());
+    assert!(has_protected_login(&vault, &to));
 }
 
 #[test]

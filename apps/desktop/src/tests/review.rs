@@ -1124,3 +1124,103 @@ fn what_another_program_writes_into_the_drop_box_changes_no_login() {
     assert_eq!(refused["code"], "locked", "{refused}");
     assert!(read().entries.is_empty());
 }
+
+/// Security review 2026-12-11 (`desktop/drop-box-tag-downgrade`): another program of the
+/// person's empties the drop file's tag key, as if an earlier version had written it, and adds
+/// a login of its own. The app made that file with a tag key, so this is someone else's change:
+/// told and logged as such, like a swapped key.
+#[cfg(windows)]
+#[test]
+fn a_drop_box_whose_tag_key_was_removed_is_told() {
+    use serde::{Deserialize, Serialize};
+    use serde_json::json;
+    use vault_core::drop_box;
+    #[derive(Serialize, Deserialize)]
+    struct File {
+        public_key: [u8; 32],
+        sealed_key: Vec<u8>,
+        sealed_tag: Vec<u8>,
+        entries: Vec<(Vec<u8>, Option<[u8; 32]>)>,
+    }
+    #[derive(Serialize)]
+    struct Login<'a> {
+        url: &'a str,
+        title: &'a str,
+        username: &'a str,
+        password: &'a str,
+    }
+    const MAGIC: &[u8] = b"VDROP\x00\x02\x00";
+    i_slint_backend_testing::init_no_event_loop();
+    let dir = tempfile::tempdir().unwrap();
+    let _turn = app_home(&dir.path().join("home"));
+    let (path, key, _forget) = vault_file(dir.path(), "t.vault", &[("Shop", "shop-pw")], |_| {});
+    let id = Vault::inspect(&std::fs::read(&path).unwrap())
+        .unwrap()
+        .id_hex;
+    let (app, controller) = open_app(&path, None);
+    app.set_browser_extension(true);
+    app.set_browser_check_certificates(false);
+    app.invoke_settings_changed();
+    let extension = Extension::pair(&controller, &app);
+    app.invoke_lock();
+    type_into(&app, MASTER, PASSWORD);
+    app.invoke_unlock();
+    assert_eq!(app.get_screen(), Screen::Vault);
+    app.invoke_lock();
+    let drop_path = paths::app_dir()
+        .unwrap()
+        .join(format!("browser-drop-{id}.bin"));
+
+    // Saved from the browser while locked: sealed and tagged.
+    let saved: serde_json::Value = serde_json::from_str(
+        &extension.ask(
+            &json!({"type": "save", "url": "https://new.example/signup", "username": "me",
+                "password": "new-pw"})
+            .to_string(),
+        ),
+    )
+    .unwrap();
+    assert_eq!(saved["queued"], true, "{saved}");
+
+    // Another program removes the tag key and adds a login of its own.
+    let bytes = std::fs::read(&drop_path).unwrap();
+    let mut file: File = postcard::from_bytes(bytes.strip_prefix(MAGIC).unwrap()).unwrap();
+    assert!(!file.sealed_tag.is_empty(), "the app wrote a tag key");
+    let forged = drop_box::seal_entry(
+        &file.public_key,
+        &id,
+        &postcard::to_allocvec(&Login {
+            url: "https://forged.example",
+            title: "Forged",
+            username: "me",
+            password: "forged-pw",
+        })
+        .unwrap(),
+    )
+    .unwrap();
+    file.sealed_tag.clear();
+    file.entries.push((forged, None));
+    let mut bytes = MAGIC.to_vec();
+    bytes.extend(postcard::to_allocvec(&file).unwrap());
+    std::fs::write(&drop_path, bytes).unwrap();
+
+    type_into(&app, MASTER, PASSWORD);
+    app.invoke_unlock();
+    assert_eq!(app.get_screen(), Screen::Vault);
+    let vault = open_file(&path, &key);
+    let log = vault_platform::security_log::SecurityLog::for_vault(&id).unwrap();
+    let foreign = log
+        .read(&vault)
+        .unwrap()
+        .into_iter()
+        .filter(|line| {
+            matches!(line, vault_platform::security_log::Line::Event(event)
+                if event.kind == vault_platform::security_log::kind::DROP_FOREIGN)
+        })
+        .count();
+    assert!(
+        foreign > 0 && app.get_notice_code() == 315,
+        "the removed tag key went unnoticed: {foreign} DROP_FOREIGN lines, notice {}",
+        app.get_notice_code()
+    );
+}

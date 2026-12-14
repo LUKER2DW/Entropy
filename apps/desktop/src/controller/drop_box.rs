@@ -251,10 +251,15 @@ impl Controller {
                         .flatten();
                     let mut outcome =
                         add_entries(vault, &key, tag.as_ref(), &file.entries, lock_open);
-                    // A public key that isn't the private key's, or a tag key that doesn't
-                    // open: the file was changed by someone else.
+                    // A public key that isn't the private key's, a tag key that doesn't open,
+                    // or entries in a file without one: the file was changed by someone else.
+                    // Every version since 0.7.0 writes the tag key (and gave an earlier
+                    // version's file one at its first unlock), so a file without it that holds
+                    // entries is another program's, emptied to pass as an older one (security
+                    // review 2026-12-11).
                     outcome.file_changed = file.public_key != key.public_key()
-                        || (!file.sealed_tag.is_empty() && tag.is_none());
+                        || (!file.sealed_tag.is_empty() && tag.is_none())
+                        || (file.sealed_tag.is_empty() && !file.entries.is_empty());
                     // The tag key from now on: the file's, or a new one in a file without.
                     let tag = match tag {
                         Some(tag) => Some((tag, file.sealed_tag.clone())),

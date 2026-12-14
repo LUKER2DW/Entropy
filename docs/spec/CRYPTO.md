@@ -488,7 +488,10 @@ file        = "VDROP" 00 02 00 ‖ postcard(pk, sealed_key, sealed_tag, [(entry,
   damage) replaces the file. Entries without the right tag in a file that has `sealed_tag`,
   a `pk` in the file that isn't `sk`'s, a `sealed_tag` or `sealed_key` that doesn't open: each
   is someone else's writing, said in the security log (`DROP_FOREIGN`, §3.11) and to the
-  person (an earlier version's untagged entries are not).
+  person. A file that holds entries but no `sealed_tag` (or the earlier layout) is someone
+  else's writing too: every version since 0.7.0 writes the tag key, and the first unlock in
+  such a version gave an earlier version's file one, so only another program writes it now.
+  Its entries are still read as untagged (a login of its own at most).
 - A renewed vault key (§3.8) seals `sealed_key` again; `sk` and `pk` stay, so the entries
   waiting still open.
 - A program running as the user can write the file, but without `T` (sealed with the vault

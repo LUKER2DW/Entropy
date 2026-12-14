@@ -1116,9 +1116,11 @@ On top of that:
   master password asked) that the 10th failure in a row removes the phone's copy: the vault
   file, its fingerprint unlock and the Keystore key behind it, the Secret Key kept there and
   the phone's sync keys for it; nothing is sent to the server, whose copies stay. It is
-  offered only while the vault syncs, and done only if it still does. Residual risk: someone
-  with the phone can make it delete that copy (a nuisance: the vault is elsewhere), and changes
-  made there that never synced go with it.
+  offered only while the vault syncs, and done only if it still does, and only when the 10th
+  failure was at the phone's own copy: a file another app hands over carries the vault's id in
+  a header anyone can write, so its failures count toward the wait but never remove the copy.
+  Residual risk: someone with the phone can make it delete that copy (a nuisance: the vault is
+  elsewhere), and changes made there that never synced go with it.
 - **Passwords that guard something alone** (A1 with the protected export; A7/A8 once the Secret
   Key or the vault key is taken): a protected export's password below the one-factor floor
   (10^14 guesses by zxcvbn, CRYPTO.md §3.3.1) is refused, with six random words offered; a new
@@ -1177,9 +1179,11 @@ On top of that:
   never applied over a password set after it was saved, so an older drop file put back
   changes nothing. Before an unlock in this run the app keeps nothing (the browser hears
   "locked"). The unlock tells the person, and writes in the security log, when it finds
-  entries without the app's tag or the file's keys changed. Still possible for such a program:
-  deleting the file (the saves are lost), and, with the extension's connection key from the
-  browser's data, saving through the app as the extension does.
+  entries without the app's tag or the file's keys changed, a removed tag key included (a
+  file with entries and no tag key is read as someone else's: every version since 0.7.0
+  writes one). Still possible for such a program: deleting the file (the saves are lost),
+  and, with the extension's connection key from the browser's data, saving through the app
+  as the extension does.
 - **Filling while the vault is locked** (setting, on by default; needs Windows Hello): the
   passwords of the logins it may fill (never a critical one, U100: marked so, or a bank's;
   the phone's autofill fills none while locked either) are taken from the open vault and kept in the app's

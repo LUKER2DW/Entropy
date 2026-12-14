@@ -4920,6 +4920,52 @@ fn failed_unlocks_wait_survive_a_restart_and_the_copy_goes_only_when_chosen() {
     drop(restarted);
 }
 
+/// Security review 2026-12-11 (`mobile/handed-file-unlock-attempts`): a file another app hands
+/// over (a VIEW intent) names the phone's vault in its header but doesn't open with its keys.
+/// Typing the right master password into it ten times must not remove the phone's own copy,
+/// which never failed to open.
+#[test]
+fn a_handed_file_that_never_opens_does_not_remove_the_phones_copy() {
+    let phone = Phone::open(|_, _| {});
+    let (app, controller) = (&phone.app, &phone.controller);
+    controller.set_clock(phone_clock);
+    // Syncing (through a folder), with removal after ten failures chosen.
+    let folder = phone.path.with_file_name("sync-folder");
+    std::fs::create_dir_all(&folder).unwrap();
+    let mut state = vault_platform::DeviceState::load().unwrap();
+    state.set_sync_folder(&phone.vault_id, Some(&folder));
+    state.save().unwrap();
+    app.invoke_lock_now();
+    phone.unlock(PASSWORD);
+    app.invoke_remove_after_toggled(true);
+    type_secret(app, 10, PASSWORD);
+    app.invoke_confirmed(21);
+    assert!(app.get_remove_after(), "{}", app.get_error_detail());
+
+    // The handed file: the phone's own bytes with one byte of the body changed (same header,
+    // so the same vault id), which no key opens.
+    let mut crafted = std::fs::read(&phone.path).unwrap();
+    let at = crafted.len() - 20;
+    crafted[at] ^= 0x01;
+    controller.bring_vault(crafted);
+    assert!(
+        app.get_incoming(),
+        "the handed file is what the unlock screen opens"
+    );
+    for _ in 0..10 {
+        type_secret(app, 0, PASSWORD);
+        app.invoke_unlock();
+        later(900);
+    }
+    assert!(
+        phone.path.exists() && phone.keeps_secret_key(),
+        "the phone's copy (exists: {}) and its Secret Key (kept: {}) went because a handed \
+         file failed",
+        phone.path.exists(),
+        phone.keeps_secret_key()
+    );
+}
+
 #[test]
 fn an_easy_new_master_password_is_warned_about_and_a_weak_export_refused() {
     fn found(_: &str) -> Result<u64, String> {

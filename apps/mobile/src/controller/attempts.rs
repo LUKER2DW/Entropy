@@ -68,8 +68,8 @@ impl Controller {
     }
 
     /// A try at vault `vault_id` failed: counted, the wait it starts shown, and this phone's
-    /// copy removed when the vault chose that and this was the last try it allows. Returns
-    /// whether the copy went.
+    /// copy removed when the vault chose that, this was the last try it allows and the try was
+    /// at that copy (not at a file handed over). Returns whether the copy went.
     pub(super) fn unlock_failed(&self, vault_id: &str) -> bool {
         let (now, uptime) = self.clock();
         let mut attempts = self
@@ -90,8 +90,16 @@ impl Controller {
             .prefs
             .remove_after_failures
             .contains(vault_id);
-        // Only while the vault still syncs: its copies live elsewhere too.
-        if chosen && attempts.failed >= prefs::REMOVE_AFTER_FAILURES && Self::syncs(vault_id) {
+        // Only while the vault still syncs: its copies live elsewhere too. And only for a try at
+        // the phone's own copy: a file handed over (another app's VIEW intent) names the vault
+        // in a header anyone can write, so its failures count toward the wait but never remove
+        // a copy that didn't fail (security review 2026-12-11).
+        let at_own_copy = self.state.borrow().incoming.is_none();
+        if chosen
+            && at_own_copy
+            && attempts.failed >= prefs::REMOVE_AFTER_FAILURES
+            && Self::syncs(vault_id)
+        {
             self.remove_copy_after_failures(vault_id);
             return true;
         }

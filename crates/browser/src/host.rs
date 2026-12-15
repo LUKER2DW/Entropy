@@ -37,13 +37,13 @@ pub fn is_our_extension<S: AsRef<str>>(args: &[S]) -> bool {
 /// host: relays to the copy of `app` that holds the pipe until the browser closes its end.
 /// Whether it ended cleanly.
 pub fn run(app: &Path) -> bool {
-    let Ok(pipe) = browser_link::pipe_name() else {
+    let Ok(pipe) = browser_link::native::pipe_name() else {
         return false;
     };
     relay(
         std::io::stdin().lock(),
         std::io::stdout().lock(),
-        |message| browser_link::request(&pipe, app, message).ok(),
+        |message| browser_link::native::request(&pipe, app, message).ok(),
     )
     .is_ok()
 }

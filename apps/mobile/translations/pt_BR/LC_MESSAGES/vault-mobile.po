@@ -6059,14 +6059,6 @@ msgctxt "PasswordCheck"
 msgid "Hide"
 msgstr "Ocultar"
 
-msgctxt "PhoneWindow"
-msgid "Critical: never filled while locked"
-msgstr "Crítico: nunca preenchido com o cofre trancado"
-
-msgctxt "PhoneWindow"
-msgid "Critical, as a bank's: never filled while locked"
-msgstr "Crítico, por ser de banco: nunca preenchido com o cofre trancado"
-
 msgctxt "Messages"
 msgid "Another program changed the file of logins saved while the vault was locked"
 msgstr "Outro programa alterou o arquivo dos logins salvos com o cofre trancado"

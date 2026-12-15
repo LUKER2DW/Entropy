@@ -8,7 +8,10 @@ use vault_core::{
     Error as CoreError, GuardCheck, GuardOpened, ItemData, ItemGuard, ItemId, Keyfile, Unlock,
     Vault, storage,
 };
-use vault_platform::{keyfile, quick_unlock};
+use vault_platform::{
+    keyfile,
+    quick_unlock::{self, QuickUnlockError},
+};
 use zeroize::Zeroizing;
 
 use super::{AfterUnlock, Controller, JobResult, Runner, error, field, notice};
@@ -253,22 +256,71 @@ impl Controller {
             let id = session.vault.id_hex();
             // The quick unlock key of this vault, asked as the person's presence (a fresh
             // challenge): the secret that opens the vault isn't made for it.
-            let verified = quick_unlock::is_enrolled(&id) && verifier.verify(&id).is_ok();
-            if verified {
-                JobResult::ItemUnlocked {
-                    session,
-                    then,
-                    upgraded: false,
-                    hello: true,
-                }
+            let answer = if quick_unlock::is_enrolled(&id) {
+                verifier.verify(&id)
             } else {
-                JobResult::Failed {
-                    session: Some(session),
-                    code: error::NONE,
-                    detail: String::new(),
+                Err(QuickUnlockError::NotEnrolled)
+            };
+            let code = match answer {
+                Ok(()) => {
+                    return JobResult::ItemUnlocked {
+                        session,
+                        then,
+                        upgraded: false,
+                        hello: true,
+                    };
                 }
+                // Closed: the person said no, and nothing is asked in its place.
+                Err(QuickUnlockError::Cancelled) => {
+                    return JobResult::Failed {
+                        session: Some(session),
+                        code: error::NONE,
+                        detail: String::new(),
+                    };
+                }
+                Err(QuickUnlockError::Unavailable) => (error::HELLO_UNAVAILABLE, String::new()),
+                // Windows Hello was reset: this vault's key is gone, and so is its quick unlock.
+                Err(QuickUnlockError::NotEnrolled) => {
+                    quick_unlock::forget(&id);
+                    (error::HELLO_KEY_GONE, String::new())
+                }
+                Err(QuickUnlockError::Failed(detail)) => (error::GUARD_HELLO_FAILED, detail),
+            };
+            JobResult::ItemHelloFailed {
+                session,
+                code: code.0,
+                detail: code.1,
             }
         });
+    }
+
+    /// Windows Hello didn't open the item lock just now and something was typed in its place:
+    /// that is the answer to check (a question that offers both asks Windows Hello otherwise).
+    pub(super) fn typed_instead(&self) -> bool {
+        self.app().get_guard_typed() && !self.state.borrow().secrets[field::REPROMPT].is_empty()
+    }
+
+    /// Windows Hello couldn't open the item lock (failed, unavailable, or its key is gone):
+    /// never a dead end. The way it is typed (the PIN, item password or master password) shows
+    /// in its place, in the item's box or in the question of the action that waits, with why.
+    /// A key gone for good was forgotten by the job, so Windows Hello isn't offered for the
+    /// item lock again until it is turned on again. (Closed by the person, nothing is asked:
+    /// that was a no.)
+    pub(super) fn item_hello_failed(&self, code: i32, detail: &str) {
+        let app = self.app();
+        if code == error::HELLO_KEY_GONE {
+            app.set_quick_unlock_on(false);
+        }
+        self.clear_secret(field::REPROMPT);
+        app.set_guard_typed(true);
+        self.sync_guard_state();
+        let pending = self.state.borrow().pending_secret_action;
+        match pending {
+            Some(action) if self.secret_request_current(action) => app.set_secret_prompt(true),
+            Some(_) => self.cancel_secret_action(),
+            None => {}
+        }
+        self.set_error(code, detail);
     }
 
     pub(super) fn detail_unlocked(
@@ -425,17 +477,38 @@ impl Controller {
             let mut session = session;
             let id = session.vault.id_hex();
             let key_id = quick_unlock::item_lock_key_id(&id);
-            let quiet = |session| JobResult::Failed {
-                code: error::NONE,
-                detail: String::new(),
-                session: Some(session),
+            let fallback = |session, code, detail| JobResult::ItemHelloFailed {
+                session,
+                code,
+                detail,
+            };
+            let gone = |session| {
+                // The key Windows Hello keeps for the item lock, or this computer's copy of
+                // what it opens, is gone or no longer this vault's: forgotten, and typed.
+                quick_unlock::item_lock_forget(&id);
+                verifier.remove(&key_id);
+                fallback(session, error::GUARD_HELLO, String::new())
             };
             let Some(sealed) = quick_unlock::item_lock_load(&session.vault) else {
-                return quiet(session);
+                return gone(session);
             };
-            // Closed or cancelled: nothing happened, the PIN field is still there.
-            let Ok(secret) = verifier.secret(&key_id) else {
-                return quiet(session);
+            let secret = match verifier.secret(&key_id) {
+                Ok(secret) => secret,
+                // Closed: the person said no, and nothing is asked in its place.
+                Err(QuickUnlockError::Cancelled) => {
+                    return JobResult::Failed {
+                        code: error::NONE,
+                        detail: String::new(),
+                        session: Some(session),
+                    };
+                }
+                Err(QuickUnlockError::NotEnrolled) => return gone(session),
+                Err(QuickUnlockError::Unavailable) => {
+                    return fallback(session, error::HELLO_UNAVAILABLE, String::new());
+                }
+                Err(QuickUnlockError::Failed(detail)) => {
+                    return fallback(session, error::GUARD_HELLO_FAILED, detail);
+                }
             };
             match session.vault.unlock_secrets_with_device(&secret, &sealed) {
                 Ok(true) => JobResult::ItemUnlocked {
@@ -444,15 +517,8 @@ impl Controller {
                     then,
                     hello: true,
                 },
-                _ => {
-                    // The PIN was changed elsewhere, or the device key is another one.
-                    quick_unlock::item_lock_forget(&id);
-                    JobResult::Failed {
-                        code: error::GUARD_HELLO,
-                        detail: String::new(),
-                        session: Some(session),
-                    }
-                }
+                // The PIN was changed elsewhere, or the device key is another one.
+                _ => gone(session),
             }
         });
     }

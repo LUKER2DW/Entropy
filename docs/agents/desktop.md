@@ -10,7 +10,7 @@ Slint UI (`ui/*.slint`) driven by a Rust controller.
 | `src/controller.rs` | Wires every callback, background jobs, timers, state, and synced site and signed Android app icons. Verifies staged vault saves and records automatic encrypted backups from the normal save path |
 | `src/controller/features.rs` | Generator, password history, health, vault-wide and unsaved-password leak checks, import review, vault settings, unlock protection (hash method and level) |
 | `src/controller/folders.rs` | Folder dialog (create, settings, picture preview, delete) and reordering |
-| `src/controller/protection.rs` | Keyfile (unlock, set, remove), the item lock, and fresh checks for identity and bank-account detail visits |
+| `src/controller/protection.rs` | Keyfile (unlock, set, remove), the item lock, and fresh checks for identity and bank-account detail visits. Windows Hello that can't open the item lock (failed, unavailable, key gone) leaves its PIN or password to type, never a dead end (`item_hello_failed`, `guard-typed`) |
 | `src/controller/secret_action.rs` | Item checks at reveal or copy, bound to the selected revision or generated password. |
 | `src/controller/browser.rs` | The browser extension's link: listens on the pipe, answers from the open vault |
 | `src/controller/browser/pairings.rs` | The active vault's browser connections, legacy key migration and the DPAPI copy used while locked |

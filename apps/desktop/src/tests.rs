@@ -41,6 +41,8 @@ mod capture;
 mod distribution;
 /// Every use asks: one use per answer to the item lock, and the wait after wrong ones.
 mod each_use;
+/// Windows Hello that can't open the item lock leaves its PIN to type, never a dead end.
+mod hello_fallback;
 /// A new password's review: the warnings, the breach check, the protected export's floor.
 mod passwords;
 /// Renewing the vault key, and taking one renewed on another device.
@@ -99,6 +101,8 @@ struct FakeHello {
     other_device: AtomicBool,
     /// Windows Hello says no (as when its chip is locked after wrong PINs).
     fail: AtomicBool,
+    /// Its key is gone (as after Windows Hello was reset on the computer).
+    gone: AtomicBool,
     /// How many times its prompt came up.
     prompts: std::sync::atomic::AtomicU32,
 }
@@ -117,6 +121,9 @@ impl DeviceVerifier for FakeHello {
         self.prompts.fetch_add(1, Ordering::SeqCst);
         if self.cancel.load(Ordering::SeqCst) {
             return Err(QuickUnlockError::Cancelled);
+        }
+        if self.gone.load(Ordering::SeqCst) {
+            return Err(QuickUnlockError::NotEnrolled);
         }
         if self.fail.load(Ordering::SeqCst) {
             return Err(QuickUnlockError::Failed(

@@ -210,6 +210,8 @@ mod error {
     pub const SECRETS_LOCKED: i32 = 37;
     pub const BROWSER_HOST: i32 = 38;
     pub const GUARD_HELLO: i32 = 39;
+    /// Windows Hello didn't answer the item lock this time (`detail`): type it instead.
+    pub const GUARD_HELLO_FAILED: i32 = 265;
     pub const LOCKED_FILL_NEEDS_HELLO: i32 = 40;
     pub const TOTP_REQUIRED: i32 = 41;
     pub const BROWSER_PIPE: i32 = 42;
@@ -621,6 +623,13 @@ enum JobResult {
     /// A wrong PIN or password for a guarded item (counted; too many lock the vault).
     ItemRefused {
         session: Session,
+    },
+    /// Windows Hello couldn't open the item lock (failed, unavailable, or its key is gone):
+    /// the typed PIN, item password or master password is offered in its place, with why.
+    ItemHelloFailed {
+        session: Session,
+        code: i32,
+        detail: String,
     },
     /// The master password was right and the item lock was changed in memory (its key still
     /// open): save it, then set Windows Hello for it up with `hello` (what Windows Hello's new
@@ -2439,6 +2448,7 @@ impl Controller {
                 then,
                 hello,
             } => {
+                app.set_guard_typed(false);
                 let how = if hello {
                     security_log::item_lock::DEVICE
                 } else {
@@ -2515,6 +2525,14 @@ impl Controller {
             JobResult::ItemRefused { session } => {
                 self.state.borrow_mut().session = Some(session);
                 self.item_refused();
+            }
+            JobResult::ItemHelloFailed {
+                session,
+                code,
+                detail,
+            } => {
+                self.state.borrow_mut().session = Some(session);
+                self.item_hello_failed(code, &detail);
             }
             JobResult::GuardVerified {
                 session,
@@ -3856,6 +3874,7 @@ impl Controller {
     }
 
     fn lock(&self) {
+        self.app().set_guard_typed(false);
         // What is filled while locked comes from the vault as it is now: kept current after
         // each save, and taken again here when none is kept (dropped for a sleep while the
         // vault stayed open, say).
@@ -5468,7 +5487,9 @@ impl Controller {
     /// (Windows Hello where it is set up, else what was typed in the question) runs, and
     /// `unhide_field` follows once it passes. The question stays open meanwhile.
     pub(super) fn unhide_check(&self, index: i32) {
-        if self.app().get_guard_hello_on() {
+        if self.typed_instead() {
+            self.unlock_secrets(AfterUnlock::Unhide(index));
+        } else if self.app().get_guard_hello_on() {
             self.unlock_secrets_hello(AfterUnlock::Unhide(index));
         } else if self.state.borrow().secrets[field::REPROMPT].is_empty() {
             self.set_error(error::SECRETS_LOCKED, "");
@@ -5499,7 +5520,9 @@ impl Controller {
     /// The question about the private key was answered yes: the item lock's check runs
     /// (Windows Hello where it is set up, else what was typed in the question).
     pub(super) fn private_key_check(&self, what: i32) {
-        if self.app().get_guard_hello_on() {
+        if self.typed_instead() {
+            self.unlock_secrets(AfterUnlock::PrivateKey(what));
+        } else if self.app().get_guard_hello_on() {
             self.unlock_secrets_hello(AfterUnlock::PrivateKey(what));
         } else if self.state.borrow().secrets[field::REPROMPT].is_empty() {
             self.set_error(error::SECRETS_LOCKED, "");

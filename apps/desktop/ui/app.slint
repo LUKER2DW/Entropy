@@ -818,6 +818,9 @@ export component AppWindow inherits Window {
     callback lock-secrets();
     // Windows Hello for the item lock: usable right now / chosen in Settings.
     in property <bool> guard-hello-on;
+    // Windows Hello didn't open the item lock just now: its typed way shows too, until it opens
+    // or the vault locks.
+    in property <bool> guard-typed;
     in-out property <bool> guard-hello;
     // Settings → Security → Item lock: how long one right answer lasts (each_use.rs).
     callback item-lock-open-for(int);
@@ -1999,6 +2002,7 @@ export component AppWindow inherits Window {
                 check: root.detail-check;
                 guarded-open: root.detail-guarded-open;
                 hello: root.guard-hello-on || (root.detail-fresh-check && root.detail-check == 0 && root.quick-unlock-on);
+                typed: root.guard-typed;
                 unlock-item-hello => { root.unlock-item-hello(); }
                 busy: root.busy;
                 error-code: root.error-code;
@@ -2828,7 +2832,7 @@ export component AppWindow inherits Window {
         eye-open: root.pending-save-eye;
         password: root.pending-save-password;
         check: root.detail-check;
-        hello: root.guard-hello-on;
+        hello: root.guard-hello-on && !root.guard-typed;
         busy: root.busy;
         error-code: root.error-code;
         error-detail: root.error-detail;
@@ -2919,7 +2923,7 @@ export component AppWindow inherits Window {
         property <bool> setup-hello: (root.confirm-kind == 10 || root.confirm-kind == 12)
             && root.detail-check == 0 && root.quick-unlock-on;
         asks-master: (root.confirm-kind == 8 || root.confirm-kind == 10 || root.confirm-kind == 11 || root.confirm-kind == 12)
-            && !root.guard-hello-on && !self.setup-hello;
+            && (root.guard-typed || (!root.guard-hello-on && !self.setup-hello));
         field: 11;
         master-label: root.detail-check == 1 ? @tr("PIN") : root.detail-check == 2 ? @tr("Item password") : @tr("Master password");
         busy: (root.confirm-kind == 8 || root.confirm-kind == 10 || root.confirm-kind == 11 || root.confirm-kind == 12) && root.busy;

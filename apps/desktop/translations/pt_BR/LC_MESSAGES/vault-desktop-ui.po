@@ -705,8 +705,12 @@ msgid "Filling while the vault is locked uses Windows Hello: turn it on in Setti
 msgstr "Preencher com o cofre trancado usa o Windows Hello: ligue-o primeiro em Configurações → Trava de itens (com um PIN ou outra senha)."
 
 msgctxt "Messages"
-msgid "Windows Hello no longer opens the item lock on this computer (its PIN or password was changed). Use the PIN, then turn Windows Hello on again in Settings → Item lock."
-msgstr "O Windows Hello não abre mais a trava de itens neste computador (o PIN ou a senha dele foi trocado). Use o PIN e depois ligue o Windows Hello de novo em Configurações → Trava de itens."
+msgid "Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."
+msgstr "O Windows Hello não abre mais a trava de itens neste computador, então foi desligado para ela. Digite o PIN ou a senha da trava de itens e depois ligue o Windows Hello de novo em Configurações → Trava de itens."
+
+msgctxt "Messages"
+msgid "Windows Hello didn't answer ({}). Type the item lock's PIN or password instead."
+msgstr "O Windows Hello não respondeu ({}). Digite o PIN ou a senha da trava de itens."
 
 msgctxt "Messages"
 msgid "The browser extension can't reach this window: its channel is already in use, by another window of the app or by another program. Close the other window, then turn the extension setting off and on again."

@@ -215,7 +215,9 @@ impl Controller {
             return;
         };
         let app = self.app();
-        if app.get_guard_hello_on() {
+        if self.typed_instead() {
+            self.unlock_secrets(super::AfterUnlock::SetupKey(request));
+        } else if app.get_guard_hello_on() {
             self.unlock_secrets_hello(super::AfterUnlock::SetupKey(request));
         } else if app.get_detail_check() == 0 && app.get_quick_unlock_on() {
             self.verify_master_guard_hello(super::AfterUnlock::SetupKey(request));

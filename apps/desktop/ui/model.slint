@@ -709,7 +709,7 @@ export global Messages {
         if (code == 36) { return @tr("A PIN has 4 to 8 digits; an item password at least 6 characters."); }
         if (code == 41) { return @tr("Paste the setup key the site shows for its authenticator app (often under “Can't scan it?”), or an otpauth:// link."); }
         if (code == 40) { return @tr("Filling while the vault is locked uses Windows Hello: turn it on in Settings → Item lock first (with a PIN or another password)."); }
-        if (code == 39) { return @tr("Windows Hello no longer opens the item lock on this computer (its PIN or password was changed). Use the PIN, then turn Windows Hello on again in Settings → Item lock."); }
+        if (code == 39) { return @tr("Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."); }
         if (code == 38) { return @tr("Vault couldn't find its own program file, which the browsers start for the extension, so the extension can't be connected."); }
         if (code == 42) { return @tr("The browser extension can't reach this window: its channel is already in use, by another window of the app or by another program. Close the other window, then turn the extension setting off and on again."); }
         if (code == 151) { return @tr("There's no window behind Vault to type into. Click into the program's field first, then come back here and choose Auto-type."); }
@@ -734,6 +734,7 @@ export global Messages {
         if (code == 262) { return @tr("Choose a valid password or change the generator settings and try again."); }
         if (code == 263 && detail == "") { return @tr("This key's host, user or port can't make an ssh command. Edit the item: a host is a name or an IP address, a user has no spaces."); }
         if (code == 263 && detail == "OpenSSH") { return @tr("Windows' OpenSSH client isn't installed. Add it in Settings → System → Optional features → OpenSSH Client, or copy the command."); }
+        if (code == 265) { return @tr("Windows Hello didn't answer ({}). Type the item lock's PIN or password instead.", detail); }
         if (code == 263) { return @tr("ssh didn't start: {}", detail); }
         if (code == 258) { return @tr("This vault has 16 browser connections. Disconnect one in Settings before adding another."); }
         if (code == 259) { return @tr("Choose the browser that may access this folder."); }

@@ -378,6 +378,8 @@ component LockBox inherits Rectangle {
     in property <string> error-detail;
     // Windows Hello can open the lock too.
     in property <bool> hello;
+    // Windows Hello didn't open it just now: the typed way shows next to it.
+    in property <bool> typed;
     callback unlock();
     callback unlock-hello();
     border-radius: Theme.radius + 2px;
@@ -441,7 +443,7 @@ component LockBox inherits Rectangle {
             HorizontalLayout {
                 spacing: 10px;
                 alignment: start;
-                if !root.hello: SecretField {
+                if !root.hello || root.typed: SecretField {
                     max-width: root.check == 1 ? 180px : 320px;
                     min-width: 110px;
                     horizontal-stretch: 1;
@@ -461,7 +463,7 @@ component LockBox inherits Rectangle {
                     enabled: !root.busy;
                     clicked => { root.unlock-hello(); }
                 }
-                if !root.hello: Button {
+                if !root.hello || root.typed: Button {
                     text: @tr("Unlock");
                     busy-text: @tr("Checking…");
                     busy: root.busy;
@@ -988,6 +990,8 @@ export component DetailPage inherits Rectangle {
     // The item is guarded and its secrets are open now: offer to lock them again.
     in property <bool> guarded-open;
     in property <bool> hello;
+    // Windows Hello didn't open the lock just now: its PIN or password can be typed too.
+    in property <bool> typed;
     in property <bool> busy;
     in property <int> error-code;
     in property <string> error-detail;
@@ -1182,6 +1186,7 @@ export component DetailPage inherits Rectangle {
                     error-code: root.error-code;
                     error-detail: root.error-detail;
                     hello: root.hello;
+                    typed: root.typed;
                     unlock-hello => { root.unlock-item-hello(); }
                     unlock => { root.unlock-item(); }
                 }

@@ -185,6 +185,8 @@ struct State {
     restored_installers: Option<PathBuf>,
     /// What this window was opened with (a vault to offer), to open it again as administrator.
     opened_with: Option<PathBuf>,
+    /// The engine this window runs: beside the app, or the one the portable Rewind carries.
+    engine: Option<Engine>,
 }
 
 impl State {
@@ -206,6 +208,7 @@ impl State {
             origins: true,
             places: Places::here(),
             restored_installers: None,
+            engine: None,
             opened_with: None,
         }
     }
@@ -360,7 +363,7 @@ impl State {
     }
 
     fn proceed(&mut self, w: &BackupWindow) {
-        let Some(engine) = Engine::beside_app() else {
+        let Some(engine) = self.engine.clone() else {
             w.set_error_code(error::BACKUP_ENGINE);
             return;
         };
@@ -752,7 +755,21 @@ pub(crate) fn test_window() -> BackupWindow {
     win
 }
 
+/// `--backup`: the window of an installed or unzipped Entropy, with the engine beside the app.
 pub fn run(vault: Option<PathBuf>) -> anyhow::Result<()> {
+    start(vault, Engine::beside_app())
+}
+
+/// The portable Rewind (`vault-rewind`, one file): the engine it carries is written into this
+/// user's app folder and checked there before each run (`Engine::unpacked`).
+pub fn run_portable(file: Option<PathBuf>, carried: &[u8]) -> anyhow::Result<()> {
+    let engine = vault_platform::paths::app_dir()
+        .ok()
+        .and_then(|dir| Engine::unpacked(carried, &dir.join("rewind")).ok());
+    start(file, engine)
+}
+
+fn start(vault: Option<PathBuf>, engine: Option<Engine>) -> anyhow::Result<()> {
     let window = BackupWindow::new()?;
     let settings = DeviceState::load().map(|s| s.settings).unwrap_or_default();
     crate::i18n::apply(&settings.language);
@@ -801,10 +818,11 @@ pub fn run(vault: Option<PathBuf>) -> anyhow::Result<()> {
         window.set_elevated(elevated);
         window.set_can_elevate(!elevated);
     }
-    wire(&window, state.clone());
-    if Engine::beside_app().is_none() {
+    if engine.is_none() {
         window.set_error_code(error::BACKUP_ENGINE)
     }
+    state.borrow_mut().engine = engine;
+    wire(&window, state.clone());
     let timer = Timer::default();
     let weak = window.as_weak();
     timer.start(TimerMode::Repeated, Duration::from_millis(180), move || {

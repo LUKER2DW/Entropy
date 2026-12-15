@@ -8,6 +8,9 @@
 //! release.yml`, job `extension`), that is everything in `apps/extension` except its tests
 //! (`test/`), `package.json` and `README.md`, here without hidden files and editor leftovers
 //! too. The app writes them into a folder of its own, which the browser loads.
+//!
+//! The package has two programs, each with its own version information: the app and the
+//! portable Rewind (`vault-rewind`), which can carry the backup engine (`rewind_engine`).
 
 use std::{
     fmt::Write as _,
@@ -20,13 +23,46 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=assets/app.ico");
     let manifest_dir = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
-    windows_version_info(
+    let icon = icon_line(&manifest_dir.join("assets").join("app.ico"));
+    windows_version_info_for(
+        &["vault-desktop"],
         "Entropy password manager",
         "vault-desktop.exe",
         "GPL-3.0-or-later",
-        &icon_line(&manifest_dir.join("assets").join("app.ico")),
+        &icon,
+    );
+    windows_version_info_for(
+        &["vault-rewind"],
+        "Entropy Rewind backup and restore",
+        "vault-rewind.exe",
+        "GPL-3.0-or-later",
+        &icon,
     );
     extension_files();
+    rewind_engine();
+}
+
+/// With the `rewind-engine` feature the portable Rewind (`src/rewind.rs`) carries the backup
+/// engine: `VAULT_REWIND_ENGINE` is the absolute path of the file tools/prepare-backup.py
+/// wrote. The program checks it against the pinned digest before writing it anywhere
+/// (`vault_backup::Engine::unpacked`), and its test before a release ships it.
+fn rewind_engine() {
+    println!("cargo:rerun-if-env-changed=VAULT_REWIND_ENGINE");
+    if std::env::var_os("CARGO_FEATURE_REWIND_ENGINE").is_none() {
+        return;
+    }
+    let path = PathBuf::from(std::env::var_os("VAULT_REWIND_ENGINE").expect(
+        "the rewind-engine feature needs VAULT_REWIND_ENGINE, the engine's file \
+         (tools/prepare-backup.py)",
+    ));
+    assert!(
+        path.is_absolute() && path.is_file(),
+        "VAULT_REWIND_ENGINE is not the absolute path of a file: {}",
+        path.display()
+    );
+    let path = path.to_str().expect("a path that is Unicode");
+    println!("cargo:rerun-if-changed={path}");
+    println!("cargo:rustc-env=VAULT_REWIND_ENGINE_FILE={path}");
 }
 
 /// Writes `extension_files.rs`: `FILES`, each `(path, bytes)` with `/` between the parts and

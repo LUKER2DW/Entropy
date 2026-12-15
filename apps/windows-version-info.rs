@@ -7,7 +7,20 @@
 
 /// Compiles the version information (and `more`, further resource lines such as an icon) into
 /// the program being built, when it is built for Windows.
+#[allow(dead_code)]
 fn windows_version_info(description: &str, file_name: &str, licence: &str, more: &str) {
+    windows_version_info_for(&[], description, file_name, licence, more);
+}
+
+/// [`windows_version_info`] for some of the package's programs only (`bins`, by their names;
+/// every program when empty): a package with two programs gives each its own.
+fn windows_version_info_for(
+    bins: &[&str],
+    description: &str,
+    file_name: &str,
+    licence: &str,
+    more: &str,
+) {
     println!("cargo:rerun-if-changed=../windows-version-info.rs");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
@@ -64,11 +77,15 @@ END
         file_name = quoted(file_name),
     );
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("cargo sets OUT_DIR"))
-        .join("version-info.rc");
-    std::fs::write(&out, resource).expect("writing version-info.rc");
-    embed_resource::compile(&out, embed_resource::NONE)
-        .manifest_optional()
-        .expect("the program's version information could not be compiled");
+        .join(format!("version-info-{}.rc", file_name.trim_end_matches(".exe")));
+    std::fs::write(&out, resource).expect("writing the version information");
+    if bins.is_empty() {
+        embed_resource::compile(&out, embed_resource::NONE)
+    } else {
+        embed_resource::compile_for(&out, bins, embed_resource::NONE)
+    }
+    .manifest_optional()
+    .expect("the program's version information could not be compiled");
 }
 
 /// An `ICON` line for the resource: `path` written as the resource compiler reads it.

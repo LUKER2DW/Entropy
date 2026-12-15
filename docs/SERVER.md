@@ -90,8 +90,8 @@ that can't run Tailscale, see *Running it publicly* below.)
    `vault sync --join "<line>"` on the other device.) The new device still needs your master
    password and Secret Key to open the vault.
 
-Without Docker: take `vault-server-linux-x64`, `vault-server-linux-arm64` or
-`vault-server-windows-x64.exe` from the [latest release](https://github.com/LUKER2DW/Entropy/releases/latest)
+Without Docker: take `entropy-server-linux-x64`, `entropy-server-linux-arm64` or
+`entropy-server-windows-x64.exe` from the [latest release](https://github.com/LUKER2DW/Entropy/releases/latest)
 (or `cargo build --release -p vault-server`), then
 `vault-server --data /var/lib/vault-server serve --app-updates LUKER2DW/Entropy`
 under a service manager, with the same `tailscale serve` in front.
@@ -227,12 +227,12 @@ does the same once, now.
 beside it (download all three from the release page):
 
 ```bash
-vault-server publish-app vault-mobile-android-0.5.0.apk --version 0.5.0 --manifest manifest.json
+vault-server publish-app Entropy-Android-0.8.0.apk --version 0.8.0 --manifest manifest.json
 # Docker: copy them in first
-docker compose -f apps/server/compose.yaml cp vault-mobile-android-0.5.0.apk vault-server:/data/
+docker compose -f apps/server/compose.yaml cp Entropy-Android-0.8.0.apk vault-server:/data/
 docker compose -f apps/server/compose.yaml cp manifest.json vault-server:/data/
 docker compose -f apps/server/compose.yaml cp manifest.json.minisig vault-server:/data/
-docker compose -f apps/server/compose.yaml exec vault-server vault-server publish-app /data/vault-mobile-android-0.5.0.apk --version 0.5.0 --manifest /data/manifest.json
+docker compose -f apps/server/compose.yaml exec vault-server vault-server publish-app /data/Entropy-Android-0.8.0.apk --version 0.8.0 --manifest /data/manifest.json
 ```
 
 The server checks that the manifest is signed by a project key and lists this very APK before

@@ -414,9 +414,9 @@ seconds draining, the generator, the password health summary, sync now, lock.
 ## 8. Getting it
 
 - **Windows:** the installer puts `vault.exe` beside the app and, when "Add the vault command to
-  PATH" is ticked during setup, on `PATH` for every user; the portable zip and each release have
-  it too.
-- **Linux (x64, arm64):** download `vault-cli-linux-x64` or `vault-cli-linux-arm64` from the
+  PATH" is ticked during setup, on `PATH` for every user; the portable zip has it too, and each
+  release as `entropy.exe`.
+- **Linux (x64, arm64):** download `entropy-cli-linux-x64` or `entropy-cli-linux-arm64` from the
   release (listed in its signed `manifest.json`), make it executable and put it on `PATH`; or
   build it: `cargo install --path apps/cli`. It needs glibc 2.35 or newer (Ubuntu 22.04, Debian
   12).

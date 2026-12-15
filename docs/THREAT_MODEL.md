@@ -857,7 +857,7 @@ On top of that:
   (another program changed the extension's code). A read-only mark set on a changed file doesn't
   keep it there, and a folder the app can't put right on two checks in a row (a file held open,
   say) is said too. Where the files come from: by default the newest GitHub release's
-  `vault-extension-<version>.zip`, downloaded with the app's own updates (the same release list,
+  `Entropy-extension-<version>.zip`, downloaded with the app's own updates (the same release list,
   over HTTPS; nothing else is sent) and taken only from a release whose manifest is signed by
   the manifest key, at the size and SHA-256 that manifest lists (CRYPTO.md §9). That catches a
   download changed on the way, a file swapped in the release and a release made without the

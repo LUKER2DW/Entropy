@@ -341,7 +341,7 @@ reads as `manifest.json` (here: `manifest.json` for the Chromium browsers, a ser
 an error about the other's keys. The app splits them from the same files, release or built in.
 Where the files come from:
 
-- **By default, the newest GitHub release** of the project: its `vault-extension-<version>.zip`,
+- **By default, the newest GitHub release** of the project: its `Entropy-extension-<version>.zip`,
   downloaded when the app looks for its own updates (Settings → About, every hour and on
   *Check for updates*), taken only when its SHA-256 is the one GitHub's release list gives for
   it, and unpacked strictly (no name outside the folder, no links, size limits). The zip is
@@ -417,7 +417,7 @@ Firefox 153 or later (desktop) loads its own folder, `browser-extension-firefox`
 where Chrome reads `background.service_worker`, its add-on id, and none of Chrome's own keys
 (`key`, `minimum_chrome_version`, `use_dynamic_url`, the `favicon` permission). A test keeps the
 two manifests the same everywhere else. The release also has
-`vault-extension-firefox-<version>.zip` to load by hand; for development, use the app's *Use a
+`Entropy-extension-firefox-<version>.zip` to load by hand; for development, use the app's *Use a
 folder on this computer instead…* with this folder, so it writes Firefox's.
 
 1. Step 1 above: the app's setting points Firefox at the host too.

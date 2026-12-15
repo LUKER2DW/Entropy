@@ -2158,3 +2158,10 @@ interface.
 The Windows installer has separate add-on and shortcut pages and keeps previous choices on upgrade. It stops the update service and closes the installed desktop, native host, CLI and MCP before replacing files. It asks the desktop to close first, then stops it if it remains in the notification area. The TUI verifies protected item visits and uses a scrolling field view for long items.
 
 Format v18 adds a whole-item lock policy alongside secret checks. Browser and AI exclusions use both previous flags. The Windows installer can provision a private Documents/Vaults folder and includes a local maintenance installer.
+
+From 0.8.0 the release's files carry Entropy's name (`Entropy-desktop.exe`,
+`Entropy-Android-<version>.apk`, `Entropy-extension-<version>.zip`, `entropy-server-*`,
+`entropy-cli-linux-*`); each file a copy before 0.8.0 fetches by itself is published under its
+old name too, and the apps take the new name first. The release list follows the redirect
+GitHub's API answers a renamed repository's address with, only within api.github.com: the
+copies before 0.8.0 followed none, so the rename to `LUKER2DW/Entropy` stopped their updates.

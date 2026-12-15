@@ -1,7 +1,7 @@
 //! The browser extension itself: where its files come from (`vault_platform::extension_source`)
 //! and the folder the browser loads them from (`vault_platform::extension_folder`).
 //!
-//! By default the files are the newest GitHub release's (`vault-extension-<version>.zip`,
+//! By default the files are the newest GitHub release's (`Entropy-extension-<version>.zip`,
 //! downloaded when the app looks for its own updates and taken only with the SHA-256 the
 //! release list gives), or the copy built into the app (`build.rs`) when that is newer, or
 //! nothing was downloaded yet. The person may take them from a folder of theirs instead.

@@ -81,7 +81,8 @@ the `vault` command's requests to the open app (`cli_link.rs`, on the browser li
 (`process.rs`: DLLs from System32 only), file helpers and
 secure wiping (`files.rs`), app paths (`paths.rs`), local rotating encrypted vault copies
 (`backups.rs`), the apps' updates from GitHub's releases
-(`updates.rs`: the release list, taken only with its manifest signed, and the phone's package
+(`updates.rs`: the release list, taken only with its manifest signed, GitHub's redirect for
+a renamed repository followed only within api.github.com; the phone's package
 and the extension's zip checked against that manifest; `self_update.rs`: the desktop app's
 program downloaded, checked against that manifest and swapped in place of the running one,
 undone if that fails; `os_notice.rs`: Windows notifications with separate icon IDs for

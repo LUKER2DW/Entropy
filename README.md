@@ -89,7 +89,7 @@ Each release has three ways to run the desktop app; take one from the
   computer you use it on, never on the stick. Any program can change a portable copy's
   files, so don't type your master password on a computer you don't trust. Its README.txt
   says more.
-- **`vault-desktop.exe` on its own.** Run it from where you saved it; it replaces itself when
+- **`Entropy-desktop.exe` on its own.** Run it from where you saved it; it replaces itself when
   a new version is out.
 
 Each one tells you, after an update, what the new version brings.
@@ -126,8 +126,8 @@ where there is one; the Secret Service keyring on Linux); `vault forget` removes
 device. Run `vault` alone for its full-screen interface.
 
 **The command line on a computer or a server.** On Windows the installer can put `vault` on
-`PATH` (a choice during setup); every release also has `vault.exe` on its own. On Linux take
-`vault-cli-linux-x64` or `vault-cli-linux-arm64` from the release (its SHA-256 is in the signed
+`PATH` (a choice during setup); every release also has `entropy.exe` on its own. On Linux take
+`entropy-cli-linux-x64` or `entropy-cli-linux-arm64` from the release (its SHA-256 is in the signed
 `manifest.json`), `chmod +x` it and put it on `PATH` as `vault`, or build it with `cargo install
 --path apps/cli`. On a server reached over SSH there is usually no keyring: the Secret Key is
 typed at unlock, or kept sealed under a passphrase with `vault remember --sealed-file`, and

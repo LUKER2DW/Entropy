@@ -26,6 +26,20 @@ never use the apps with real passwords yet.
   can capture the screen on its desktop, never Windows.
 - The app is now called Entropy. Vault files, settings and the browser extension's
   connection carry over as they are.
+- The release's files carry Entropy's name: `Entropy-desktop.exe`,
+  `Entropy-Android-<version>.apk`, `Entropy-extension-<version>.zip` (and `…-firefox-…`),
+  `entropy.exe` and `entropy-cli-linux-x64`/`-arm64`, `entropy-server-linux-x64`/`-arm64` and
+  `entropy-server-windows-x64.exe`. The files that copies before this version update from are
+  in the release under their old names too (`vault-desktop.exe`, `vault-mobile-android-…`,
+  `vault-extension-…`, `vault-server-…`, `Vault-Setup-…`), the same bytes.
+
+### Fixed
+- Looking for updates failed with "couldn't reach GitHub" since the project's repository
+  was renamed to `LUKER2DW/Entropy`: GitHub answers the old address with a redirect, which
+  the apps didn't follow. They follow it now, only within GitHub's API, and ask the new
+  address first. A copy older than this version can't find this one by itself: install it
+  once by hand (the installer over the installed copy, the APK over the phone's app), or
+  let a sync server that follows the releases hand the phone app to your phones.
 
 ## [0.7.4] - 2026-12-14
 

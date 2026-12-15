@@ -105,7 +105,7 @@ fn agent(https_only: bool) -> ureq::Agent {
         .max_redirects(0)
         .http_status_as_error(false)
         .timeout_global(Some(TIMEOUT))
-        .user_agent("vault-password-manager")
+        .user_agent(crate::updates::USER_AGENT)
         .build();
     if https_only {
         ureq::Agent::with_parts(

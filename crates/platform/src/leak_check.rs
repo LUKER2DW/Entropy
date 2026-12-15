@@ -82,7 +82,7 @@ fn agent() -> ureq::Agent {
         .https_only(true)
         .max_redirects(0)
         .timeout_global(Some(std::time::Duration::from_secs(20)))
-        .user_agent("vault-password-manager")
+        .user_agent(crate::updates::USER_AGENT)
         .build()
         .into()
 }

@@ -25,7 +25,7 @@ use vault_sync_wire::{
     releases::{self, ManifestError, Package, Release, Verified},
 };
 
-pub(crate) const USER_AGENT: &str = "vault-password-manager";
+pub(crate) const USER_AGENT: &str = "entropy-password-manager";
 
 /// How long to wait before each further try of a request the network failed.
 pub(crate) const RETRY_WAITS: [Duration; 2] = [Duration::from_secs(2), Duration::from_secs(5)];
@@ -62,7 +62,7 @@ pub fn manifest_files(release: &Release) -> Result<(Vec<u8>, Vec<u8>), String> {
 /// GitHub's answer for the newest release, not checked yet: nothing is taken from it before
 /// [`Release::verify`].
 pub fn latest_unchecked() -> Result<Release, String> {
-    // GitHub's API answers directly: no redirect is followed.
+    // Redirects are followed by hand, and only within GitHub's API ([`api_redirect`]).
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .https_only(true)
         .max_redirects(0)
@@ -71,16 +71,54 @@ pub fn latest_unchecked() -> Result<Release, String> {
         .build()
         .into();
     let body = with_retries(&RETRY_WAITS, || {
-        agent
-            .get(releases::latest_url(releases::REPOSITORY))
-            .header("Accept", "application/vnd.github+json")
-            .call()?
-            .body_mut()
-            .with_config()
-            .limit(1024 * 1024)
-            .read_to_vec()
+        api_get(&agent, &releases::latest_url(releases::REPOSITORY))
     })?;
     Release::parse(&body).ok_or_else(|| "GitHub's answer isn't a release".to_owned())
+}
+
+/// Where GitHub's API answers.
+const API: &str = "https://api.github.com/";
+
+/// How many redirects within GitHub's API one request follows.
+const API_REDIRECTS: usize = 3;
+
+/// GitHub's API's answer for `url`. A renamed repository's address answers with a redirect to
+/// the same request by the repository's number (`https://api.github.com/repositories/<id>/…`):
+/// that is followed, and only that, a redirect anywhere else is an error. The apps before 0.8.0
+/// followed none, so the repository's rename stopped their updates.
+fn api_get(agent: &ureq::Agent, url: &str) -> Result<Vec<u8>, ureq::Error> {
+    let mut url = url.to_owned();
+    for _ in 0..=API_REDIRECTS {
+        let mut answer = agent
+            .get(&url)
+            .header("Accept", "application/vnd.github+json")
+            .call()?;
+        if !answer.status().is_redirection() {
+            return answer
+                .body_mut()
+                .with_config()
+                .limit(1024 * 1024)
+                .read_to_vec();
+        }
+        url = answer
+            .headers()
+            .get("location")
+            .and_then(|location| location.to_str().ok())
+            .and_then(api_redirect)
+            .ok_or(ureq::Error::RedirectFailed)?;
+    }
+    Err(ureq::Error::TooManyRedirects)
+}
+
+/// `location`, a redirect's target, when it is within GitHub's API: an absolute HTTPS address
+/// on api.github.com, nothing in it that isn't a URL's.
+fn api_redirect(location: &str) -> Option<String> {
+    let path = location.strip_prefix(API)?;
+    (location.len() <= 2048
+        && path
+            .bytes()
+            .all(|b| b.is_ascii_graphic() && !matches!(b, b'\\' | b'@' | b'#')))
+    .then(|| location.to_owned())
 }
 
 /// The phone app's package of `release`, downloaded and checked against what its manifest
@@ -104,7 +142,7 @@ pub enum PackageError {
     Network(String),
 }
 
-/// The browser extension's zip of `release` (`vault-extension-<version>.zip`), downloaded and
+/// The browser extension's zip of `release` (`Entropy-extension-<version>.zip`), downloaded and
 /// checked against what its manifest lists for it (size and SHA-256), like the phone's package.
 /// Blocks: call it off the UI thread.
 pub fn extension_package(release: &Verified) -> Result<Vec<u8>, PackageError> {
@@ -254,6 +292,32 @@ mod tests {
         });
         assert!(got.is_err());
         assert_eq!(tries, 1, "GitHub's answer isn't asked again");
+    }
+
+    /// The redirect GitHub's API answers a renamed repository's address with is followed; one
+    /// that leaves the API is not.
+    #[test]
+    fn only_redirects_within_githubs_api_are_followed() {
+        let renamed = "https://api.github.com/repositories/1468030882/releases/latest";
+        assert_eq!(api_redirect(renamed).as_deref(), Some(renamed));
+        for elsewhere in [
+            "http://api.github.com/repositories/1/releases/latest",
+            "https://api.github.com.example.com/releases/latest",
+            "https://github.com/o/r/releases/latest",
+            "https://example.com/https://api.github.com/",
+            "/repositories/1/releases/latest",
+            "https://api.github.com/a b",
+            "https://api.github.com/@example.com",
+            "https://api.github.com/\\example.com",
+            "https://API.GITHUB.COM/repositories/1",
+        ] {
+            assert_eq!(api_redirect(elsewhere), None, "{elsewhere}");
+        }
+        assert_eq!(
+            api_redirect(&format!("{API}{}", "a".repeat(4096))),
+            None,
+            "too long"
+        );
     }
 
     #[test]

@@ -2,9 +2,10 @@
 //!
 //! A release is taken only once [`crate::updates::latest`] has checked its manifest against
 //! `releases::RELEASE_KEYS`, and only when it is newer than the running app. Its program
-//! (`vault-desktop.exe`) is then downloaded, at most the size its signed manifest lists, into a
-//! file next to the running one (the same folder, so the same volume), its SHA-256 checked
-//! against the manifest, and only then swapped in:
+//! (`Entropy-desktop.exe`; `vault-desktop.exe` in releases before 0.8.0) is then downloaded, at
+//! most the size its signed manifest lists, into a file next to the running one (the same
+//! folder, so the same volume), its SHA-256 checked against the manifest, and only then swapped
+//! in:
 //!
 //! 1. the running program is renamed aside (`vault-desktop.exe.old`: Windows lets a running
 //!    program be renamed, not deleted or overwritten);
@@ -433,13 +434,15 @@ mod tests {
             name: DESKTOP_EXE.into(),
             size: bytes.len() as u64,
             sha256: sha256(bytes),
-            url: "https://github.com/o/r/releases/download/v9.0.0/vault-desktop.exe".into(),
+            url: "https://github.com/o/r/releases/download/v9.0.0/Entropy-desktop.exe".into(),
         }
     }
 
+    /// A folder with the running program in it, named as the installer and the portable zip
+    /// name it (the release's file name doesn't matter once it is in place).
     fn folder() -> (tempfile::TempDir, PathBuf) {
         let dir = tempfile::tempdir().unwrap();
-        let exe = dir.path().join(DESKTOP_EXE);
+        let exe = dir.path().join(crate::install_mode::DESKTOP_PROGRAM);
         fs::write(&exe, b"MZ the running program").unwrap();
         (dir, exe)
     }

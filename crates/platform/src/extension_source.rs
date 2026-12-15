@@ -1,6 +1,6 @@
 //! Where the browser extension's files come from, before the app writes them into the folder the
 //! browser loads (`extension_folder`):
-//! - by default, the newest GitHub release of the project: its `vault-extension-<version>.zip`,
+//! - by default, the newest GitHub release of the project: its `Entropy-extension-<version>.zip`,
 //!   downloaded when the app looks for its own updates (`updates::extension_package`), from a
 //!   release whose manifest is signed by the project's release key (CRYPTO.md §9), taken only
 //!   when its size and SHA-256 are the ones that manifest lists, read strictly

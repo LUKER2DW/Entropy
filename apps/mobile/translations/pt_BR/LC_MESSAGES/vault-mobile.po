@@ -6573,17 +6573,29 @@ msgctxt "Messages"
 msgid "Check the drive, free space and folder permissions, then try again."
 msgstr "Confira a unidade, o espaço livre e as permissões da pasta. Depois, tente de novo."
 
+msgctxt "Messages"
+msgid "Choose a valid local path and a new file name. Existing backups are kept."
+msgstr "Escolha um local válido e um nome de arquivo novo. Os backups existentes são preservados."
 
 msgctxt "Messages"
 msgid "A file changed after review. Check the selection again."
 msgstr "Um arquivo mudou após a revisão. Confira a seleção novamente."
 
+msgctxt "Messages"
+msgid "Backup engine missing, modified or unable to finish. Check the drive or reinstall Rewind."
+msgstr "O mecanismo de backup está ausente, foi alterado ou não conseguiu concluir a operação. Confira a unidade ou reinstale o Rewind."
 
 msgctxt "Messages"
 msgid "Some files could not be copied. Close the apps using them and try again."
 msgstr "Alguns arquivos não puderam ser copiados. Feche os aplicativos que os utilizam e tente novamente."
 
+msgctxt "Messages"
+msgid "Use a stronger backup password without leading or trailing spaces."
+msgstr "Use uma senha de backup mais forte, sem espaços no início ou no fim."
 
+msgctxt "Messages"
+msgid "Incorrect backup password or damaged archive."
+msgstr "Senha do backup incorreta ou arquivo danificado."
 
 msgctxt "Messages"
 msgid "No files to process. Check your selection and remove empty folders."
@@ -6597,7 +6609,13 @@ msgctxt "Messages"
 msgid "A link, special file or cloud placeholder was found. Choose the original local files."
 msgstr "A seleção contém um link, um arquivo especial ou um item da nuvem. Escolha os arquivos locais originais."
 
+msgctxt "Messages"
+msgid "Enter the same backup password in both fields."
+msgstr "Digite a mesma senha de backup nos dois campos."
 
+msgctxt "Messages"
+msgid "No supported installers in the folder for this system."
+msgstr "Não há instaladores compatíveis na pasta deste sistema."
 
 msgctxt "Messages"
 msgid "Entropy covered your desktop with a screen of its own and holds the keyboard, so no other program gets the keys you type. Type your master password. Your desktop comes back right after."

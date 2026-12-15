@@ -92,7 +92,7 @@ keyring = "4"
 # On Android: the clipboard over JNI, and the credential store as SharedPreferences
 # encrypted with a key in the Android Keystore.
 [target.'cfg(target_os = "android")'.dependencies]
-android-native-keyring-store = "1"
+android-native-keyring-store = "2"
 jni = "0.21"
 ndk-context = "0.1"
 
@@ -116,7 +116,7 @@ ureq = { version = "3.5", default-features = false, features = ["rustls", "platf
 rustls = { version = "0.23", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Globalization",
     "Win32_Graphics_Gdi",
@@ -156,7 +156,7 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 # Windows Hello (WinRT KeyCredentialManager: TPM-backed key, user verification by the OS).
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Data_Pdf",
     "Foundation",
     "Graphics_Imaging",

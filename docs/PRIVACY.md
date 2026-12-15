@@ -13,6 +13,12 @@ off. Anything not listed here is not sent.
 
 ## The desktop app (Windows and Linux preview)
 
+[Entropy Rewind](BACKUP.md) uses local files and a pinned backup engine. A selected app
+inventory stays in the encrypted archive. Opening or restoring it sends no installation
+requests. A separately confirmed local installer runs as third-party software and may
+communicate with its publisher. A mounted network path or cloud-synced folder can expose
+its contents to the provider, including plaintext recovered there.
+
 The [Linux preview](LINUX.md) uses the same network settings and certificate check.
 It can check for releases and update the extension, but it never downloads or installs
 the Windows program. The Windows service and Windows notifications below apply only to

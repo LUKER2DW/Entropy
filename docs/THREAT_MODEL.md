@@ -14,6 +14,18 @@ for the exact saved HTTP scheme, host and port on a loopback or private address.
 destinations must stay at that origin. The connection is still unencrypted. Cards, identity
 data, passkeys, codes and agent operations require HTTPS.
 
+### External backup media
+
+Treat removable storage as untrusted. The [desktop backup add-on](BACKUP.md) checks
+the sibling engine digest, authenticates its catalogue before interpreting metadata,
+restricts repository object paths, verifies objects and restores into a new private
+directory. Restoring never writes over a vault, loads a plugin or invokes an installer.
+The separately chosen package queue checks the digest again on an isolated copy before
+launch. The digest protects against a change since review. A malicious program already
+present at review can still compromise the machine if approved. Do not trust a package
+based only on its filename or a digest supplied on the same medium. A compromised host
+can still access input, third-party process memory or restored plaintext.
+
 ## 1. Primary security goal
 
 > An attacker who obtains a copy of the vault file (from disk, a backup or the sync server)

@@ -3,7 +3,7 @@
 **Unpredictable by design.**
 
 Entropy is a local-first security toolkit built in Rust. It includes a zero-knowledge
-password manager, browser integration and Entropy CLI.
+password manager, browser integration, Entropy CLI and the optional Entropy Rewind add-on.
 
 > **Alpha.** The Windows desktop app, the browser extension, the Android app and the sync
 > server are usable, and every part was designed with security first. Nothing has had an
@@ -18,6 +18,10 @@ password and a 128-bit Secret Key. Each device keeps the whole vault and works o
 is optional and only ever moves sealed copies.
 
 ## What it does
+
+- **[Entropy Rewind](docs/BACKUP.md)** (optional, in development) saves one encrypted file
+  with your selected folders, encrypted vault and app inventory. Restore to a fresh folder
+  or review a separate queue of local installers on Windows and Linux x64.
 
 - **Desktop app (Windows):** logins, payment cards, secure notes, SSH keys and one-time codes,
   files attached to items, folders, favourites and search. A password generator (characters

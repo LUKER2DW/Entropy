@@ -42,6 +42,14 @@ sudo apt-get install swtpm tpm2-tools libtss2-tcti-swtpm0t64 dbus-daemon xvfb xa
 bash tools/test-linux-tpm.sh
 ```
 
+## Optional desktop backups on x64
+
+After building the app, run `python3 tools/prepare-backup.py target/debug` and launch
+`target/debug/vault-desktop --backup`. Use only test data. See [BACKUP.md](BACKUP.md)
+for local package formats, the authorization agent and recovery permissions. To include
+the engine and its separate launcher in an x64 Debian preview build, run
+`bash apps/desktop/linux/build-deb.sh --with-backup`.
+
 ## What to test
 
 - Create a vault, save and reopen it, edit a guarded item, lock and unlock, and sync with

@@ -4,6 +4,18 @@
 > layout, milestones, and the definition of done for each one. Status markers: ✅ done,
 > 🚧 in progress, ⬜ not started.
 
+## Portable desktop backup add-on
+
+- [x] Optional Windows installer task and Start menu entry. Standalone desktop recovery
+  via `--backup`. A password-protected file on removable storage carries the selected
+  encrypted vault, personal files, desktop preferences and names-only app inventory.
+- [x] Review local installers in separate Windows and Linux folders. Check the reviewed
+  file digest again before running an isolated copy. Recovery never installs anything.
+- [ ] Signed distribution and manual QA of real installers, UAC and polkit on disposable
+  systems. Automatic application of recovered desktop preferences is outside this version.
+
+See [BACKUP.md](BACKUP.md) for the file format, operation and test commands.
+
 ## Repository layout
 
 ```

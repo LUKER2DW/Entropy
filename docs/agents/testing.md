@@ -3,6 +3,10 @@
 <!-- Moved verbatim from AGENTS.md (2026-11-30). AGENTS.md links here; keep this file current. -->
 
 
+- `crates/backup/src/tests.rs` and `installers.rs` cover destination checks, names-only inventories,
+  unsupported packages, changed bytes, cancellation and a simulated installer queue. See
+  [backup.md](backup.md) for the optional real engine test with a disposable vault. The
+  `backup_selection_is_separate` desktop test checks selections, modal gating and password clearing.
 - `crates/core/tests/format_v*.rs` — known-answer tests: each committed fixture in
   `crates/core/tests/fixtures/` must keep opening forever. Never regenerate an old fixture.
 - Website icons: the v15 fixture checks the sealed table, `crates/core/tests/sync.rs` checks

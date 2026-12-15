@@ -6,6 +6,10 @@
   commit of the maintainer's and the pull request closed, so every commit on `main` has the one
   author.
 
+- The Windows installer and portable zip include the pinned x64 backup engine and its BSD
+  license. `tools/prepare-backup.py` verifies package and binary hashes before packaging.
+  Update the build pins and `crates/backup/src/engine.rs` together and recheck both x64
+  round trips. The installer task is off by default.
 - Releases: bump the version in every app (`.github/workflows/release.yml` lists the files),
   add the phone's notes for it (`apps/mobile/ui/app.slint`, with its pt_BR translation), add
   the desktop's notes for it the same way (`WhatsNew.releases` in

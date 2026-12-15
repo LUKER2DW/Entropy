@@ -330,7 +330,9 @@ it starts, and the app (`controller/distribution.rs`) follows:
 The installer puts the app, the `vault` command (if chosen, on by default; on PATH for every
 user if chosen too) and the update service in `C:\Program Files\Vault`, where only an administrator can change them, with
 a Start menu shortcut (and a desktop one if chosen), in English or Brazilian Portuguese. LZMA2
-in one solid block, only those three programs and the licence. Its uninstaller stops and
+in one solid block also carries the optional MCP server and [desktop backup engine](BACKUP.md)
+with its license. The backup interface runs as a separate desktop invocation, without a
+vault session. The uninstaller stops and
 removes the service, the shortcuts, the PATH entry and the HKLM keys, `%ProgramData%\Vault`
 (unless it is a link), and for the user who uninstalls what the app registered for them (start
 at sign-in, `.vault` files, the browser extension's host, SSH_AUTH_SOCK) when it names this

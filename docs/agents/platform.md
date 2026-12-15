@@ -28,6 +28,10 @@ registration. `os_notice.rs` queues Linux D-Bus notifications. `ssh_agent.rs` li
 on a private socket with no program-based grants and `ssh_keys.rs` delegates Linux RSA
 generation to core. `device.rs` preserves case in recent paths and their icons.
 
+`desktop_backup.rs` provides the Windows backup worker with display names from the Apps
+folder, Explorer coordinates, a user-only recovery ACL and a shell launch with a waitable
+process for one confirmed EXE. See [backup.md](backup.md).
+
 Everything that touches the operating system: Secret Key in the credential store
 (`secret_store.rs`; the Android Keystore on a phone), on Windows under a key in the TPM where
 there is one (`tpm.rs`: RSA-2048 made in the chip through NCrypt's Platform Crypto Provider,

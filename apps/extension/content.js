@@ -25,7 +25,7 @@
 //
 // The frame's address is the browser's own for this session (`use_dynamic_url` in the
 // manifest, built with `chrome.runtime.getURL`): it doesn't carry the extension's fixed id, and
-// a page can't load `inline.html` at that id to learn that Vault is installed.
+// a page can't load `inline.html` at that id to learn that Entropy is installed.
 //
 // It also warns, in the same frame, and names no secret to the page:
 // - when a sign-in field is focused on a page that only looks like a site of the vault
@@ -163,7 +163,7 @@
     const frame = document.createElement("iframe");
     frame.src = frameUrl(which, false, offer);
     about.set(frame, { which, offer });
-    frame.title = "Vault";
+    frame.title = "Entropy";
     frame.setAttribute("scrolling", "no");
     const set = (name, value) => frame.style.setProperty(name, value, "important");
     set("all", "initial");

@@ -2,8 +2,13 @@
 
 Fills, shows and saves logins from the desktop app, and suggests strong passwords. It keeps
 no passwords and does no cryptography of its own: it asks the app on the same computer. The
-browser starts the desktop app's own program (`vault-desktop.exe`) as its native messaging
-host, which relays each message to the app's window over a pipe and shows nothing itself.
+browser starts the desktop app's own program as its native messaging host, which relays
+each message over a Windows pipe or a Linux Unix socket and shows nothing itself.
+
+In the [Linux preview](../../docs/LINUX.md), keep the app open and the vault unlocked.
+The Linux app reads the connection keys only from the open vault. When device verification
+is available, the desktop asks for the TPM PIN in its own window. Never enter that PIN
+in the browser. The features below that use a locked vault remain Windows-only.
 
 Status: alpha, like the rest of the project (added from the desktop app and loaded unpacked;
 not in a store yet). Test with a test vault.
@@ -37,23 +42,23 @@ not in a store yet). Test with a test vault.
   or named like `otp`, `2fa`, `verification`), the card lists the site's logins that have a
   one-time code; pick one and its current code is typed in, spread over one box per digit
   when the site uses those. *Fill the one-time code* in a login's details does the same.
-- **Passkeys.** When a site makes a passkey ("Create a passkey", "Add a security key"), Vault
+- **Passkeys.** When a site makes a passkey ("Create a passkey", "Add a security key"), Entropy
   shows a card centered at the top of the page. The site and account use the layout of
-  Vault's passkey popup. *Save* keeps it with your login for that site and username (a
+  Entropy's passkey popup. *Save* keeps it with your login for that site and username (a
   new login when there is none). When a site asks for one, the same card lists the passkeys
-  Vault has for it; pick one to sign in. *Use another device* hands the request to the browser
+  Entropy has for it; pick one to sign in. *Use another device* hands the request to the browser
   (a phone, a security key, Windows Hello). When a site suggests passkeys in its sign-in field
   (`mediation: "conditional"`, the field's autofill list), the card under the field lists the
-  passkeys Vault has for that site above the logins, including when the request arrives while
+  passkeys Entropy has for that site above the logins, including when the request arrives while
   the field already has focus. Pick one to sign in (a locked login asks
-  for Windows Hello, or opens the toolbar popup for its PIN). Sites with no passkey in Vault,
+  for Windows Hello, or opens the toolbar popup for its PIN). Sites with no passkey in Entropy,
   a locked vault (for the field's list) and security keys go to the browser as before.
   Explicit requests wait for the in-page card to load. Unlock the vault in the app and
   retry from that same card. When the browser cannot verify the card's visibility or a
   typed item check is needed, the request uses the extension button's popup. On the
   item page in the app you see a login's passkeys; the editor takes one out. Turn it off in
-  the extension's Settings: "Vault keeps passkeys, not the browser".
-- **Its window** (the toolbar button or Ctrl+Shift+L) opens for you only: before Vault shows
+  the extension's Settings: "Entropy keeps passkeys, not the browser".
+- **Its window** (the toolbar button or Ctrl+Shift+L) opens for you only: before Entropy shows
   anything there, Windows Hello asks (its prompt comes up at once and in front), or you type
   the item lock's PIN or password in the window. One right answer keeps the window open for
   as long as the app's Settings → Item lock → "One right answer lasts" says once you close it
@@ -76,8 +81,8 @@ not in a store yet). Test with a test vault.
 
   A login's page is one card, as in the app: username, password, one-time code and website,
   each with its eye or *Copy*; *Fill on this page* when it belongs to the page in front, and
-  *Open in Vault*, which brings the app forward on that login. It says above the card what
-  Vault will ask for (your PIN, your item password, or Windows Hello) before a secret is
+  *Open in Entropy*, which brings the app forward on that login. It says above the card what
+  Entropy will ask for (your PIN, your item password, or Windows Hello) before a secret is
   shown, copied or filled: opening the window is one use, a secret another. A password shown
   goes back to dots after 15 seconds. Nothing shown is kept: it goes when the window shows
   something else and when it closes. When the browser's worker has learned of a newer
@@ -107,12 +112,12 @@ not in a store yet). Test with a test vault.
   region, postal code, country and company into the page's own address fields (never a frame
   of another site, never a field already typed in); document numbers never leave the app.
 - **Rules for a site** (F16): *Never offer to save a login here*, *No card under its fields*,
-  *Never fill here*, *No passkeys from Vault here*, for the site in front and the sites under
+  *Never fill here*, *No passkeys from Entropy here*, for the site in front and the sites under
   it, under *Rules for this site* in the extension's window or in the app (Settings → Browser
   extension → Site rules). The app keeps them on this computer and refuses what they forbid,
   locked or not; it says in its window when the extension changed one.
 - **A reused or leaked password** (F18): the save card says when the password typed is that
-  of other logins in Vault, or turned up in data breaches. The breach check is the app's leak
+  of other logins in Entropy, or turned up in data breaches. The breach check is the app's leak
   check (5 characters of the password's SHA-1 leave the computer), asked only while the leak
   watch is on in the app.
 - **Password rules from a list** (F19): a new-password field that doesn't say what the site
@@ -154,7 +159,7 @@ not in a store yet). Test with a test vault.
 - **An AI agent or a program driving the browser**: nothing is shown in pages (no card under
   fields, no save card, no passkeys among a field's suggestions, no warning drawn), as in
   Firefox: the extension's window fills, saves and copies, with its usual checks, the toolbar
-  button marks a login waiting to be saved (**1**) or a warning (**!**), and Vault's passkey
+  button marks a login waiting to be saved (**1**) or a warning (**!**), and Entropy's passkey
   window still answers a site's request. It happens by itself when the browser says a program
   drives it (`navigator.webdriver`: WebDriver, a headless browser, Chrome started for
   automation), when the paired app has an approved MCP session, or when you turn on
@@ -163,10 +168,10 @@ not in a store yet). Test with a test vault.
 
 ## How it stays safe
 
-- **Chrome's own saving:** while "Vault offers to save passwords, not the browser" is on (the
+- **Chrome's own saving:** while "Entropy offers to save passwords, not the browser" is on (the
   default, in the extension's Settings), Chrome's "Offer to save passwords and passkeys" is off,
   and Chrome's settings say the extension controls it. That is what the `privacy` permission
-  is for, and nothing else. Turned off, Vault keeps and offers nothing typed into sign-in
+  is for, and nothing else. Turned off, Entropy keeps and offers nothing typed into sign-in
   forms: what a page sends is not read (nor compared with a saved login), an offer still
   waiting is dropped, and *Save* refuses; the browser's own saving is back. Filling works
   either way.
@@ -204,7 +209,7 @@ not in a store yet). Test with a test vault.
   checked it ("accounts.example.com, for example.com"; while the vault is locked the app
   hasn't, and the window names the page alone, never a site the page wrote). The app is asked
   to make or sign only while the very document that asked (same tab, same document, same
-  origin) still waits for that request and passkeys are still Vault's, and the same is checked
+  origin) still waits for that request and passkeys are still Entropy's, and the same is checked
   again before the answer goes back. A passkey the app made for a page that went away (or
   cancelled) in between stays in the vault, unknown to the site: the window says so instead of
   closing. A new passkey takes the place of the one kept before for the same site and account
@@ -226,7 +231,7 @@ not in a store yet). Test with a test vault.
   (the system's own prompt) or the item lock's PIN, typed in the extension's window, for each
   fill, show or copy. Five wrong tries lock the vault, as in the app.
 - **The window's token.** The app answers nothing of the window's own (the vault's list, a
-  secret shown or copied, icons, a rule changed, *Open in Vault*) without the token it handed
+  secret shown or copied, icons, a rule changed, *Open in Entropy*) without the token it handed
   the window once you were verified there (`crates/browser/src/window.rs`). The window names it
   inside each sealed request; the worker keeps it in session storage (memory only, closed to
   content scripts) for the window opened next, because a popup closes when the Hello prompt
@@ -242,7 +247,7 @@ not in a store yet). Test with a test vault.
   except a freshly generated one. Its address is the browser's for this session
   (`use_dynamic_url`, Chrome 130 and later; made only with `chrome.runtime.getURL`): it
   doesn't carry the extension's fixed id, and a page can't load `inline.html` at that id to
-  learn that Vault is installed. Chrome serves it from the extension's own address, so the
+  learn that Entropy is installed. Chrome serves it from the extension's own address, so the
   worker knows the frame by either (`isFrameUrl`), and a change of the address (the card
   moving above its field) loads the frame again, its click check starting over. Firefox
   ignores the key (a warning on `about:debugging`): its extension address is a random id per
@@ -266,7 +271,7 @@ not in a store yet). Test with a test vault.
   filled after submission, or at once if the page turns the password field
   into text. The app hears how it went, by name; nothing is drawn in the page.
   With the MCP add-on enabled, the worker forwards submitted login forms to the paired,
-  unlocked Vault in agent mode. The desktop stores eligible offers in its encrypted local
+  unlocked Entropy in agent mode. The desktop stores eligible offers in its encrypted local
   queue and reviews them from its bell. `vault_review_save` can open this list or apply a
   matching offer with separate master-password consent for the current MCP connection.
   A `vault_generate_password` job fills marked new-password fields after desktop approval
@@ -275,7 +280,7 @@ not in a store yet). Test with a test vault.
   every sealed request; the app answers only one of the version it accepts or later
   (`MIN_EXTENSION_VERSION`, `crates/browser/src/protocol.rs`). An older one hears
   `outdated_extension`: a copy in the app's folder reloads itself into the newer one the app
-  names in that answer, any other copy says *Update the extension* (in Vault, Settings →
+  names in that answer, any other copy says *Update the extension* (in Entropy, Settings →
   Browser extension → Add to a browser writes the newest into its folder). The extensions
   of releases up to 0.4.7, which signed their requests instead of sealing them and were handed
   their key when they connected, are refused that way.
@@ -286,7 +291,7 @@ not in a store yet). Test with a test vault.
   that is not behind the item lock (for a locked one it says it can't tell), so the extension
   can't test guesses against locked logins. The page itself can see whether the update card
   appears, so for an open login it learns whether the password in its fields was the saved
-  one. That is accepted: the card appears only on the login's own site, which Vault fills
+  one. That is accepted: the card appears only on the login's own site, which Entropy fills
   that password into anyway and whose own sign-in answers "right or wrong" for any guess;
   here each guess needs an act of yours in that form just before it is sent (below).
   An update is for the version of the login the app compared, and its username: when the
@@ -430,7 +435,7 @@ What differs in Firefox:
   (IntersectionObserver v2's `isVisible`), and a click in the card counts only when the
   browser says it was in full view. So no card to act on is drawn inside pages: fill from the
   extension's window (the toolbar button or Ctrl+Shift+L), which offers the logins of the site
-  in front. After a sign-in Vault could save, the toolbar button shows **1**; its window
+  in front. After a sign-in Entropy could save, the toolbar button shows **1**; its window
   offers *Save* or *Update* (with the vault open; while it is locked, the offer waits there
   until it is unlocked or two minutes pass). The warnings about the wrong site aren't drawn in
   pages either: the toolbar button shows **!**, and its window says what the page was warned
@@ -441,7 +446,7 @@ What differs in Firefox:
   the card under the field.
 - **Site icons:** Firefox has no `favicon` cache for extensions: the first letter of the site
   shows instead.
-- **Firefox's own saving:** "Vault offers to save passwords, not the browser" turns off
+- **Firefox's own saving:** "Entropy offers to save passwords, not the browser" turns off
   Firefox's *Ask to save passwords* the same way (the `privacy` permission).
 
 ## Files

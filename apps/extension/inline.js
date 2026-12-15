@@ -203,7 +203,7 @@ function passkeyIcon() {
 
 /** What opens a locked entry, said on its lock: Windows Hello, the PIN, or the app. */
 function opensWith(listing) {
-  if (listing.hello) return t("asksHelloLong");
+  if (listing.hello) return t(globalThis.navigator?.platform?.startsWith("Linux") ? "devicePinInApp" : "asksHelloLong");
   if (listing.check === "pin") return t("asksPinLong");
   if (listing.check === "password") return t("asksPasswordLong");
   return t("lockedItem");

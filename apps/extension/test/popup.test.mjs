@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { listAsks, asksFor, refusal } from "../popup/asks.js";
+import { listAsks, asksFor, refusal, platformWord } from "../popup/asks.js";
 import { cellsOf, codeGroups, kindOf, spacedCode } from "../popup/cells.js";
 import { codeTimeline, idleTime, secondsLeft, SHOW_FOR_MS } from "../popup/countdown.js";
 import { canMake, generateRequest, keptOptions, separatorOf, startOptions } from "../popup/options.js";
@@ -16,6 +16,15 @@ import { hostKey, initial, tintOf } from "../popup/tint.js";
 import { compareVersions, updateNotice } from "../popup/version.js";
 
 const settle = () => new Promise((done) => setImmediate(done));
+
+test("Linux directs device verification to Vault and keeps item checks distinct", () => {
+  assert.equal(platformWord("verifyHello", "linux"), "devicePinInApp");
+  assert.equal(platformWord("verifyHelloOrPin", "linux"), "deviceOrItemPin");
+  assert.equal(platformWord("verifyHelloOrPassword", "linux"), "deviceOrItemPassword");
+  assert.equal(platformWord("untrustedText", "linux"), "linuxUntrusted");
+  assert.equal(platformWord("verifyHello", "win"), "verifyHello");
+  assert.equal(platformWord("verifyPassword", "linux"), "verifyPassword");
+});
 
 /** A clock and timers that only move when told. */
 function fakeTime() {

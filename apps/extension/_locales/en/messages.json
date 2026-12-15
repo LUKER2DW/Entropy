@@ -1,6 +1,6 @@
 {
   "extensionName": {
-    "message": "Vault: fill and save logins"
+    "message": "Entropy — Fill and save logins"
   },
   "extensionDescription": {
     "message": "Fills, shows and saves logins from the desktop password manager. Keeps no passwords itself: every one comes from the app, which asks you to confirm before the browser gets it."
@@ -15,7 +15,7 @@
   "httpDeny": { "message": "Do not fill" },
   "httpDenied": { "message": "Password autofill is blocked for this address." },
   "httpConfirm": { "message": "Fill this one login on $1 over an unencrypted connection?" },
-  "httpReview": { "message": "Review in Vault" },
+  "httpReview": { "message": "Review in Entropy" },
   "address_name": {
     "message": "Full name"
   },
@@ -323,31 +323,31 @@
     "message": "Close"
   },
   "updateChangedSince": {
-    "message": "Not updated: this login was changed in Vault since. Nothing was replaced."
+    "message": "Not updated: this login was changed in Entropy since. Nothing was replaced."
   },
   "badAnswerTitle": {
     "message": "Answer ignored"
   },
   "badAnswerText": {
-    "message": "An answer reached the browser changed on the way from Vault, so nothing in it was used. If you didn't install something that connects to browsers, check this computer, then turn the extension setting in Vault off and on again."
+    "message": "An answer reached the browser changed on the way from Entropy, so nothing in it was used. If you didn't install something that connects to browsers, check this computer, then turn the extension setting in Entropy off and on again."
   },
   "oldAppTitle": {
-    "message": "Update Vault"
+    "message": "Update Entropy"
   },
   "oldAppText": {
-    "message": "The Vault app on this computer is older than this extension and didn't understand it. In Vault, open Settings, About, and choose Check for updates, then try again."
+    "message": "The Entropy app on this computer is older than this extension and didn't understand it. In Entropy, open Settings, About, and choose Check for updates, then try again."
   },
   "outdatedTitle": {
     "message": "Update the extension"
   },
   "outdatedText": {
-    "message": "Vault accepts no extension this old, so it answers nothing it asks. In Vault, open Settings → Browser extension and choose Add to a browser: it writes the newest extension into its folder. Then reload the extension on the browser's extensions page, or restart the browser."
+    "message": "Entropy accepts no extension this old, so it answers nothing it asks. In Entropy, open Settings → Browser extension and choose Add to a browser: it writes the newest extension into its folder. Then reload the extension on the browser's extensions page, or restart the browser."
   },
   "changedSinceTitle": {
     "message": "Not updated"
   },
   "changedSinceText": {
-    "message": "This login was changed in Vault after the update was offered (edited, or by a sync). Nothing was replaced. Sign in again to be asked again."
+    "message": "This login was changed in Entropy after the update was offered (edited, or by a sync). Nothing was replaced. Sign in again to be asked again."
   },
   "offerText": {
     "message": "You signed in as $USERNAME$. Save this login to your vault?",
@@ -467,7 +467,7 @@
     "message": "Connect again"
   },
   "connectedLocked": {
-    "message": "Vault is locked"
+    "message": "Entropy is locked"
   },
   "fillCode": {
     "message": "Fill the one-time code"
@@ -505,13 +505,13 @@
     "message": "Settings"
   },
   "prefsSaving": {
-    "message": "Vault offers to save passwords, not the browser"
+    "message": "Entropy offers to save passwords, not the browser"
   },
   "prefsSavingHint": {
-    "message": "On, Vault offers to save or update a login after you sign in, and the browser's own “Offer to save passwords and passkeys” is off (the browser's settings say Vault controls it). Off, Vault keeps and offers nothing you type into sign-in forms, and the browser's own saving is back. Filling from Vault works either way."
+    "message": "On, Entropy offers to save or update a login after you sign in, and the browser's own “Offer to save passwords and passkeys” is off (the browser's settings say Entropy controls it). Off, Entropy keeps and offers nothing you type into sign-in forms, and the browser's own saving is back. Filling from Entropy works either way."
   },
   "prefsSavingOther": {
-    "message": "Another extension controls this browser setting. Turn that one off to let Vault have it."
+    "message": "Another extension controls this browser setting. Turn that one off to let Entropy have it."
   },
   "prefsSavingPolicy": {
     "message": "Your organization controls this browser setting."
@@ -520,13 +520,13 @@
     "message": "Back"
   },
   "passkeyGetTitle": {
-    "message": "Sign in with a passkey saved in Vault"
+    "message": "Sign in with a passkey saved in Entropy"
   },
   "passkeyCreateTitle": {
-    "message": "Save a passkey in Vault?"
+    "message": "Save a passkey in Entropy?"
   },
   "passkeyCreateText": {
-    "message": "Vault keeps it with your login for this site. The site gets only its public half, and you sign in with it from Vault next time."
+    "message": "Entropy keeps it with your login for this site. The site gets only its public half, and you sign in with it from Entropy next time."
   },
   "passkeySave": {
     "message": "Save"
@@ -535,16 +535,16 @@
     "message": "Use another device"
   },
   "passkeyLockedGet": {
-    "message": "Vault is locked. Unlock it in the app, then try again to sign in with a passkey saved there."
+    "message": "Entropy is locked. Unlock it in the app, then try again to sign in with a passkey saved there."
   },
   "passkeyLockedCreate": {
-    "message": "Vault is locked. Unlock it in the app, then try again to save the passkey there."
+    "message": "Entropy is locked. Unlock it in the app, then try again to save the passkey there."
   },
   "passkeyRetry": {
     "message": "Try again"
   },
   "passkeyStillLocked": {
-    "message": "Vault is still locked."
+    "message": "Entropy is still locked."
   },
   "passkeyLockedRow": {
     "message": "Asks for the item lock first"
@@ -565,7 +565,7 @@
     "message": "The page changed meanwhile, so nothing was sent to it."
   },
   "passkeyFailed": {
-    "message": "Vault couldn't do that. Try again, or use another device."
+    "message": "Entropy couldn't do that. Try again, or use another device."
   },
   "passkeyForSite": {
     "message": "for $SITE$",
@@ -576,10 +576,10 @@
     }
   },
   "passkeyMadeNotSent": {
-    "message": "Vault saved the passkey, but the page changed or stopped waiting before it got it, so the site can't use it. You can delete it from this site's login in the app, then try again on the page."
+    "message": "Entropy saved the passkey, but the page changed or stopped waiting before it got it, so the site can't use it. You can delete it from this site's login in the app, then try again on the page."
   },
   "passkeyMadeNotSentReplaced": {
-    "message": "Vault saved the passkey, but the page changed or stopped waiting before it got it, so the site can't use it. It took the place of the passkey saved before for this account, which is no longer in Vault: sign in to the site another way (your password), then make a passkey again."
+    "message": "Entropy saved the passkey, but the page changed or stopped waiting before it got it, so the site can't use it. It took the place of the passkey saved before for this account, which is no longer in Entropy: sign in to the site another way (your password), then make a passkey again."
   },
   "passkeyClose": {
     "message": "Close"
@@ -596,40 +596,40 @@
     }
   },
   "prefsPasskeys": {
-    "message": "Vault keeps passkeys, not the browser"
+    "message": "Entropy keeps passkeys, not the browser"
   },
   "prefsPasskeysHint": {
-    "message": "When a site makes or asks for a passkey, Vault offers its own: in a window of its own, or under the sign-in field when the site suggests passkeys there. Choose “Use another device” in the window for a phone or security key. Turned off, the browser handles passkeys as before."
+    "message": "When a site makes or asks for a passkey, Entropy offers its own: in a window of its own, or under the sign-in field when the site suggests passkeys there. Choose “Use another device” in the window for a phone or security key. Turned off, the browser handles passkeys as before."
   },
   "prefsAgent": {
     "message": "Keep agent mode on for this browser"
   },
   "prefsAgentHint": {
-    "message": "Vault enters agent mode while a paired Vault app has an approved MCP session. Turn this on to keep agent mode on between sessions. In this mode, Vault hides its cards and suggestions in pages."
+    "message": "Entropy enters agent mode while a paired Entropy app has an approved MCP session. Turn this on to keep agent mode on between sessions. In this mode, Entropy hides its cards and suggestions in pages."
   },
   "prefsAgentMcp": {
-    "message": "Agent mode is active for the connected Vault MCP session."
+    "message": "Agent mode is active for the connected Entropy MCP session."
   },
   "prefsAgentAutomated": {
-    "message": "This browser says a program is driving it: Vault shows nothing in pages, whatever this box says."
+    "message": "This browser says a program is driving it: Entropy shows nothing in pages, whatever this box says."
   },
   "lockButton": {
     "message": "Lock"
   },
   "lockTitle": {
-    "message": "Lock the vault in Vault, as its Lock now does"
+    "message": "Lock the vault in Entropy, as its Lock now does"
   },
   "lockedNowToast": {
-    "message": "Vault locked."
+    "message": "Entropy locked."
   },
   "setupTitle": {
-    "message": "Set up Windows Hello or a PIN in Vault"
+    "message": "Set up Windows Hello or a PIN in Entropy"
   },
   "setupText": {
-    "message": "Vault asks for Windows Hello or a PIN before the browser gets a password, a code or a passkey, and neither is set up yet. In Vault, open Settings → Browser extension and set one up, then try again."
+    "message": "Entropy asks for Windows Hello or a PIN before the browser gets a password, a code or a passkey, and neither is set up yet. In Entropy, open Settings → Browser extension and set one up, then try again."
   },
   "setupShort": {
-    "message": "Vault asks for Windows Hello or a PIN before the browser gets a password, and neither is set up. Set one up in Vault: Settings → Browser extension."
+    "message": "Entropy asks for Windows Hello or a PIN before the browser gets a password, and neither is set up. Set one up in Entropy: Settings → Browser extension."
   },
   "helloRefusedTitle": {
     "message": "Windows Hello didn't confirm it's you"
@@ -647,7 +647,7 @@
     "message": "Filling asks for your item password, each time."
   },
   "siteAsksApp": {
-    "message": "These logins are behind the item lock, which only your master password opens, in Vault."
+    "message": "These logins are behind the item lock, which only your master password opens, in Entropy."
   },
   "vaultAsksHello": {
     "message": "Showing, copying or filling a password asks for Windows Hello, each time."
@@ -659,7 +659,7 @@
     "message": "Showing, copying or filling a password asks for your item password, each time."
   },
   "vaultAsksApp": {
-    "message": "These logins are behind the item lock, which only your master password opens, in Vault."
+    "message": "These logins are behind the item lock, which only your master password opens, in Entropy."
   },
   "someAskHello": {
     "message": "Logins with a fingerprint ask for Windows Hello first."
@@ -671,7 +671,7 @@
     "message": "Logins with a padlock ask for your item password first."
   },
   "someAskApp": {
-    "message": "Logins with a padlock are behind the item lock: open them in Vault first."
+    "message": "Logins with a padlock are behind the item lock: open them in Entropy first."
   },
   "entryAsksHello": {
     "message": "Showing, copying or filling asks for Windows Hello, each time."
@@ -768,7 +768,7 @@
     }
   },
   "updateManual": {
-    "message": "Vault has a newer version of this extension ($VERSION$). The steps to install it are in Vault: Settings → Browser extension.",
+    "message": "Entropy has a newer version of this extension ($VERSION$). The steps to install it are in Entropy: Settings → Browser extension.",
     "placeholders": {
       "version": {
         "content": "$1"
@@ -782,7 +782,7 @@
     "message": "Updating…"
   },
   "prefsInApp": {
-    "message": "What the extension may do, and what Vault asks for before the browser gets a password, are set in Vault: Settings → Browser extension."
+    "message": "What the extension may do, and what Entropy asks for before the browser gets a password, are set in Entropy: Settings → Browser extension."
   },
   "prefsVersion": {
     "message": "Extension version $VERSION$",
@@ -793,19 +793,19 @@
     }
   },
   "connectedLockedHello": {
-    "message": "Vault locked. Windows Hello fills."
+    "message": "Entropy locked. Windows Hello fills."
   },
   "lockedTextPin": {
     "message": "Unlock it in the app, then open this window again. The generator works while it is locked."
   },
   "setupTitlePin": {
-    "message": "Choose a PIN in Vault"
+    "message": "Choose a PIN in Entropy"
   },
   "setupTextPin": {
-    "message": "Vault asks for a PIN before the browser gets a password, a code or a passkey, and none is set yet. In Vault, open Settings → Browser extension and choose one, then try again."
+    "message": "Entropy asks for a PIN before the browser gets a password, a code or a passkey, and none is set yet. In Entropy, open Settings → Browser extension and choose one, then try again."
   },
   "setupShortPin": {
-    "message": "Vault asks for a PIN before the browser gets a password, and none is set. Choose one in Vault: Settings → Browser extension."
+    "message": "Entropy asks for a PIN before the browser gets a password, and none is set. Choose one in Entropy: Settings → Browser extension."
   },
   "tabCodes": {
     "message": "Codes"
@@ -814,7 +814,7 @@
     "message": "No one-time codes yet"
   },
   "codesEmptyText": {
-    "message": "Logins with a one-time code (two-step sign-in) are listed here. Add one to a login in Vault: edit it, then One-time code."
+    "message": "Logins with a one-time code (two-step sign-in) are listed here. Add one to a login in Entropy: edit it, then One-time code."
   },
   "codesAsksHello": {
     "message": "Showing, copying or filling a code asks for Windows Hello, each time."
@@ -826,7 +826,7 @@
     "message": "Showing, copying or filling a code asks for your item password, each time."
   },
   "codesAsksApp": {
-    "message": "These logins are behind the item lock, which only your master password opens, in Vault."
+    "message": "These logins are behind the item lock, which only your master password opens, in Entropy."
   },
   "untrustedTitle": {
     "message": "This site's certificate isn't trusted"
@@ -846,7 +846,7 @@
     "message": "Check the address"
   },
   "lookalikeText": {
-    "message": "This page is $PAGE$. It looks like $SITE$, where you have a login, but it is another site: Vault fills nothing here.",
+    "message": "This page is $PAGE$. It looks like $SITE$, where you have a login, but it is another site: Entropy fills nothing here.",
     "placeholders": {
       "page": {
         "content": "$1"
@@ -926,10 +926,10 @@
     "message": "Never type your emergency kit's keys into a website"
   },
   "kitText": {
-    "message": "Vault never asks for your Secret Key or a recovery part in a page: whoever asks for them wants to open your vault. The paste was stopped."
+    "message": "Entropy never asks for your Secret Key or a recovery part in a page: whoever asks for them wants to open your vault. The paste was stopped."
   },
   "kitTypedText": {
-    "message": "Vault never asks for your Secret Key or a recovery part in a page: whoever asks for them wants to open your vault. It was taken out of the field."
+    "message": "Entropy never asks for your Secret Key or a recovery part in a page: whoever asks for them wants to open your vault. It was taken out of the field."
   },
   "warnOk": {
     "message": "Got it"
@@ -955,10 +955,10 @@
     "message": "Never fill here"
   },
   "ruleNoPasskeys": {
-    "message": "No passkeys from Vault here"
+    "message": "No passkeys from Entropy here"
   },
   "ruleChanged": {
-    "message": "Rule changed for $ONE$. Vault shows it in Settings.",
+    "message": "Rule changed for $ONE$. Entropy shows it in Settings.",
     "placeholders": {
       "one": {
         "content": "$1"
@@ -972,7 +972,7 @@
     "message": "Not on this site"
   },
   "siteRuleText": {
-    "message": "Your rule for this site in Vault says no to this. Change it under Rules for this site, or in the app: Settings, Browser extension, Site rules."
+    "message": "Your rule for this site in Entropy says no to this. Change it under Rules for this site, or in the app: Settings, Browser extension, Site rules."
   },
   "cardRow": {
     "message": "Card"
@@ -1036,7 +1036,7 @@
     }
   },
   "cardCscAsk": {
-    "message": "Type the security code of $ONE$ to confirm it's you. Vault never fills it by itself.",
+    "message": "Type the security code of $ONE$ to confirm it's you. Entropy never fills it by itself.",
     "placeholders": {
       "one": {
         "content": "$1"
@@ -1061,10 +1061,10 @@
     }
   },
   "saveReusedOne": {
-    "message": "Another login in Vault has this password: a leak of one exposes both."
+    "message": "Another login in Entropy has this password: a leak of one exposes both."
   },
   "saveReused": {
-    "message": "$ONE$ other logins in Vault have this password: a leak of one exposes them all.",
+    "message": "$ONE$ other logins in Entropy have this password: a leak of one exposes them all.",
     "placeholders": {
       "one": {
         "content": "$1"
@@ -1140,7 +1140,7 @@
     "message": "Star a login in the app and it shows here."
   },
   "openInApp": {
-    "message": "Open in Vault"
+    "message": "Open in Entropy"
   },
   "openInAppTitle": {
     "message": "Show this login in the app"
@@ -1157,19 +1157,19 @@
     "message": "Open your vault here"
   },
   "verifyHello": {
-    "message": "Vault shows nothing in this window until Windows Hello confirms it's you."
+    "message": "Entropy shows nothing in this window until Windows Hello confirms it's you."
   },
   "verifyHelloOrPin": {
-    "message": "Vault shows nothing in this window until Windows Hello confirms it's you, or you type the PIN of the item lock."
+    "message": "Entropy shows nothing in this window until Windows Hello confirms it's you, or you type the PIN of the item lock."
   },
   "verifyHelloOrPassword": {
-    "message": "Vault shows nothing in this window until Windows Hello confirms it's you, or you type the password of the item lock."
+    "message": "Entropy shows nothing in this window until Windows Hello confirms it's you, or you type the password of the item lock."
   },
   "verifyPin": {
-    "message": "Vault shows nothing in this window until you type the PIN of the item lock."
+    "message": "Entropy shows nothing in this window until you type the PIN of the item lock."
   },
   "verifyPassword": {
-    "message": "Vault shows nothing in this window until you type the password of the item lock."
+    "message": "Entropy shows nothing in this window until you type the password of the item lock."
   },
   "verifyHelloButton": {
     "message": "Use Windows Hello"
@@ -1184,10 +1184,10 @@
     "message": "Windows Hello didn't confirm. Try again, or use the item lock."
   },
   "verifySetupText": {
-    "message": "Vault shows nothing in this window until it can confirm it's you. Turn on Windows Hello, or set a PIN, in the app: Settings → Item lock."
+    "message": "Entropy shows nothing in this window until it can confirm it's you. Turn on Windows Hello, or set a PIN, in the app: Settings → Item lock."
   },
   "verifySetupTextPin": {
-    "message": "Vault shows nothing in this window until it can confirm it's you. Set a PIN in the app: Settings → Item lock."
+    "message": "Entropy shows nothing in this window until it can confirm it's you. Set a PIN in the app: Settings → Item lock."
   },
   "fillDocuments": {
     "message": "Fill with documents"
@@ -1266,5 +1266,52 @@
   },
   "personal_pix": {
     "message": "Pix key"
+  },
+  "devicePin": {
+    "message": "TPM PIN"
+  },
+  "devicePinInApp": {
+    "message": "Confirm with your TPM PIN in the Entropy app."
+  },
+  "devicePinButton": {
+    "message": "Verify in Entropy"
+  },
+  "deviceSetupTitle": {
+    "message": "Set up verification in Entropy"
+  },
+  "deviceSetupText": {
+    "message": "Set up the item lock or a TPM PIN in Entropy before using the extension."
+  },
+  "linuxLocked": {
+    "message": "Unlock the vault in the app and reopen this window."
+  },
+  "deviceNotVerified": {
+    "message": "Entropy could not confirm your identity."
+  },
+  "deviceTryAgain": {
+    "message": "Try again and confirm in the desktop app."
+  },
+  "deviceEveryUse": {
+    "message": "Confirm each use with the TPM PIN in Entropy."
+  },
+  "deviceSome": {
+    "message": "Protected logins require verification in Entropy."
+  },
+  "linuxUntrusted": {
+    "message": "The system does not trust the certificate for $ONE$. Someone may be reading this connection. Fill only if you know why.",
+    "placeholders": {
+      "one": {
+        "content": "$1"
+      }
+    }
+  },
+  "deviceOrItemPin": {
+    "message": "Confirm in Entropy or enter the item lock PIN here."
+  },
+  "deviceOrItemPassword": {
+    "message": "Confirm in Entropy or enter the item lock password here."
+  },
+  "deviceWaiting": {
+    "message": "Waiting for confirmation in Entropy…"
   }
 }

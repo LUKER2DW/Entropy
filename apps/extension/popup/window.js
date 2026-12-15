@@ -98,7 +98,7 @@ export async function showVerify(then) {
   input.placeholder = t(pin ? "pinLabel" : "passwordLabel");
   input.setAttribute("aria-label", t(pin ? "pinLabel" : "passwordLabel"));
   input.inputMode = pin ? "numeric" : "text";
-  input.maxLength = pin ? 8 : 256;
+  input.maxLength = pin ? 12 : 256;
   input.classList.toggle("pin", pin);
   $("verify-go").textContent = t("verifyOpen");
   $("verify-go").classList.toggle("primary", !hello);

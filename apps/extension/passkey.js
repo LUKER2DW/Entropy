@@ -215,10 +215,11 @@ function askCheck(reply) {
   const input = $("check-input");
   input.placeholder = t(pin ? "pinLabel" : "passwordLabel");
   input.inputMode = pin ? "numeric" : "text";
+  input.maxLength = pin ? 12 : 256;
   input.value = "";
   $("check-go").textContent = t("openButton");
   $("check-hello").hidden = !state.hello;
-  $("check-hello").textContent = t("passkeyHello");
+  $("check-hello").textContent = t(globalThis.navigator?.platform?.startsWith("Linux") ? "devicePinButton" : "passkeyHello");
   if (reply.code === "wrong_check") {
     problem(reply.left === 1 ? t("wrongCheckLast") : t("wrongCheck", String(reply.left ?? "")));
   } else {

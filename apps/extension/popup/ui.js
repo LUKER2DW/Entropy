@@ -2,7 +2,7 @@
 // tile in front of a login, the connection code's boxes and a coloured password.
 
 import { originOf } from "../app.js";
-import { asksFor } from "./asks.js";
+import { asksFor, platformWord } from "./asks.js";
 import { cellsOf, codeGroups } from "./cells.js";
 import { lookIcon } from "./favicons.js";
 import { icon } from "./icons.js";
@@ -10,17 +10,15 @@ import { hideSecrets } from "./secrets.js";
 import { here, routes } from "./state.js";
 import { hostKey, initial, tintOf } from "./tint.js";
 
-export const t = (key, ...parts) => chrome.i18n.getMessage(key, parts.map(String)) || key;
+export const t = (key, ...parts) => chrome.i18n.getMessage(platformWord(key, here.os), parts.map(String)) || key;
 export const $ = (id) => document.getElementById(id);
 
 /**
- * Words that name Windows Hello have a twin that names the PIN only (`…Pin`), said where
- * there is no Windows Hello (Linux, macOS). Where the app offers Windows Hello for a login
- * (`hello` in its answer) it is Windows, and the words name it.
+ * Other systems with no device verifier offer just the item lock.
  */
 const NAMES_HELLO = new Set(["setupTitle", "setupText", "setupShort", "lockedText", "verifySetupText"]);
 export function forPlatform(key) {
-  return NAMES_HELLO.has(key) && here.os !== "win" ? `${key}Pin` : key;
+  return NAMES_HELLO.has(key) && here.os !== "win" && here.os !== "linux" ? `${key}Pin` : key;
 }
 
 // ---- views ----

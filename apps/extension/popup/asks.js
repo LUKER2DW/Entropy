@@ -7,6 +7,37 @@
 //
 // No DOM and no `chrome` here: tested on its own (test/popup.test.mjs).
 
+// The wire field "hello" means device verification. The operating system
+// changes the wording only. The Linux device PIN is entered in Vault.
+const linuxWords = {
+  asksHello: "devicePin",
+  asksHelloLong: "devicePinInApp",
+  setupTitle: "deviceSetupTitle",
+  setupText: "deviceSetupText",
+  setupShort: "deviceSetupText",
+  verifySetupText: "deviceSetupText",
+  lockedText: "linuxLocked",
+  helloRefusedTitle: "deviceNotVerified",
+  helloRefusedText: "deviceTryAgain",
+  siteAsksHello: "deviceEveryUse",
+  vaultAsksHello: "deviceEveryUse",
+  someAskHello: "deviceSome",
+  entryAsksHello: "deviceEveryUse",
+  codesAsksHello: "deviceEveryUse",
+  untrustedText: "linuxUntrusted",
+  verifyHello: "devicePinInApp",
+  verifyHelloOrPin: "deviceOrItemPin",
+  verifyHelloOrPassword: "deviceOrItemPassword",
+  verifyHelloButton: "devicePinButton",
+  verifyWaiting: "deviceWaiting",
+  verifyHelloNo: "deviceNotVerified",
+};
+
+export function platformWord(key, os) {
+  if (os === "linux" && Object.hasOwn(linuxWords, key)) return linuxWords[key];
+  return key;
+}
+
 /**
  * What giving out `entry`'s secret asks for: "none", "hello", "pin", "password", "setup"
  * (nothing the browser may ask for is set up in Vault) or "app" (only the master password

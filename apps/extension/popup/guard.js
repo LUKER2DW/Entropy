@@ -36,7 +36,7 @@ export async function guarded(entry, listing, request, goLabel, back, connection
     input.placeholder = t(pin ? "pinLabel" : "passwordLabel");
     input.setAttribute("aria-label", t(pin ? "pinLabel" : "passwordLabel"));
     input.inputMode = pin ? "numeric" : "text";
-    input.maxLength = pin ? 8 : 256;
+    input.maxLength = pin ? 12 : 256;
     input.classList.toggle("pin", pin);
     input.focus();
     $("check-back").onclick = () => {

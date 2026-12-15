@@ -6339,3 +6339,7 @@ msgstr "Mesmo com o monitoramento desativado, você pode ver os resultados salvo
 msgctxt "HealthSummary"
 msgid "Checking password strength and reuse…"
 msgstr "Verificando a força e a reutilização das senhas…"
+
+msgctxt "PhoneWindow"
+msgid "Wrong passwords typed into a vault file opened from another app no longer remove this phone's copy. Updated libraries, with their latest security fixes."
+msgstr "Senhas erradas digitadas num arquivo de cofre aberto a partir de outro app não removem mais a cópia deste celular. Bibliotecas atualizadas, com as correções de segurança mais recentes."

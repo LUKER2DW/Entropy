@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: vault-desktop-ui VERSION\n"
-"POT-Creation-Date: 2026-12-06 20:06+0000\n"
+"POT-Creation-Date: 2026-12-14 21:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -188,67 +188,67 @@ msgctxt "AppWindow"
 msgid "Vault"
 msgstr ""
 
-#: ui/app.slint:1576
+#: ui/app.slint:1579
 msgctxt "AppWindow"
 msgid "Login fill approved"
 msgstr ""
 
-#: ui/app.slint:1577
+#: ui/app.slint:1580
 msgctxt "AppWindow"
 msgid "Password access approved"
 msgstr ""
 
-#: ui/app.slint:1578
+#: ui/app.slint:1581
 msgctxt "AppWindow"
 msgid "One-time code access approved"
 msgstr ""
 
-#: ui/app.slint:1579
+#: ui/app.slint:1582
 msgctxt "AppWindow"
 msgid "Passkey sign-in approved"
 msgstr ""
 
-#: ui/app.slint:1580
+#: ui/app.slint:1583
 msgctxt "AppWindow"
 msgid "Passkey created"
 msgstr ""
 
-#: ui/app.slint:1581
+#: ui/app.slint:1584
 msgctxt "AppWindow"
 msgid "Card fill approved"
 msgstr ""
 
-#: ui/app.slint:1582
+#: ui/app.slint:1585
 msgctxt "AppWindow"
 msgid "Personal details fill approved"
 msgstr ""
 
-#: ui/app.slint:1583
+#: ui/app.slint:1586
 msgctxt "AppWindow"
 msgid "Password update approved"
 msgstr ""
 
-#: ui/app.slint:1584
+#: ui/app.slint:1587
 msgctxt "AppWindow"
 msgid "Browser extension access approved"
 msgstr ""
 
-#: ui/app.slint:1585
+#: ui/app.slint:1588
 msgctxt "AppWindow"
 msgid "Username access approved"
 msgstr ""
 
-#: ui/app.slint:1588
+#: ui/app.slint:1591
 msgctxt "AppWindow"
 msgid "Verified with Windows Hello"
 msgstr ""
 
-#: ui/app.slint:1591
+#: ui/app.slint:1594
 msgctxt "AppWindow"
 msgid "Passwords found in a data breach"
 msgstr ""
 
-#: ui/app.slint:1594
+#: ui/app.slint:1597
 msgctxt "AppWindow"
 msgid ""
 "One of your passwords turned up in a data breach. Open Vault: the bell in "
@@ -259,44 +259,44 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:1597
+#: ui/app.slint:1600
 msgctxt "AppWindow"
 msgid "Pending saves in Vault"
 msgstr ""
 
-#: ui/app.slint:1600
+#: ui/app.slint:1603
 msgctxt "AppWindow"
 msgid "Review {n} browser login from the bell in Vault."
 msgid_plural "Review {n} browser logins from the bell in Vault."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:2719
+#: ui/app.slint:2726
 msgctxt "AppWindow"
 msgid "Light"
 msgstr ""
 
-#: ui/app.slint:2719
+#: ui/app.slint:2726
 msgctxt "AppWindow"
 msgid "Standard"
 msgstr ""
 
-#: ui/app.slint:2719
+#: ui/app.slint:2726
 msgctxt "AppWindow"
 msgid "Strong"
 msgstr ""
 
-#: ui/app.slint:2719
+#: ui/app.slint:2726
 msgctxt "AppWindow"
 msgid "Maximum"
 msgstr ""
 
-#: ui/app.slint:2753
+#: ui/app.slint:2760
 msgctxt "AppWindow"
 msgid "Enable AI agents?"
 msgstr ""
 
-#: ui/app.slint:2754
+#: ui/app.slint:2761
 msgctxt "AppWindow"
 msgid ""
 "This lets local agents ask Vault to sign in through vault-mcp. Each new "
@@ -304,22 +304,22 @@ msgid ""
 "minutes."
 msgstr ""
 
-#: ui/app.slint:2755
+#: ui/app.slint:2762
 msgctxt "AppWindow"
 msgid "Enable AI agents"
 msgstr ""
 
-#: ui/app.slint:2766
+#: ui/app.slint:2773
 msgctxt "AppWindow"
 msgid "Allow automatic saves for {}?"
 msgstr ""
 
-#: ui/app.slint:2766
+#: ui/app.slint:2773
 msgctxt "AppWindow"
 msgid "Allow automatic fills for {}?"
 msgstr ""
 
-#: ui/app.slint:2768
+#: ui/app.slint:2775
 msgctxt "AppWindow"
 msgid ""
 "Until this connection ends or you lock this vault, the agent can apply "
@@ -327,7 +327,7 @@ msgid ""
 "keep the previous password in the item's history."
 msgstr ""
 
-#: ui/app.slint:2769
+#: ui/app.slint:2776
 msgctxt "AppWindow"
 msgid ""
 "Until this connection ends or you lock this vault, the agent can fill a "
@@ -335,125 +335,125 @@ msgid ""
 "eligible login outside the item lock."
 msgstr ""
 
-#: ui/app.slint:2770
+#: ui/app.slint:2777
 msgctxt "AppWindow"
 msgid "Allow for this session"
 msgstr ""
 
-#: ui/app.slint:2849
+#: ui/app.slint:2856
 msgctxt "AppWindow"
 msgid "Show your emergency kit?"
 msgstr ""
 
-#: ui/app.slint:2850
+#: ui/app.slint:2857
 msgctxt "AppWindow"
 msgid ""
 "It shows your Secret Key (and the recovery parts, right after they are "
 "issued). Make sure no one can see your screen."
 msgstr ""
 
-#: ui/app.slint:2851
+#: ui/app.slint:2858
 msgctxt "AppWindow"
 msgid "Show my kit"
 msgstr ""
 
-#: ui/app.slint:2878
+#: ui/app.slint:2885
 msgctxt "AppWindow"
 msgid "Replace the password of “{}”?"
 msgstr ""
 
-#: ui/app.slint:2879
+#: ui/app.slint:2886
 msgctxt "AppWindow"
 msgid "Remove this passkey?"
 msgstr ""
 
-#: ui/app.slint:2880
+#: ui/app.slint:2887
 msgctxt "AppWindow"
 msgid "Clear the password history?"
 msgstr ""
 
-#: ui/app.slint:2881
+#: ui/app.slint:2888
 msgctxt "AppWindow"
 msgid "Remove “{}”?"
 msgstr ""
 
-#: ui/app.slint:2882
+#: ui/app.slint:2889
 msgctxt "AppWindow"
 msgid "Remove the hidden field “{}”?"
 msgstr ""
 
-#: ui/app.slint:2883
+#: ui/app.slint:2890
 msgctxt "AppWindow"
 msgid "Show “{}” as plain text?"
 msgstr ""
 
-#: ui/app.slint:2884
+#: ui/app.slint:2891
 msgctxt "AppWindow"
 msgid "Restore the version replaced on {}?"
 msgstr ""
 
-#: ui/app.slint:2885
+#: ui/app.slint:2892
 msgctxt "AppWindow"
 msgid "Replace the setup key of “{}”?"
 msgstr ""
 
-#: ui/app.slint:2886
+#: ui/app.slint:2893
 msgctxt "AppWindow"
 msgid "The private key of “{}”"
 msgstr ""
 
-#: ui/app.slint:2887
+#: ui/app.slint:2894
 msgctxt "AppWindow"
 msgid "Show the setup key of “{}”?"
 msgstr ""
 
-#: ui/app.slint:2888
+#: ui/app.slint:2895
 msgctxt "AppWindow"
 msgid "“{}” is already saved"
 msgstr ""
 
-#: ui/app.slint:2889
+#: ui/app.slint:2896
 msgctxt "AppWindow"
 msgid "Clear the history of generated passwords?"
 msgstr ""
 
-#: ui/app.slint:2890
+#: ui/app.slint:2897
 msgctxt "AppWindow"
 msgid ""
 "The new password is saved in its place. The old one stays in the item's "
 "password history, in case the site didn't take the change."
 msgstr ""
 
-#: ui/app.slint:2891
+#: ui/app.slint:2898
 msgctxt "AppWindow"
 msgid ""
 "The passkey for {} is gone once you save the item. The site still expects it "
 "until you remove it in the site's security settings too."
 msgstr ""
 
-#: ui/app.slint:2892
+#: ui/app.slint:2899
 msgctxt "AppWindow"
 msgid ""
 "The site says it no longer knows the passkey for {}. It is removed from this "
 "vault now, and from your other devices at their next sync."
 msgstr ""
 
-#: ui/app.slint:2893
+#: ui/app.slint:2900
 msgctxt "AppWindow"
 msgid "Every earlier password of this item is deleted. You can't get them back."
 msgstr ""
 
-#: ui/app.slint:2894
+#: ui/app.slint:2901
 msgctxt "AppWindow"
 msgid "The file is gone once you save the item."
 msgstr ""
 
-#: ui/app.slint:2895
+#: ui/app.slint:2902
 msgctxt "AppWindow"
 msgid "Its value is gone once you save the item."
 msgstr ""
 
-#: ui/app.slint:2896
+#: ui/app.slint:2903
 msgctxt "AppWindow"
 msgid ""
 "Its value will show in the editor and on the item page for anyone who sees "
@@ -461,14 +461,14 @@ msgid ""
 "you first."
 msgstr ""
 
-#: ui/app.slint:2897
+#: ui/app.slint:2904
 msgctxt "AppWindow"
 msgid ""
 "Its value will show in the editor and on the item page for anyone who sees "
 "the screen, and it can be copied like any text. Confirm it's you first."
 msgstr ""
 
-#: ui/app.slint:2898
+#: ui/app.slint:2905
 msgctxt "AppWindow"
 msgid ""
 "The item takes that version's title, username, password, websites, notes, "
@@ -476,35 +476,35 @@ msgid ""
 "can go back."
 msgstr ""
 
-#: ui/app.slint:2899
+#: ui/app.slint:2906
 msgctxt "AppWindow"
 msgid ""
 "The login will use the new key to generate one-time codes. Verify it’s you "
 "to replace it."
 msgstr ""
 
-#: ui/app.slint:2900
+#: ui/app.slint:2907
 msgctxt "AppWindow"
 msgid ""
 "Anyone with this key can sign in to its servers. Windows Hello confirms it's "
 "you each time before it is shown or copied."
 msgstr ""
 
-#: ui/app.slint:2901
+#: ui/app.slint:2908
 msgctxt "AppWindow"
 msgid ""
 "Anyone with this key can sign in to its servers. It is shown or copied only "
 "after you confirm it's you, each time."
 msgstr ""
 
-#: ui/app.slint:2902
+#: ui/app.slint:2909
 msgctxt "AppWindow"
 msgid ""
 "Anyone with this key can generate the same one-time codes. Verify it’s you "
 "to show it."
 msgstr ""
 
-#: ui/app.slint:2903
+#: ui/app.slint:2910
 msgctxt "AppWindow"
 msgid ""
 "A login with this username for the same site (or with this name) is already "
@@ -512,96 +512,96 @@ msgid ""
 "the one you have instead."
 msgstr ""
 
-#: ui/app.slint:2904
+#: ui/app.slint:2911
 msgctxt "AppWindow"
 msgid ""
 "Every password the generator made and you used is deleted from this list. "
 "The logins keep theirs."
 msgstr ""
 
-#: ui/app.slint:2905
+#: ui/app.slint:2912
 msgctxt "AppWindow"
 msgid "Replace"
 msgstr ""
 
-#: ui/app.slint:2905
+#: ui/app.slint:2912
 msgctxt "AppWindow"
 msgid "Clear"
 msgstr ""
 
-#: ui/app.slint:2906
+#: ui/app.slint:2913
 msgctxt "AppWindow"
 msgid "Show as plain text"
 msgstr ""
 
-#: ui/app.slint:2906
+#: ui/app.slint:2913
 msgctxt "AppWindow"
 msgid "Restore"
 msgstr ""
 
-#: ui/app.slint:2907
+#: ui/app.slint:2914
 msgctxt "AppWindow"
 msgid "Continue"
 msgstr ""
 
-#: ui/app.slint:2908
+#: ui/app.slint:2915
 msgctxt "AppWindow"
 msgid "Save anyway"
 msgstr ""
 
-#: ui/app.slint:2908 ui/app.slint:3039
+#: ui/app.slint:2915 ui/app.slint:3046
 msgctxt "AppWindow"
 msgid "Remove"
 msgstr ""
 
-#: ui/app.slint:2917 ui/app.slint:2931
+#: ui/app.slint:2924 ui/app.slint:2938
 msgctxt "AppWindow"
 msgid "PIN"
 msgstr ""
 
-#: ui/app.slint:2917 ui/app.slint:2931
+#: ui/app.slint:2924 ui/app.slint:2938
 msgctxt "AppWindow"
 msgid "Item password"
 msgstr ""
 
-#: ui/app.slint:2917 ui/app.slint:2931
+#: ui/app.slint:2924 ui/app.slint:2938
 msgctxt "AppWindow"
 msgid "Master password"
 msgstr ""
 
-#: ui/app.slint:2927
+#: ui/app.slint:2934
 msgctxt "AppWindow"
 msgid "Verify to use this secret"
 msgstr ""
 
-#: ui/app.slint:2935
+#: ui/app.slint:2942
 msgctxt "AppWindow"
 msgid "Unlock"
 msgstr ""
 
-#: ui/app.slint:2942
+#: ui/app.slint:2949
 msgctxt "AppWindow"
 msgid "Issue new recovery parts?"
 msgstr ""
 
-#: ui/app.slint:2943
+#: ui/app.slint:2950
 msgctxt "AppWindow"
 msgid ""
 "The recovery parts (or Recovery Key) of your old kits will stop working. "
 "Print the new kit right after, and keep each part in a different place."
 msgstr ""
 
-#: ui/app.slint:2944
+#: ui/app.slint:2951
 msgctxt "AppWindow"
 msgid "Issue new parts"
 msgstr ""
 
-#: ui/app.slint:2957
+#: ui/app.slint:2964
 msgctxt "AppWindow"
 msgid "Renew the vault key?"
 msgstr ""
 
-#: ui/app.slint:2958
+#: ui/app.slint:2965
 msgctxt "AppWindow"
 msgid ""
 "The vault gets a new key, a new Secret Key and a new kit; the master "
@@ -611,17 +611,17 @@ msgid ""
 "Secret Key. Print the new kit right after."
 msgstr ""
 
-#: ui/app.slint:2959
+#: ui/app.slint:2966
 msgctxt "AppWindow"
 msgid "Renew the key"
 msgstr ""
 
-#: ui/app.slint:2981
+#: ui/app.slint:2988
 msgctxt "AppWindow"
 msgid "Change the unlock protection?"
 msgstr ""
 
-#: ui/app.slint:2982
+#: ui/app.slint:2989
 msgctxt "AppWindow"
 msgid ""
 "The vault's password lock is written again with {}. Your items stay as they "
@@ -629,27 +629,27 @@ msgid ""
 "per unlock. Windows Hello turns off until you turn it on again."
 msgstr ""
 
-#: ui/app.slint:2983
+#: ui/app.slint:2990
 msgctxt "AppWindow"
 msgid "Apply"
 msgstr ""
 
-#: ui/app.slint:3007
+#: ui/app.slint:3014
 msgctxt "AppWindow"
 msgid "Make a keyfile?"
 msgstr ""
 
-#: ui/app.slint:3008
+#: ui/app.slint:3015
 msgctxt "AppWindow"
 msgid "Use another file as the keyfile?"
 msgstr ""
 
-#: ui/app.slint:3009
+#: ui/app.slint:3016
 msgctxt "AppWindow"
 msgid "Remove the keyfile?"
 msgstr ""
 
-#: ui/app.slint:3010
+#: ui/app.slint:3017
 msgctxt "AppWindow"
 msgid ""
 "A new file with a random key is written where you choose, and from then on "
@@ -658,7 +658,7 @@ msgid ""
 "you turn it on again."
 msgstr ""
 
-#: ui/app.slint:3011
+#: ui/app.slint:3018
 msgctxt "AppWindow"
 msgid ""
 "Any file that never changes, not even by one byte, can be the keyfile: from "
@@ -666,59 +666,59 @@ msgid ""
 "copy apart from it. Windows Hello turns off until you turn it on again."
 msgstr ""
 
-#: ui/app.slint:3012
+#: ui/app.slint:3019
 msgctxt "AppWindow"
 msgid ""
 "The vault opens with your master password alone again. The file itself is "
 "left where it is. Windows Hello turns off until you turn it on again."
 msgstr ""
 
-#: ui/app.slint:3013
+#: ui/app.slint:3020
 msgctxt "AppWindow"
 msgid "Choose where to save it…"
 msgstr ""
 
-#: ui/app.slint:3014
+#: ui/app.slint:3021
 msgctxt "AppWindow"
 msgid "Choose the file…"
 msgstr ""
 
-#: ui/app.slint:3015
+#: ui/app.slint:3022
 msgctxt "AppWindow"
 msgid "Remove the keyfile"
 msgstr ""
 
-#: ui/app.slint:3028
+#: ui/app.slint:3035
 msgctxt "AppWindow"
 msgid "Stop syncing this vault here?"
 msgstr ""
 
-#: ui/app.slint:3029
+#: ui/app.slint:3036
 msgctxt "AppWindow"
 msgid "Remove {}?"
 msgstr ""
 
-#: ui/app.slint:3030
+#: ui/app.slint:3037
 msgctxt "AppWindow"
 msgid "Add a device?"
 msgstr ""
 
-#: ui/app.slint:3031
+#: ui/app.slint:3038
 msgctxt "AppWindow"
 msgid "Remove the backup server?"
 msgstr ""
 
-#: ui/app.slint:3032
+#: ui/app.slint:3039
 msgctxt "AppWindow"
 msgid "Disconnect {} ({})?"
 msgstr ""
 
-#: ui/app.slint:3032
+#: ui/app.slint:3039
 msgctxt "AppWindow"
 msgid "Browser extension"
 msgstr ""
 
-#: ui/app.slint:3033
+#: ui/app.slint:3040
 msgctxt "AppWindow"
 msgid ""
 "This computer stops syncing and forgets its key for the server (or the "
@@ -726,7 +726,7 @@ msgid ""
 "syncing. You can join again later."
 msgstr ""
 
-#: ui/app.slint:3034
+#: ui/app.slint:3041
 msgctxt "AppWindow"
 msgid ""
 "It leaves the vault's list of devices: every device refuses its copies from "
@@ -735,7 +735,7 @@ msgid ""
 "can join again later as a new device, with a new invite."
 msgstr ""
 
-#: ui/app.slint:3035
+#: ui/app.slint:3042
 msgctxt "AppWindow"
 msgid ""
 "The server makes an invite that works once, for an hour: a QR code to scan "
@@ -744,136 +744,136 @@ msgid ""
 "password and Secret Key."
 msgstr ""
 
-#: ui/app.slint:3036
+#: ui/app.slint:3043
 msgctxt "AppWindow"
 msgid ""
 "This computer stops syncing through it and forgets its key there. Its copy "
 "there is left, and the main place goes on as before."
 msgstr ""
 
-#: ui/app.slint:3037
+#: ui/app.slint:3044
 msgctxt "AppWindow"
 msgid ""
 "This browser will lose access to this vault. Reconnecting requires your "
 "master password and a new code."
 msgstr ""
 
-#: ui/app.slint:3038
+#: ui/app.slint:3045
 msgctxt "AppWindow"
 msgid "Stop syncing"
 msgstr ""
 
-#: ui/app.slint:3040
+#: ui/app.slint:3047
 msgctxt "AppWindow"
 msgid "Make an invite"
 msgstr ""
 
-#: ui/app.slint:3041
+#: ui/app.slint:3048
 msgctxt "AppWindow"
 msgid "Remove the backup"
 msgstr ""
 
-#: ui/app.slint:3042
+#: ui/app.slint:3049
 msgctxt "AppWindow"
 msgid "Disconnect"
 msgstr ""
 
-#: ui/app.slint:3138
+#: ui/app.slint:3145
 msgctxt "AppWindow"
 msgid "Open"
 msgstr ""
 
-#: ui/app.slint:3143
+#: ui/app.slint:3150
 msgctxt "AppWindow"
 msgid "Folder settings…"
 msgstr ""
 
-#: ui/app.slint:3149
+#: ui/app.slint:3156
 msgctxt "AppWindow"
 msgid "Move up"
 msgstr ""
 
-#: ui/app.slint:3155
+#: ui/app.slint:3162
 msgctxt "AppWindow"
 msgid "Move down"
 msgstr ""
 
-#: ui/app.slint:3162
+#: ui/app.slint:3169
 msgctxt "AppWindow"
 msgid "Delete folder…"
 msgstr ""
 
-#: ui/app.slint:3178
+#: ui/app.slint:3185
 msgctxt "AppWindow"
 msgid "Copy name on card"
 msgstr ""
 
-#: ui/app.slint:3178
+#: ui/app.slint:3185
 msgctxt "AppWindow"
 msgid "Copy username"
 msgstr ""
 
-#: ui/app.slint:3184
+#: ui/app.slint:3191
 msgctxt "AppWindow"
 msgid "Copy PIN"
 msgstr ""
 
-#: ui/app.slint:3184
+#: ui/app.slint:3191
 msgctxt "AppWindow"
 msgid "Copy password"
 msgstr ""
 
-#: ui/app.slint:3190
+#: ui/app.slint:3197
 msgctxt "AppWindow"
 msgid "Auto-type into the window behind"
 msgstr ""
 
-#: ui/app.slint:3196
+#: ui/app.slint:3203
 msgctxt "AppWindow"
 msgid "Copy one-time code"
 msgstr ""
 
-#: ui/app.slint:3202
+#: ui/app.slint:3209
 msgctxt "AppWindow"
 msgid "Open website"
 msgstr ""
 
-#: ui/app.slint:3209
+#: ui/app.slint:3216
 msgctxt "AppWindow"
 msgid "Edit"
 msgstr ""
 
-#: ui/app.slint:3214
+#: ui/app.slint:3221
 msgctxt "AppWindow"
 msgid "Remove from favorites"
 msgstr ""
 
-#: ui/app.slint:3214
+#: ui/app.slint:3221
 msgctxt "AppWindow"
 msgid "Add to favorites"
 msgstr ""
 
-#: ui/app.slint:3222
+#: ui/app.slint:3229
 msgctxt "AppWindow"
 msgid "Delete for good"
 msgstr ""
 
-#: ui/app.slint:3222
+#: ui/app.slint:3229
 msgctxt "AppWindow"
 msgid "Move to the trash"
 msgstr ""
 
-#: ui/app.slint:3239
+#: ui/app.slint:3246
 msgctxt "AppWindow"
 msgid "Version {} is ready. Close Vault to install it?"
 msgstr ""
 
-#: ui/app.slint:3240
+#: ui/app.slint:3247
 msgctxt "AppWindow"
 msgid "Version {} is installed. Restart now?"
 msgstr ""
 
-#: ui/app.slint:3243
+#: ui/app.slint:3250
 msgctxt "AppWindow"
 msgid ""
 "Vault locks and closes, and the update service installs the new version for "
@@ -881,7 +881,7 @@ msgid ""
 "the next time no copy of Vault runs."
 msgstr ""
 
-#: ui/app.slint:3244
+#: ui/app.slint:3251
 msgctxt "AppWindow"
 msgid ""
 "Vault locks and closes, and the update service installs the new version for "
@@ -889,168 +889,168 @@ msgid ""
 "until you choose Install now."
 msgstr ""
 
-#: ui/app.slint:3246
+#: ui/app.slint:3253
 msgctxt "AppWindow"
 msgid ""
 "Vault locks first, exactly as Lock now does, and opens again in the new "
 "version. Later, nothing changes until the next start."
 msgstr ""
 
-#: ui/app.slint:3247
+#: ui/app.slint:3254
 msgctxt "AppWindow"
 msgid ""
 "Vault opens again in the new version. Later, nothing changes until the next "
 "start."
 msgstr ""
 
-#: ui/app.slint:3248
+#: ui/app.slint:3255
 msgctxt "AppWindow"
 msgid "Close and install"
 msgstr ""
 
-#: ui/app.slint:3248
+#: ui/app.slint:3255
 msgctxt "AppWindow"
 msgid "Restart"
 msgstr ""
 
-#: ui/app.slint:3249
+#: ui/app.slint:3256
 msgctxt "AppWindow"
 msgid "Later"
 msgstr ""
 
-#: ui/app.slint:3347
+#: ui/app.slint:3354
 msgctxt "AppWindow"
 msgid "Vaults on this computer"
 msgstr ""
 
-#: ui/app.slint:3395
+#: ui/app.slint:3402
 msgctxt "AppWindow"
 msgid "Not found: {}"
 msgstr ""
 
-#: ui/app.slint:3428
+#: ui/app.slint:3435
 msgctxt "AppWindow"
 msgid "Open a vault file…"
 msgstr ""
 
-#: ui/app.slint:3436
+#: ui/app.slint:3443
 msgctxt "AppWindow"
 msgid "New vault…"
 msgstr ""
 
-#: ui/app.slint:3445
+#: ui/app.slint:3452
 msgctxt "AppWindow"
 msgid "Vault icon…"
 msgstr ""
 
-#: ui/app.slint:3475
+#: ui/app.slint:3482
 msgctxt "AppWindow"
 msgid "Alerts"
 msgstr ""
 
-#: ui/app.slint:3489
+#: ui/app.slint:3496
 msgctxt "AppWindow"
 msgid "Mark as read"
 msgstr ""
 
-#: ui/app.slint:3504
+#: ui/app.slint:3511
 msgctxt "AppWindow"
 msgid "{n} pending save"
 msgid_plural "{n} pending saves"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3505
+#: ui/app.slint:3512
 msgctxt "AppWindow"
 msgid "Review browser logins before saving."
 msgstr ""
 
-#: ui/app.slint:3511
+#: ui/app.slint:3518
 msgctxt "AppWindow"
 msgid "{n} password found in leaks"
 msgid_plural "{n} passwords found in leaks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3512
+#: ui/app.slint:3519
 msgctxt "AppWindow"
 msgid "Change it on its site first, then here."
 msgstr ""
 
-#: ui/app.slint:3518
+#: ui/app.slint:3525
 msgctxt "AppWindow"
 msgid "Sync failed"
 msgstr ""
 
-#: ui/app.slint:3519
+#: ui/app.slint:3526
 msgctxt "AppWindow"
 msgid "Settings → Sync says why."
 msgstr ""
 
-#: ui/app.slint:3525
+#: ui/app.slint:3532
 msgctxt "AppWindow"
 msgid "The vault key was renewed on another device"
 msgstr ""
 
-#: ui/app.slint:3526
+#: ui/app.slint:3533
 msgctxt "AppWindow"
 msgid "Settings → Sync takes the new one."
 msgstr ""
 
-#: ui/app.slint:3532
+#: ui/app.slint:3539
 msgctxt "AppWindow"
 msgid "{n} weak password"
 msgid_plural "{n} weak passwords"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3533
+#: ui/app.slint:3540
 msgctxt "AppWindow"
 msgid "Easy to guess: the generator makes strong ones."
 msgstr ""
 
-#: ui/app.slint:3539
+#: ui/app.slint:3546
 msgctxt "AppWindow"
 msgid "{n} password used more than once"
 msgid_plural "{n} passwords used more than once"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3540
+#: ui/app.slint:3547
 msgctxt "AppWindow"
 msgid "One leak opens every site that shares it."
 msgstr ""
 
-#: ui/app.slint:3546
+#: ui/app.slint:3553
 msgctxt "AppWindow"
 msgid "{n} card expired"
 msgid_plural "{n} cards expired"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3547
+#: ui/app.slint:3554
 msgctxt "AppWindow"
 msgid "Put in its new date, or delete it."
 msgstr ""
 
-#: ui/app.slint:3553
+#: ui/app.slint:3560
 msgctxt "AppWindow"
 msgid "Vault updated to {}"
 msgstr ""
 
-#: ui/app.slint:3554
+#: ui/app.slint:3561
 msgctxt "AppWindow"
 msgid "See what's new in this version."
 msgstr ""
 
-#: ui/app.slint:3560
+#: ui/app.slint:3567
 msgctxt "AppWindow"
 msgid "{n} change waits for the item lock"
 msgid_plural "{n} changes wait for the item lock"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3561
+#: ui/app.slint:3568
 msgctxt "AppWindow"
 msgid "Settings → Sync: open the item lock to let them in."
 msgstr ""
@@ -5469,288 +5469,288 @@ msgctxt "VaultIconChooser"
 msgid "Use its initial"
 msgstr ""
 
-#: ui/pages.slint:244 ui/pages.slint:259
+#: ui/pages.slint:246 ui/pages.slint:261
 msgctxt "FieldRow"
 msgid "{}: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/pages.slint:379
+#: ui/pages.slint:411
 msgctxt "LockBox"
 msgid "Item locked"
 msgstr ""
 
-#: ui/pages.slint:379
+#: ui/pages.slint:411
 msgctxt "LockBox"
 msgid "Verification required"
 msgstr ""
 
-#: ui/pages.slint:418
+#: ui/pages.slint:450
 msgctxt "LockBox"
 msgid "PIN"
 msgstr ""
 
-#: ui/pages.slint:418
+#: ui/pages.slint:450
 msgctxt "LockBox"
 msgid "Item password"
 msgstr ""
 
-#: ui/pages.slint:418
+#: ui/pages.slint:450
 msgctxt "LockBox"
 msgid "Master password"
 msgstr ""
 
-#: ui/pages.slint:426
+#: ui/pages.slint:458
 msgctxt "LockBox"
 msgid "Use Windows Hello"
 msgstr ""
 
-#: ui/pages.slint:427 ui/pages.slint:434
+#: ui/pages.slint:459 ui/pages.slint:466
 msgctxt "LockBox"
 msgid "Checking…"
 msgstr ""
 
-#: ui/pages.slint:433
+#: ui/pages.slint:465
 msgctxt "LockBox"
 msgid "Unlock"
 msgstr ""
 
-#: ui/pages.slint:489 ui/pages.slint:495
+#: ui/pages.slint:521 ui/pages.slint:527
 msgctxt "BoxRow"
 msgid "{}: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/pages.slint:526
+#: ui/pages.slint:558
 msgctxt "BoxRow"
 msgid "Copy"
 msgstr ""
 
-#: ui/pages.slint:652 ui/pages.slint:662
+#: ui/pages.slint:684 ui/pages.slint:694
 msgctxt "CardRows"
 msgid "Card number"
 msgstr ""
 
-#: ui/pages.slint:652 ui/pages.slint:675
+#: ui/pages.slint:684 ui/pages.slint:707
 msgctxt "CardRows"
 msgid "Name on card"
 msgstr ""
 
-#: ui/pages.slint:652 ui/pages.slint:681
+#: ui/pages.slint:684 ui/pages.slint:713
 msgctxt "CardRows"
 msgid "Expires"
 msgstr ""
 
-#: ui/pages.slint:653 ui/pages.slint:689
+#: ui/pages.slint:685 ui/pages.slint:721
 msgctxt "CardRows"
 msgid "CVV"
 msgstr ""
 
-#: ui/pages.slint:653 ui/pages.slint:702
+#: ui/pages.slint:685 ui/pages.slint:734
 msgctxt "CardRows"
 msgid "PIN"
 msgstr ""
 
-#: ui/pages.slint:682
+#: ui/pages.slint:714
 msgctxt "CardRows"
 msgid "{} (expired)"
 msgstr ""
 
-#: ui/pages.slint:729
+#: ui/pages.slint:761
 msgctxt "ItemNotes"
 msgid "Note"
 msgstr ""
 
-#: ui/pages.slint:729
+#: ui/pages.slint:761
 msgctxt "ItemNotes"
 msgid "Notes"
 msgstr ""
 
-#: ui/pages.slint:741
+#: ui/pages.slint:773
 msgctxt "ItemNotes"
 msgid "Copy"
 msgstr ""
 
-#: ui/pages.slint:748
+#: ui/pages.slint:780
 msgctxt "ItemNotes"
 msgid "Notes: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/pages.slint:758
+#: ui/pages.slint:790
 msgctxt "ItemNotes"
 msgid "Hidden: the eye shows it"
 msgstr ""
 
-#: ui/pages.slint:973
+#: ui/pages.slint:1006
 msgctxt "DetailPage"
 msgid "Password changed {}"
 msgstr ""
 
-#: ui/pages.slint:975
+#: ui/pages.slint:1008
 msgctxt "DetailPage"
 msgid "{n} earlier version"
 msgid_plural "{n} earlier versions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:987 ui/pages.slint:1129
+#: ui/pages.slint:1020 ui/pages.slint:1162
 msgctxt "DetailPage"
 msgid "Name on card"
 msgstr ""
 
-#: ui/pages.slint:987 ui/pages.slint:1129
+#: ui/pages.slint:1020 ui/pages.slint:1162
 msgctxt "DetailPage"
 msgid "User"
 msgstr ""
 
-#: ui/pages.slint:987 ui/pages.slint:1129
+#: ui/pages.slint:1020 ui/pages.slint:1162
 msgctxt "DetailPage"
 msgid "Email"
 msgstr ""
 
-#: ui/pages.slint:987 ui/pages.slint:1129
+#: ui/pages.slint:1020 ui/pages.slint:1162
 msgctxt "DetailPage"
 msgid "Username"
 msgstr ""
 
-#: ui/pages.slint:988 ui/pages.slint:1196
+#: ui/pages.slint:1021 ui/pages.slint:1229
 msgctxt "DetailPage"
 msgid "PIN"
 msgstr ""
 
-#: ui/pages.slint:988 ui/pages.slint:1229
+#: ui/pages.slint:1021 ui/pages.slint:1261
 msgctxt "DetailPage"
 msgid "Private key"
 msgstr ""
 
-#: ui/pages.slint:988 ui/pages.slint:1196
+#: ui/pages.slint:1021 ui/pages.slint:1229
 msgctxt "DetailPage"
 msgid "Password"
 msgstr ""
 
-#: ui/pages.slint:989 ui/pages.slint:1331
+#: ui/pages.slint:1022 ui/pages.slint:1363
 msgctxt "DetailPage"
 msgid "One-time code"
 msgstr ""
 
-#: ui/pages.slint:990 ui/pages.slint:1387
+#: ui/pages.slint:1023 ui/pages.slint:1419
 msgctxt "DetailPage"
 msgid "Website"
 msgstr ""
 
-#: ui/pages.slint:991 ui/pages.slint:1404
+#: ui/pages.slint:1024 ui/pages.slint:1436
 msgctxt "DetailPage"
 msgid "Android app"
 msgstr ""
 
-#: ui/pages.slint:992 ui/pages.slint:1449
+#: ui/pages.slint:1025 ui/pages.slint:1481
 msgctxt "DetailPage"
 msgid "Recovery codes"
 msgstr ""
 
-#: ui/pages.slint:993 ui/pages.slint:1364 ui/pages.slint:1369
+#: ui/pages.slint:1026 ui/pages.slint:1396 ui/pages.slint:1401
 msgctxt "DetailPage"
 msgid "Connect"
 msgstr ""
 
-#: ui/pages.slint:994 ui/pages.slint:1264
+#: ui/pages.slint:1027 ui/pages.slint:1296
 msgctxt "DetailPage"
 msgid "Password history"
 msgstr ""
 
-#: ui/pages.slint:999 ui/pages.slint:1129 ui/pages.slint:1731
+#: ui/pages.slint:1032 ui/pages.slint:1162 ui/pages.slint:1763
 msgctxt "DetailPage"
 msgid "Holder"
 msgstr ""
 
-#: ui/pages.slint:1005 ui/pages.slint:1767
+#: ui/pages.slint:1038 ui/pages.slint:1799
 msgctxt "DetailPage"
 msgid "Bank password"
 msgstr ""
 
-#: ui/pages.slint:1016
+#: ui/pages.slint:1049
 msgctxt "DetailPage"
 msgid "Pick an item on the left, or add a new one."
 msgstr ""
 
-#: ui/pages.slint:1062
+#: ui/pages.slint:1095
 msgctxt "DetailPage"
 msgid "{} · updated {}"
 msgstr ""
 
-#: ui/pages.slint:1067
+#: ui/pages.slint:1100
 msgctxt "DetailPage"
 msgid "In the trash: deleted for good 30 days after it was put there."
 msgstr ""
 
-#: ui/pages.slint:1068
+#: ui/pages.slint:1101
 msgctxt "DetailPage"
 msgid "Archived: kept, but out of search, filling and health."
 msgstr ""
 
-#: ui/pages.slint:1069
+#: ui/pages.slint:1102
 msgctxt "DetailPage"
 msgid "A template: new items can start from it."
 msgstr ""
 
-#: ui/pages.slint:1070
+#: ui/pages.slint:1103
 msgctxt "DetailPage"
 msgid "Excluded from the browser and AI agents."
 msgstr ""
 
-#: ui/pages.slint:1085
+#: ui/pages.slint:1118
 msgctxt "DetailPage"
 msgid "Remove from favorites"
 msgstr ""
 
-#: ui/pages.slint:1085
+#: ui/pages.slint:1118
 msgctxt "DetailPage"
 msgid "Add to favorites"
 msgstr ""
 
-#: ui/pages.slint:1109
+#: ui/pages.slint:1142
 msgctxt "DetailPage"
 msgid "Edit"
 msgstr ""
 
-#: ui/pages.slint:1129 ui/pages.slint:1620 ui/pages.slint:1643
+#: ui/pages.slint:1162 ui/pages.slint:1652 ui/pages.slint:1675
 msgctxt "DetailPage"
 msgid "Full name"
 msgstr ""
 
-#: ui/pages.slint:1133 ui/pages.slint:1223 ui/pages.slint:1313
-#: ui/pages.slint:1133 ui/pages.slint:1223 ui/pages.slint:1313 ui/pages.slint:1373 ui/pages.slint:1397
-#: ui/pages.slint:1133 ui/pages.slint:1223 ui/pages.slint:1313 ui/pages.slint:1373 ui/pages.slint:1397 ui/pages.slint:1441 ui/pages.slint:1507
-#: ui/pages.slint:1133 ui/pages.slint:1223 ui/pages.slint:1313 ui/pages.slint:1373 ui/pages.slint:1397 ui/pages.slint:1441 ui/pages.slint:1507 ui/pages.slint:1742 ui/pages.slint:1760
-#: ui/pages.slint:1133 ui/pages.slint:1223 ui/pages.slint:1313 ui/pages.slint:1373 ui/pages.slint:1397 ui/pages.slint:1441 ui/pages.slint:1507 ui/pages.slint:1742 ui/pages.slint:1760 ui/pages.slint:1797 ui/pages.slint:1814
-#: ui/pages.slint:1133 ui/pages.slint:1223 ui/pages.slint:1313 ui/pages.slint:1373 ui/pages.slint:1397 ui/pages.slint:1441 ui/pages.slint:1507 ui/pages.slint:1742 ui/pages.slint:1760 ui/pages.slint:1797 ui/pages.slint:1814
+#: ui/pages.slint:1166 ui/pages.slint:1255 ui/pages.slint:1345
+#: ui/pages.slint:1166 ui/pages.slint:1255 ui/pages.slint:1345 ui/pages.slint:1405 ui/pages.slint:1429
+#: ui/pages.slint:1166 ui/pages.slint:1255 ui/pages.slint:1345 ui/pages.slint:1405 ui/pages.slint:1429 ui/pages.slint:1473 ui/pages.slint:1539
+#: ui/pages.slint:1166 ui/pages.slint:1255 ui/pages.slint:1345 ui/pages.slint:1405 ui/pages.slint:1429 ui/pages.slint:1473 ui/pages.slint:1539 ui/pages.slint:1774 ui/pages.slint:1792
+#: ui/pages.slint:1166 ui/pages.slint:1255 ui/pages.slint:1345 ui/pages.slint:1405 ui/pages.slint:1429 ui/pages.slint:1473 ui/pages.slint:1539 ui/pages.slint:1774 ui/pages.slint:1792 ui/pages.slint:1829 ui/pages.slint:1846
+#: ui/pages.slint:1166 ui/pages.slint:1255 ui/pages.slint:1345 ui/pages.slint:1405 ui/pages.slint:1429 ui/pages.slint:1473 ui/pages.slint:1539 ui/pages.slint:1774 ui/pages.slint:1792 ui/pages.slint:1829 ui/pages.slint:1846
 msgctxt "DetailPage"
 msgid "Copy"
 msgstr ""
 
-#: ui/pages.slint:1144
+#: ui/pages.slint:1177
 msgctxt "DetailPage"
 msgid "Verify it's you to open this item."
 msgstr ""
 
-#: ui/pages.slint:1145
+#: ui/pages.slint:1178
 msgctxt "DetailPage"
 msgid "The password, codes and hidden fields of this item open with your PIN."
 msgstr ""
 
-#: ui/pages.slint:1146
+#: ui/pages.slint:1179
 msgctxt "DetailPage"
 msgid ""
 "The password, codes and hidden fields of this item open with your item "
 "password."
 msgstr ""
 
-#: ui/pages.slint:1147
+#: ui/pages.slint:1180
 msgctxt "DetailPage"
 msgid ""
 "The password, codes and hidden fields of this item open with your master "
 "password."
 msgstr ""
 
-#: ui/pages.slint:1171
+#: ui/pages.slint:1204
 msgctxt "DetailPage"
 msgid ""
 "A new password waits in this login's “Pending password” field: an AI "
@@ -5758,512 +5758,512 @@ msgid ""
 "one works, then keep that one."
 msgstr ""
 
-#: ui/pages.slint:1181
+#: ui/pages.slint:1214
 msgctxt "DetailPage"
 msgid "Use the new password"
 msgstr ""
 
-#: ui/pages.slint:1185
+#: ui/pages.slint:1218
 msgctxt "DetailPage"
 msgid "Keep the current one"
 msgstr ""
 
-#: ui/pages.slint:1204 ui/pages.slint:1206
+#: ui/pages.slint:1237
 msgctxt "DetailPage"
 msgid "Also used by {n} other item: a leak at one site opens both."
 msgid_plural "Also used by {n} other items: a leak at one site opens them all."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:1211 ui/pages.slint:1346
+#: ui/pages.slint:1243 ui/pages.slint:1378
 msgctxt "DetailPage"
 msgid "{} s"
 msgstr ""
 
-#: ui/pages.slint:1231
+#: ui/pages.slint:1263
 msgctxt "DetailPage"
 msgid "Kept hidden until you verify."
 msgstr ""
 
-#: ui/pages.slint:1233
+#: ui/pages.slint:1265
 msgctxt "DetailPage"
 msgid "View private key"
 msgstr ""
 
-#: ui/pages.slint:1233
+#: ui/pages.slint:1265
 msgctxt "DetailPage"
 msgid "Hide private key"
 msgstr ""
 
-#: ui/pages.slint:1266
+#: ui/pages.slint:1298
 msgctxt "DetailPage"
 msgid "{n} earlier password"
 msgid_plural "{n} earlier passwords"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:1322
+#: ui/pages.slint:1354
 msgctxt "DetailPage"
 msgid "Clear history"
 msgstr ""
 
-#: ui/pages.slint:1333
+#: ui/pages.slint:1365
 msgctxt "DetailPage"
 msgid ""
 "The code for two-step sign-in, made from the secret saved in this item. It "
 "changes every 30 seconds."
 msgstr ""
 
-#: ui/pages.slint:1393 ui/pages.slint:1715
+#: ui/pages.slint:1425 ui/pages.slint:1747
 msgctxt "DetailPage"
 msgid "Open"
 msgstr ""
 
-#: ui/pages.slint:1409
+#: ui/pages.slint:1441
 msgctxt "DetailPage"
 msgid ""
 "Filled on the phone once a login is saved from this app there: that proves "
 "the app's signature."
 msgstr ""
 
-#: ui/pages.slint:1431
+#: ui/pages.slint:1463
 msgctxt "DetailPage"
 msgid "hides in {} s"
 msgstr ""
 
-#: ui/pages.slint:1452
+#: ui/pages.slint:1484
 msgctxt "DetailPage"
 msgid "All {} used — get new ones from the site"
 msgstr ""
 
-#: ui/pages.slint:1453
+#: ui/pages.slint:1485
 msgctxt "DetailPage"
 msgid "{} of {} left"
 msgstr ""
 
-#: ui/pages.slint:1486
+#: ui/pages.slint:1518
 msgctxt "DetailPage"
 msgid "Recovery code {}: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/pages.slint:1502
+#: ui/pages.slint:1534
 msgctxt "DetailPage"
 msgid "Mark unused"
 msgstr ""
 
-#: ui/pages.slint:1502
+#: ui/pages.slint:1534
 msgctxt "DetailPage"
 msgid "Mark used"
 msgstr ""
 
-#: ui/pages.slint:1694
+#: ui/pages.slint:1726
 msgctxt "DetailPage"
 msgid "Copy the address"
 msgstr ""
 
-#: ui/pages.slint:1712
+#: ui/pages.slint:1744
 msgctxt "DetailPage"
 msgid "Bank account"
 msgstr ""
 
-#: ui/pages.slint:1716 ui/pages.slint:1867
+#: ui/pages.slint:1748 ui/pages.slint:1899
 msgctxt "DetailPage"
 msgid "Unlink"
 msgstr ""
 
-#: ui/pages.slint:1730
+#: ui/pages.slint:1762
 msgctxt "DetailPage"
 msgid "Account"
 msgstr ""
 
-#: ui/pages.slint:1749
+#: ui/pages.slint:1781
 msgctxt "DetailPage"
 msgid "Branch and account"
 msgstr ""
 
-#: ui/pages.slint:1749
+#: ui/pages.slint:1781
 msgctxt "DetailPage"
 msgid "Numbers"
 msgstr ""
 
-#: ui/pages.slint:1766 ui/pages.slint:1787
+#: ui/pages.slint:1798 ui/pages.slint:1819
 msgctxt "DetailPage"
 msgid "Passwords"
 msgstr ""
 
-#: ui/pages.slint:1804
+#: ui/pages.slint:1836
 msgctxt "DetailPage"
 msgid "More details"
 msgstr ""
 
-#: ui/pages.slint:1822
+#: ui/pages.slint:1854
 msgctxt "DetailPage"
 msgid "Pix keys"
 msgstr ""
 
-#: ui/pages.slint:1822
+#: ui/pages.slint:1854
 msgctxt "DetailPage"
 msgid "IBAN"
 msgstr ""
 
-#: ui/pages.slint:1823
+#: ui/pages.slint:1855
 msgctxt "DetailPage"
 msgid "{} · main key"
 msgstr ""
 
-#: ui/pages.slint:1842
+#: ui/pages.slint:1874
 msgctxt "DetailPage"
 msgid "Cards on this account"
 msgstr ""
 
-#: ui/pages.slint:1880
+#: ui/pages.slint:1912
 msgctxt "DetailPage"
 msgid "Link a card"
 msgstr ""
 
-#: ui/pages.slint:1881
+#: ui/pages.slint:1913
 msgctxt "DetailPage"
 msgid "+ Link a card"
 msgstr ""
 
-#: ui/pages.slint:1893
+#: ui/pages.slint:1925
 msgctxt "DetailPage"
 msgid "Find the card"
 msgstr ""
 
-#: ui/pages.slint:1895
+#: ui/pages.slint:1927
 msgctxt "DetailPage"
 msgid "Its name, the name on it, its last digits"
 msgstr ""
 
-#: ui/pages.slint:1931
+#: ui/pages.slint:1963
 msgctxt "DetailPage"
 msgid "No other card matches."
 msgstr ""
 
-#: ui/pages.slint:1934
+#: ui/pages.slint:1966
 msgctxt "DetailPage"
 msgid "Done"
 msgstr ""
 
-#: ui/pages.slint:1957
+#: ui/pages.slint:1989
 msgctxt "DetailPage"
 msgid "Files"
 msgstr ""
 
-#: ui/pages.slint:1974
+#: ui/pages.slint:2006
 msgctxt "DetailPage"
 msgid "Save…"
 msgstr ""
 
-#: ui/pages.slint:1982
+#: ui/pages.slint:2014
 msgctxt "DetailPage"
 msgid "Passkeys"
 msgstr ""
 
-#: ui/pages.slint:1995
+#: ui/pages.slint:2027
 msgctxt "DetailPage"
 msgid "No account name"
 msgstr ""
 
-#: ui/pages.slint:2010
+#: ui/pages.slint:2042
 msgctxt "DetailPage"
 msgid "Saved {}"
 msgstr ""
 
-#: ui/pages.slint:2023
+#: ui/pages.slint:2055
 msgctxt "DetailPage"
 msgid "The site says it no longer knows this passkey."
 msgstr ""
 
-#: ui/pages.slint:2024
+#: ui/pages.slint:2056
 msgctxt "DetailPage"
 msgid "The site says this account is now {}."
 msgstr ""
 
-#: ui/pages.slint:2031
+#: ui/pages.slint:2063
 msgctxt "DetailPage"
 msgid "Remove it"
 msgstr ""
 
-#: ui/pages.slint:2031
+#: ui/pages.slint:2063
 msgctxt "DetailPage"
 msgid "Use this name"
 msgstr ""
 
-#: ui/pages.slint:2035
+#: ui/pages.slint:2067
 msgctxt "DetailPage"
 msgid "Keep as it is"
 msgstr ""
 
-#: ui/pages.slint:2076
+#: ui/pages.slint:2108
 msgctxt "DetailPage"
 msgid "Expired {}"
 msgstr ""
 
-#: ui/pages.slint:2076
+#: ui/pages.slint:2108
 msgctxt "DetailPage"
 msgid "Expires {}"
 msgstr ""
 
-#: ui/pages.slint:2105
+#: ui/pages.slint:2137
 msgctxt "DetailPage"
 msgid "Lock"
 msgstr ""
 
-#: ui/pages.slint:2112
+#: ui/pages.slint:2144
 msgctxt "DetailPage"
 msgid "New item from it"
 msgstr ""
 
-#: ui/pages.slint:2119
+#: ui/pages.slint:2151
 msgctxt "DetailPage"
 msgid "Auto-type"
 msgstr ""
 
-#: ui/pages.slint:2126
+#: ui/pages.slint:2158
 msgctxt "DetailPage"
 msgid "Change password"
 msgstr ""
 
-#: ui/pages.slint:2133
+#: ui/pages.slint:2165
 msgctxt "DetailPage"
 msgid "Versions"
 msgstr ""
 
-#: ui/pages.slint:2144
+#: ui/pages.slint:2176
 msgctxt "DetailPage"
 msgid "More actions"
 msgstr ""
 
-#: ui/pages.slint:2166
+#: ui/pages.slint:2198
 msgctxt "DetailPage"
 msgid "Take out of the archive"
 msgstr ""
 
-#: ui/pages.slint:2166
+#: ui/pages.slint:2198
 msgctxt "DetailPage"
 msgid "Archive"
 msgstr ""
 
-#: ui/pages.slint:2172
+#: ui/pages.slint:2204
 msgctxt "DetailPage"
 msgid "Move to the trash"
 msgstr ""
 
-#: ui/pages.slint:2188 ui/pages.slint:2282
+#: ui/pages.slint:2220 ui/pages.slint:2314
 msgctxt "DetailPage"
 msgid "Restore"
 msgstr ""
 
-#: ui/pages.slint:2193 ui/pages.slint:2350
+#: ui/pages.slint:2225 ui/pages.slint:2382
 msgctxt "DetailPage"
 msgid "Delete for good"
 msgstr ""
 
-#: ui/pages.slint:2263
+#: ui/pages.slint:2295
 msgctxt "DetailPage"
 msgid "then changed:"
 msgstr ""
 
-#: ui/pages.slint:2276
+#: ui/pages.slint:2308
 msgctxt "DetailPage"
 msgid "Same as now"
 msgstr ""
 
-#: ui/pages.slint:2320
+#: ui/pages.slint:2352
 msgctxt "DetailPage"
 msgid "not what it holds now"
 msgstr ""
 
-#: ui/pages.slint:2341
+#: ui/pages.slint:2373
 msgctxt "DetailPage"
 msgid "Delete “{}” for good? This can't be undone."
 msgstr ""
 
-#: ui/pages.slint:2357
+#: ui/pages.slint:2389
 msgctxt "DetailPage"
 msgid "Keep it"
 msgstr ""
 
-#: ui/pages.slint:2373
+#: ui/pages.slint:2405
 msgctxt "SeparatorPicker"
 msgid "Separator"
 msgstr ""
 
-#: ui/pages.slint:2374
+#: ui/pages.slint:2406
 msgctxt "SeparatorPicker"
 msgid "none"
 msgstr ""
 
-#: ui/pages.slint:2409
+#: ui/pages.slint:2441
 msgctxt "QuickGenerator"
 msgid "Random characters"
 msgstr ""
 
-#: ui/pages.slint:2409
+#: ui/pages.slint:2441
 msgctxt "QuickGenerator"
 msgid "Words (passphrase)"
 msgstr ""
 
-#: ui/pages.slint:2417
+#: ui/pages.slint:2449
 msgctxt "QuickGenerator"
 msgid "Hide options"
 msgstr ""
 
-#: ui/pages.slint:2426 ui/pages.slint:2433
+#: ui/pages.slint:2458 ui/pages.slint:2465
 msgctxt "QuickGenerator"
 msgid "Length"
 msgstr ""
 
-#: ui/pages.slint:2426 ui/pages.slint:2440
+#: ui/pages.slint:2458 ui/pages.slint:2472
 msgctxt "QuickGenerator"
 msgid "Words"
 msgstr ""
 
-#: ui/pages.slint:2459
+#: ui/pages.slint:2491
 msgctxt "QuickGenerator"
 msgid "A–Z"
 msgstr ""
 
-#: ui/pages.slint:2460
+#: ui/pages.slint:2492
 msgctxt "QuickGenerator"
 msgid "a–z"
 msgstr ""
 
-#: ui/pages.slint:2461
+#: ui/pages.slint:2493
 msgctxt "QuickGenerator"
 msgid "0–9"
 msgstr ""
 
-#: ui/pages.slint:2462
+#: ui/pages.slint:2494
 msgctxt "QuickGenerator"
 msgid "!@#$ symbols"
 msgstr ""
 
-#: ui/pages.slint:2463
+#: ui/pages.slint:2495
 msgctxt "QuickGenerator"
 msgid "No look-alikes"
 msgstr ""
 
-#: ui/pages.slint:2470
+#: ui/pages.slint:2502
 msgctxt "QuickGenerator"
 msgid "Word case"
 msgstr ""
 
-#: ui/pages.slint:2471
+#: ui/pages.slint:2503
 msgctxt "QuickGenerator"
 msgid "lower case"
 msgstr ""
 
-#: ui/pages.slint:2471
+#: ui/pages.slint:2503
 msgctxt "QuickGenerator"
 msgid "UPPER CASE"
 msgstr ""
 
-#: ui/pages.slint:2471
+#: ui/pages.slint:2503
 msgctxt "QuickGenerator"
 msgid "Title Case"
 msgstr ""
 
-#: ui/pages.slint:2471
+#: ui/pages.slint:2503
 msgctxt "QuickGenerator"
 msgid "MIXED case"
 msgstr ""
 
-#: ui/pages.slint:2479
+#: ui/pages.slint:2511
 msgctxt "QuickGenerator"
 msgid "Add a digit to one word"
 msgstr ""
 
-#: ui/pages.slint:2489
+#: ui/pages.slint:2521
 msgctxt "QuickGenerator"
 msgid ""
 "More options (extra characters, characters to leave out, your own word "
 "lists) are on the Password generator page."
 msgstr ""
 
-#: ui/pages.slint:2547
+#: ui/pages.slint:2579
 msgctxt "TitleField"
 msgid "required"
 msgstr ""
 
-#: ui/pages.slint:2592
+#: ui/pages.slint:2624
 msgctxt "IconTile"
 msgid "Change the icon"
 msgstr ""
 
-#: ui/pages.slint:2662
+#: ui/pages.slint:2694
 msgctxt "SiteField"
 msgid "Change the icon"
 msgstr ""
 
-#: ui/pages.slint:2682
+#: ui/pages.slint:2714
 msgctxt "SiteField"
 msgid "Cut"
 msgstr ""
 
-#: ui/pages.slint:2683
+#: ui/pages.slint:2715
 msgctxt "SiteField"
 msgid "Copy"
 msgstr ""
 
-#: ui/pages.slint:2684
+#: ui/pages.slint:2716
 msgctxt "SiteField"
 msgid "Paste"
 msgstr ""
 
-#: ui/pages.slint:2685
+#: ui/pages.slint:2717
 msgctxt "SiteField"
 msgid "Select all"
 msgstr ""
 
-#: ui/pages.slint:2704
+#: ui/pages.slint:2736
 msgctxt "AccountType"
 msgid "Account type"
 msgstr ""
 
-#: ui/pages.slint:2705
+#: ui/pages.slint:2737
 msgctxt "AccountType"
 msgid "None"
 msgstr ""
 
-#: ui/pages.slint:2705
+#: ui/pages.slint:2737
 msgctxt "AccountType"
 msgid "Checking"
 msgstr ""
 
-#: ui/pages.slint:2705
+#: ui/pages.slint:2737
 msgctxt "AccountType"
 msgid "Savings"
 msgstr ""
 
-#: ui/pages.slint:2705
+#: ui/pages.slint:2737
 msgctxt "AccountType"
 msgid "Payment"
 msgstr ""
 
-#: ui/pages.slint:2705
+#: ui/pages.slint:2737
 msgctxt "AccountType"
 msgid "Salary"
 msgstr ""
 
-#: ui/pages.slint:2777
+#: ui/pages.slint:2809
 msgctxt "ReadOnlyLine"
 msgid "Copy"
 msgstr ""
 
-#: ui/pages.slint:2797
+#: ui/pages.slint:2829
 msgctxt "EditorChecks"
 msgid "Favorite"
 msgstr ""
 
-#: ui/pages.slint:2800
+#: ui/pages.slint:2832
 msgctxt "EditorChecks"
 msgid "Lock secrets"
 msgstr ""
 
-#: ui/pages.slint:2804
+#: ui/pages.slint:2836
 msgctxt "EditorChecks"
 msgid ""
 "For the accounts that matter most (bank, main email). Only the title is "
@@ -6271,29 +6271,29 @@ msgid ""
 "and deleting."
 msgstr ""
 
-#: ui/pages.slint:2810
+#: ui/pages.slint:2842
 msgctxt "EditorChecks"
 msgid "Keep out of the browser and AI agents"
 msgstr ""
 
-#: ui/pages.slint:2812
+#: ui/pages.slint:2844
 msgctxt "EditorChecks"
 msgid "Bank items are excluded from the browser and AI agents"
 msgstr ""
 
-#: ui/pages.slint:2820
+#: ui/pages.slint:2852
 msgctxt "EditorChecks"
 msgid ""
 "The extension and AI agents cannot list or use this item, even when the "
 "vault is unlocked."
 msgstr ""
 
-#: ui/pages.slint:2826
+#: ui/pages.slint:2858
 msgctxt "EditorChecks"
 msgid "Template"
 msgstr ""
 
-#: ui/pages.slint:2830
+#: ui/pages.slint:2862
 msgctxt "EditorChecks"
 msgid ""
 "A template is a shape for new items: its websites, tags, folder and fields, "
@@ -6301,189 +6301,189 @@ msgid ""
 msgstr ""
 
 #. 3 is a login made for its two-step codes only (no password).
-#: ui/pages.slint:3017
+#: ui/pages.slint:3049
 msgctxt "EditorPage"
 msgid "Login"
 msgstr ""
 
 #. 3 is a login made for its two-step codes only (no password).
-#: ui/pages.slint:3017 ui/pages.slint:3584
+#: ui/pages.slint:3049 ui/pages.slint:3616
 msgctxt "EditorPage"
 msgid "Card"
 msgstr ""
 
 #. 3 is a login made for its two-step codes only (no password).
-#: ui/pages.slint:3017
+#: ui/pages.slint:3049
 msgctxt "EditorPage"
 msgid "Secure note"
 msgstr ""
 
 #. 3 is a login made for its two-step codes only (no password).
-#: ui/pages.slint:3017
+#: ui/pages.slint:3049
 msgctxt "EditorPage"
 msgid "Authenticator"
 msgstr ""
 
 #. 3 is a login made for its two-step codes only (no password).
-#: ui/pages.slint:3017
+#: ui/pages.slint:3049
 msgctxt "EditorPage"
 msgid "SSH key"
 msgstr ""
 
 #. 3 is a login made for its two-step codes only (no password).
-#: ui/pages.slint:3017
+#: ui/pages.slint:3049
 msgctxt "EditorPage"
 msgid "Identity"
 msgstr ""
 
 #. 3 is a login made for its two-step codes only (no password).
-#: ui/pages.slint:3017 ui/pages.slint:3687
+#: ui/pages.slint:3049 ui/pages.slint:3719
 msgctxt "EditorPage"
 msgid "Bank account"
 msgstr ""
 
-#: ui/pages.slint:3042
+#: ui/pages.slint:3074
 msgctxt "EditorPage"
 msgid "Title, from the linked login"
 msgstr ""
 
-#: ui/pages.slint:3042
+#: ui/pages.slint:3074
 msgctxt "EditorPage"
 msgid "Title"
 msgstr ""
 
-#: ui/pages.slint:3046
+#: ui/pages.slint:3078
 msgctxt "EditorPage"
 msgid "Visa ending 4242"
 msgstr ""
 
-#: ui/pages.slint:3046
+#: ui/pages.slint:3078
 msgctxt "EditorPage"
 msgid "Home Wi-Fi"
 msgstr ""
 
-#: ui/pages.slint:3046
+#: ui/pages.slint:3078
 msgctxt "EditorPage"
 msgid "Taken from the setup key"
 msgstr ""
 
-#: ui/pages.slint:3046
+#: ui/pages.slint:3078
 msgctxt "EditorPage"
 msgid "Home server"
 msgstr ""
 
-#: ui/pages.slint:3046
+#: ui/pages.slint:3078
 msgctxt "EditorPage"
 msgid "Me"
 msgstr ""
 
-#: ui/pages.slint:3046
+#: ui/pages.slint:3078
 msgctxt "EditorPage"
 msgid "Main account"
 msgstr ""
 
-#: ui/pages.slint:3046
+#: ui/pages.slint:3078
 msgctxt "EditorPage"
 msgid "GitHub"
 msgstr ""
 
-#: ui/pages.slint:3054
+#: ui/pages.slint:3086
 msgctxt "EditorPage"
 msgid "Folder"
 msgstr ""
 
-#: ui/pages.slint:3056
+#: ui/pages.slint:3088
 msgctxt "EditorPage"
 msgid "No folder"
 msgstr ""
 
-#: ui/pages.slint:3066
+#: ui/pages.slint:3098
 msgctxt "EditorPage"
 msgid "Account in"
 msgstr ""
 
-#: ui/pages.slint:3066
+#: ui/pages.slint:3098
 msgctxt "EditorPage"
 msgid "Documents of"
 msgstr ""
 
-#: ui/pages.slint:3067
+#: ui/pages.slint:3099
 msgctxt "EditorPage"
 msgid "Another country"
 msgstr ""
 
-#: ui/pages.slint:3067
+#: ui/pages.slint:3099
 msgctxt "EditorPage"
 msgid "Brazil"
 msgstr ""
 
-#: ui/pages.slint:3077
+#: ui/pages.slint:3109
 msgctxt "EditorPage"
 msgid "Icon"
 msgstr ""
 
-#: ui/pages.slint:3083
+#: ui/pages.slint:3115
 msgctxt "EditorPage"
 msgid "Icon: automatic (the site's icon, or the first letter)"
 msgstr ""
 
-#: ui/pages.slint:3083
+#: ui/pages.slint:3115
 msgctxt "EditorPage"
 msgid "Icon: a line icon"
 msgstr ""
 
-#: ui/pages.slint:3089
+#: ui/pages.slint:3121
 msgctxt "EditorPage"
 msgid "Back to automatic"
 msgstr ""
 
-#: ui/pages.slint:3097
+#: ui/pages.slint:3129
 msgctxt "EditorPage"
 msgid "Done"
 msgstr ""
 
-#: ui/pages.slint:3129
+#: ui/pages.slint:3161
 msgctxt "EditorPage"
 msgid "Icon colour"
 msgstr ""
 
-#: ui/pages.slint:3129
+#: ui/pages.slint:3161
 msgctxt "EditorPage"
 msgid "Tile colour"
 msgstr ""
 
-#: ui/pages.slint:3165
+#: ui/pages.slint:3197
 msgctxt "EditorPage"
 msgid "Sign-in"
 msgstr ""
 
-#: ui/pages.slint:3168
+#: ui/pages.slint:3200
 msgctxt "EditorPage"
 msgid "Website"
 msgstr ""
 
-#: ui/pages.slint:3196
+#: ui/pages.slint:3228
 msgctxt "EditorPage"
 msgid "Filled on the phone once a login is saved from this app"
 msgstr ""
 
-#: ui/pages.slint:3205 ui/pages.slint:3338 ui/pages.slint:4161
-#: ui/pages.slint:3205 ui/pages.slint:3338 ui/pages.slint:4161
+#: ui/pages.slint:3237 ui/pages.slint:3370 ui/pages.slint:4193
+#: ui/pages.slint:3237 ui/pages.slint:3370 ui/pages.slint:4193
 msgctxt "EditorPage"
 msgid "Remove"
 msgstr ""
 
-#: ui/pages.slint:3214
+#: ui/pages.slint:3246
 msgctxt "EditorPage"
 msgid "Add an Android app"
 msgstr ""
 
-#: ui/pages.slint:3222
+#: ui/pages.slint:3254
 msgctxt "EditorPage"
 msgid "Android app"
 msgstr ""
 
-#: ui/pages.slint:3224
+#: ui/pages.slint:3256
 msgctxt "EditorPage"
 msgid ""
 "The app's package name, as its page in the store shows it after id=. The "
@@ -6491,42 +6491,42 @@ msgid ""
 "which proves the app's signature."
 msgstr ""
 
-#: ui/pages.slint:3234
+#: ui/pages.slint:3266
 msgctxt "EditorPage"
 msgid "Add"
 msgstr ""
 
-#: ui/pages.slint:3245
+#: ui/pages.slint:3277
 msgctxt "EditorPage"
 msgid "Username or email"
 msgstr ""
 
-#: ui/pages.slint:3247 ui/pages.slint:3896
+#: ui/pages.slint:3279 ui/pages.slint:3928
 msgctxt "EditorPage"
 msgid "you@example.com"
 msgstr ""
 
-#: ui/pages.slint:3257
+#: ui/pages.slint:3289
 msgctxt "EditorPage"
 msgid "Password"
 msgstr ""
 
-#: ui/pages.slint:3274
+#: ui/pages.slint:3306
 msgctxt "EditorPage"
 msgid "Another password"
 msgstr ""
 
-#: ui/pages.slint:3274
+#: ui/pages.slint:3306
 msgctxt "EditorPage"
 msgid "Generate a password"
 msgstr ""
 
-#: ui/pages.slint:3312
+#: ui/pages.slint:3344
 msgctxt "EditorPage"
 msgid "This password turned up in data breaches {} times: choose another."
 msgstr ""
 
-#: ui/pages.slint:3313
+#: ui/pages.slint:3345
 msgctxt "EditorPage"
 msgid "Same password as {n} other login: a leak of one exposes both."
 msgid_plural ""
@@ -6534,78 +6534,78 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:3321
+#: ui/pages.slint:3353
 msgctxt "EditorPage"
 msgid "Passkeys"
 msgstr ""
 
-#: ui/pages.slint:3329
+#: ui/pages.slint:3361
 msgctxt "EditorPage"
 msgid "No account name"
 msgstr ""
 
-#: ui/pages.slint:3341
+#: ui/pages.slint:3373
 msgctxt "EditorPage"
 msgid ""
 "A passkey removed here is gone once you save. The site still expects it "
 "until you remove it in the site's security settings too."
 msgstr ""
 
-#: ui/pages.slint:3351
+#: ui/pages.slint:3383
 msgctxt "EditorPage"
 msgid "Linked login"
 msgstr ""
 
-#: ui/pages.slint:3385
+#: ui/pages.slint:3417
 msgctxt "EditorPage"
 msgid "Change"
 msgstr ""
 
-#: ui/pages.slint:3394 ui/pages.slint:3699
+#: ui/pages.slint:3426 ui/pages.slint:3731
 msgctxt "EditorPage"
 msgid "Unlink"
 msgstr ""
 
-#: ui/pages.slint:3399
+#: ui/pages.slint:3431
 msgctxt "EditorPage"
 msgid "Find the login"
 msgstr ""
 
-#: ui/pages.slint:3401
+#: ui/pages.slint:3433
 msgctxt "EditorPage"
 msgid "Its name, site or username"
 msgstr ""
 
-#: ui/pages.slint:3445
+#: ui/pages.slint:3477
 msgctxt "EditorPage"
 msgid ""
 "The code lives in this login and shows on its page. Unlinked, the code "
 "stands on its own with a title you type."
 msgstr ""
 
-#: ui/pages.slint:3446
+#: ui/pages.slint:3478
 msgctxt "EditorPage"
 msgid ""
 "Link it to the login it signs in to: the code then lives in that login, "
 "which gives it its site and icon. Or leave it on its own."
 msgstr ""
 
-#: ui/pages.slint:3455
+#: ui/pages.slint:3487
 msgctxt "EditorPage"
 msgid "Two-step sign-in"
 msgstr ""
 
-#: ui/pages.slint:3455 ui/pages.slint:3476
+#: ui/pages.slint:3487 ui/pages.slint:3508
 msgctxt "EditorPage"
 msgid "Setup key"
 msgstr ""
 
-#: ui/pages.slint:3466
+#: ui/pages.slint:3498
 msgctxt "EditorPage"
 msgid "View or replace setup key"
 msgstr ""
 
-#: ui/pages.slint:3479
+#: ui/pages.slint:3511
 msgctxt "EditorPage"
 msgid ""
 "When you turn on two-step sign-in, the site shows a QR code and a text key, "
@@ -6613,37 +6613,37 @@ msgid ""
 "here, or an otpauth:// link, or read the QR code from a screenshot."
 msgstr ""
 
-#: ui/pages.slint:3480
+#: ui/pages.slint:3512
 msgctxt "EditorPage"
 msgid "otpauth:// link or key, e.g. JBSW Y3DP EHPK 3PXP"
 msgstr ""
 
-#: ui/pages.slint:3487
+#: ui/pages.slint:3519
 msgctxt "EditorPage"
 msgid "Read a QR code: the picture in the clipboard, else a picture file"
 msgstr ""
 
-#: ui/pages.slint:3501
+#: ui/pages.slint:3533
 msgctxt "EditorPage"
 msgid "The code it makes now: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/pages.slint:3508
+#: ui/pages.slint:3540
 msgctxt "EditorPage"
 msgid "{} s"
 msgstr ""
 
-#: ui/pages.slint:3514
+#: ui/pages.slint:3546
 msgctxt "EditorPage"
 msgid "The code it makes now"
 msgstr ""
 
-#: ui/pages.slint:3524
+#: ui/pages.slint:3556
 msgctxt "EditorPage"
 msgid "More settings: {} digits, every {} seconds, {}"
 msgstr ""
 
-#: ui/pages.slint:3533
+#: ui/pages.slint:3565
 msgctxt "EditorPage"
 msgid ""
 "These come with the key: most sites use 6 digits every 30 seconds. A site "
@@ -6651,34 +6651,34 @@ msgid ""
 "the setup key."
 msgstr ""
 
-#: ui/pages.slint:3554
+#: ui/pages.slint:3586
 msgctxt "EditorPage"
 msgid "Screenshot the QR (Win+Shift+S), then Ctrl+V"
 msgstr ""
 
-#: ui/pages.slint:3560 ui/pages.slint:4017
+#: ui/pages.slint:3592 ui/pages.slint:4049
 msgctxt "EditorPage"
 msgid "Paste"
 msgstr ""
 
-#: ui/pages.slint:3561
+#: ui/pages.slint:3593
 msgctxt "EditorPage"
 msgid "Picture…"
 msgstr ""
 
-#: ui/pages.slint:3565
+#: ui/pages.slint:3597
 msgctxt "EditorPage"
 msgid ""
 "Or paste a screenshot of the site's QR code: copy it (Win+Shift+S), then the "
 "QR button."
 msgstr ""
 
-#: ui/pages.slint:3571
+#: ui/pages.slint:3603
 msgctxt "EditorPage"
 msgid "Recovery codes"
 msgstr ""
 
-#: ui/pages.slint:3573
+#: ui/pages.slint:3605
 msgctxt "EditorPage"
 msgid ""
 "The single-use backup codes a site gives you when you turn on two-step sign-"
@@ -6687,227 +6687,227 @@ msgid ""
 "one and mark it as used."
 msgstr ""
 
-#: ui/pages.slint:3574
+#: ui/pages.slint:3606
 msgctxt "EditorPage"
 msgid "One per line, as the site shows them"
 msgstr ""
 
-#: ui/pages.slint:3595 ui/pages.slint:3614
+#: ui/pages.slint:3627 ui/pages.slint:3646
 msgctxt "EditorPage"
 msgid "Card number"
 msgstr ""
 
-#: ui/pages.slint:3648 ui/pages.slint:4214
+#: ui/pages.slint:3680 ui/pages.slint:4246
 msgctxt "EditorPage"
 msgid "Expires"
 msgstr ""
 
-#: ui/pages.slint:3649
+#: ui/pages.slint:3681
 msgctxt "EditorPage"
 msgid "MM/YY"
 msgstr ""
 
-#: ui/pages.slint:3660
+#: ui/pages.slint:3692
 msgctxt "EditorPage"
 msgid "Name on card"
 msgstr ""
 
-#: ui/pages.slint:3666
+#: ui/pages.slint:3698
 msgctxt "EditorPage"
 msgid "CVV"
 msgstr ""
 
-#: ui/pages.slint:3678
+#: ui/pages.slint:3710
 msgctxt "EditorPage"
 msgid "PIN"
 msgstr ""
 
-#: ui/pages.slint:3679
+#: ui/pages.slint:3711
 msgctxt "EditorPage"
 msgid "4–8 digits"
 msgstr ""
 
-#: ui/pages.slint:3703
+#: ui/pages.slint:3735
 msgctxt "EditorPage"
 msgid "Find the account"
 msgstr ""
 
-#: ui/pages.slint:3705
+#: ui/pages.slint:3737
 msgctxt "EditorPage"
 msgid "Its name, bank or holder"
 msgstr ""
 
-#: ui/pages.slint:3743
+#: ui/pages.slint:3775
 msgctxt "EditorPage"
 msgid ""
 "The account the card draws on: its page lists the card, and the card's page "
 "opens the account."
 msgstr ""
 
-#: ui/pages.slint:3753
+#: ui/pages.slint:3785
 msgctxt "EditorPage"
 msgid "Account"
 msgstr ""
 
-#: ui/pages.slint:3759
+#: ui/pages.slint:3791
 msgctxt "EditorPage"
 msgid "Holder"
 msgstr ""
 
-#: ui/pages.slint:3763
+#: ui/pages.slint:3795
 msgctxt "EditorPage"
 msgid "Filled in from the code"
 msgstr ""
 
-#: ui/pages.slint:3784
+#: ui/pages.slint:3816
 msgctxt "EditorPage"
 msgid "ABA or sort code"
 msgstr ""
 
-#: ui/pages.slint:3793
+#: ui/pages.slint:3825
 msgctxt "EditorPage"
 msgid "Pix keys"
 msgstr ""
 
-#: ui/pages.slint:3795
+#: ui/pages.slint:3827
 msgctxt "EditorPage"
 msgid "The first is the main one"
 msgstr ""
 
-#: ui/pages.slint:3797
+#: ui/pages.slint:3829
 msgctxt "EditorPage"
 msgid "One key per line"
 msgstr ""
 
-#: ui/pages.slint:3798
+#: ui/pages.slint:3830
 msgctxt "EditorPage"
 msgid "A CPF or CNPJ, an e-mail, a phone (+55 11 90000-0000) or a random key"
 msgstr ""
 
-#: ui/pages.slint:3804
+#: ui/pages.slint:3836
 msgctxt "EditorPage"
 msgid "Passwords"
 msgstr ""
 
-#: ui/pages.slint:3806
+#: ui/pages.slint:3838
 msgctxt "EditorPage"
 msgid "Hidden, and covered by the item lock"
 msgstr ""
 
-#: ui/pages.slint:3813
+#: ui/pages.slint:3845
 msgctxt "EditorPage"
 msgid "Internet banking password"
 msgstr ""
 
-#: ui/pages.slint:3829
+#: ui/pages.slint:3861
 msgctxt "EditorPage"
 msgid "Person"
 msgstr ""
 
-#: ui/pages.slint:3835
+#: ui/pages.slint:3867
 msgctxt "EditorPage"
 msgid "Full name"
 msgstr ""
 
-#: ui/pages.slint:3838
+#: ui/pages.slint:3870
 msgctxt "EditorPage"
 msgid "If you use another"
 msgstr ""
 
-#: ui/pages.slint:3842 ui/pages.slint:3865 ui/pages.slint:3872
-#: ui/pages.slint:3842 ui/pages.slint:3865 ui/pages.slint:3872
+#: ui/pages.slint:3874 ui/pages.slint:3897 ui/pages.slint:3904
+#: ui/pages.slint:3874 ui/pages.slint:3897 ui/pages.slint:3904
 msgctxt "EditorPage"
 msgid "DD/MM/YYYY"
 msgstr ""
 
-#: ui/pages.slint:3853
+#: ui/pages.slint:3885
 msgctxt "EditorPage"
 msgid "Documents"
 msgstr ""
 
-#: ui/pages.slint:3855
+#: ui/pages.slint:3887
 msgctxt "EditorPage"
 msgid "Numbers stay hidden until you show them"
 msgstr ""
 
-#: ui/pages.slint:3892
+#: ui/pages.slint:3924
 msgctxt "EditorPage"
 msgid "Contact"
 msgstr ""
 
-#: ui/pages.slint:3902
+#: ui/pages.slint:3934
 msgctxt "EditorPage"
 msgid "Address"
 msgstr ""
 
-#: ui/pages.slint:3912
+#: ui/pages.slint:3944
 msgctxt "EditorPage"
 msgid "Looking it up…"
 msgstr ""
 
-#: ui/pages.slint:3912
+#: ui/pages.slint:3944
 msgctxt "EditorPage"
 msgid "Fill in from the CEP"
 msgstr ""
 
-#: ui/pages.slint:3922
+#: ui/pages.slint:3954
 msgctxt "EditorPage"
 msgid ""
 "Only the CEP goes to ViaCEP, and only when you click. It fills the empty "
 "fields below."
 msgstr ""
 
-#: ui/pages.slint:3947
+#: ui/pages.slint:3979
 msgctxt "EditorPage"
 msgid "Connection"
 msgstr ""
 
-#: ui/pages.slint:3953
+#: ui/pages.slint:3985
 msgctxt "EditorPage"
 msgid "User"
 msgstr ""
 
-#: ui/pages.slint:3964
+#: ui/pages.slint:3996
 msgctxt "EditorPage"
 msgid "Host or IP address"
 msgstr ""
 
-#: ui/pages.slint:3971
+#: ui/pages.slint:4003
 msgctxt "EditorPage"
 msgid "Port"
 msgstr ""
 
-#: ui/pages.slint:3989
+#: ui/pages.slint:4021
 msgctxt "EditorPage"
 msgid "Copy the command"
 msgstr ""
 
-#: ui/pages.slint:3994
+#: ui/pages.slint:4026
 msgctxt "EditorPage"
 msgid "Key"
 msgstr ""
 
-#: ui/pages.slint:4012
+#: ui/pages.slint:4044
 msgctxt "EditorPage"
 msgid "Making the key…"
 msgstr ""
 
-#: ui/pages.slint:4013
+#: ui/pages.slint:4045
 msgctxt "EditorPage"
 msgid "Make a new key"
 msgstr ""
 
-#: ui/pages.slint:4013
+#: ui/pages.slint:4045
 msgctxt "EditorPage"
 msgid "Make a key"
 msgstr ""
 
-#: ui/pages.slint:4016
+#: ui/pages.slint:4048
 msgctxt "EditorPage"
 msgid "Import a key file…"
 msgstr ""
 
-#: ui/pages.slint:4020
+#: ui/pages.slint:4052
 msgctxt "EditorPage"
 msgid ""
 "Ed25519 is short, fast and taken by most servers. Choose ECDSA or RSA 4096 "
@@ -6915,253 +6915,253 @@ msgid ""
 "pasted."
 msgstr ""
 
-#: ui/pages.slint:4030
+#: ui/pages.slint:4062
 msgctxt "EditorPage"
 msgid "The key's passphrase"
 msgstr ""
 
-#: ui/pages.slint:4031
+#: ui/pages.slint:4063
 msgctxt "EditorPage"
 msgid ""
 "Asked once to open the key. The vault keeps the key without it: the vault "
 "itself protects it."
 msgstr ""
 
-#: ui/pages.slint:4039
+#: ui/pages.slint:4071
 msgctxt "EditorPage"
 msgid "Open the key"
 msgstr ""
 
-#: ui/pages.slint:4050
+#: ui/pages.slint:4082
 msgctxt "EditorPage"
 msgid "Private key: edit or paste it right here"
 msgstr ""
 
-#: ui/pages.slint:4091
+#: ui/pages.slint:4123
 msgctxt "EditorPage"
 msgid "Public key, made from the private key"
 msgstr ""
 
-#: ui/pages.slint:4092
+#: ui/pages.slint:4124
 msgctxt "EditorPage"
 msgid "Kept as it is; its public half couldn't be read."
 msgstr ""
 
-#: ui/pages.slint:4096
+#: ui/pages.slint:4128
 msgctxt "EditorPage"
 msgid "Fingerprint"
 msgstr ""
 
-#: ui/pages.slint:4104
+#: ui/pages.slint:4136
 msgctxt "EditorPage"
 msgid "Note"
 msgstr ""
 
-#: ui/pages.slint:4104
+#: ui/pages.slint:4136
 msgctxt "EditorPage"
 msgid "Work and notes"
 msgstr ""
 
-#: ui/pages.slint:4104
+#: ui/pages.slint:4136
 msgctxt "EditorPage"
 msgid "Notes and more"
 msgstr ""
 
-#: ui/pages.slint:4113
+#: ui/pages.slint:4145
 msgctxt "EditorPage"
 msgid "Notes"
 msgstr ""
 
-#: ui/pages.slint:4114
+#: ui/pages.slint:4146
 msgctxt "EditorPage"
 msgid "The bank's phone, the limit, what it's for"
 msgstr ""
 
-#: ui/pages.slint:4114
+#: ui/pages.slint:4146
 msgctxt "EditorPage"
 msgid "What this server is, who else uses it"
 msgstr ""
 
-#: ui/pages.slint:4124
+#: ui/pages.slint:4156
 msgctxt "EditorPage"
 msgid "Name, e.g. Customer no."
 msgstr ""
 
-#: ui/pages.slint:4132 ui/pages.slint:4140 ui/pages.slint:4146
+#: ui/pages.slint:4164 ui/pages.slint:4172 ui/pages.slint:4178
 msgctxt "EditorPage"
 msgid "Value"
 msgstr ""
 
-#: ui/pages.slint:4153
+#: ui/pages.slint:4185
 msgctxt "EditorPage"
 msgid "Hidden"
 msgstr ""
 
-#: ui/pages.slint:4189
+#: ui/pages.slint:4221
 msgctxt "EditorPage"
 msgid "+ Add a field"
 msgstr ""
 
-#: ui/pages.slint:4192
+#: ui/pages.slint:4224
 msgctxt "EditorPage"
 msgid "Attach a scan of a document…"
 msgstr ""
 
-#: ui/pages.slint:4192
+#: ui/pages.slint:4224
 msgctxt "EditorPage"
 msgid "Attach a file…"
 msgstr ""
 
-#: ui/pages.slint:4198
+#: ui/pages.slint:4230
 msgctxt "EditorPage"
 msgid ""
 "Up to 10 files of 5 MB each. They are encrypted with the item and go "
 "wherever the vault goes, so large files make every save and sync slower."
 msgstr ""
 
-#: ui/pages.slint:4207
+#: ui/pages.slint:4239
 msgctxt "EditorPage"
 msgid "Tags"
 msgstr ""
 
-#: ui/pages.slint:4209
+#: ui/pages.slint:4241
 msgctxt "EditorPage"
 msgid "work, bank"
 msgstr ""
 
-#: ui/pages.slint:4216
+#: ui/pages.slint:4248
 msgctxt "EditorPage"
 msgid "YYYY-MM-DD"
 msgstr ""
 
-#: ui/pages.slint:4225
+#: ui/pages.slint:4257
 msgctxt "EditorPage"
 msgid "Item lock PIN, to save this locked item"
 msgstr ""
 
-#: ui/pages.slint:4225
+#: ui/pages.slint:4257
 msgctxt "EditorPage"
 msgid "Item lock password, to save this locked item"
 msgstr ""
 
-#: ui/pages.slint:4272
+#: ui/pages.slint:4304
 msgctxt "EditorPage"
 msgid "Cancel"
 msgstr ""
 
-#: ui/pages.slint:4274
+#: ui/pages.slint:4306
 msgctxt "EditorPage"
 msgid "Save"
 msgstr ""
 
-#: ui/pages.slint:4343
+#: ui/pages.slint:4375
 msgctxt "GeneratorPage"
 msgid "Password generator"
 msgstr ""
 
-#: ui/pages.slint:4360
+#: ui/pages.slint:4392
 msgctxt "GeneratorPage"
 msgid "Generated password: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/pages.slint:4377 ui/pages.slint:4647
+#: ui/pages.slint:4409 ui/pages.slint:4679
 msgctxt "GeneratorPage"
 msgid "Copy"
 msgstr ""
 
-#: ui/pages.slint:4384
+#: ui/pages.slint:4416
 msgctxt "GeneratorPage"
 msgid "Generate another"
 msgstr ""
 
-#: ui/pages.slint:4391
+#: ui/pages.slint:4423
 msgctxt "GeneratorPage"
 msgid "Use for this item"
 msgstr ""
 
-#: ui/pages.slint:4400
+#: ui/pages.slint:4432
 msgctxt "GeneratorPage"
 msgid "Random characters"
 msgstr ""
 
-#: ui/pages.slint:4400
+#: ui/pages.slint:4432
 msgctxt "GeneratorPage"
 msgid "Words (passphrase)"
 msgstr ""
 
-#: ui/pages.slint:4409 ui/pages.slint:4416
+#: ui/pages.slint:4441 ui/pages.slint:4448
 msgctxt "GeneratorPage"
 msgid "Length"
 msgstr ""
 
-#: ui/pages.slint:4409 ui/pages.slint:4423
+#: ui/pages.slint:4441 ui/pages.slint:4455
 msgctxt "GeneratorPage"
 msgid "Words"
 msgstr ""
 
-#: ui/pages.slint:4446
+#: ui/pages.slint:4478
 msgctxt "GeneratorPage"
 msgid "A–Z capitals"
 msgstr ""
 
-#: ui/pages.slint:4447
+#: ui/pages.slint:4479
 msgctxt "GeneratorPage"
 msgid "a–z lowercase"
 msgstr ""
 
-#: ui/pages.slint:4450
+#: ui/pages.slint:4482
 msgctxt "GeneratorPage"
 msgid "0–9 digits"
 msgstr ""
 
-#: ui/pages.slint:4451
+#: ui/pages.slint:4483
 msgctxt "GeneratorPage"
 msgid "!@#$%^&* symbols"
 msgstr ""
 
-#: ui/pages.slint:4458
+#: ui/pages.slint:4490
 msgctxt "GeneratorPage"
 msgid "Fewer options"
 msgstr ""
 
-#: ui/pages.slint:4458
+#: ui/pages.slint:4490
 msgctxt "GeneratorPage"
 msgid "Advanced options"
 msgstr ""
 
-#: ui/pages.slint:4465
+#: ui/pages.slint:4497
 msgctxt "GeneratorPage"
 msgid ""
 "For sites with rules: at least this many of each kind. The length grows if "
 "they need more room."
 msgstr ""
 
-#: ui/pages.slint:4470
+#: ui/pages.slint:4502
 msgctxt "GeneratorPage"
 msgid "At least, capitals"
 msgstr ""
 
-#: ui/pages.slint:4471
+#: ui/pages.slint:4503
 msgctxt "GeneratorPage"
 msgid "At least, lowercase"
 msgstr ""
 
-#: ui/pages.slint:4472
+#: ui/pages.slint:4504
 msgctxt "GeneratorPage"
 msgid "At least, digits"
 msgstr ""
 
-#: ui/pages.slint:4473
+#: ui/pages.slint:4505
 msgctxt "GeneratorPage"
 msgid "At least, symbols"
 msgstr ""
 
-#: ui/pages.slint:4482
+#: ui/pages.slint:4514
 msgctxt "GeneratorPage"
 msgid "Extended ASCII (é ß ¿ µ…)"
 msgstr ""
 
-#: ui/pages.slint:4486
+#: ui/pages.slint:4518
 msgctxt "GeneratorPage"
 msgid ""
 "Adds 94 accented letters and signs (Latin-1). Stronger per character, but "
@@ -7169,98 +7169,98 @@ msgid ""
 "only where you paste the password."
 msgstr ""
 
-#: ui/pages.slint:4490
+#: ui/pages.slint:4522
 msgctxt "GeneratorPage"
 msgid "Leave out look-alikes (I l 1 O 0 o |)"
 msgstr ""
 
-#: ui/pages.slint:4497
+#: ui/pages.slint:4529
 msgctxt "GeneratorPage"
 msgid "Also use"
 msgstr ""
 
-#: ui/pages.slint:4498
+#: ui/pages.slint:4530
 msgctxt "GeneratorPage"
 msgid ""
 "Type extra characters to mix in, exactly as they should appear, for "
 "example ;:~ or ñ. At least one of them will be in the password."
 msgstr ""
 
-#: ui/pages.slint:4499
+#: ui/pages.slint:4531
 msgctxt "GeneratorPage"
 msgid "e.g. ñ€"
 msgstr ""
 
-#: ui/pages.slint:4506
+#: ui/pages.slint:4538
 msgctxt "GeneratorPage"
 msgid "Never use"
 msgstr ""
 
-#: ui/pages.slint:4507
+#: ui/pages.slint:4539
 msgctxt "GeneratorPage"
 msgid ""
 "Type characters a site does not accept, for example <>'\"\\. They are left "
 "out even when a box above includes them."
 msgstr ""
 
-#: ui/pages.slint:4508
+#: ui/pages.slint:4540
 msgctxt "GeneratorPage"
 msgid "e.g. <>'\""
 msgstr ""
 
-#: ui/pages.slint:4515
+#: ui/pages.slint:4547
 msgctxt "GeneratorPage"
 msgid "{n} different character"
 msgid_plural "{n} different characters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:4527
+#: ui/pages.slint:4559
 msgctxt "GeneratorPage"
 msgid "Word case"
 msgstr ""
 
-#: ui/pages.slint:4528
+#: ui/pages.slint:4560
 msgctxt "GeneratorPage"
 msgid "lower case"
 msgstr ""
 
-#: ui/pages.slint:4528
+#: ui/pages.slint:4560
 msgctxt "GeneratorPage"
 msgid "UPPER CASE"
 msgstr ""
 
-#: ui/pages.slint:4528
+#: ui/pages.slint:4560
 msgctxt "GeneratorPage"
 msgid "Title Case"
 msgstr ""
 
-#: ui/pages.slint:4528
+#: ui/pages.slint:4560
 msgctxt "GeneratorPage"
 msgid "MIXED case"
 msgstr ""
 
-#: ui/pages.slint:4536
+#: ui/pages.slint:4568
 msgctxt "GeneratorPage"
 msgid "Add a digit to one word"
 msgstr ""
 
-#: ui/pages.slint:4549
+#: ui/pages.slint:4581
 msgctxt "GeneratorPage"
 msgid "Word list"
 msgstr ""
 
-#: ui/pages.slint:4560
+#: ui/pages.slint:4592
 msgctxt "GeneratorPage"
 msgid "Add a list…"
 msgstr ""
 
-#: ui/pages.slint:4564
+#: ui/pages.slint:4596
 msgctxt "GeneratorPage"
 msgid "Remove"
 msgstr ""
 
-#: ui/pages.slint:4572
+#: ui/pages.slint:4604
 msgctxt "GeneratorPage"
 msgid ""
 "A word list is a text file with one word per line (Diceware lists with "
@@ -7268,17 +7268,17 @@ msgid ""
 "remember; it needs at least 500 different words."
 msgstr ""
 
-#: ui/pages.slint:4588
+#: ui/pages.slint:4620
 msgctxt "GeneratorPage"
 msgid "Hide generated history"
 msgstr ""
 
-#: ui/pages.slint:4588
+#: ui/pages.slint:4620
 msgctxt "GeneratorPage"
 msgid "Show generated history"
 msgstr ""
 
-#: ui/pages.slint:4596
+#: ui/pages.slint:4628
 msgctxt "GeneratorPage"
 msgid ""
 "Passwords you copied or used from here or from the browser extension, newest "
@@ -7286,97 +7286,97 @@ msgid ""
 "with this vault on this computer, at most 50."
 msgstr ""
 
-#: ui/pages.slint:4599
+#: ui/pages.slint:4631
 msgctxt "GeneratorPage"
 msgid "Nothing yet."
 msgstr ""
 
-#: ui/pages.slint:4622
+#: ui/pages.slint:4654
 msgctxt "GeneratorPage"
 msgid "In the app"
 msgstr ""
 
-#: ui/pages.slint:4656
+#: ui/pages.slint:4688
 msgctxt "GeneratorPage"
 msgid "Clear history"
 msgstr ""
 
-#: ui/pages.slint:4675 ui/pages.slint:4686
+#: ui/pages.slint:4707 ui/pages.slint:4718
 msgctxt "BrowserPicker"
 msgid "Browser"
 msgstr ""
 
-#: ui/pages.slint:4704 ui/pages.slint:4759
+#: ui/pages.slint:4736 ui/pages.slint:4791
 msgctxt "BrowserPicker"
 msgid "your default browser"
 msgstr ""
 
-#: ui/pages.slint:4965
+#: ui/pages.slint:4997
 msgctxt "UpdateCard"
 msgid "Version {} is downloaded and checked."
 msgstr ""
 
-#: ui/pages.slint:4966
+#: ui/pages.slint:4998
 msgctxt "UpdateCard"
 msgid "Version {} is installed."
 msgstr ""
 
-#: ui/pages.slint:4967
+#: ui/pages.slint:4999
 msgctxt "UpdateCard"
 msgid "Version {} wasn't installed."
 msgstr ""
 
-#: ui/pages.slint:4968
+#: ui/pages.slint:5000
 msgctxt "UpdateCard"
 msgid "Installing version {}…"
 msgstr ""
 
-#: ui/pages.slint:4969
+#: ui/pages.slint:5001
 msgctxt "UpdateCard"
 msgid "Version {} is out."
 msgstr ""
 
-#: ui/pages.slint:4970
+#: ui/pages.slint:5002
 msgctxt "UpdateCard"
 msgid "No update under way."
 msgstr ""
 
-#: ui/pages.slint:4982
+#: ui/pages.slint:5014
 msgctxt "UpdateCard"
 msgid "Checking the release's signed manifest"
 msgstr ""
 
-#: ui/pages.slint:4989
+#: ui/pages.slint:5021
 msgctxt "UpdateCard"
 msgid "Downloading: {} of {} MB ({}%)"
 msgstr ""
 
-#: ui/pages.slint:4990
+#: ui/pages.slint:5022
 msgctxt "UpdateCard"
 msgid "Downloading the installer"
 msgstr ""
 
-#: ui/pages.slint:4990
+#: ui/pages.slint:5022
 msgctxt "UpdateCard"
 msgid "Downloading the program"
 msgstr ""
 
-#: ui/pages.slint:5008
+#: ui/pages.slint:5040
 msgctxt "UpdateCard"
 msgid "Checking its SHA-256 against the manifest"
 msgstr ""
 
-#: ui/pages.slint:5014
+#: ui/pages.slint:5046
 msgctxt "UpdateCard"
 msgid "Installing it, once Vault is closed"
 msgstr ""
 
-#: ui/pages.slint:5014
+#: ui/pages.slint:5046
 msgctxt "UpdateCard"
 msgid "Putting it in this program's place"
 msgstr ""
 
-#: ui/pages.slint:5018
+#: ui/pages.slint:5050
 msgctxt "UpdateCard"
 msgid ""
 "This program's folder ({}) can't be written, so Vault can't replace itself "
@@ -7384,34 +7384,34 @@ msgid ""
 "keep Vault."
 msgstr ""
 
-#: ui/pages.slint:5019
+#: ui/pages.slint:5051
 msgctxt "UpdateCard"
 msgid ""
 "What came isn't what the release's signed manifest lists ({}), so it wasn't "
 "used. Nothing was changed."
 msgstr ""
 
-#: ui/pages.slint:5020
+#: ui/pages.slint:5052
 msgctxt "UpdateCard"
 msgid ""
 "The download didn't finish ({}). Nothing was changed; try again, or Vault "
 "does at its next look."
 msgstr ""
 
-#: ui/pages.slint:5021
+#: ui/pages.slint:5053
 msgctxt "UpdateCard"
 msgid ""
 "The update service couldn't install it ({}). This version was kept as it was."
 msgstr ""
 
-#: ui/pages.slint:5022
+#: ui/pages.slint:5054
 msgctxt "UpdateCard"
 msgid ""
 "The new version couldn't be put in place ({}). This version was kept as it "
 "was."
 msgstr ""
 
-#: ui/pages.slint:5023
+#: ui/pages.slint:5055
 msgctxt "UpdateCard"
 msgid ""
 "The update service installs it for everyone on this computer once no copy of "
@@ -7419,14 +7419,14 @@ msgid ""
 "again in a minute."
 msgstr ""
 
-#: ui/pages.slint:5024
+#: ui/pages.slint:5056
 msgctxt "UpdateCard"
 msgid ""
 "Restart Vault to use it. Until then this version keeps running, and the next "
 "start runs the new one."
 msgstr ""
 
-#: ui/pages.slint:5025
+#: ui/pages.slint:5057
 msgctxt "UpdateCard"
 msgid ""
 "Install it now: the update service downloads it, checks it against the "
@@ -7434,182 +7434,182 @@ msgid ""
 "stays where it is."
 msgstr ""
 
-#: ui/pages.slint:5026
+#: ui/pages.slint:5058
 msgctxt "UpdateCard"
 msgid ""
 "Install it now: Vault downloads it, checks it against the release's signed "
 "manifest and puts it in this program's place. Your vault stays where it is."
 msgstr ""
 
-#: ui/pages.slint:5038
+#: ui/pages.slint:5070
 msgctxt "UpdateCard"
 msgid "Close and install"
 msgstr ""
 
-#: ui/pages.slint:5038
+#: ui/pages.slint:5070
 msgctxt "UpdateCard"
 msgid "Restart now"
 msgstr ""
 
-#: ui/pages.slint:5044
+#: ui/pages.slint:5076
 msgctxt "UpdateCard"
 msgid "Try again"
 msgstr ""
 
-#: ui/pages.slint:5044
+#: ui/pages.slint:5076
 msgctxt "UpdateCard"
 msgid "Install now"
 msgstr ""
 
-#: ui/pages.slint:5050
+#: ui/pages.slint:5082
 msgctxt "UpdateCard"
 msgid "Open the release page"
 msgstr ""
 
-#: ui/pages.slint:5080
+#: ui/pages.slint:5112
 msgctxt "SettingsPage"
 msgid "scrypt · {} MiB"
 msgstr ""
 
-#: ui/pages.slint:5081
+#: ui/pages.slint:5113
 msgctxt "SettingsPage"
 msgid "PBKDF2-SHA-256 · {} rounds"
 msgstr ""
 
-#: ui/pages.slint:5082
+#: ui/pages.slint:5114
 msgctxt "SettingsPage"
 msgid "Argon2id · {} MiB · {} passes"
 msgstr ""
 
-#: ui/pages.slint:5287
+#: ui/pages.slint:5319
 msgctxt "SettingsPage"
 msgid "Settings"
 msgstr ""
 
-#: ui/pages.slint:5294 ui/pages.slint:5330
+#: ui/pages.slint:5326 ui/pages.slint:5362
 msgctxt "SettingsPage"
 msgid "Security"
 msgstr ""
 
-#: ui/pages.slint:5294
+#: ui/pages.slint:5326
 msgctxt "SettingsPage"
 msgid "Locking, master password, item lock"
 msgstr ""
 
-#: ui/pages.slint:5295 ui/pages.slint:5987
+#: ui/pages.slint:5327 ui/pages.slint:6019
 msgctxt "SettingsPage"
 msgid "This vault"
 msgstr ""
 
-#: ui/pages.slint:5295
+#: ui/pages.slint:5327
 msgctxt "SettingsPage"
 msgid "Name, password history, file"
 msgstr ""
 
-#: ui/pages.slint:5296 ui/pages.slint:6083
+#: ui/pages.slint:5328 ui/pages.slint:6115
 msgctxt "SettingsPage"
 msgid "Sync"
 msgstr ""
 
-#: ui/pages.slint:5296 ui/pages.slint:5297 ui/pages.slint:6676
-#: ui/pages.slint:5296 ui/pages.slint:5297 ui/pages.slint:6676
+#: ui/pages.slint:5328 ui/pages.slint:5329 ui/pages.slint:6708
+#: ui/pages.slint:5328 ui/pages.slint:5329 ui/pages.slint:6708
 msgctxt "SettingsPage"
 msgid "Off"
 msgstr ""
 
-#: ui/pages.slint:5296
+#: ui/pages.slint:5328
 msgctxt "SettingsPage"
 msgid "Through a folder"
 msgstr ""
 
-#: ui/pages.slint:5296
+#: ui/pages.slint:5328
 msgctxt "SettingsPage"
 msgid "Through your server"
 msgstr ""
 
-#: ui/pages.slint:5296
+#: ui/pages.slint:5328
 msgctxt "SettingsPage"
 msgid "Through WebDAV"
 msgstr ""
 
-#: ui/pages.slint:5297 ui/pages.slint:6323 ui/pages.slint:6343
+#: ui/pages.slint:5329 ui/pages.slint:6355 ui/pages.slint:6375
 msgctxt "SettingsPage"
 msgid "Browser extension"
 msgstr ""
 
-#: ui/pages.slint:5297
+#: ui/pages.slint:5329
 msgctxt "SettingsPage"
 msgid "Connected"
 msgstr ""
 
-#: ui/pages.slint:5297
+#: ui/pages.slint:5329
 msgctxt "SettingsPage"
 msgid "On, not connected yet"
 msgstr ""
 
-#: ui/pages.slint:5298 ui/pages.slint:6639
+#: ui/pages.slint:5330 ui/pages.slint:6671
 msgctxt "SettingsPage"
 msgid "Appearance"
 msgstr ""
 
-#: ui/pages.slint:5298
+#: ui/pages.slint:5330
 msgctxt "SettingsPage"
 msgid "Theme, language, icons"
 msgstr ""
 
-#: ui/pages.slint:5299 ui/pages.slint:6769
+#: ui/pages.slint:5331 ui/pages.slint:6801
 msgctxt "SettingsPage"
 msgid "About"
 msgstr ""
 
-#: ui/pages.slint:5299
+#: ui/pages.slint:5331
 msgctxt "SettingsPage"
 msgid "Version {}"
 msgstr ""
 
-#: ui/pages.slint:5334
+#: ui/pages.slint:5366
 msgctxt "SettingsPage"
 msgid "Locking and clipboard"
 msgstr ""
 
-#: ui/pages.slint:5335
+#: ui/pages.slint:5367
 msgctxt "SettingsPage"
 msgid ""
 "When the vault closes itself, and how long copied secrets stay on the "
 "clipboard."
 msgstr ""
 
-#: ui/pages.slint:5337
+#: ui/pages.slint:5369
 msgctxt "SettingsPage"
 msgid "Lock after"
 msgstr ""
 
-#: ui/pages.slint:5338
+#: ui/pages.slint:5370
 msgctxt "SettingsPage"
 msgid "min"
 msgstr ""
 
-#: ui/pages.slint:5345
+#: ui/pages.slint:5377
 msgctxt "SettingsPage"
 msgid "Also lock when Windows locks, sleeps or switches user"
 msgstr ""
 
-#: ui/pages.slint:5350
+#: ui/pages.slint:5382
 msgctxt "SettingsPage"
 msgid "Also lock when the window goes to the notification area"
 msgstr ""
 
-#: ui/pages.slint:5355
+#: ui/pages.slint:5387
 msgctxt "SettingsPage"
 msgid "Hide a shown password when you switch to another window"
 msgstr ""
 
-#: ui/pages.slint:5363
+#: ui/pages.slint:5395
 msgctxt "SettingsPage"
 msgid "Allow screenshots and screen sharing of this window"
 msgstr ""
 
-#: ui/pages.slint:5370
+#: ui/pages.slint:5402
 msgctxt "SettingsPage"
 msgid ""
 "Off: screenshots, recordings and screen sharing show this window as a dark "
@@ -7621,22 +7621,22 @@ msgid ""
 "while this is on."
 msgstr ""
 
-#: ui/pages.slint:5375
+#: ui/pages.slint:5407
 msgctxt "SettingsPage"
 msgid "Clear copied secrets after"
 msgstr ""
 
-#: ui/pages.slint:5376
+#: ui/pages.slint:5408
 msgctxt "SettingsPage"
 msgid "s"
 msgstr ""
 
-#: ui/pages.slint:5386
+#: ui/pages.slint:5418
 msgctxt "SettingsPage"
 msgid "Unlock with Windows Hello"
 msgstr ""
 
-#: ui/pages.slint:5393
+#: ui/pages.slint:5425
 msgctxt "SettingsPage"
 msgid ""
 "Open this vault with your face, fingerprint or Windows PIN instead of typing "
@@ -7649,7 +7649,7 @@ msgid ""
 "PIN could open the vault on this computer during the session."
 msgstr ""
 
-#: ui/pages.slint:5399
+#: ui/pages.slint:5431
 msgctxt "SettingsPage"
 msgid ""
 "This computer has no security chip (TPM) the app can use. Without one, "
@@ -7659,17 +7659,17 @@ msgid ""
 "same run of the app."
 msgstr ""
 
-#: ui/pages.slint:5408
+#: ui/pages.slint:5440
 msgctxt "SettingsPage"
 msgid "Master password session"
 msgstr ""
 
-#: ui/pages.slint:5409
+#: ui/pages.slint:5441
 msgctxt "SettingsPage"
 msgid "hours"
 msgstr ""
 
-#: ui/pages.slint:5418
+#: ui/pages.slint:5450
 msgctxt "SettingsPage"
 msgid ""
 "For this many hours after you type the master password, Windows Hello opens "
@@ -7680,19 +7680,19 @@ msgid ""
 "nothing is filled while locked until the vault is opened once."
 msgstr ""
 
-#: ui/pages.slint:5426
+#: ui/pages.slint:5458
 msgctxt "SettingsPage"
 msgid "The vault command"
 msgstr ""
 
-#: ui/pages.slint:5427
+#: ui/pages.slint:5459
 msgctxt "SettingsPage"
 msgid ""
 "Scripts get secrets through the open app: vault run, vault inject, and git's "
 "credential helper. Each use is asked here first."
 msgstr ""
 
-#: ui/pages.slint:5428
+#: ui/pages.slint:5460
 msgctxt "SettingsPage"
 msgid ""
 "vault run puts secrets in a program's environment (variables set to vault://"
@@ -7703,39 +7703,39 @@ msgid ""
 "from an item waiting for the item lock."
 msgstr ""
 
-#: ui/pages.slint:5430
+#: ui/pages.slint:5462
 msgctxt "SettingsPage"
 msgid "Let the vault command ask this app"
 msgstr ""
 
-#: ui/pages.slint:5438 ui/pages.slint:5472
+#: ui/pages.slint:5470 ui/pages.slint:5504
 msgctxt "SettingsPage"
 msgid "Master password"
 msgstr ""
 
-#: ui/pages.slint:5439
+#: ui/pages.slint:5471
 msgctxt "SettingsPage"
 msgid "Your items, Secret Key and recovery parts stay the same."
 msgstr ""
 
-#: ui/pages.slint:5440
+#: ui/pages.slint:5472
 msgctxt "SettingsPage"
 msgid ""
 "Changing it re-checks your current master password against the vault file, "
 "so someone using a computer you left unlocked can't do it."
 msgstr ""
 
-#: ui/pages.slint:5444
+#: ui/pages.slint:5476
 msgctxt "SettingsPage"
 msgid "Change master password…"
 msgstr ""
 
-#: ui/pages.slint:5453
+#: ui/pages.slint:5485
 msgctxt "SettingsPage"
 msgid "Offer to type it on a secure desktop"
 msgstr ""
 
-#: ui/pages.slint:5460
+#: ui/pages.slint:5492
 msgctxt "SettingsPage"
 msgid ""
 "The unlock screen gets a button that switches to a desktop of its own, with "
@@ -7750,12 +7750,12 @@ msgid ""
 "your desktop back."
 msgstr ""
 
-#: ui/pages.slint:5468
+#: ui/pages.slint:5500
 msgctxt "SettingsPage"
 msgid "Item lock"
 msgstr ""
 
-#: ui/pages.slint:5469
+#: ui/pages.slint:5501
 msgctxt "SettingsPage"
 msgid ""
 "A second check before an open vault shows passwords, codes and hidden "
@@ -7763,7 +7763,7 @@ msgid ""
 "account."
 msgstr ""
 
-#: ui/pages.slint:5470
+#: ui/pages.slint:5502
 msgctxt "SettingsPage"
 msgid ""
 "With a PIN or another password, the locked secrets are also encrypted with a "
@@ -7779,22 +7779,22 @@ msgid ""
 "vault. A forgotten PIN is replaced here, with your master password."
 msgstr ""
 
-#: ui/pages.slint:5472 ui/pages.slint:5501
+#: ui/pages.slint:5504 ui/pages.slint:5533
 msgctxt "SettingsPage"
 msgid "PIN"
 msgstr ""
 
-#: ui/pages.slint:5472
+#: ui/pages.slint:5504
 msgctxt "SettingsPage"
 msgid "Another password"
 msgstr ""
 
-#: ui/pages.slint:5476
+#: ui/pages.slint:5508
 msgctxt "SettingsPage"
 msgid "A check only: nothing extra is encrypted."
 msgstr ""
 
-#: ui/pages.slint:5477
+#: ui/pages.slint:5509
 msgctxt "SettingsPage"
 msgid ""
 "Locked secrets are encrypted, and only the PIN opens them. If you forget "
@@ -7802,7 +7802,7 @@ msgid ""
 "with your emergency kit."
 msgstr ""
 
-#: ui/pages.slint:5478
+#: ui/pages.slint:5510
 msgctxt "SettingsPage"
 msgid ""
 "Locked secrets are encrypted, and only this password opens them. If you "
@@ -7810,37 +7810,37 @@ msgid ""
 "with your emergency kit."
 msgstr ""
 
-#: ui/pages.slint:5501
+#: ui/pages.slint:5533
 msgctxt "SettingsPage"
 msgid "Item password"
 msgstr ""
 
-#: ui/pages.slint:5506
+#: ui/pages.slint:5538
 msgctxt "SettingsPage"
 msgid "Open"
 msgstr ""
 
-#: ui/pages.slint:5507 ui/pages.slint:6822
+#: ui/pages.slint:5539 ui/pages.slint:6854
 msgctxt "SettingsPage"
 msgid "Checking…"
 msgstr ""
 
-#: ui/pages.slint:5520
+#: ui/pages.slint:5552
 msgctxt "SettingsPage"
 msgid "Lock every secret"
 msgstr ""
 
-#: ui/pages.slint:5524
+#: ui/pages.slint:5556
 msgctxt "SettingsPage"
 msgid "Lock every item"
 msgstr ""
 
-#: ui/pages.slint:5532
+#: ui/pages.slint:5564
 msgctxt "SettingsPage"
 msgid "Open locked items with Windows Hello too"
 msgstr ""
 
-#: ui/pages.slint:5538
+#: ui/pages.slint:5570
 msgctxt "SettingsPage"
 msgid ""
 "Your face, fingerprint or Windows PIN opens locked items on this computer, "
@@ -7851,17 +7851,17 @@ msgid ""
 "Saving asks Windows Hello once."
 msgstr ""
 
-#: ui/pages.slint:5545
+#: ui/pages.slint:5577
 msgctxt "SettingsPage"
 msgid "Save item lock…"
 msgstr ""
 
-#: ui/pages.slint:5555
+#: ui/pages.slint:5587
 msgctxt "SettingsPage"
 msgid "One right answer lasts"
 msgstr ""
 
-#: ui/pages.slint:5564
+#: ui/pages.slint:5596
 msgctxt "SettingsPage"
 msgid ""
 "One use: every look at a locked password, code, hidden field, card number or "
@@ -7873,38 +7873,38 @@ msgid ""
 "applies right away."
 msgstr ""
 
-#: ui/pages.slint:5569
+#: ui/pages.slint:5601
 msgctxt "SettingsPage"
 msgid "One use"
 msgstr ""
 
-#: ui/pages.slint:5569
+#: ui/pages.slint:5601
 msgctxt "SettingsPage"
 msgid "1 minute"
 msgstr ""
 
-#: ui/pages.slint:5569
+#: ui/pages.slint:5601
 msgctxt "SettingsPage"
 msgid "5 minutes"
 msgstr ""
 
-#: ui/pages.slint:5577
+#: ui/pages.slint:5609
 msgctxt "SettingsPage"
 msgid "Keyfile"
 msgstr ""
 
-#: ui/pages.slint:5579
+#: ui/pages.slint:5611
 msgctxt "SettingsPage"
 msgid "On: the vault opens only with your master password and this file."
 msgstr ""
 
-#: ui/pages.slint:5580
+#: ui/pages.slint:5612
 msgctxt "SettingsPage"
 msgid ""
 "Off. A keyfile is a file the vault needs together with your master password."
 msgstr ""
 
-#: ui/pages.slint:5581
+#: ui/pages.slint:5613
 msgctxt "SettingsPage"
 msgid ""
 "Keep the keyfile on a USB stick or another place apart from the vault. "
@@ -7916,49 +7916,49 @@ msgid ""
 "Hello off until you turn it on again."
 msgstr ""
 
-#: ui/pages.slint:5583 ui/pages.slint:6074
+#: ui/pages.slint:5615 ui/pages.slint:6106
 msgctxt "SettingsPage"
 msgid "File"
 msgstr ""
 
-#: ui/pages.slint:5584
+#: ui/pages.slint:5616
 msgctxt "SettingsPage"
 msgid "Not found on this computer"
 msgstr ""
 
-#: ui/pages.slint:5590
+#: ui/pages.slint:5622
 msgctxt "SettingsPage"
 msgid "Create a keyfile…"
 msgstr ""
 
-#: ui/pages.slint:5597
+#: ui/pages.slint:5629
 msgctxt "SettingsPage"
 msgid "Use another file…"
 msgstr ""
 
-#: ui/pages.slint:5597
+#: ui/pages.slint:5629
 msgctxt "SettingsPage"
 msgid "Use an existing file…"
 msgstr ""
 
-#: ui/pages.slint:5605
+#: ui/pages.slint:5637
 msgctxt "SettingsPage"
 msgid "Remove the keyfile…"
 msgstr ""
 
-#: ui/pages.slint:5615
+#: ui/pages.slint:5647
 msgctxt "SettingsPage"
 msgid "Unlock protection"
 msgstr ""
 
-#: ui/pages.slint:5616
+#: ui/pages.slint:5648
 msgctxt "SettingsPage"
 msgid ""
 "How much work each guess at your master password costs, for you once per "
 "unlock and for anyone with a copy of the vault file every time they guess."
 msgstr ""
 
-#: ui/pages.slint:5617
+#: ui/pages.slint:5649
 msgctxt "SettingsPage"
 msgid ""
 "Your master password is stretched before it opens the vault. Argon2id is the "
@@ -7971,7 +7971,7 @@ msgid ""
 "items."
 msgstr ""
 
-#: ui/pages.slint:5623
+#: ui/pages.slint:5655
 msgctxt "SettingsPage"
 msgid ""
 "Weaker than Argon2id: scrypt also needs memory for every guess, but it is "
@@ -7979,7 +7979,7 @@ msgid ""
 "have a reason."
 msgstr ""
 
-#: ui/pages.slint:5624
+#: ui/pages.slint:5656
 msgctxt "SettingsPage"
 msgid ""
 "Much weaker than Argon2id: PBKDF2 needs almost no memory, so graphics cards "
@@ -7987,137 +7987,137 @@ msgid ""
 "then a long master password matters even more."
 msgstr ""
 
-#: ui/pages.slint:5630 ui/pages.slint:6645
+#: ui/pages.slint:5662 ui/pages.slint:6677
 msgctxt "SettingsPage"
 msgid "Light"
 msgstr ""
 
-#: ui/pages.slint:5630
+#: ui/pages.slint:5662
 msgctxt "SettingsPage"
 msgid "Standard"
 msgstr ""
 
-#: ui/pages.slint:5630
+#: ui/pages.slint:5662
 msgctxt "SettingsPage"
 msgid "Strong"
 msgstr ""
 
-#: ui/pages.slint:5630
+#: ui/pages.slint:5662
 msgctxt "SettingsPage"
 msgid "Maximum"
 msgstr ""
 
-#: ui/pages.slint:5634
+#: ui/pages.slint:5666
 msgctxt "SettingsPage"
 msgid ""
 "128 MiB of memory for every guess. For older computers or ones with little "
 "memory."
 msgstr ""
 
-#: ui/pages.slint:5635
+#: ui/pages.slint:5667
 msgctxt "SettingsPage"
 msgid "256 MiB of memory for every guess. A good balance on most computers."
 msgstr ""
 
-#: ui/pages.slint:5636
+#: ui/pages.slint:5668
 msgctxt "SettingsPage"
 msgid "512 MiB of memory for every guess. Slower to guess, and to unlock."
 msgstr ""
 
-#: ui/pages.slint:5637
+#: ui/pages.slint:5669
 msgctxt "SettingsPage"
 msgid ""
 "1 GiB of memory for every guess. Unlocking can take a few seconds and needs "
 "1 GiB of free memory on every device that opens the vault."
 msgstr ""
 
-#: ui/pages.slint:5638
+#: ui/pages.slint:5670
 msgctxt "SettingsPage"
 msgid "600,000 rounds, the least recommended today."
 msgstr ""
 
-#: ui/pages.slint:5639
+#: ui/pages.slint:5671
 msgctxt "SettingsPage"
 msgid "1,200,000 rounds."
 msgstr ""
 
-#: ui/pages.slint:5640
+#: ui/pages.slint:5672
 msgctxt "SettingsPage"
 msgid "2,400,000 rounds."
 msgstr ""
 
-#: ui/pages.slint:5641
+#: ui/pages.slint:5673
 msgctxt "SettingsPage"
 msgid "5,000,000 rounds. Unlocking can take a few seconds."
 msgstr ""
 
-#: ui/pages.slint:5642
+#: ui/pages.slint:5674
 msgctxt "SettingsPage"
 msgid ""
 "64 MiB of memory, 3 passes. For older computers or ones with little memory."
 msgstr ""
 
-#: ui/pages.slint:5643
+#: ui/pages.slint:5675
 msgctxt "SettingsPage"
 msgid ""
 "256 MiB of memory, 3 passes. The default, a good balance on most computers."
 msgstr ""
 
-#: ui/pages.slint:5644
+#: ui/pages.slint:5676
 msgctxt "SettingsPage"
 msgid ""
 "512 MiB of memory, 4 passes. Guessing gets about three times as slow; so "
 "does unlocking."
 msgstr ""
 
-#: ui/pages.slint:5645
+#: ui/pages.slint:5677
 msgctxt "SettingsPage"
 msgid ""
 "1 GiB of memory, 5 passes. The slowest to guess. Unlocking can take a few "
 "seconds and needs 1 GiB of free memory on every device that opens the vault."
 msgstr ""
 
-#: ui/pages.slint:5651
+#: ui/pages.slint:5683
 msgctxt "SettingsPage"
 msgid "Now"
 msgstr ""
 
-#: ui/pages.slint:5652
+#: ui/pages.slint:5684
 msgctxt "SettingsPage"
 msgid "Custom: {}"
 msgstr ""
 
-#: ui/pages.slint:5653
+#: ui/pages.slint:5685
 msgctxt "SettingsPage"
 msgid "{} · about {} s per unlock on this computer"
 msgstr ""
 
-#: ui/pages.slint:5660
+#: ui/pages.slint:5692
 msgctxt "SettingsPage"
 msgid "Apply…"
 msgstr ""
 
-#: ui/pages.slint:5666
+#: ui/pages.slint:5698
 msgctxt "SettingsPage"
 msgid "Cancel"
 msgstr ""
 
-#: ui/pages.slint:5678
+#: ui/pages.slint:5710
 msgctxt "SettingsPage"
 msgid "Privacy"
 msgstr ""
 
-#: ui/pages.slint:5679
+#: ui/pages.slint:5711
 msgctxt "SettingsPage"
 msgid "What the app may do on the network by itself."
 msgstr ""
 
-#: ui/pages.slint:5684
+#: ui/pages.slint:5716
 msgctxt "SettingsPage"
 msgid "Watch for leaked passwords every day"
 msgstr ""
 
-#: ui/pages.slint:5691
+#: ui/pages.slint:5723
 msgctxt "SettingsPage"
 msgid ""
 "Once a day while the vault is open, every login's password is checked "
@@ -8128,12 +8128,12 @@ msgid ""
 "network by itself."
 msgstr ""
 
-#: ui/pages.slint:5699
+#: ui/pages.slint:5731
 msgctxt "SettingsPage"
 msgid "Show website icons"
 msgstr ""
 
-#: ui/pages.slint:5706
+#: ui/pages.slint:5738
 msgctxt "SettingsPage"
 msgid ""
 "Downloads each site's own icon directly from that site, once, over a secure "
@@ -8143,19 +8143,19 @@ msgid ""
 "accounts. Leave it off for maximum privacy."
 msgstr ""
 
-#: ui/pages.slint:5714
+#: ui/pages.slint:5746
 msgctxt "SettingsPage"
 msgid "SSH agent"
 msgstr ""
 
-#: ui/pages.slint:5715
+#: ui/pages.slint:5747
 msgctxt "SettingsPage"
 msgid ""
 "ssh, scp and git sign in with the vault's SSH keys, and this app asks you "
 "before each signature. Off, programs can't reach the keys."
 msgstr ""
 
-#: ui/pages.slint:5716
+#: ui/pages.slint:5748
 msgctxt "SettingsPage"
 msgid ""
 "The keys never leave the app: a program gets one signature after you approve "
@@ -8168,19 +8168,19 @@ msgid ""
 "approve only what you just started."
 msgstr ""
 
-#: ui/pages.slint:5718
+#: ui/pages.slint:5750
 msgctxt "SettingsPage"
 msgid "Answer as the SSH agent for programs on this computer"
 msgstr ""
 
-#: ui/pages.slint:5723
+#: ui/pages.slint:5755
 msgctxt "SettingsPage"
 msgid ""
 "Listening where Windows' OpenSSH looks for its agent: ssh finds it with "
 "nothing to set."
 msgstr ""
 
-#: ui/pages.slint:5731
+#: ui/pages.slint:5763
 msgctxt "SettingsPage"
 msgid ""
 "Windows' own SSH agent (the “OpenSSH Authentication Agent” service) or "
@@ -8188,17 +8188,17 @@ msgid ""
 "point programs at this app's pipe with this environment variable:"
 msgstr ""
 
-#: ui/pages.slint:5749
+#: ui/pages.slint:5781
 msgctxt "SettingsPage"
 msgid "Copy"
 msgstr ""
 
-#: ui/pages.slint:5758
+#: ui/pages.slint:5790
 msgctxt "SettingsPage"
 msgid "Set it up for me"
 msgstr ""
 
-#: ui/pages.slint:5764
+#: ui/pages.slint:5796
 msgctxt "SettingsPage"
 msgid ""
 "Sets SSH_AUTH_SOCK in your Windows account's environment, so ssh, scp and "
@@ -8206,36 +8206,36 @@ msgid ""
 "already open keep what they had: open a new one. Undo takes it away again."
 msgstr ""
 
-#: ui/pages.slint:5771
+#: ui/pages.slint:5803
 msgctxt "SettingsPage"
 msgid "Set up: new terminals use this app's agent."
 msgstr ""
 
-#: ui/pages.slint:5780
+#: ui/pages.slint:5812
 msgctxt "SettingsPage"
 msgid "Undo"
 msgstr ""
 
-#: ui/pages.slint:5786
+#: ui/pages.slint:5818
 msgctxt "SettingsPage"
 msgid ""
 "The SSH agent couldn't start: no pipe name was free. Turn it off and on "
 "again, or restart the app."
 msgstr ""
 
-#: ui/pages.slint:5795
+#: ui/pages.slint:5827
 msgctxt "SettingsPage"
 msgid "AI agents"
 msgstr ""
 
-#: ui/pages.slint:5796
+#: ui/pages.slint:5828
 msgctxt "SettingsPage"
 msgid ""
 "An agent that drives your browser (Claude Code, Codex…) can ask this app "
 "to sign in for it. It never gets a password or a code."
 msgstr ""
 
-#: ui/pages.slint:5797
+#: ui/pages.slint:5829
 msgctxt "SettingsPage"
 msgid ""
 "The agent asks through the MCP server add-on, vault-mcp.exe in this app's "
@@ -8249,12 +8249,12 @@ msgid ""
 "app closes."
 msgstr ""
 
-#: ui/pages.slint:5799
+#: ui/pages.slint:5831
 msgctxt "SettingsPage"
 msgid "Let AI agents ask this app to sign in"
 msgstr ""
 
-#: ui/pages.slint:5804
+#: ui/pages.slint:5836
 msgctxt "SettingsPage"
 msgid ""
 "The MCP server add-on isn't installed. To use AI agents, run Vault's "
@@ -8262,42 +8262,42 @@ msgid ""
 "portable zip into this app's folder)."
 msgstr ""
 
-#: ui/pages.slint:5812
+#: ui/pages.slint:5844
 msgctxt "SettingsPage"
 msgid "Connected: {} (ends in {} min)"
 msgstr ""
 
-#: ui/pages.slint:5820
+#: ui/pages.slint:5852
 msgctxt "SettingsPage"
 msgid "Disconnect"
 msgstr ""
 
-#: ui/pages.slint:5831
+#: ui/pages.slint:5863
 msgctxt "SettingsPage"
 msgid "Turn off automatic fills"
 msgstr ""
 
-#: ui/pages.slint:5831
+#: ui/pages.slint:5863
 msgctxt "SettingsPage"
 msgid "Allow automatic fills…"
 msgstr ""
 
-#: ui/pages.slint:5836
+#: ui/pages.slint:5868
 msgctxt "SettingsPage"
 msgid "Turn off automatic saves"
 msgstr ""
 
-#: ui/pages.slint:5836
+#: ui/pages.slint:5868
 msgctxt "SettingsPage"
 msgid "Allow automatic saves…"
 msgstr ""
 
-#: ui/pages.slint:5844
+#: ui/pages.slint:5876
 msgctxt "SettingsPage"
 msgid "Security log"
 msgstr ""
 
-#: ui/pages.slint:5845
+#: ui/pages.slint:5877
 msgctxt "SettingsPage"
 msgid ""
 "What was done with this vault on this computer, newest first: unlocks and "
@@ -8305,7 +8305,7 @@ msgid ""
 "emergency kit, devices. Look here for anything you didn't do."
 msgstr ""
 
-#: ui/pages.slint:5846
+#: ui/pages.slint:5878
 msgctxt "SettingsPage"
 msgid ""
 "Kept on this computer only, encrypted so that only the open vault reads it, "
@@ -8316,52 +8316,52 @@ msgid ""
 "log proves nothing."
 msgstr ""
 
-#: ui/pages.slint:5848
+#: ui/pages.slint:5880
 msgctxt "SettingsPage"
 msgid "Nothing yet."
 msgstr ""
 
-#: ui/pages.slint:5922
+#: ui/pages.slint:5954
 msgctxt "SettingsPage"
 msgid "Newer"
 msgstr ""
 
-#: ui/pages.slint:5927
+#: ui/pages.slint:5959
 msgctxt "SettingsPage"
 msgid "Page {} of {}"
 msgstr ""
 
-#: ui/pages.slint:5934
+#: ui/pages.slint:5966
 msgctxt "SettingsPage"
 msgid "Older"
 msgstr ""
 
-#: ui/pages.slint:5943
+#: ui/pages.slint:5975
 msgctxt "SettingsPage"
 msgid "Clear the log…"
 msgstr ""
 
-#: ui/pages.slint:5947
+#: ui/pages.slint:5979
 msgctxt "SettingsPage"
 msgid "Clear every line? One line will say when it was cleared."
 msgstr ""
 
-#: ui/pages.slint:5954
+#: ui/pages.slint:5986
 msgctxt "SettingsPage"
 msgid "Clear"
 msgstr ""
 
-#: ui/pages.slint:5961
+#: ui/pages.slint:5993
 msgctxt "SettingsPage"
 msgid "Keep it"
 msgstr ""
 
-#: ui/pages.slint:5970
+#: ui/pages.slint:6002
 msgctxt "SettingsPage"
 msgid "Secret Key on this computer"
 msgstr ""
 
-#: ui/pages.slint:5972
+#: ui/pages.slint:6004
 msgctxt "SettingsPage"
 msgid ""
 "Kept under a key in this computer's security chip (TPM), which never leaves "
@@ -8369,14 +8369,14 @@ msgid ""
 "it."
 msgstr ""
 
-#: ui/pages.slint:5973
+#: ui/pages.slint:6005
 msgctxt "SettingsPage"
 msgid ""
 "Kept by Windows alone: this computer has no security chip (TPM) the app can "
 "use."
 msgstr ""
 
-#: ui/pages.slint:5974
+#: ui/pages.slint:6006
 msgctxt "SettingsPage"
 msgid ""
 "Your Secret Key and your master password together open the vault, so this "
@@ -8387,39 +8387,39 @@ msgid ""
 "emergency kit."
 msgstr ""
 
-#: ui/pages.slint:5976
+#: ui/pages.slint:6008
 msgctxt "SettingsPage"
 msgid ""
 "Weaker than with a chip: a copy of your Windows profile, with your Windows "
 "password, opens it on another computer."
 msgstr ""
 
-#: ui/pages.slint:5990
+#: ui/pages.slint:6022
 msgctxt "SettingsPage"
 msgid "Name and history"
 msgstr ""
 
-#: ui/pages.slint:5991
+#: ui/pages.slint:6023
 msgctxt "SettingsPage"
 msgid "Stored inside the vault, encrypted: they follow it to every computer."
 msgstr ""
 
-#: ui/pages.slint:5996
+#: ui/pages.slint:6028
 msgctxt "SettingsPage"
 msgid "Name"
 msgstr ""
 
-#: ui/pages.slint:6007
+#: ui/pages.slint:6039
 msgctxt "SettingsPage"
 msgid "Rename"
 msgstr ""
 
-#: ui/pages.slint:6020
+#: ui/pages.slint:6052
 msgctxt "SettingsPage"
 msgid "Old passwords kept per item"
 msgstr ""
 
-#: ui/pages.slint:6029
+#: ui/pages.slint:6061
 msgctxt "SettingsPage"
 msgid ""
 "When you change an item's password, the old one is kept in its Password "
@@ -8428,81 +8428,81 @@ msgid ""
 "time its password changes."
 msgstr ""
 
-#: ui/pages.slint:6036
+#: ui/pages.slint:6068
 msgctxt "SettingsPage"
 msgid "Vault icon"
 msgstr ""
 
-#: ui/pages.slint:6037
+#: ui/pages.slint:6069
 msgctxt "SettingsPage"
 msgid ""
 "Shown with the vault's name in the title bar and the vault menu. It is kept "
 "in the vault, so your other devices show it too."
 msgstr ""
 
-#: ui/pages.slint:6062
+#: ui/pages.slint:6094
 msgctxt "SettingsPage"
 msgid "What it holds"
 msgstr ""
 
-#: ui/pages.slint:6063
+#: ui/pages.slint:6095
 msgctxt "SettingsPage"
 msgid "Read from the open vault."
 msgstr ""
 
-#: ui/pages.slint:6066
+#: ui/pages.slint:6098
 msgctxt "SettingsPage"
 msgid "Items"
 msgstr ""
 
-#: ui/pages.slint:6066
+#: ui/pages.slint:6098
 msgctxt "SettingsPage"
 msgid "{} items in {} folders"
 msgstr ""
 
-#: ui/pages.slint:6067 ui/pages.slint:6777
+#: ui/pages.slint:6099 ui/pages.slint:6809
 msgctxt "SettingsPage"
 msgid "Encryption"
 msgstr ""
 
-#: ui/pages.slint:6069
+#: ui/pages.slint:6101
 msgctxt "SettingsPage"
 msgid "Recovery"
 msgstr ""
 
-#: ui/pages.slint:6070
+#: ui/pages.slint:6102
 msgctxt "SettingsPage"
 msgid ""
 "Three recovery parts: any two bring back the Secret Key, all three a new "
 "master password"
 msgstr ""
 
-#: ui/pages.slint:6071
+#: ui/pages.slint:6103
 msgctxt "SettingsPage"
 msgid "The Recovery Key of an older kit: make a new kit to get recovery parts"
 msgstr ""
 
-#: ui/pages.slint:6072
+#: ui/pages.slint:6104
 msgctxt "SettingsPage"
 msgid "None: a forgotten master password can't be recovered"
 msgstr ""
 
-#: ui/pages.slint:6075
+#: ui/pages.slint:6107
 msgctxt "SettingsPage"
 msgid "Vault ID"
 msgstr ""
 
-#: ui/pages.slint:6086
+#: ui/pages.slint:6118
 msgctxt "SettingsPage"
 msgid "Not syncing"
 msgstr ""
 
-#: ui/pages.slint:6086
+#: ui/pages.slint:6118
 msgctxt "SettingsPage"
 msgid "Syncing"
 msgstr ""
 
-#: ui/pages.slint:6087
+#: ui/pages.slint:6119
 msgctxt "SettingsPage"
 msgid ""
 "Keeps this vault the same on your other devices: through a folder they all "
@@ -8511,7 +8511,7 @@ msgid ""
 "server or WebDAV."
 msgstr ""
 
-#: ui/pages.slint:6088
+#: ui/pages.slint:6120
 msgctxt "SettingsPage"
 msgid ""
 "Each device writes only its own copy, encrypted like the vault file: it "
@@ -8524,96 +8524,96 @@ msgid ""
 "other password goes into its history. An older copy put back is refused."
 msgstr ""
 
-#: ui/pages.slint:6095
+#: ui/pages.slint:6127
 msgctxt "SettingsPage"
 msgid "Choose a folder…"
 msgstr ""
 
-#: ui/pages.slint:6101
+#: ui/pages.slint:6133
 msgctxt "SettingsPage"
 msgid "Use a server…"
 msgstr ""
 
-#: ui/pages.slint:6107
+#: ui/pages.slint:6139
 msgctxt "SettingsPage"
 msgid "Use WebDAV…"
 msgstr ""
 
-#: ui/pages.slint:6114
+#: ui/pages.slint:6146
 msgctxt "SettingsPage"
 msgid "Folder"
 msgstr ""
 
-#: ui/pages.slint:6114
+#: ui/pages.slint:6146
 msgctxt "SettingsPage"
 msgid "Server"
 msgstr ""
 
-#: ui/pages.slint:6114
+#: ui/pages.slint:6146
 msgctxt "SettingsPage"
 msgid "WebDAV"
 msgstr ""
 
-#: ui/pages.slint:6118 ui/pages.slint:6291
+#: ui/pages.slint:6150 ui/pages.slint:6323
 msgctxt "SettingsPage"
 msgid "Backup server"
 msgstr ""
 
-#: ui/pages.slint:6122
+#: ui/pages.slint:6154
 msgctxt "SettingsPage"
 msgid "Last synced"
 msgstr ""
 
-#: ui/pages.slint:6123 ui/pages.slint:6199
+#: ui/pages.slint:6155 ui/pages.slint:6231
 msgctxt "SettingsPage"
 msgid "Syncing…"
 msgstr ""
 
-#: ui/pages.slint:6124
+#: ui/pages.slint:6156
 msgctxt "SettingsPage"
 msgid "Failed"
 msgstr ""
 
-#: ui/pages.slint:6124
+#: ui/pages.slint:6156
 msgctxt "SettingsPage"
 msgid "Failed: {}"
 msgstr ""
 
-#: ui/pages.slint:6125
+#: ui/pages.slint:6157
 msgctxt "SettingsPage"
 msgid "Not yet"
 msgstr ""
 
-#: ui/pages.slint:6126
+#: ui/pages.slint:6158
 msgctxt "SettingsPage"
 msgid "Just now"
 msgstr ""
 
-#: ui/pages.slint:6127
+#: ui/pages.slint:6159
 msgctxt "SettingsPage"
 msgid "{n} minute ago"
 msgid_plural "{n} minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:6130
+#: ui/pages.slint:6162
 msgctxt "SettingsPage"
 msgid "Waiting"
 msgstr ""
 
-#: ui/pages.slint:6131
+#: ui/pages.slint:6163
 msgctxt "SettingsPage"
 msgid "{n} item changed on two devices waits for the item lock"
 msgid_plural "{n} items changed on two devices wait for the item lock"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:6134
+#: ui/pages.slint:6166
 msgctxt "SettingsPage"
 msgid "Former key"
 msgstr ""
 
-#: ui/pages.slint:6135
+#: ui/pages.slint:6167
 msgctxt "SettingsPage"
 msgid ""
 "{n} device still uses the vault's former key: its changes come in once it "
@@ -8624,7 +8624,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:6147
+#: ui/pages.slint:6179
 msgctxt "SettingsPage"
 msgid ""
 "The vault key was renewed on another device: its copies open only with the "
@@ -8632,12 +8632,12 @@ msgid ""
 "keep syncing."
 msgstr ""
 
-#: ui/pages.slint:6157
+#: ui/pages.slint:6189
 msgctxt "SettingsPage"
 msgid "Type the new Secret Key…"
 msgstr ""
 
-#: ui/pages.slint:6173
+#: ui/pages.slint:6205
 msgctxt "SettingsPage"
 msgid ""
 "The main place isn't answering. The vault keeps syncing through the backup "
@@ -8645,124 +8645,124 @@ msgid ""
 "minute)."
 msgstr ""
 
-#: ui/pages.slint:6175
+#: ui/pages.slint:6207
 msgctxt "SettingsPage"
 msgid ""
 "Neither the main place nor the backup server is answering. Changes stay on "
 "this computer and go out as soon as one answers."
 msgstr ""
 
-#: ui/pages.slint:6176
+#: ui/pages.slint:6208
 msgctxt "SettingsPage"
 msgid ""
 "The backup server isn't answering. The vault keeps syncing through the main "
 "place, and the backup catches up as soon as it answers."
 msgstr ""
 
-#: ui/pages.slint:6199
+#: ui/pages.slint:6231
 msgctxt "SettingsPage"
 msgid "Sync now"
 msgstr ""
 
-#: ui/pages.slint:6209 ui/pages.slint:6301
+#: ui/pages.slint:6241 ui/pages.slint:6333
 msgctxt "SettingsPage"
 msgid "Change the address…"
 msgstr ""
 
-#: ui/pages.slint:6216
+#: ui/pages.slint:6248
 msgctxt "SettingsPage"
 msgid "Stop syncing…"
 msgstr ""
 
-#: ui/pages.slint:6226
+#: ui/pages.slint:6258
 msgctxt "SettingsPage"
 msgid "Devices"
 msgstr ""
 
-#: ui/pages.slint:6227
+#: ui/pages.slint:6259
 msgctxt "SettingsPage"
 msgid ""
 "The devices that sync this vault. Removing one isn't for good: it can join "
 "again later, as a new device, with a new invite."
 msgstr ""
 
-#: ui/pages.slint:6229
+#: ui/pages.slint:6261
 msgctxt "SettingsPage"
 msgid "This device"
 msgstr ""
 
-#: ui/pages.slint:6236
+#: ui/pages.slint:6268
 msgctxt "SettingsPage"
 msgid "Other devices"
 msgstr ""
 
-#: ui/pages.slint:6252
+#: ui/pages.slint:6284
 msgctxt "SettingsPage"
 msgid "No copy here yet: it synced somewhere else"
 msgstr ""
 
-#: ui/pages.slint:6259
+#: ui/pages.slint:6291
 msgctxt "SettingsPage"
 msgid "Its copy wasn't used (found {}): {}"
 msgstr ""
 
-#: ui/pages.slint:6260
+#: ui/pages.slint:6292
 msgctxt "SettingsPage"
 msgid "Its copy couldn't be read (found {}): {}"
 msgstr ""
 
-#: ui/pages.slint:6269
+#: ui/pages.slint:6301
 msgctxt "SettingsPage"
 msgid "Remove…"
 msgstr ""
 
-#: ui/pages.slint:6282
+#: ui/pages.slint:6314
 msgctxt "SettingsPage"
 msgid "Asking the server…"
 msgstr ""
 
-#: ui/pages.slint:6282
+#: ui/pages.slint:6314
 msgctxt "SettingsPage"
 msgid "Add a device…"
 msgstr ""
 
-#: ui/pages.slint:6293
+#: ui/pages.slint:6325
 msgctxt "SettingsPage"
 msgid ""
 "A second server keeps a copy too: while the main place is down the vault "
 "syncs through it, and the main one catches up as soon as it is back."
 msgstr ""
 
-#: ui/pages.slint:6294
+#: ui/pages.slint:6326
 msgctxt "SettingsPage"
 msgid ""
 "A second server can keep a copy too, so the vault keeps syncing while the "
 "main place is down."
 msgstr ""
 
-#: ui/pages.slint:6307
+#: ui/pages.slint:6339
 msgctxt "SettingsPage"
 msgid "Add a backup server…"
 msgstr ""
 
-#: ui/pages.slint:6312
+#: ui/pages.slint:6344
 msgctxt "SettingsPage"
 msgid "Remove the backup…"
 msgstr ""
 
-#: ui/pages.slint:6326
+#: ui/pages.slint:6358
 msgctxt "SettingsPage"
 msgid "Connection with the browser"
 msgstr ""
 
-#: ui/pages.slint:6327
+#: ui/pages.slint:6359
 msgctxt "SettingsPage"
 msgid ""
 "The extension fills and saves logins in Chrome, Edge, Firefox and the like "
 "by asking this app. Off, it can't reach the vault at all."
 msgstr ""
 
-#: ui/pages.slint:6328
+#: ui/pages.slint:6360
 msgctxt "SettingsPage"
 msgid ""
 "Each browser profile connects to this vault separately using its code and "
@@ -8773,45 +8773,45 @@ msgid ""
 "item lock."
 msgstr ""
 
-#: ui/pages.slint:6330
+#: ui/pages.slint:6362
 msgctxt "SettingsPage"
 msgid "Let the browser extension connect to this app"
 msgstr ""
 
-#: ui/pages.slint:6335
+#: ui/pages.slint:6367
 msgctxt "SettingsPage"
 msgid ""
 "The browser extension add-on isn't installed. To fill from Chrome, Edge or "
 "Firefox, run Vault's installer again and choose it under Add-ons."
 msgstr ""
 
-#: ui/pages.slint:6352
+#: ui/pages.slint:6384
 msgctxt "SettingsPage"
 msgid "Disconnect…"
 msgstr ""
 
-#: ui/pages.slint:6357
+#: ui/pages.slint:6389
 msgctxt "SettingsPage"
 msgid "Not connected yet: open the extension in the browser and click Connect."
 msgstr ""
 
-#: ui/pages.slint:6365
+#: ui/pages.slint:6397
 msgctxt "SettingsPage"
 msgid "What the extension may do"
 msgstr ""
 
-#: ui/pages.slint:6366
+#: ui/pages.slint:6398
 msgctxt "SettingsPage"
 msgid ""
 "Kept on this computer. The extension follows them as soon as it next asks."
 msgstr ""
 
-#: ui/pages.slint:6371
+#: ui/pages.slint:6403
 msgctxt "SettingsPage"
 msgid "Ask for Windows Hello or the PIN every time the browser uses a password"
 msgstr ""
 
-#: ui/pages.slint:6378
+#: ui/pages.slint:6410
 msgctxt "SettingsPage"
 msgid ""
 "Each fill, show or copy of a password, each one-time code and each passkey "
@@ -8821,18 +8821,18 @@ msgid ""
 "behind the item lock ask."
 msgstr ""
 
-#: ui/pages.slint:6383
+#: ui/pages.slint:6415
 msgctxt "SettingsPage"
 msgid ""
 "Nothing here can ask yet: turn on Windows Hello, or give the item lock a PIN."
 msgstr ""
 
-#: ui/pages.slint:6392
+#: ui/pages.slint:6424
 msgctxt "SettingsPage"
 msgid "List every login in the extension's window"
 msgstr ""
 
-#: ui/pages.slint:6399
+#: ui/pages.slint:6431
 msgctxt "SettingsPage"
 msgid ""
 "Off, the extension's window lists only the logins of the open site: whoever "
@@ -8840,12 +8840,12 @@ msgid ""
 "it asks about. Items and folders kept out of the browser are never listed."
 msgstr ""
 
-#: ui/pages.slint:6407
+#: ui/pages.slint:6439
 msgctxt "SettingsPage"
 msgid "Offer to save logins typed into pages"
 msgstr ""
 
-#: ui/pages.slint:6414
+#: ui/pages.slint:6446
 msgctxt "SettingsPage"
 msgid ""
 "After you sign in on a page, the extension offers to save the login here, or "
@@ -8854,12 +8854,12 @@ msgid ""
 "or saved from the browser."
 msgstr ""
 
-#: ui/pages.slint:6422
+#: ui/pages.slint:6454
 msgctxt "SettingsPage"
 msgid "Warn when a page isn't the site a password belongs to"
 msgstr ""
 
-#: ui/pages.slint:6429
+#: ui/pages.slint:6461
 msgctxt "SettingsPage"
 msgid ""
 "When you paste or send the password of one of your logins on another site, "
@@ -8870,12 +8870,12 @@ msgid ""
 "compared. The emergency kit's keys are refused in every page either way."
 msgstr ""
 
-#: ui/pages.slint:6437
+#: ui/pages.slint:6469
 msgctxt "SettingsPage"
 msgid "Make and use passkeys from this vault"
 msgstr ""
 
-#: ui/pages.slint:6444
+#: ui/pages.slint:6476
 msgctxt "SettingsPage"
 msgid ""
 "When a site makes a passkey, it is saved in the login for that site, in this "
@@ -8884,12 +8884,12 @@ msgid ""
 "before."
 msgstr ""
 
-#: ui/pages.slint:6452
+#: ui/pages.slint:6484
 msgctxt "SettingsPage"
 msgid "Fill with Windows Hello while the vault is locked"
 msgstr ""
 
-#: ui/pages.slint:6459
+#: ui/pages.slint:6491
 msgctxt "SettingsPage"
 msgid ""
 "Once the vault has been opened, the app keeps the passwords of your logins "
@@ -8902,17 +8902,17 @@ msgid ""
 "ends, when Windows sleeps or the app closes, until the vault is opened again."
 msgstr ""
 
-#: ui/pages.slint:6464
+#: ui/pages.slint:6496
 msgctxt "SettingsPage"
 msgid "Show a notice here for every login the extension fills"
 msgstr ""
 
-#: ui/pages.slint:6471
+#: ui/pages.slint:6503
 msgctxt "SettingsPage"
 msgid "Check a site's certificate before filling"
 msgstr ""
 
-#: ui/pages.slint:6478
+#: ui/pages.slint:6510
 msgctxt "SettingsPage"
 msgid ""
 "Browsers let you click past their warning about a certificate they don't "
@@ -8922,12 +8922,12 @@ msgid ""
 "If not, the extension warns you and fills only when you confirm."
 msgstr ""
 
-#: ui/pages.slint:6485
+#: ui/pages.slint:6517
 msgctxt "SettingsPage"
 msgid "Site rules"
 msgstr ""
 
-#: ui/pages.slint:6486
+#: ui/pages.slint:6518
 msgctxt "SettingsPage"
 msgid ""
 "What the extension doesn't do on particular sites, and the sites under them. "
@@ -8935,62 +8935,62 @@ msgid ""
 "front too."
 msgstr ""
 
-#: ui/pages.slint:6502
+#: ui/pages.slint:6534
 msgctxt "SettingsPage"
 msgid "Remove"
 msgstr ""
 
-#: ui/pages.slint:6510
+#: ui/pages.slint:6542
 msgctxt "SettingsPage"
 msgid "Never offer to save"
 msgstr ""
 
-#: ui/pages.slint:6515
+#: ui/pages.slint:6547
 msgctxt "SettingsPage"
 msgid "No card under fields"
 msgstr ""
 
-#: ui/pages.slint:6520
+#: ui/pages.slint:6552
 msgctxt "SettingsPage"
 msgid "Never fill"
 msgstr ""
 
-#: ui/pages.slint:6525
+#: ui/pages.slint:6557
 msgctxt "SettingsPage"
 msgid "No passkeys"
 msgstr ""
 
-#: ui/pages.slint:6535
+#: ui/pages.slint:6567
 msgctxt "SettingsPage"
 msgid "Cards also go into the payment frames of {}"
 msgstr ""
 
-#: ui/pages.slint:6542
+#: ui/pages.slint:6574
 msgctxt "SettingsPage"
 msgid "Stop"
 msgstr ""
 
-#: ui/pages.slint:6548
+#: ui/pages.slint:6580
 msgctxt "SettingsPage"
 msgid "No site has rules yet."
 msgstr ""
 
-#: ui/pages.slint:6556
+#: ui/pages.slint:6588
 msgctxt "SettingsPage"
 msgid "A site, such as example.com"
 msgstr ""
 
-#: ui/pages.slint:6564
+#: ui/pages.slint:6596
 msgctxt "SettingsPage"
 msgid "Add a site"
 msgstr ""
 
-#: ui/pages.slint:6572
+#: ui/pages.slint:6604
 msgctxt "SettingsPage"
 msgid "Add to a browser"
 msgstr ""
 
-#: ui/pages.slint:6573
+#: ui/pages.slint:6605
 msgctxt "SettingsPage"
 msgid ""
 "Updated with the app: each new version of Vault brings the extension's, and "
@@ -8998,12 +8998,12 @@ msgid ""
 "page, and the steps show here."
 msgstr ""
 
-#: ui/pages.slint:6585
+#: ui/pages.slint:6617
 msgctxt "SettingsPage"
 msgid "Add to {}…"
 msgstr ""
 
-#: ui/pages.slint:6592
+#: ui/pages.slint:6624
 msgctxt "SettingsPage"
 msgid ""
 "No browser was found where browsers are usually installed. Open the folder, "
@@ -9011,127 +9011,127 @@ msgid ""
 "unpacked."
 msgstr ""
 
-#: ui/pages.slint:6601
+#: ui/pages.slint:6633
 msgctxt "SettingsPage"
 msgid ""
 "In use: version {} from your folder {}. Vault copies it into a folder of its "
 "own and follows your changes."
 msgstr ""
 
-#: ui/pages.slint:6602
+#: ui/pages.slint:6634
 msgctxt "SettingsPage"
 msgid ""
 "In use: version {} from the project's releases on GitHub, checked against "
 "the SHA-256 that GitHub lists."
 msgstr ""
 
-#: ui/pages.slint:6603
+#: ui/pages.slint:6635
 msgctxt "SettingsPage"
 msgid ""
 "In use: version {}, built into this app. Newer ones come from the project's "
 "releases on GitHub when Vault looks for its own updates."
 msgstr ""
 
-#: ui/pages.slint:6614
+#: ui/pages.slint:6646
 msgctxt "SettingsPage"
 msgid "Open the folder"
 msgstr ""
 
-#: ui/pages.slint:6619
+#: ui/pages.slint:6651
 msgctxt "SettingsPage"
 msgid "Use the extension from GitHub"
 msgstr ""
 
-#: ui/pages.slint:6619
+#: ui/pages.slint:6651
 msgctxt "SettingsPage"
 msgid "Use a folder on this computer instead…"
 msgstr ""
 
-#: ui/pages.slint:6642
+#: ui/pages.slint:6674
 msgctxt "SettingsPage"
 msgid "Look"
 msgstr ""
 
-#: ui/pages.slint:6643
+#: ui/pages.slint:6675
 msgctxt "SettingsPage"
 msgid "How the app looks on this computer."
 msgstr ""
 
-#: ui/pages.slint:6645
+#: ui/pages.slint:6677
 msgctxt "SettingsPage"
 msgid "Dark"
 msgstr ""
 
-#: ui/pages.slint:6653
+#: ui/pages.slint:6685
 msgctxt "SettingsPage"
 msgid "Language"
 msgstr ""
 
-#: ui/pages.slint:6655
+#: ui/pages.slint:6687
 msgctxt "SettingsPage"
 msgid "Same as Windows"
 msgstr ""
 
-#: ui/pages.slint:6662
+#: ui/pages.slint:6694
 msgctxt "SettingsPage"
 msgid "The drawn texture behind the vault"
 msgstr ""
 
-#: ui/pages.slint:6669
+#: ui/pages.slint:6701
 msgctxt "SettingsPage"
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ui/pages.slint:6670
+#: ui/pages.slint:6702
 msgctxt "SettingsPage"
 msgid "From any program: the vault's search, or its lock."
 msgstr ""
 
-#: ui/pages.slint:6675
+#: ui/pages.slint:6707
 msgctxt "SettingsPage"
 msgid "Search the vault"
 msgstr ""
 
-#: ui/pages.slint:6682
+#: ui/pages.slint:6714
 msgctxt "SettingsPage"
 msgid "Lock the vault"
 msgstr ""
 
-#: ui/pages.slint:6689
+#: ui/pages.slint:6721
 msgctxt "SettingsPage"
 msgid "Another program already uses that shortcut: choose the other one."
 msgstr ""
 
-#: ui/pages.slint:6696
+#: ui/pages.slint:6728
 msgctxt "SettingsPage"
 msgid ""
 "In the app: Ctrl+F search, Ctrl+N new item, Ctrl+L lock, Ctrl+B the sidebar, "
 "Alt+Left and Alt+Right back and forward."
 msgstr ""
 
-#: ui/pages.slint:6704
+#: ui/pages.slint:6736
 msgctxt "SettingsPage"
 msgid "Starting and closing"
 msgstr ""
 
-#: ui/pages.slint:6706
+#: ui/pages.slint:6738
 msgctxt "SettingsPage"
 msgid ""
 "When the app starts, and what closing the window does. This copy is "
 "portable: what changes Windows is set on this computer only."
 msgstr ""
 
-#: ui/pages.slint:6707
+#: ui/pages.slint:6739
 msgctxt "SettingsPage"
 msgid "When the app starts, and what closing the window does."
 msgstr ""
 
-#: ui/pages.slint:6714
+#: ui/pages.slint:6746
 msgctxt "SettingsPage"
 msgid "Open when I sign in to Windows"
 msgstr ""
 
-#: ui/pages.slint:6721
+#: ui/pages.slint:6753
 msgctxt "SettingsPage"
 msgid ""
 "Windows starts the app when you sign in, locked: nothing opens by itself, "
@@ -9139,22 +9139,22 @@ msgid ""
 "Manager's Startup apps, where it can be turned off too."
 msgstr ""
 
-#: ui/pages.slint:6727
+#: ui/pages.slint:6759
 msgctxt "SettingsPage"
 msgid "Open .vault files with this copy on this computer"
 msgstr ""
 
-#: ui/pages.slint:6733
+#: ui/pages.slint:6765
 msgctxt "SettingsPage"
 msgid "Start in the notification area, without opening the window"
 msgstr ""
 
-#: ui/pages.slint:6741
+#: ui/pages.slint:6773
 msgctxt "SettingsPage"
 msgid "Keep running in the notification area when the window is closed"
 msgstr ""
 
-#: ui/pages.slint:6748
+#: ui/pages.slint:6780
 msgctxt "SettingsPage"
 msgid ""
 "Closing the window then hides it: nothing is drawn and the app uses very "
@@ -9163,58 +9163,58 @@ msgid ""
 "to the clock; its menu also locks the vault or quits."
 msgstr ""
 
-#: ui/pages.slint:6756
+#: ui/pages.slint:6788
 msgctxt "SettingsPage"
 msgid "Notifications"
 msgstr ""
 
-#: ui/pages.slint:6757
+#: ui/pages.slint:6789
 msgctxt "SettingsPage"
 msgid ""
 "Windows shows alerts for browser use, saved login requests, leaked passwords "
 "and updates."
 msgstr ""
 
-#: ui/pages.slint:6759
+#: ui/pages.slint:6791
 msgctxt "SettingsPage"
 msgid "Show Windows notifications"
 msgstr ""
 
-#: ui/pages.slint:6772
+#: ui/pages.slint:6804
 msgctxt "SettingsPage"
 msgid "Vault {}"
 msgstr ""
 
-#: ui/pages.slint:6773
+#: ui/pages.slint:6805
 msgctxt "SettingsPage"
 msgid ""
 "A password manager that keeps everything in one encrypted file on your "
 "devices. Free software under the GPL, version 3 or later."
 msgstr ""
 
-#: ui/pages.slint:6776
+#: ui/pages.slint:6808
 msgctxt "SettingsPage"
 msgid "Version"
 msgstr ""
 
-#: ui/pages.slint:6778
+#: ui/pages.slint:6810
 msgctxt "SettingsPage"
 msgid "Status"
 msgstr ""
 
-#: ui/pages.slint:6778
+#: ui/pages.slint:6810
 msgctxt "SettingsPage"
 msgid ""
 "Early development, not audited yet: keep a copy of what matters elsewhere "
 "too."
 msgstr ""
 
-#: ui/pages.slint:6783
+#: ui/pages.slint:6815
 msgctxt "SettingsPage"
 msgid "Updates"
 msgstr ""
 
-#: ui/pages.slint:6785
+#: ui/pages.slint:6817
 msgctxt "SettingsPage"
 msgid ""
 "Vault's update service asks GitHub, where the project's releases are, every "
@@ -9222,24 +9222,24 @@ msgid ""
 "about your vault is sent."
 msgstr ""
 
-#: ui/pages.slint:6786
+#: ui/pages.slint:6818
 msgctxt "SettingsPage"
 msgid ""
 "Asks GitHub, where the project's releases are, every hour while the app runs "
 "and when you press the button. Nothing about your vault is sent."
 msgstr ""
 
-#: ui/pages.slint:6790
+#: ui/pages.slint:6822
 msgctxt "SettingsPage"
 msgid "Look for updates by itself"
 msgstr ""
 
-#: ui/pages.slint:6797
+#: ui/pages.slint:6829
 msgctxt "SettingsPage"
 msgid "Install updates by itself"
 msgstr ""
 
-#: ui/pages.slint:6805
+#: ui/pages.slint:6837
 msgctxt "SettingsPage"
 msgid ""
 "For everyone on this computer. The update service downloads a newer version, "
@@ -9248,7 +9248,7 @@ msgid ""
 "it, and Install now installs it when you choose."
 msgstr ""
 
-#: ui/pages.slint:6806
+#: ui/pages.slint:6838
 msgctxt "SettingsPage"
 msgid ""
 "A newer version is downloaded, checked against the release's manifest "
@@ -9257,94 +9257,94 @@ msgid ""
 "Install now does the same when you choose."
 msgstr ""
 
-#: ui/pages.slint:6811
+#: ui/pages.slint:6843
 msgctxt "SettingsPage"
 msgid ""
 "This copy is portable, so it doesn't install updates by itself: when a new "
 "version is out, Install now puts it in this folder."
 msgstr ""
 
-#: ui/pages.slint:6821
+#: ui/pages.slint:6853
 msgctxt "SettingsPage"
 msgid "Check for updates"
 msgstr ""
 
-#: ui/pages.slint:6830
+#: ui/pages.slint:6862
 msgctxt "SettingsPage"
 msgid "What's new in this version"
 msgstr ""
 
-#: ui/pages.slint:6861
+#: ui/pages.slint:6893
 msgctxt "SettingsPage"
 msgid "This is the newest version."
 msgstr ""
 
-#: ui/pages.slint:6862
+#: ui/pages.slint:6894
 msgctxt "SettingsPage"
 msgid "Couldn't look for updates: {}"
 msgstr ""
 
-#: ui/pages.slint:6873
+#: ui/pages.slint:6905
 msgctxt "SettingsPage"
 msgid "Add-ons"
 msgstr ""
 
-#: ui/pages.slint:6874
+#: ui/pages.slint:6906
 msgctxt "SettingsPage"
 msgid "Choose which tools to install or remove."
 msgstr ""
 
-#: ui/pages.slint:6878
+#: ui/pages.slint:6910
 msgctxt "SettingsPage"
 msgid "Browser extension link"
 msgstr ""
 
-#: ui/pages.slint:6879 ui/pages.slint:6883 ui/pages.slint:6887
+#: ui/pages.slint:6911 ui/pages.slint:6915 ui/pages.slint:6919
 msgctxt "SettingsPage"
 msgid "Installed"
 msgstr ""
 
-#: ui/pages.slint:6879 ui/pages.slint:6883 ui/pages.slint:6887
+#: ui/pages.slint:6911 ui/pages.slint:6915 ui/pages.slint:6919
 msgctxt "SettingsPage"
 msgid "Not installed"
 msgstr ""
 
-#: ui/pages.slint:6882
+#: ui/pages.slint:6914
 msgctxt "SettingsPage"
 msgid "Vault command"
 msgstr ""
 
-#: ui/pages.slint:6886
+#: ui/pages.slint:6918
 msgctxt "SettingsPage"
 msgid "MCP server"
 msgstr ""
 
-#: ui/pages.slint:6893
+#: ui/pages.slint:6925
 msgctxt "SettingsPage"
 msgid "Manage add-ons"
 msgstr ""
 
-#: ui/pages.slint:7003
+#: ui/pages.slint:7035
 msgctxt "AuthenticatorPage"
 msgid "Authenticator"
 msgstr ""
 
-#: ui/pages.slint:7011
+#: ui/pages.slint:7043
 msgctxt "AuthenticatorPage"
 msgid "From a QR picture…"
 msgstr ""
 
-#: ui/pages.slint:7020
+#: ui/pages.slint:7052
 msgctxt "AuthenticatorPage"
 msgid "Paste a QR picture"
 msgstr ""
 
-#: ui/pages.slint:7030
+#: ui/pages.slint:7062
 msgctxt "AuthenticatorPage"
 msgid "Add a code"
 msgstr ""
 
-#: ui/pages.slint:7036
+#: ui/pages.slint:7068
 msgctxt "AuthenticatorPage"
 msgid ""
 "Every two-step sign-in code in your vault, always current. Click a code to "
@@ -9352,22 +9352,22 @@ msgid ""
 "the site's QR code (Win+Shift+S) and press Ctrl+V here."
 msgstr ""
 
-#: ui/pages.slint:7042
+#: ui/pages.slint:7074
 msgctxt "AuthenticatorPage"
 msgid "Lock the codes again"
 msgstr ""
 
-#: ui/pages.slint:7047
+#: ui/pages.slint:7079
 msgctxt "AuthenticatorPage"
 msgid "Search codes"
 msgstr ""
 
-#: ui/pages.slint:7060
+#: ui/pages.slint:7092
 msgctxt "AuthenticatorPage"
 msgid "No codes yet"
 msgstr ""
 
-#: ui/pages.slint:7066
+#: ui/pages.slint:7098
 msgctxt "AuthenticatorPage"
 msgid ""
 "When a site offers two-step sign-in with an authenticator app, it shows a QR "
@@ -9377,27 +9377,27 @@ msgid ""
 "authenticator app."
 msgstr ""
 
-#: ui/pages.slint:7071
+#: ui/pages.slint:7103
 msgctxt "AuthenticatorPage"
 msgid "Nothing matches “{}”."
 msgstr ""
 
-#: ui/pages.slint:7212
+#: ui/pages.slint:7244
 msgctxt "AuthenticatorPage"
 msgid "One-time code: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/pages.slint:7226
+#: ui/pages.slint:7258
 msgctxt "AuthenticatorPage"
 msgid "{} s"
 msgstr ""
 
-#: ui/pages.slint:7250
+#: ui/pages.slint:7282
 msgctxt "AuthenticatorPage"
 msgid "Copy"
 msgstr ""
 
-#: ui/pages.slint:7315
+#: ui/pages.slint:7347
 msgctxt "TransferPage"
 msgid ""
 "In Chrome open Google Password Manager (button below), then Settings → "
@@ -9405,42 +9405,42 @@ msgid ""
 "saves a .csv file."
 msgstr ""
 
-#: ui/pages.slint:7316
+#: ui/pages.slint:7348
 msgctxt "TransferPage"
 msgid ""
 "In Edge open Passwords (button below), click … (More actions) → Export "
 "passwords, confirm with your Windows PIN and save the .csv file."
 msgstr ""
 
-#: ui/pages.slint:7317
+#: ui/pages.slint:7349
 msgctxt "TransferPage"
 msgid ""
 "In Firefox open Passwords (button below), click … (menu) → Export "
 "passwords…, confirm, and save the .csv file."
 msgstr ""
 
-#: ui/pages.slint:7318
+#: ui/pages.slint:7350
 msgctxt "TransferPage"
 msgid ""
 "In Brave open the Password Manager (button below), then Settings → Export "
 "passwords → Download file."
 msgstr ""
 
-#: ui/pages.slint:7319
+#: ui/pages.slint:7351
 msgctxt "TransferPage"
 msgid ""
 "In Opera open the passwords settings (button below), click ⋮ next to "
 "“Saved passwords” → Export passwords, and save the .csv file."
 msgstr ""
 
-#: ui/pages.slint:7320
+#: ui/pages.slint:7352
 msgctxt "TransferPage"
 msgid ""
 "In Vivaldi open the Password Manager (button below), then Settings → Export "
 "passwords, and save the .csv file."
 msgstr ""
 
-#: ui/pages.slint:7321
+#: ui/pages.slint:7353
 msgctxt "TransferPage"
 msgid ""
 "On the Mac: in Safari choose File → Export → Passwords…, or in the "
@@ -9448,132 +9448,132 @@ msgid ""
 "computer."
 msgstr ""
 
-#: ui/pages.slint:7322
+#: ui/pages.slint:7354
 msgctxt "TransferPage"
 msgid ""
 "In Bitwarden: Tools (or Settings) → Export vault, format “.json” (not the "
 "encrypted one), confirm with your master password."
 msgstr ""
 
-#: ui/pages.slint:7323
+#: ui/pages.slint:7355
 msgctxt "TransferPage"
 msgid ""
 "In 1Password 8: File → Export → pick the account → format CSV, and "
 "confirm with your password."
 msgstr ""
 
-#: ui/pages.slint:7324
+#: ui/pages.slint:7356
 msgctxt "TransferPage"
 msgid ""
 "In LastPass: Advanced options → Export → confirm with your master "
 "password. A .csv file is downloaded."
 msgstr ""
 
-#: ui/pages.slint:7325
+#: ui/pages.slint:7357
 msgctxt "TransferPage"
 msgid ""
 "Choose the .kdbx database itself (you'll type its password next), or a CSV "
 "from KeePassXC: Database → Export → CSV file."
 msgstr ""
 
-#: ui/pages.slint:7326
+#: ui/pages.slint:7358
 msgctxt "TransferPage"
 msgid ""
 "In Dashlane (web app): My account → Settings → Export data → CSV. Unzip "
 "it and choose credentials.csv."
 msgstr ""
 
-#: ui/pages.slint:7327
+#: ui/pages.slint:7359
 msgctxt "TransferPage"
 msgid ""
 "In Proton Pass: Settings → Export → format CSV, confirm with your "
 "password."
 msgstr ""
 
-#: ui/pages.slint:7328
+#: ui/pages.slint:7360
 msgctxt "TransferPage"
 msgid ""
 "In NordPass: Settings → Export items → confirm with your master "
 "password. A .csv file is saved."
 msgstr ""
 
-#: ui/pages.slint:7329
+#: ui/pages.slint:7361
 msgctxt "TransferPage"
 msgid ""
 "Choose the .vaultx file you exported from Vault. You'll be asked for the "
 "password you set for that file."
 msgstr ""
 
-#: ui/pages.slint:7330
+#: ui/pages.slint:7362
 msgctxt "TransferPage"
 msgid ""
 "Any CSV with a header row (name, url, username, password…) or an "
 "unencrypted .json export from another manager."
 msgstr ""
 
-#: ui/pages.slint:7342
+#: ui/pages.slint:7374
 msgctxt "TransferPage"
 msgid "Import & export"
 msgstr ""
 
-#: ui/pages.slint:7344
+#: ui/pages.slint:7376
 msgctxt "TransferPage"
 msgid "Import"
 msgstr ""
 
-#: ui/pages.slint:7349
+#: ui/pages.slint:7381
 msgctxt "TransferPage"
 msgid ""
 "Bring in passwords from a browser or another password manager. You see every "
 "entry, with passwords hidden, before anything is added to this vault."
 msgstr ""
 
-#: ui/pages.slint:7352
+#: ui/pages.slint:7384
 msgctxt "TransferPage"
 msgid "From a browser"
 msgstr ""
 
-#: ui/pages.slint:7352
+#: ui/pages.slint:7384
 msgctxt "TransferPage"
 msgid "From a password manager or file"
 msgstr ""
 
-#: ui/pages.slint:7363
+#: ui/pages.slint:7395
 msgctxt "TransferPage"
 msgid "Browser"
 msgstr ""
 
-#: ui/pages.slint:7363
+#: ui/pages.slint:7395
 msgctxt "TransferPage"
 msgid "Password manager or file"
 msgstr ""
 
-#: ui/pages.slint:7375
+#: ui/pages.slint:7407
 msgctxt "TransferPage"
 msgid "Installed on this computer"
 msgstr ""
 
-#: ui/pages.slint:7375
+#: ui/pages.slint:7407
 msgctxt "TransferPage"
 msgid "Not found on this computer"
 msgstr ""
 
-#: ui/pages.slint:7382
+#: ui/pages.slint:7414
 msgctxt "TransferPage"
 msgid "Read it directly"
 msgstr ""
 
-#: ui/pages.slint:7382
+#: ui/pages.slint:7414
 msgctxt "TransferPage"
 msgid "From an exported CSV file"
 msgstr ""
 
-#: ui/pages.slint:7389
+#: ui/pages.slint:7421
 msgctxt "TransferPage"
 msgid "No saved passwords found for {} on this computer."
 msgstr ""
 
-#: ui/pages.slint:7390
+#: ui/pages.slint:7422
 msgctxt "TransferPage"
 msgid ""
 "Reads the passwords {} saved for your Windows account, here on this "
@@ -9581,42 +9581,42 @@ msgid ""
 "added. Close {} first."
 msgstr ""
 
-#: ui/pages.slint:7397
+#: ui/pages.slint:7429
 msgctxt "TransferPage"
 msgid "Profile"
 msgstr ""
 
-#: ui/pages.slint:7407
+#: ui/pages.slint:7439
 msgctxt "TransferPage"
 msgid "Firefox primary password"
 msgstr ""
 
-#: ui/pages.slint:7409
+#: ui/pages.slint:7441
 msgctxt "TransferPage"
 msgid "Leave empty if you never set one"
 msgstr ""
 
-#: ui/pages.slint:7426
+#: ui/pages.slint:7458
 msgctxt "TransferPage"
 msgid "Read passwords from {}"
 msgstr ""
 
-#: ui/pages.slint:7427 ui/pages.slint:7442
+#: ui/pages.slint:7459 ui/pages.slint:7474
 msgctxt "TransferPage"
 msgid "Reading…"
 msgstr ""
 
-#: ui/pages.slint:7437
+#: ui/pages.slint:7469
 msgctxt "TransferPage"
 msgid "Open {} passwords"
 msgstr ""
 
-#: ui/pages.slint:7441
+#: ui/pages.slint:7473
 msgctxt "TransferPage"
 msgid "Choose the exported file…"
 msgstr ""
 
-#: ui/pages.slint:7454
+#: ui/pages.slint:7486
 msgctxt "TransferPage"
 msgid ""
 "“{}” is protected by a password (a KeePass-format database, or an export "
@@ -9624,138 +9624,138 @@ msgid ""
 "is only used to read it."
 msgstr ""
 
-#: ui/pages.slint:7460
+#: ui/pages.slint:7492
 msgctxt "TransferPage"
 msgid "Password of the file"
 msgstr ""
 
-#: ui/pages.slint:7473
+#: ui/pages.slint:7505
 msgctxt "TransferPage"
 msgid "Open"
 msgstr ""
 
-#: ui/pages.slint:7474
+#: ui/pages.slint:7506
 msgctxt "TransferPage"
 msgid "Opening…"
 msgstr ""
 
-#: ui/pages.slint:7481 ui/pages.slint:7706
+#: ui/pages.slint:7513 ui/pages.slint:7738
 msgctxt "TransferPage"
 msgid "Cancel"
 msgstr ""
 
-#: ui/pages.slint:7497
+#: ui/pages.slint:7529
 msgctxt "TransferPage"
 msgid "Review “{}”"
 msgstr ""
 
-#: ui/pages.slint:7505
+#: ui/pages.slint:7537
 msgctxt "TransferPage"
 msgid "{} entries · {} already in your vault (unticked)"
 msgstr ""
 
-#: ui/pages.slint:7506
+#: ui/pages.slint:7538
 msgctxt "TransferPage"
 msgid "{n} entry"
 msgid_plural "{n} entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:7516
+#: ui/pages.slint:7548
 msgctxt "TransferPage"
 msgid "Select all"
 msgstr ""
 
-#: ui/pages.slint:7520
+#: ui/pages.slint:7552
 msgctxt "TransferPage"
 msgid "Select none"
 msgstr ""
 
-#: ui/pages.slint:7544
+#: ui/pages.slint:7576
 msgctxt "TransferPage"
 msgid "Title"
 msgstr ""
 
-#: ui/pages.slint:7544
+#: ui/pages.slint:7576
 msgctxt "TransferPage"
 msgid "Username"
 msgstr ""
 
-#: ui/pages.slint:7544
+#: ui/pages.slint:7576
 msgctxt "TransferPage"
 msgid "Password"
 msgstr ""
 
-#: ui/pages.slint:7544 ui/pages.slint:7670
+#: ui/pages.slint:7576 ui/pages.slint:7702
 msgctxt "TransferPage"
 msgid "Folder"
 msgstr ""
 
-#: ui/pages.slint:7605
+#: ui/pages.slint:7637
 msgctxt "TransferPage"
 msgid "Already in your vault"
 msgstr ""
 
-#: ui/pages.slint:7629
+#: ui/pages.slint:7661
 msgctxt "TransferPage"
 msgid "none"
 msgstr ""
 
-#: ui/pages.slint:7662
+#: ui/pages.slint:7694
 msgctxt "TransferPage"
 msgid "Keep the file's folders"
 msgstr ""
 
-#: ui/pages.slint:7662
+#: ui/pages.slint:7694
 msgctxt "TransferPage"
 msgid "No folder"
 msgstr ""
 
-#: ui/pages.slint:7662
+#: ui/pages.slint:7694
 msgctxt "TransferPage"
 msgid "All in one folder"
 msgstr ""
 
-#: ui/pages.slint:7671
+#: ui/pages.slint:7703
 msgctxt "TransferPage"
 msgid "A new folder…"
 msgstr ""
 
-#: ui/pages.slint:7677
+#: ui/pages.slint:7709
 msgctxt "TransferPage"
 msgid "New folder name"
 msgstr ""
 
-#: ui/pages.slint:7678
+#: ui/pages.slint:7710
 msgctxt "TransferPage"
 msgid "e.g. From Chrome"
 msgstr ""
 
-#: ui/pages.slint:7698
+#: ui/pages.slint:7730
 msgctxt "TransferPage"
 msgid "Nothing selected"
 msgstr ""
 
-#: ui/pages.slint:7698
+#: ui/pages.slint:7730
 msgctxt "TransferPage"
 msgid "Import {n} item"
 msgid_plural "Import {n} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:7699
+#: ui/pages.slint:7731
 msgctxt "TransferPage"
 msgid "Importing…"
 msgstr ""
 
-#: ui/pages.slint:7717
+#: ui/pages.slint:7749
 msgctxt "TransferPage"
 msgid "Imported {n} item."
 msgid_plural "Imported {n} items."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:7730
+#: ui/pages.slint:7762
 msgctxt "TransferPage"
 msgid ""
 "“{}” holds your passwords in plain text. Delete it now: it is "
@@ -9763,27 +9763,27 @@ msgid ""
 "you copied it elsewhere."
 msgstr ""
 
-#: ui/pages.slint:7737
+#: ui/pages.slint:7769
 msgctxt "TransferPage"
 msgid "Delete the file"
 msgstr ""
 
-#: ui/pages.slint:7744
+#: ui/pages.slint:7776
 msgctxt "TransferPage"
 msgid "Keep it"
 msgstr ""
 
-#: ui/pages.slint:7754
+#: ui/pages.slint:7786
 msgctxt "TransferPage"
 msgid "Import another file"
 msgstr ""
 
-#: ui/pages.slint:7762
+#: ui/pages.slint:7794
 msgctxt "TransferPage"
 msgid "Export"
 msgstr ""
 
-#: ui/pages.slint:7763
+#: ui/pages.slint:7795
 msgctxt "TransferPage"
 msgid ""
 "An encrypted backup is a copy of your vault file: it opens only with your "
@@ -9800,47 +9800,47 @@ msgid ""
 "file."
 msgstr ""
 
-#: ui/pages.slint:7769
+#: ui/pages.slint:7801
 msgctxt "TransferPage"
 msgid "Format"
 msgstr ""
 
-#: ui/pages.slint:7771
+#: ui/pages.slint:7803
 msgctxt "TransferPage"
 msgid "Encrypted backup (.vault)"
 msgstr ""
 
-#: ui/pages.slint:7771
+#: ui/pages.slint:7803
 msgctxt "TransferPage"
 msgid "JSON, not encrypted"
 msgstr ""
 
-#: ui/pages.slint:7771
+#: ui/pages.slint:7803
 msgctxt "TransferPage"
 msgid "CSV, not encrypted"
 msgstr ""
 
-#: ui/pages.slint:7771
+#: ui/pages.slint:7803
 msgctxt "TransferPage"
 msgid "Protected by a password (.vaultx)"
 msgstr ""
 
-#: ui/pages.slint:7771
+#: ui/pages.slint:7803
 msgctxt "TransferPage"
 msgid "KeePass database (.kdbx)"
 msgstr ""
 
-#: ui/pages.slint:7771
+#: ui/pages.slint:7803
 msgctxt "TransferPage"
 msgid "Credential Exchange (CXF), not encrypted"
 msgstr ""
 
-#: ui/pages.slint:7777
+#: ui/pages.slint:7809
 msgctxt "TransferPage"
 msgid "Keep a copy on a USB drive or another disk. It stays encrypted."
 msgstr ""
 
-#: ui/pages.slint:7779
+#: ui/pages.slint:7811
 msgctxt "TransferPage"
 msgid ""
 "Every item in one file, attached files and passkeys included, encrypted with "
@@ -9848,7 +9848,7 @@ msgid ""
 "computer. Without that password nobody can, you included."
 msgstr ""
 
-#: ui/pages.slint:7781
+#: ui/pages.slint:7813
 msgctxt "TransferPage"
 msgid ""
 "Every item in a KeePass database, encrypted with a password you choose (and "
@@ -9856,7 +9856,7 @@ msgid ""
 "and attached files included."
 msgstr ""
 
-#: ui/pages.slint:7783
+#: ui/pages.slint:7815
 msgctxt "TransferPage"
 msgid ""
 "The format password managers exchange items in, passkeys included with their "
@@ -9864,207 +9864,212 @@ msgid ""
 "delete it."
 msgstr ""
 
-#: ui/pages.slint:7785
+#: ui/pages.slint:7817
 msgctxt "TransferPage"
 msgid ""
 "Keeps folders, cards and extra fields. Most password managers can read it."
 msgstr ""
 
-#: ui/pages.slint:7786
+#: ui/pages.slint:7818
 msgctxt "TransferPage"
 msgid "Logins and notes only, one per row. Any program can read it."
 msgstr ""
 
-#: ui/pages.slint:7791
+#: ui/pages.slint:7823
 msgctxt "TransferPage"
 msgid "Save a backup copy…"
 msgstr ""
 
-#: ui/pages.slint:7791
+#: ui/pages.slint:7823
 msgctxt "TransferPage"
 msgid "Export…"
 msgstr ""
 
-#: ui/pages.slint:7890
+#: ui/pages.slint:7922
 msgctxt "HealthPage"
 msgid "The vault locks only after {} minutes without use."
 msgstr ""
 
-#: ui/pages.slint:7891
+#: ui/pages.slint:7923
 msgctxt "HealthPage"
 msgid "The vault stays open when Windows locks, sleeps or switches user."
 msgstr ""
 
-#: ui/pages.slint:7892
+#: ui/pages.slint:7924
 msgctxt "HealthPage"
 msgid "Copied secrets stay on the clipboard for {} seconds."
 msgstr ""
 
-#: ui/pages.slint:7893
+#: ui/pages.slint:7925
 msgctxt "HealthPage"
 msgid "No item lock: an open vault shows every password without a second check."
 msgstr ""
 
-#: ui/pages.slint:7894
+#: ui/pages.slint:7926
 msgctxt "HealthPage"
 msgid ""
 "Updates aren't looked for: fixes don't reach this computer by themselves."
 msgstr ""
 
-#: ui/pages.slint:7895
+#: ui/pages.slint:7927
 msgctxt "HealthPage"
 msgid "The browser extension fills without asking first."
 msgstr ""
 
-#: ui/pages.slint:7896
+#: ui/pages.slint:7928
 msgctxt "HealthPage"
 msgid "The extension's window lists every login of the vault."
 msgstr ""
 
-#: ui/pages.slint:7897
+#: ui/pages.slint:7929
 msgctxt "HealthPage"
 msgid ""
 "The master password session lasts {} hours: Windows Hello opens the vault "
 "and fills while it is locked for that long."
 msgstr ""
 
-#: ui/pages.slint:7913
+#: ui/pages.slint:7946
 msgctxt "HealthPage"
 msgid "Checking {}/{}…"
 msgstr ""
 
-#: ui/pages.slint:7913
+#: ui/pages.slint:7946
 msgctxt "HealthPage"
 msgid "Checking…"
 msgstr ""
 
-#: ui/pages.slint:7962
+#: ui/pages.slint:7995
 msgctxt "HealthPage"
 msgid "Password health"
 msgstr ""
 
-#: ui/pages.slint:7993
+#: ui/pages.slint:8026
 msgctxt "HealthPage"
 msgid "{n} saved result"
 msgid_plural "{n} saved results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:7993
+#: ui/pages.slint:8026
 msgctxt "HealthPage"
 msgid "Updated {}"
 msgstr ""
 
-#: ui/pages.slint:7994
+#: ui/pages.slint:8027
 msgctxt "HealthPage"
 msgid "Not checked for leaks yet. Your passwords never leave this computer."
 msgstr ""
 
-#: ui/pages.slint:8005
+#: ui/pages.slint:8038
 msgctxt "HealthPage"
 msgid "Check now"
 msgstr ""
 
-#: ui/pages.slint:8013
+#: ui/pages.slint:8046
 msgctxt "HealthPage"
 msgid "Check again"
 msgstr ""
 
-#: ui/pages.slint:8033
+#: ui/pages.slint:8066
 msgctxt "HealthPage"
 msgid "Checking password strength and reuse…"
 msgstr ""
 
-#: ui/pages.slint:8034
+#: ui/pages.slint:8067
+msgctxt "HealthPage"
+msgid "Unlock protected items to include them in password health."
+msgstr ""
+
+#: ui/pages.slint:8068
 msgctxt "HealthPage"
 msgid "No logins to check yet."
 msgstr ""
 
-#: ui/pages.slint:8035
+#: ui/pages.slint:8069
 msgctxt "HealthPage"
 msgid "All {n} login looks fine."
 msgid_plural "All {n} logins look fine."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:8036
+#: ui/pages.slint:8070
 msgctxt "HealthPage"
 msgid "{} of {} logins need nothing from you."
 msgstr ""
 
-#: ui/pages.slint:8043
+#: ui/pages.slint:8077
 msgctxt "HealthPage"
 msgid "Add some logins and their passwords are checked here, on this computer."
 msgstr ""
 
-#: ui/pages.slint:8044
+#: ui/pages.slint:8078
 msgctxt "HealthPage"
 msgid ""
 "Change the leaked and reused passwords first: that is how accounts are "
 "usually taken over."
 msgstr ""
 
-#: ui/pages.slint:8045
+#: ui/pages.slint:8079
 msgctxt "HealthPage"
 msgid "Nothing urgent: the rest can wait until you next sign in to those sites."
 msgstr ""
 
-#: ui/pages.slint:8046
+#: ui/pages.slint:8080
 msgctxt "HealthPage"
 msgid "Keep it that way: a new password for each site, made by the generator."
 msgstr ""
 
-#: ui/pages.slint:8058
+#: ui/pages.slint:8092
 msgctxt "HealthPage"
 msgid "Score {} out of 100"
 msgstr ""
 
-#: ui/pages.slint:8095
+#: ui/pages.slint:8129
 msgctxt "HealthPage"
 msgid "of 100"
 msgstr ""
 
-#: ui/pages.slint:8121
+#: ui/pages.slint:8155
 msgctxt "HealthPage"
 msgid "Leaked"
 msgstr ""
 
-#: ui/pages.slint:8130
+#: ui/pages.slint:8164
 msgctxt "HealthPage"
 msgid "Reused"
 msgstr ""
 
-#: ui/pages.slint:8138
+#: ui/pages.slint:8173
 msgctxt "HealthPage"
 msgid "Weak"
 msgstr ""
 
-#: ui/pages.slint:8146
+#: ui/pages.slint:8182
 msgctxt "HealthPage"
 msgid "Over a year old"
 msgstr ""
 
-#: ui/pages.slint:8153
+#: ui/pages.slint:8190
 msgctxt "HealthPage"
 msgid "Expiring"
 msgstr ""
 
-#: ui/pages.slint:8160
+#: ui/pages.slint:8197
 msgctxt "HealthPage"
 msgid "Without HTTPS"
 msgstr ""
 
-#: ui/pages.slint:8185
+#: ui/pages.slint:8222
 msgctxt "HealthPage"
 msgid "{} is changing passwords: {} of {} settled, {} minutes left."
 msgstr ""
 
-#: ui/pages.slint:8194
+#: ui/pages.slint:8231
 msgctxt "HealthPage"
 msgid "Stop"
 msgstr ""
 
-#: ui/pages.slint:8201
+#: ui/pages.slint:8238
 msgctxt "HealthPage"
 msgid ""
 "Which sites offer them: data sourced from 2FA Directory and Passkeys "
@@ -10072,209 +10077,209 @@ msgid ""
 "Turning one on makes a stolen password alone useless there."
 msgstr ""
 
-#: ui/pages.slint:8220
+#: ui/pages.slint:8257
 msgctxt "HealthPage"
 msgid "Every problem"
 msgstr ""
 
-#: ui/pages.slint:8221
+#: ui/pages.slint:8258
 msgctxt "HealthPage"
 msgid "Ignored warnings"
 msgstr ""
 
-#: ui/pages.slint:8222
+#: ui/pages.slint:8259
 msgctxt "HealthPage"
 msgid "Leaked passwords"
 msgstr ""
 
-#: ui/pages.slint:8223
+#: ui/pages.slint:8260
 msgctxt "HealthPage"
 msgid "Weak passwords"
 msgstr ""
 
-#: ui/pages.slint:8224
+#: ui/pages.slint:8261
 msgctxt "HealthPage"
 msgid "Reused passwords"
 msgstr ""
 
-#: ui/pages.slint:8225
+#: ui/pages.slint:8262
 msgctxt "HealthPage"
 msgid "Passwords over a year old"
 msgstr ""
 
-#: ui/pages.slint:8226
+#: ui/pages.slint:8263
 msgctxt "HealthPage"
 msgid "Cards expiring"
 msgstr ""
 
-#: ui/pages.slint:8227
+#: ui/pages.slint:8264
 msgctxt "HealthPage"
 msgid "Websites without HTTPS"
 msgstr ""
 
-#: ui/pages.slint:8228
+#: ui/pages.slint:8265
 msgctxt "HealthPage"
 msgid "Sites that offer one-time codes"
 msgstr ""
 
-#: ui/pages.slint:8229
+#: ui/pages.slint:8266
 msgctxt "HealthPage"
 msgid "Logins that could be critical"
 msgstr ""
 
-#: ui/pages.slint:8230
+#: ui/pages.slint:8267
 msgctxt "HealthPage"
 msgid "Sites that take passkeys"
 msgstr ""
 
-#: ui/pages.slint:8239
+#: ui/pages.slint:8276
 msgctxt "HealthPage"
 msgid "Show every problem"
 msgstr ""
 
-#: ui/pages.slint:8246
+#: ui/pages.slint:8283
 msgctxt "HealthPage"
 msgid "{n} ignored"
 msgid_plural "{n} ignored"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:8255
+#: ui/pages.slint:8292
 msgctxt "HealthPage"
 msgid "Let {} change these"
 msgstr ""
 
-#: ui/pages.slint:8262
+#: ui/pages.slint:8299
 msgctxt "HealthPage"
 msgid "{n} picked"
 msgid_plural "{n} picked"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:8270
+#: ui/pages.slint:8307
 msgctxt "HealthPage"
 msgid "Cancel"
 msgstr ""
 
-#: ui/pages.slint:8279
+#: ui/pages.slint:8316
 msgctxt "HealthPage"
 msgid "Continue"
 msgstr ""
 
-#: ui/pages.slint:8289
+#: ui/pages.slint:8326
 msgctxt "HealthPage"
 msgid "Nothing to fix. Well kept!"
 msgstr ""
 
-#: ui/pages.slint:8289
+#: ui/pages.slint:8326
 msgctxt "HealthPage"
 msgid "Nothing here."
 msgstr ""
 
-#: ui/pages.slint:8344
+#: ui/pages.slint:8381
 msgctxt "HealthPage"
 msgid "Found in data breaches {} times"
 msgstr ""
 
-#: ui/pages.slint:8345
+#: ui/pages.slint:8382
 msgctxt "HealthPage"
 msgid "Easy to guess"
 msgstr ""
 
-#: ui/pages.slint:8346
+#: ui/pages.slint:8383
 msgctxt "HealthPage"
 msgid "Same password as {n} other login"
 msgid_plural "Same password as {n} other logins"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:8347
+#: ui/pages.slint:8384
 msgctxt "HealthPage"
 msgid "Last changed {}"
 msgstr ""
 
-#: ui/pages.slint:8348
+#: ui/pages.slint:8385
 msgctxt "HealthPage"
 msgid "Saved as {}: what you type there travels unencrypted"
 msgstr ""
 
-#: ui/pages.slint:8349
+#: ui/pages.slint:8386
 msgctxt "HealthPage"
 msgid "The site offers two-step sign-in with one-time codes"
 msgstr ""
 
-#: ui/pages.slint:8350
+#: ui/pages.slint:8387
 msgctxt "HealthPage"
 msgid "The site takes passkeys: nothing to steal or reuse"
 msgstr ""
 
-#: ui/pages.slint:8351
+#: ui/pages.slint:8388
 msgctxt "HealthPage"
 msgid ""
 "This account can reset other passwords. Open it to exclude it from the "
 "browser and AI agents."
 msgstr ""
 
-#: ui/pages.slint:8352
+#: ui/pages.slint:8389
 msgctxt "HealthPage"
 msgid "Expiry date {}"
 msgstr ""
 
-#: ui/pages.slint:8353
+#: ui/pages.slint:8390
 msgctxt "HealthPage"
 msgid "Expired in {}"
 msgstr ""
 
-#: ui/pages.slint:8362
+#: ui/pages.slint:8399
 msgctxt "HealthPage"
 msgid "Change on the site"
 msgstr ""
 
-#: ui/pages.slint:8370
+#: ui/pages.slint:8407
 msgctxt "HealthPage"
 msgid "How to turn it on"
 msgstr ""
 
-#: ui/pages.slint:8377
+#: ui/pages.slint:8414
 msgctxt "HealthPage"
 msgid "Don't ignore"
 msgstr ""
 
-#: ui/pages.slint:8377 ui/pages.slint:8504
+#: ui/pages.slint:8414 ui/pages.slint:8541
 msgctxt "HealthPage"
 msgid "Ignore"
 msgstr ""
 
-#: ui/pages.slint:8403
+#: ui/pages.slint:8440
 msgctxt "HealthPage"
 msgid "Make them stronger"
 msgstr ""
 
-#: ui/pages.slint:8416
+#: ui/pages.slint:8453
 msgctxt "HealthPage"
 msgid "{n} login's site offers one-time codes it doesn't use yet."
 msgid_plural "{n} logins' sites offer one-time codes they don't use yet."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:8423 ui/pages.slint:8442 ui/pages.slint:8462
+#: ui/pages.slint:8460 ui/pages.slint:8479 ui/pages.slint:8499
 msgctxt "HealthPage"
 msgid "Hide them"
 msgstr ""
 
-#: ui/pages.slint:8423 ui/pages.slint:8442 ui/pages.slint:8462
+#: ui/pages.slint:8460 ui/pages.slint:8479 ui/pages.slint:8499
 msgctxt "HealthPage"
 msgid "Show them"
 msgstr ""
 
-#: ui/pages.slint:8435
+#: ui/pages.slint:8472
 msgctxt "HealthPage"
 msgid "{n} login's site takes passkeys."
 msgid_plural "{n} logins' sites take passkeys."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:8455
+#: ui/pages.slint:8492
 msgctxt "HealthPage"
 msgid ""
 "{n} login can reset your other passwords. Consider excluding it from the "
@@ -10285,54 +10290,54 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/pages.slint:8480
+#: ui/pages.slint:8517
 msgctxt "HealthPage"
 msgid "Settings to look at"
 msgstr ""
 
-#: ui/pages.slint:8500
+#: ui/pages.slint:8537
 msgctxt "HealthPage"
 msgid "Change"
 msgstr ""
 
-#: ui/pages.slint:8709
+#: ui/pages.slint:8746
 msgctxt "KitPage"
 msgid "Emergency kit"
 msgstr ""
 
-#: ui/pages.slint:8711
+#: ui/pages.slint:8748
 msgctxt "KitPage"
 msgid ""
 "Your way back in if you lose this computer or forget the master password. "
 "Print it and keep the paper somewhere safe, away from the computer."
 msgstr ""
 
-#: ui/pages.slint:8718
+#: ui/pages.slint:8755
 msgctxt "KitPage"
 msgid "Show my kit…"
 msgstr ""
 
-#: ui/pages.slint:8732
+#: ui/pages.slint:8769
 msgctxt "KitPage"
 msgid "Hide the keys"
 msgstr ""
 
-#: ui/pages.slint:8732
+#: ui/pages.slint:8769
 msgctxt "KitPage"
 msgid "Show the keys for 15 seconds"
 msgstr ""
 
-#: ui/pages.slint:8742
+#: ui/pages.slint:8779
 msgctxt "KitPage"
 msgid "Hidden again in {} s"
 msgstr ""
 
-#: ui/pages.slint:8751
+#: ui/pages.slint:8788
 msgctxt "KitPage"
 msgid "Printing and saving use the keys as they are."
 msgstr ""
 
-#: ui/pages.slint:8771
+#: ui/pages.slint:8808
 msgctxt "KitPage"
 msgid ""
 "The recovery parts aren't stored anywhere, so they can't be shown again: use "
@@ -10340,7 +10345,7 @@ msgid ""
 "old ones stop working."
 msgstr ""
 
-#: ui/pages.slint:8772
+#: ui/pages.slint:8809
 msgctxt "KitPage"
 msgid ""
 "This vault still uses the Recovery Key of an older kit, which opens it on "
@@ -10348,124 +10353,124 @@ msgid ""
 "any two bring back the Secret Key and all three a new master password."
 msgstr ""
 
-#: ui/pages.slint:8773
+#: ui/pages.slint:8810
 msgctxt "KitPage"
 msgid ""
 "This vault has no way to recover a forgotten master password. Issue recovery "
 "parts to add one."
 msgstr ""
 
-#: ui/pages.slint:8789
+#: ui/pages.slint:8826
 msgctxt "KitPage"
 msgid "Print the keys"
 msgstr ""
 
-#: ui/pages.slint:8789
+#: ui/pages.slint:8826
 msgctxt "KitPage"
 msgid "Print empty boxes to fill in by hand"
 msgstr ""
 
-#: ui/pages.slint:8797
+#: ui/pages.slint:8834
 msgctxt "KitPage"
 msgid "Print"
 msgstr ""
 
-#: ui/pages.slint:8798
+#: ui/pages.slint:8835
 msgctxt "KitPage"
 msgid "Printing…"
 msgstr ""
 
-#: ui/pages.slint:8807
+#: ui/pages.slint:8844
 msgctxt "KitPage"
 msgid "The printer or print queue may keep a copy of the kit."
 msgstr ""
 
-#: ui/pages.slint:8831
+#: ui/pages.slint:8868
 msgctxt "KitPage"
 msgid "Exclude part C from prints and separate PDFs"
 msgstr ""
 
-#: ui/pages.slint:8838
+#: ui/pages.slint:8875
 msgctxt "KitPage"
 msgid "Keep a copy in a file"
 msgstr ""
 
-#: ui/pages.slint:8841
+#: ui/pages.slint:8878
 msgctxt "KitPage"
 msgid "Save as PDF…"
 msgstr ""
 
-#: ui/pages.slint:8842
+#: ui/pages.slint:8879
 msgctxt "KitPage"
 msgid "The Secret Key only. The recovery parts stay out."
 msgstr ""
 
-#: ui/pages.slint:8848
+#: ui/pages.slint:8885
 msgctxt "KitPage"
 msgid "Save parts A and B as PDFs…"
 msgstr ""
 
-#: ui/pages.slint:8848
+#: ui/pages.slint:8885
 msgctxt "KitPage"
 msgid "Save A, B and C as separate PDFs…"
 msgstr ""
 
-#: ui/pages.slint:8850
+#: ui/pages.slint:8887
 msgctxt "KitPage"
 msgid "Part C is already in the picture."
 msgstr ""
 
-#: ui/pages.slint:8850
+#: ui/pages.slint:8887
 msgctxt "KitPage"
 msgid "Each recovery part in a PDF of its own."
 msgstr ""
 
-#: ui/pages.slint:8855
+#: ui/pages.slint:8892
 msgctxt "KitPage"
 msgid "Save part C in a picture…"
 msgstr ""
 
-#: ui/pages.slint:8856
+#: ui/pages.slint:8893
 msgctxt "KitPage"
 msgid "Part C hidden in a copy of a photo of yours."
 msgstr ""
 
-#: ui/pages.slint:8862
+#: ui/pages.slint:8899
 msgctxt "KitPage"
 msgid "Change the keys"
 msgstr ""
 
-#: ui/pages.slint:8865
+#: ui/pages.slint:8902
 msgctxt "KitPage"
 msgid "New recovery parts"
 msgstr ""
 
-#: ui/pages.slint:8865
+#: ui/pages.slint:8902
 msgctxt "KitPage"
 msgid "Issue recovery parts"
 msgstr ""
 
-#: ui/pages.slint:8866
+#: ui/pages.slint:8903
 msgctxt "KitPage"
 msgid "The old parts stop working. Print the new kit."
 msgstr ""
 
-#: ui/pages.slint:8866
+#: ui/pages.slint:8903
 msgctxt "KitPage"
 msgid "Three parts, kept apart: two bring back the Secret Key."
 msgstr ""
 
-#: ui/pages.slint:8871
+#: ui/pages.slint:8908
 msgctxt "KitPage"
 msgid "New Secret Key…"
 msgstr ""
 
-#: ui/pages.slint:8872
+#: ui/pages.slint:8909
 msgctxt "KitPage"
 msgid "If it may have leaked. The master password stays."
 msgstr ""
 
-#: ui/pages.slint:8878
+#: ui/pages.slint:8915
 msgctxt "KitPage"
 msgid ""
 "Files go to a folder on this computer or a USB drive, never to one a cloud "
@@ -10473,7 +10478,7 @@ msgid ""
 "together they open the vault without the master password."
 msgstr ""
 
-#: ui/pages.slint:8887
+#: ui/pages.slint:8924
 msgctxt "KitPage"
 msgid "Hide the kit"
 msgstr ""
@@ -10792,46 +10797,61 @@ msgctxt "VaultIndex"
 msgid "Settings"
 msgstr ""
 
-#: ui/vault.slint:525
+#: ui/vault.slint:527
 msgctxt "ItemList"
 msgid "Search"
 msgstr ""
 
-#: ui/vault.slint:530
+#: ui/vault.slint:532
 msgctxt "ItemList"
 msgid "New item"
 msgstr ""
 
-#: ui/vault.slint:565
+#: ui/vault.slint:542
+msgctxt "ItemList"
+msgid "Same password"
+msgstr ""
+
+#: ui/vault.slint:550
+msgctxt "ItemList"
+msgid "Clear filter"
+msgstr ""
+
+#: ui/vault.slint:584
 msgctxt "ItemList"
 msgid "Edit"
 msgstr ""
 
-#: ui/vault.slint:570
+#: ui/vault.slint:589
 msgctxt "ItemList"
 msgid "Delete"
 msgstr ""
 
-#: ui/vault.slint:582
+#: ui/vault.slint:601
 msgctxt "ItemList"
 msgid ""
 "Nothing here yet. Add your first login with New item, or bring everything "
 "over from another password manager in Import & export."
 msgstr ""
 
-#: ui/vault.slint:583
+#: ui/vault.slint:602
 msgctxt "ItemList"
 msgid "Nothing matches “{}”."
 msgstr ""
 
-#: ui/vault.slint:584
+#: ui/vault.slint:603
+msgctxt "ItemList"
+msgid "No other matching logins."
+msgstr ""
+
+#: ui/vault.slint:604
 msgctxt "ItemList"
 msgid ""
 "This folder is empty. Choose it in an item's Folder box to file the item "
 "here."
 msgstr ""
 
-#: ui/vault.slint:585
+#: ui/vault.slint:605
 msgctxt "ItemList"
 msgid "Nothing here yet."
 msgstr ""
@@ -11615,46 +11635,89 @@ msgstr ""
 #: ui/whats_new.slint:41
 msgctxt "WhatsNew"
 msgid ""
+"A security update for the logins the browser saves while the vault is locked."
+msgstr ""
+
+#: ui/whats_new.slint:42
+msgctxt "WhatsNew"
+msgid ""
+"When you unlock, Vault tells you and writes in the security log if another "
+"program changed those saved logins, including by removing their key."
+msgstr ""
+
+#: ui/whats_new.slint:43
+msgctxt "WhatsNew"
+msgid "Updated libraries, with their latest security fixes."
+msgstr ""
+
+#: ui/whats_new.slint:47
+msgctxt "WhatsNew"
+msgid ""
+"The browser extension recognizes more forms, and Password health restores "
+"your last complete check."
+msgstr ""
+
+#: ui/whats_new.slint:48
+msgctxt "WhatsNew"
+msgid ""
+"Click a password reuse warning to find the other logins using that password."
+msgstr ""
+
+#: ui/whats_new.slint:49
+msgctxt "WhatsNew"
+msgid "The extension shows the connected vault, browser and connection code."
+msgstr ""
+
+#: ui/whats_new.slint:50
+msgctxt "WhatsNew"
+msgid ""
+"Address suggestions fill one field at a time. Card suggestions show the "
+"network and last four digits."
+msgstr ""
+
+#: ui/whats_new.slint:54
+msgctxt "WhatsNew"
+msgid ""
 "The browser handles sign-ins and passkeys more reliably, and protected card "
 "details ask for their check when you show or copy them."
 msgstr ""
 
-#: ui/whats_new.slint:42
+#: ui/whats_new.slint:55
 msgctxt "WhatsNew"
 msgid ""
 "Passkeys use Vault's card inside the page. Typed checks use the toolbar "
 "popup."
 msgstr ""
 
-#: ui/whats_new.slint:43
+#: ui/whats_new.slint:56
 msgctxt "WhatsNew"
 msgid ""
 "Choose whether to show Windows alerts in Settings → Appearance → "
 "Notifications."
 msgstr ""
 
-#: ui/whats_new.slint:44
+#: ui/whats_new.slint:57
 msgctxt "WhatsNew"
 msgid ""
 "Password health restores the last breach check results when you reopen the "
 "vault."
 msgstr ""
 
-#: ui/whats_new.slint:45
+#: ui/whats_new.slint:58
 msgctxt "WhatsNew"
 msgid ""
 "This update is signed with the new keys. Update through 0.7.1 first if you "
 "are on 0.6.1 or earlier."
 msgstr ""
 
-#: ui/whats_new.slint:49
+#: ui/whats_new.slint:62
 msgctxt "WhatsNew"
 msgid ""
 "Windows Hello comes first when a locked item is checked, and a login you "
 "already have is asked about before it is saved again."
 msgstr ""
 
-#: ui/whats_new.slint:50
+#: ui/whats_new.slint:63
 msgctxt "WhatsNew"
 msgid ""
 "Password health's Check, an export or the kit behind the item lock ask "
@@ -11662,26 +11725,26 @@ msgid ""
 "where Hello can't answer."
 msgstr ""
 
-#: ui/whats_new.slint:51
+#: ui/whats_new.slint:64
 msgctxt "WhatsNew"
 msgid ""
 "A new login with the same username for the same site (or the same name) as "
 "one you have asks first: Save anyway, or cancel and change the one you have."
 msgstr ""
 
-#: ui/whats_new.slint:52
+#: ui/whats_new.slint:65
 msgctxt "WhatsNew"
 msgid "The sync button in the title bar turns while the vault syncs."
 msgstr ""
 
-#: ui/whats_new.slint:56
+#: ui/whats_new.slint:69
 msgctxt "WhatsNew"
 msgid ""
 "AI agents can sign in for you without seeing a password, and the vault is "
 "harder to open or change behind your back."
 msgstr ""
 
-#: ui/whats_new.slint:57
+#: ui/whats_new.slint:70
 msgctxt "WhatsNew"
 msgid ""
 "AI agents: an agent that drives your browser can ask Vault to sign in to a "
@@ -11690,7 +11753,7 @@ msgid ""
 "Security → AI agents, with the MCP server chosen in the installer."
 msgstr ""
 
-#: ui/whats_new.slint:58
+#: ui/whats_new.slint:71
 msgctxt "WhatsNew"
 msgid ""
 "Password health can let a connected agent change your leaked, weak and "
@@ -11698,7 +11761,7 @@ msgid ""
 "before it is typed, so none is lost."
 msgstr ""
 
-#: ui/whats_new.slint:59
+#: ui/whats_new.slint:72
 msgctxt "WhatsNew"
 msgid ""
 "The master password session: Windows Hello stands in for your master "
@@ -11706,7 +11769,7 @@ msgid ""
 "master password comes first."
 msgstr ""
 
-#: ui/whats_new.slint:60
+#: ui/whats_new.slint:73
 msgctxt "WhatsNew"
 msgid ""
 "Filling while the vault is locked keeps nothing on disk, and a login the "
@@ -11714,7 +11777,7 @@ msgid ""
 "have."
 msgstr ""
 
-#: ui/whats_new.slint:61
+#: ui/whats_new.slint:74
 msgctxt "WhatsNew"
 msgid ""
 "The installer's Add-ons page chooses the extension's link, the vault command "
@@ -11722,35 +11785,35 @@ msgid ""
 "refused."
 msgstr ""
 
-#: ui/whats_new.slint:62
+#: ui/whats_new.slint:75
 msgctxt "WhatsNew"
 msgid ""
 "Deleting moves an item to the trash first, and a locked item's actions ask "
 "its check first."
 msgstr ""
 
-#: ui/whats_new.slint:63
+#: ui/whats_new.slint:76
 msgctxt "WhatsNew"
 msgid ""
 "Website icons for nearly every site. Remote sync now needs HTTPS; plain HTTP "
 "works only on this computer."
 msgstr ""
 
-#: ui/whats_new.slint:64
+#: ui/whats_new.slint:77
 msgctxt "WhatsNew"
 msgid ""
 "Update every device before saving a vault in the new format (v18), and "
 "install this version before the next one, which is signed with new keys."
 msgstr ""
 
-#: ui/whats_new.slint:68
+#: ui/whats_new.slint:81
 msgctxt "WhatsNew"
 msgid ""
 "Fixes for the browser extension, the Authenticator and the sync server, and "
 "the vault command on Windows."
 msgstr ""
 
-#: ui/whats_new.slint:69
+#: ui/whats_new.slint:82
 msgctxt "WhatsNew"
 msgid ""
 "Save bank accounts, copy a Pix key or IBAN, and link cards to their account. "
@@ -11760,7 +11823,7 @@ msgid ""
 "forms."
 msgstr ""
 
-#: ui/whats_new.slint:70
+#: ui/whats_new.slint:83
 msgctxt "WhatsNew"
 msgid ""
 "The browser extension honours “One right answer lasts”: one right "
@@ -11768,28 +11831,28 @@ msgid ""
 "its codes count down on the app's clock."
 msgstr ""
 
-#: ui/whats_new.slint:71
+#: ui/whats_new.slint:84
 msgctxt "WhatsNew"
 msgid ""
 "On a site whose certificate Windows doesn't trust, a one-time code is filled "
 "only after Fill anyway, as a password or a card is."
 msgstr ""
 
-#: ui/whats_new.slint:72
+#: ui/whats_new.slint:85
 msgctxt "WhatsNew"
 msgid ""
 "Authenticator: hold a code's row for a moment to move it, and the page "
 "scrolls by itself at its edges; a click still copies the code."
 msgstr ""
 
-#: ui/whats_new.slint:73
+#: ui/whats_new.slint:86
 msgctxt "WhatsNew"
 msgid ""
 "On the secure desktop what you type sits in the middle of the field, and the "
 "security log turns its pages ten lines at a time."
 msgstr ""
 
-#: ui/whats_new.slint:74
+#: ui/whats_new.slint:87
 msgctxt "WhatsNew"
 msgid ""
 "The installer asks whether to install the vault command and put it on PATH. "
@@ -11797,21 +11860,21 @@ msgid ""
 "secrets in what vault run shows and edits extra fields."
 msgstr ""
 
-#: ui/whats_new.slint:75
+#: ui/whats_new.slint:88
 msgctxt "WhatsNew"
 msgid ""
 "The sync server can sit behind Tailscale Funnel for devices without "
 "Tailscale, and holds up better behind a proxy."
 msgstr ""
 
-#: ui/whats_new.slint:79
+#: ui/whats_new.slint:92
 msgctxt "WhatsNew"
 msgid ""
 "Vault comes as an installer and as a portable copy, and tells you what each "
 "new version brings."
 msgstr ""
 
-#: ui/whats_new.slint:80
+#: ui/whats_new.slint:93
 msgctxt "WhatsNew"
 msgid ""
 "The installer puts Vault in Program Files, where only an administrator can "
@@ -11820,7 +11883,7 @@ msgid ""
 "choose Install now (Settings → About)."
 msgstr ""
 
-#: ui/whats_new.slint:81
+#: ui/whats_new.slint:94
 msgctxt "WhatsNew"
 msgid ""
 "The portable copy keeps everything in its own folder, for a USB stick. It "
@@ -11828,28 +11891,28 @@ msgid ""
 "Secret Key stays on each computer you use it on."
 msgstr ""
 
-#: ui/whats_new.slint:82
+#: ui/whats_new.slint:95
 msgctxt "WhatsNew"
 msgid ""
 "After each update, the bell in the title bar and a notification of Windows "
 "say what changed, and this card shows it."
 msgstr ""
 
-#: ui/whats_new.slint:83
+#: ui/whats_new.slint:96
 msgctxt "WhatsNew"
 msgid ""
 "Password health redrawn: what to do first beside the score, a card for each "
 "problem and the logins in one table."
 msgstr ""
 
-#: ui/whats_new.slint:84
+#: ui/whats_new.slint:97
 msgctxt "WhatsNew"
 msgid ""
 "Authenticator: the seconds right by each code with its pie and a line that "
 "runs out, and codes dragged into your order, the same on the phone."
 msgstr ""
 
-#: ui/whats_new.slint:85
+#: ui/whats_new.slint:98
 msgctxt "WhatsNew"
 msgid ""
 "The browser extension asks for a card's security code before filling it, "
@@ -11858,21 +11921,21 @@ msgid ""
 "you open it."
 msgstr ""
 
-#: ui/whats_new.slint:86
+#: ui/whats_new.slint:99
 msgctxt "WhatsNew"
 msgid ""
 "Filling while the vault is locked also works with Windows Hello's unlock, "
 "and one right answer in the browser lasts as long as in the app."
 msgstr ""
 
-#: ui/whats_new.slint:87
+#: ui/whats_new.slint:100
 msgctxt "WhatsNew"
 msgid ""
 "The vault command works on Windows and Linux, with a full-screen interface "
 "in the terminal, over SSH too."
 msgstr ""
 
-#: ui/whats_new.slint:91
+#: ui/whats_new.slint:104
 msgctxt "WhatsNew"
 msgid ""
 "The biggest release so far: the app updates itself, the master password can "
@@ -11880,42 +11943,42 @@ msgid ""
 "browser extension opens only for you."
 msgstr ""
 
-#: ui/whats_new.slint:92
+#: ui/whats_new.slint:105
 msgctxt "WhatsNew"
 msgid ""
 "Updates: Vault looks for a new release every hour, checks it against the "
 "release's signed manifest and puts it in place; you choose when it restarts."
 msgstr ""
 
-#: ui/whats_new.slint:93
+#: ui/whats_new.slint:106
 msgctxt "WhatsNew"
 msgid ""
 "The master password can be typed on a secure desktop that other programs "
 "can't watch."
 msgstr ""
 
-#: ui/whats_new.slint:94
+#: ui/whats_new.slint:107
 msgctxt "WhatsNew"
 msgid ""
 "With the item lock on, showing or copying a password, a code, a card's "
 "number or a hidden field asks for Windows Hello or the item lock's PIN first."
 msgstr ""
 
-#: ui/whats_new.slint:95
+#: ui/whats_new.slint:108
 msgctxt "WhatsNew"
 msgid ""
 "A security log of what was done with the vault on each device, kept for two "
 "weeks."
 msgstr ""
 
-#: ui/whats_new.slint:96
+#: ui/whats_new.slint:109
 msgctxt "WhatsNew"
 msgid ""
 "Item pages and editors redesigned, with tags, expiry dates, templates, an "
 "archive, a trash and earlier versions of every item that you can restore."
 msgstr ""
 
-#: ui/whats_new.slint:97
+#: ui/whats_new.slint:110
 msgctxt "WhatsNew"
 msgid ""
 "Identities, SSH keys with an agent that asks before each signature, auto-"
@@ -11923,54 +11986,54 @@ msgid ""
 "from a screenshot."
 msgstr ""
 
-#: ui/whats_new.slint:98
+#: ui/whats_new.slint:111
 msgctxt "WhatsNew"
 msgid ""
 "The browser extension redrawn, opened with Windows Hello or the item lock's "
 "PIN, filling cards and addresses, with rules for each site."
 msgstr ""
 
-#: ui/whats_new.slint:118
+#: ui/whats_new.slint:131
 msgctxt "WhatsNewDialog"
 msgid "What's new in Vault {}"
 msgstr ""
 
-#: ui/whats_new.slint:125
+#: ui/whats_new.slint:138
 msgctxt "WhatsNewDialog"
 msgid "Vault was updated to version {}. Its notes are on its release page."
 msgstr ""
 
-#: ui/whats_new.slint:141
+#: ui/whats_new.slint:154
 msgctxt "WhatsNewDialog"
 msgid "Earlier: {}"
 msgstr ""
 
-#: ui/whats_new.slint:146
+#: ui/whats_new.slint:159
 msgctxt "WhatsNewDialog"
 msgid "Newer: {}"
 msgstr ""
 
-#: ui/whats_new.slint:154
+#: ui/whats_new.slint:167
 msgctxt "WhatsNewDialog"
 msgid "Release page"
 msgstr ""
 
-#: ui/whats_new.slint:160
+#: ui/whats_new.slint:173
 msgctxt "WhatsNewDialog"
 msgid "Close"
 msgstr ""
 
-#: ui/whats_new.slint:175
+#: ui/whats_new.slint:188
 msgctxt "HowItRunsDialog"
 msgid "This copy of Vault is portable"
 msgstr ""
 
-#: ui/whats_new.slint:175
+#: ui/whats_new.slint:188
 msgctxt "HowItRunsDialog"
 msgid "This copy of Vault isn't installed"
 msgstr ""
 
-#: ui/whats_new.slint:182
+#: ui/whats_new.slint:195
 msgctxt "HowItRunsDialog"
 msgid ""
 "Everything it keeps is in the data folder next to it, so it goes with the "
@@ -11979,7 +12042,7 @@ msgid ""
 "stays on each computer (type it, or scan your kit, once on each one)."
 msgstr ""
 
-#: ui/whats_new.slint:183
+#: ui/whats_new.slint:196
 msgctxt "HowItRunsDialog"
 msgid ""
 "It replaces itself when a new version is out, which also means another "
@@ -11988,7 +12051,7 @@ msgid ""
 "computer; the portable zip keeps everything in one folder, for a USB stick."
 msgstr ""
 
-#: ui/whats_new.slint:190
+#: ui/whats_new.slint:203
 msgctxt "HowItRunsDialog"
 msgid ""
 "Two things differ from the installed version. Other programs on the computer "
@@ -12000,23 +12063,23 @@ msgid ""
 "on, and then only on that computer."
 msgstr ""
 
-#: ui/whats_new.slint:191
+#: ui/whats_new.slint:204
 msgctxt "HowItRunsDialog"
 msgid ""
 "You can keep using this copy as it is: it keeps updating itself, as before."
 msgstr ""
 
-#: ui/whats_new.slint:202
+#: ui/whats_new.slint:215
 msgctxt "HowItRunsDialog"
 msgid "Keep this copy"
 msgstr ""
 
-#: ui/whats_new.slint:207
+#: ui/whats_new.slint:220
 msgctxt "HowItRunsDialog"
 msgid "Get the installer"
 msgstr ""
 
-#: ui/whats_new.slint:207
+#: ui/whats_new.slint:220
 msgctxt "HowItRunsDialog"
 msgid "Got it"
 msgstr ""
@@ -12119,49 +12182,4 @@ msgstr ""
 #: ui/widgets.slint:1981
 msgctxt "IdentityVisibility"
 msgid "Fields to hide on the item page"
-msgstr ""
-
-#: ui/pages.slint:8066
-msgctxt "HealthPage"
-msgid "Unlock protected items to include them in password health."
-msgstr ""
-
-#: ui/vault.slint:542
-msgctxt "ItemList"
-msgid "Same password"
-msgstr ""
-
-#: ui/vault.slint:550
-msgctxt "ItemList"
-msgid "Clear filter"
-msgstr ""
-
-#: ui/vault.slint:603
-msgctxt "ItemList"
-msgid "No other matching logins."
-msgstr ""
-
-#: ui/whats_new.slint:41
-msgctxt "WhatsNew"
-msgid ""
-"The browser extension recognizes more forms, and Password health restores "
-"your last complete check."
-msgstr ""
-
-#: ui/whats_new.slint:42
-msgctxt "WhatsNew"
-msgid ""
-"Click a password reuse warning to find the other logins using that password."
-msgstr ""
-
-#: ui/whats_new.slint:43
-msgctxt "WhatsNew"
-msgid "The extension shows the connected vault, browser and connection code."
-msgstr ""
-
-#: ui/whats_new.slint:44
-msgctxt "WhatsNew"
-msgid ""
-"Address suggestions fill one field at a time. Card suggestions show the "
-"network and last four digits."
 msgstr ""

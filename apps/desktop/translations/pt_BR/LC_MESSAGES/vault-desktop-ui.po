@@ -9526,3 +9526,15 @@ msgstr "A extensão mostra o cofre conectado, o navegador e o código da conexã
 msgctxt "WhatsNew"
 msgid "Address suggestions fill one field at a time. Card suggestions show the network and last four digits."
 msgstr "As sugestões de endereço preenchem um campo por vez. As sugestões de cartão mostram a bandeira e os quatro últimos dígitos."
+
+msgctxt "WhatsNew"
+msgid "A security update for the logins the browser saves while the vault is locked."
+msgstr "Uma atualização de segurança para os logins que o navegador salva enquanto o cofre está bloqueado."
+
+msgctxt "WhatsNew"
+msgid "When you unlock, Vault tells you and writes in the security log if another program changed those saved logins, including by removing their key."
+msgstr "Ao desbloquear, o Vault avisa e anota no registro de segurança se outro programa alterou esses logins salvos, inclusive removendo a chave deles."
+
+msgctxt "WhatsNew"
+msgid "Updated libraries, with their latest security fixes."
+msgstr "Bibliotecas atualizadas, com as correções de segurança mais recentes."

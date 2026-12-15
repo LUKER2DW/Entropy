@@ -6,6 +6,24 @@ never use the apps with real passwords yet.
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-14
+
+A security update. It uses the same signing keys and the same vault format as 0.7.3.
+
+### Security
+- Logins the browser saves while the desktop vault is locked wait in a sealed file until the
+  next unlock. If another program removes that file's key to make its own entries pass as an
+  older version's, the unlock now tells you and records it in the security log, as it already
+  did for other changes to the file. Such entries are still never written over a login you
+  have.
+- On Android, wrong passwords typed into a vault file opened from another app still count
+  toward the wait between tries, but no longer remove this phone's copy after ten failures
+  (when you chose that). Only failures at the phone's own copy do.
+- Updated libraries: `ecdsa` 0.17.1 (RUSTSEC-2026-0675; Vault signs only with P-256, which
+  the flaw does not affect), `serde` 1.0.230 (1.0.229 was withdrawn), `serde_json` 1.0.157,
+  `tray-icon` 0.27, `psl` 2.1.267, `clap` 4.6.10 and the Gradle wrapper 9.9.3. The test
+  website's image takes Alpine's security updates.
+
 ## [0.7.3] - 2026-12-06
 
 ### Added

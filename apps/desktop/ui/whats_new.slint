@@ -37,6 +37,12 @@ export global WhatsNew {
     }
     out property <[DesktopNotes]> releases: [
         {
+            version: "0.7.4",
+            summary: @tr("A security update for the logins the browser saves while the vault is locked."),
+            points: "• " + @tr("When you unlock, Vault tells you and writes in the security log if another program changed those saved logins, including by removing their key.")
+                + "\n• " + @tr("Updated libraries, with their latest security fixes."),
+        },
+        {
             version: "0.7.3",
             summary: @tr("The browser extension recognizes more forms, and Password health restores your last complete check."),
             points: "• " + @tr("Click a password reuse warning to find the other logins using that password.")

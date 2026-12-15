@@ -3204,6 +3204,7 @@ export component PhoneWindow inherits Window {
     callback folder-delete();
     // About: the versions and what each brought (the newest first).
     property <[Release]> releases: [
+        { version: "0.7.4", notes: @tr("Wrong passwords typed into a vault file opened from another app no longer remove this phone's copy. Updated libraries, with their latest security fixes.") },
         { version: "0.7.3", notes: @tr("Autofill recognizes Android apps from Google imports and offers matching accounts in the keyboard. Turn on system notifications in Settings → Appearance. Vault blocks screenshots while secrets are visible and keeps the last measured password strength for protected logins.") },
         { version: "0.7.2", notes: @tr("Android autofill separates sign-in forms and can save logins entered across two screens. Choose how long the master password session lasts in Security. In Authenticator, tap an eye or copy a protected code to confirm it there. Password health remembers the last check results. This update is signed with the new keys. Update through 0.7.1 first if you are on 0.6.1 or earlier.") },
         { version: "0.7.1", notes: @tr("Autofill offers “Fill from Vault” again while the vault is locked, in apps and in browsers. Password health's Check shows its progress and asks the item lock first, your fingerprint before the PIN, as does showing a locked item's secrets. Saving a login you already have asks first, and Android's “Save to Vault?” updates the login you have instead of adding a copy.") },

@@ -53,7 +53,7 @@ png = "0.18"
 image = { version = "0.25", default-features = false, features = ["png", "ico", "jpeg", "gif", "bmp", "webp"] }
 # Website icons (opt-in, website_icons.rs): SVG icons drawn in pure Rust (the version Slint
 # uses), and the cache's bytes.
-resvg = { version = "0.50", default-features = false }
+resvg = { version = "0.51", default-features = false }
 # A site's registrable domain (website_icons.rs: asked when a subdomain gives no icon, and the
 # cookies of one fetch kept off public suffixes), as vault-browser reads it.
 psl = "2.1"

@@ -12,7 +12,7 @@
 |---|---|
 | Desktop (Windows) | ✅ Alpha: English and Brazilian Portuguese |
 | Browser extension (Chrome, Edge, Firefox) | ✅ Alpha: loaded unpacked (a temporary add-on in Firefox); not in a store yet |
-| Android | ✅ Alpha: an APK you build and install yourself; updates from your own server |
+| Android | ✅ Alpha: signed APKs on GitHub Releases, with updates from GitHub or your own server |
 | Sync server | ✅ Alpha: Docker, behind Tailscale or with its own HTTPS |
 | CLI (`vault`) | ✅ Windows and Linux, including a full-screen interface. App parity remains open (see Phase 1). |
 | Desktop (Linux) | 🚧 [Source preview](LINUX.md), pending hardware and desktop integration tests (Phase 6) |

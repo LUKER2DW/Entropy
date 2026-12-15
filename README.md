@@ -43,6 +43,11 @@ is optional and only ever moves sealed copies.
   full-screen interface, items, `vault://` references for scripts (`read`, `run` with `.env`
   files, `inject`), JSON output, generator, codes, recovery, import and sync; SSH keys, files and
   export are still only in the apps ([docs/CLI.md](docs/CLI.md)).
+- **AI agents** can request a sign-in through the optional `vault-mcp` add-on.
+  You approve each sign-in in the desktop app. The extension fills the page
+  without showing the password to the agent. You can also choose which weak,
+  reused or leaked passwords to change. The app saves each new password before
+  the extension enters it. See the [threat model](docs/THREAT_MODEL.md).
 - **Entropy Sync** (optional) — through a folder, a WebDAV host or a small server you run yourself
   (Docker, behind Tailscale or with its own HTTPS). The server never sees anything that opens
   the vault.
@@ -66,12 +71,15 @@ from source for testing with disposable vaults. macOS is planned.
 | [`apps/mobile-web`](apps/mobile-web) | The phone app in a web page (WebAssembly), with a demo vault |
 | [`apps/extension`](apps/extension) | The browser extension for Chrome, Edge and Firefox (plain JavaScript); see its [README](apps/extension/README.md) |
 | [`apps/cli`](apps/cli) | The `vault` command-line client |
+| [`apps/mcp`](apps/mcp) | The optional `vault-mcp` server for AI agents |
+| [`apps/updater`](apps/updater) | The update service for installed Windows copies |
 | [`apps/server`](apps/server) | The self-hosted sync server; setup in [docs/SERVER.md](docs/SERVER.md) |
 | [`crates/core`](crates/core) | Cryptography, the vault file format, items, merge, generator, TOTP, health (no UI, no network) |
 | [`crates/platform`](crates/platform) | OS integration: credential store, device state, clipboard, capture blocking, secure input, Windows Hello, kit PDF, sync targets |
 | [`crates/import`](crates/import) | Import and export: JSON, CSV and KDBX files, and browsers' own stores on request |
 | [`crates/browser`](crates/browser) | What the extension may ask the app, and its native host |
 | [`crates/sync-wire`](crates/sync-wire) | The signed requests devices and the sync server exchange |
+| [`tools`](tools) | Release manifests, site lists, the test website and local CI checks |
 | [`docs`](docs) | Threat model, architecture, design, plans and the normative specs |
 
 ## Installing it (Windows)

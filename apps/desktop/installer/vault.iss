@@ -1,6 +1,7 @@
 ; Entropy's installer for Windows (Inno Setup 6: free, its licence has no fee; WiX 6+ binaries
 ; carry a paid maintenance fee). Built by .github/workflows/release.yml, or by hand:
 ;
+;   python ..\..\..\tools\prepare-backup.py ..\..\..\target\release
 ;   iscc /DVersion=0.5.1 /DBin=..\..\..\target\release /DOut=..\..\..\target\installer vault.iss
 ;
 ; It installs for the whole computer into C:\Program Files\Vault (administrators only can change
@@ -14,6 +15,7 @@
 ;     - vault.exe, the `vault` command (on by default), and on PATH if chosen too (off);
 ;     - vault-mcp.exe, the MCP server AI agents use (off by default): the app answers only
 ;       this one, in its own folder;
+;     - the backup engine for Entropy Rewind (off by default). The window runs separately;
 ;   - the update service VaultUpdater (LocalSystem, started at boot), which installs new
 ;     releases (docs/ARCHITECTURE.md, "Three ways to run it"; THREAT_MODEL.md §2.2);
 ;   - HKLM\Software\Vault\InstallDir (how the app knows it is installed) and the machine-wide
@@ -88,6 +90,8 @@ RestartApplications=no
 CloseApplicationsFilter=*.exe
 ; PATH may change (the `vault` command), and Windows is told.
 ChangesEnvironment=yes
+; With Rewind, .rewind files open in it: Explorer is told.
+ChangesAssociations=yes
 SetupLogging=yes
 #ifdef SignTool
 SignTool={#SignTool}
@@ -128,6 +132,8 @@ ptbr.Cli=Entropy CLI (entropy.exe e vault.exe), para terminais e scripts
 en.CliOnPath=Add it to PATH (for every user)
 ptbr.CliOnPath=Adicioná-lo ao PATH (para todos os usuários)
 en.Mcp=Entropy MCP — server for AI agents (vault-mcp.exe): agents such as Claude Code sign in for you without seeing a password
+en.Backup=Entropy Rewind — encrypted backups, recovery and local app installers
+ptbr.Backup=Entropy Rewind — backups criptografados, recuperação e instalação de aplicativos locais
 ptbr.Mcp=Entropy MCP — servidor para agentes de IA (vault-mcp.exe): agentes como o Claude Code entram por você sem ver nenhuma senha
 en.ServiceName=Entropy update service
 ptbr.ServiceName=Serviço de atualização do Entropy
@@ -166,6 +172,7 @@ Name: "browser"; Description: "{cm:Browser}"
 Name: "cli"; Description: "{cm:Cli}"
 Name: "cli\path"; Description: "{cm:CliOnPath}"; Flags: unchecked
 Name: "mcp"; Description: "{cm:Mcp}"; Flags: unchecked
+Name: "backup"; Description: "{cm:Backup}"; Flags: unchecked
 
 [Files]
 Source: "check-install-path.ps1"; Flags: dontcopy
@@ -175,6 +182,8 @@ Source: "{#Bin}\vault-desktop.exe"; DestDir: "{app}"; Flags: ignoreversion; Befo
 Source: "{#Bin}\vault.exe"; DestDir: "{app}"; Flags: ignoreversion; Tasks: cli; BeforeInstall: CheckProgramReplacement('vault.exe')
 Source: "{#Bin}\vault.exe"; DestDir: "{app}"; DestName: "entropy.exe"; Flags: ignoreversion; Tasks: cli; BeforeInstall: CheckProgramReplacement('entropy.exe')
 Source: "{#Bin}\vault-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion; Tasks: mcp; BeforeInstall: CheckProgramReplacement('vault-mcp.exe')
+Source: "{#Bin}\vault-backup-engine.exe"; DestDir: "{app}"; Flags: ignoreversion; Tasks: backup; BeforeInstall: CheckProgramReplacement('vault-backup-engine.exe')
+Source: "backup-LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion; Tasks: backup
 Source: "{#Bin}\vault-updater.exe"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: CheckProgramReplacement('vault-updater.exe')
 Source: "..\..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
@@ -191,6 +200,7 @@ Name: "{commonappdata}\Vault"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\vault-desktop.exe"
+Name: "{autoprograms}\{#AppName} Rewind"; Filename: "{app}\vault-desktop.exe"; Parameters: "--backup"; Tasks: backup
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\vault-desktop.exe"; Check: DesktopShortcutChosen
 
 [Registry]
@@ -204,12 +214,24 @@ Root: HKLM; Subkey: "Software\Vault\Addons"; ValueType: dword; ValueName: "Brows
 Root: HKLM; Subkey: "Software\Vault\Addons"; ValueType: dword; ValueName: "BrowserExtension"; ValueData: "0"; Tasks: not browser
 ; The `vault` command on PATH, when chosen.
 Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\Session Manager\Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Tasks: cli; Check: AddToPath
+; With Rewind, a .rewind file opens in its Restore, the file already chosen (nothing runs
+; until the person types its password and confirms).
+Root: HKLM; Subkey: "Software\Classes\.rewind"; ValueType: string; ValueName: ""; ValueData: "Entropy.Rewind"; Flags: uninsdeletevalue; Tasks: backup
+Root: HKLM; Subkey: "Software\Classes\Entropy.Rewind"; ValueType: string; ValueName: ""; ValueData: "Entropy Rewind backup"; Flags: uninsdeletekey; Tasks: backup
+Root: HKLM; Subkey: "Software\Classes\Entropy.Rewind\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\vault-desktop.exe,0"; Tasks: backup
+Root: HKLM; Subkey: "Software\Classes\Entropy.Rewind\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\vault-desktop.exe"" --backup ""%1"""; Tasks: backup
+; Rewind left out of this install: an earlier install's association goes.
+Root: HKLM; Subkey: "Software\Classes\Entropy.Rewind"; Flags: deletekey; Tasks: not backup
+Root: HKLM; Subkey: "Software\Classes\.rewind"; ValueType: none; ValueName: ""; Flags: deletevalue; Tasks: not backup
 
 [InstallDelete]
 ; An add-on left out of this install: an earlier install's copy goes.
 Type: files; Name: "{app}\vault.exe"; Tasks: not cli
 Type: files; Name: "{app}\entropy.exe"; Tasks: not cli
 Type: files; Name: "{app}\vault-mcp.exe"; Tasks: not mcp
+Type: files; Name: "{app}\vault-backup-engine.exe"; Tasks: not backup
+Type: files; Name: "{app}\backup-LICENSE.txt"; Tasks: not backup
+Type: files; Name: "{autoprograms}\{#AppName} Rewind.lnk"; Tasks: not backup
 
 [Run]
 Filename: "{app}\vault-desktop.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent runasoriginaluser
@@ -315,7 +337,7 @@ begin
   end
   else if UpdatePage.SelectedValueIndex = 0 then
   begin
-    WizardSelectTasks('!browser,!cli\path,!cli,!mcp');
+    WizardSelectTasks('!browser,!cli\path,!cli,!mcp,!backup');
     if OriginalAddons <> '' then WizardSelectTasks(OriginalAddons);
     ShortcutPage.Values[0] := OriginalShortcut;
     VaultsPage.Values[0] := GetPreviousData('DocumentsVaults', '0') = '1';
@@ -553,6 +575,7 @@ begin
   if Result = '' then Result := PrepareProgramReplacement('vault.exe');
   if Result = '' then Result := PrepareProgramReplacement('entropy.exe');
   if Result = '' then Result := PrepareProgramReplacement('vault-mcp.exe');
+  if Result = '' then Result := PrepareProgramReplacement('vault-backup-engine.exe');
 end;
 
 { The update service made, or pointed at this installation again, then started. }

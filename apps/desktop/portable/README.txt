@@ -6,6 +6,12 @@ Entropy CLI is available as entropy.exe and vault.exe (`entropy --help`).
 vault-mcp.exe is the MCP server AI agents use (docs/CLI.md); delete it if you don't want it.
 The app answers it only here, next to vault-desktop.exe.
 
+For a portable backup or recovery, run vault-desktop.exe --backup or open Rewind
+in Settings > About. Keep vault-backup-engine.exe and backup-LICENSE.txt together
+beside the desktop program. The backup password and the vault's own credentials are
+separate. The tool uses temporary staging space on the computer and writes recovered
+files to a new folder you choose. Only install packages you trust.
+
 What "portable" means
 ---------------------
 The empty file named "portable" next to the programs makes them keep everything they write

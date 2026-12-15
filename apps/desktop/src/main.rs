@@ -51,6 +51,12 @@ fn main() -> anyhow::Result<()> {
             Err(anyhow::anyhow!("the browser link ended with an error"))
         };
     }
+    // An independent process, also available on a clean machine with no vault.
+    if first.first().is_some_and(|arg| arg == "--backup") {
+        return vault_desktop::controller::backup::run(
+            std::env::args_os().nth(2).map(PathBuf::from),
+        );
+    }
     // `--lock` (a shortcut, a script): the running copy locks its vault, and nothing else
     // starts, also when no copy runs.
     if std::env::args_os().skip(1).any(|arg| arg == "--lock") {

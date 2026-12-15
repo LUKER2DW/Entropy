@@ -8986,65 +8986,245 @@ msgctxt "TransferPage"
 msgid "Reads the passwords {} saved for your user account, here on this computer. Nothing is sent anywhere, and you review them before anything is added. Close {} first."
 msgstr "Lê as senhas que o {} salvou na sua conta neste computador. Nada é enviado. Você revisa os dados antes de adicioná-los. Feche o {} primeiro."
 
+msgctxt "BackupWindow"
+msgid "Entropy Rewind"
+msgstr "Entropy Rewind"
 
+msgctxt "BackupWindow"
+msgid "Encrypted vault"
+msgstr "Cofre criptografado"
 
+msgctxt "BackupWindow"
+msgid "Installed app names"
+msgstr "Nomes dos aplicativos instalados"
 
+msgctxt "BackupWindow"
+msgid "Desktop and shortcuts"
+msgstr "Área de trabalho e atalhos"
 
+msgctxt "BackupWindow"
+msgid "Documents"
+msgstr "Documentos"
 
+msgctxt "BackupWindow"
+msgid "Pictures"
+msgstr "Imagens"
 
+msgctxt "BackupWindow"
+msgid "Downloads"
+msgstr "Downloads"
 
+msgctxt "BackupWindow"
+msgid "SSH keys and connections"
+msgstr "Chaves e conexões SSH"
 
+msgctxt "BackupWindow"
+msgid "Git settings"
+msgstr "Configurações do Git"
 
+msgctxt "BackupWindow"
+msgid "Wallpaper"
+msgstr "Papel de parede"
 
+msgctxt "BackupWindow"
+msgid "Rainmeter settings and layouts"
+msgstr "Configurações e layouts do Rainmeter"
 
+msgctxt "BackupWindow"
+msgid "Rainmeter skins"
+msgstr "Skins do Rainmeter"
 
+msgctxt "BackupWindow"
+msgid "Visual Studio Code"
+msgstr "Visual Studio Code"
 
+msgctxt "BackupWindow"
+msgid "Shell profiles"
+msgstr "Perfis do terminal"
 
+msgctxt "BackupWindow"
+msgid "Desktop preferences"
+msgstr "Preferências da área de trabalho"
 
+msgctxt "BackupWindow"
+msgid "Desktop icon positions"
+msgstr "Posições dos ícones"
 
+msgctxt "BackupWindow"
+msgid "Failed"
+msgstr "Falhou"
 
+msgctxt "BackupWindow"
+msgid "Back up"
+msgstr "Criar backup"
 
+msgctxt "BackupWindow"
+msgid "Restore"
+msgstr "Restaurar"
 
+msgctxt "BackupWindow"
+msgid "Install apps"
+msgstr "Instalar aplicativos"
 
+msgctxt "BackupWindow"
+msgid "Files recovered"
+msgstr "Arquivos recuperados"
 
+msgctxt "BackupWindow"
+msgid "What would you like to save?"
+msgstr "O que você quer salvar?"
 
+msgctxt "BackupWindow"
+msgid "Open a backup"
+msgstr "Abrir um backup"
 
+msgctxt "BackupWindow"
+msgid "Choose what to restore"
+msgstr "Escolha o que restaurar"
 
+msgctxt "BackupWindow"
+msgid "Choose backup…"
+msgstr "Escolher backup…"
 
+msgctxt "BackupWindow"
+msgid "Choose folder…"
+msgstr "Escolher pasta…"
 
+msgctxt "BackupWindow"
+msgid "Create both folders…"
+msgstr "Criar as duas pastas…"
 
+msgctxt "BackupWindow"
+msgid "Backup password"
+msgstr "Senha do backup"
 
+msgctxt "BackupWindow"
+msgid "Names only. No programs or app data."
+msgstr "Apenas os nomes, sem os programas ou seus dados."
 
+msgctxt "BackupWindow"
+msgid "Open the recovered .vault file in Entropy. Check the other files before moving them into your profile."
+msgstr "Abra o arquivo .vault recuperado no Entropy. Confira os demais arquivos antes de movê-los para o seu perfil."
 
+msgctxt "BackupWindow"
+msgid "Show folder"
+msgstr "Mostrar pasta"
 
+msgctxt "BackupWindow"
+msgid "Stopping after this step…"
+msgstr "Interrompendo após esta etapa…"
 
+msgctxt "BackupWindow"
+msgid "Checking files…"
+msgstr "Conferindo arquivos…"
 
+msgctxt "BackupWindow"
+msgid "Stop after this step"
+msgstr "Parar após esta etapa"
 
+msgctxt "BackupWindow"
+msgid "Back"
+msgstr "Voltar"
 
+msgctxt "BackupWindow"
+msgid "Open backup"
+msgstr "Abrir backup"
 
+msgctxt "BackupWindow"
+msgid "Scan folder"
+msgstr "Ler pasta"
 
+msgctxt "BackupWindow"
+msgid "Save backup"
+msgstr "Salvar backup"
 
+msgctxt "BackupWindow"
+msgid "Restore files"
+msgstr "Restaurar arquivos"
 
+msgctxt "BackupWindow"
+msgid "Install selected"
+msgstr "Instalar seleção"
 
+msgctxt "BackupWindow"
+msgid "Done"
+msgstr "Concluir"
 
+msgctxt "BackupWindow"
+msgid "Save this backup?"
+msgstr "Salvar este backup?"
 
+msgctxt "BackupWindow"
+msgid "Recover the selected files?"
+msgstr "Recuperar os arquivos selecionados?"
 
+msgctxt "BackupWindow"
+msgid "Run the selected installers?"
+msgstr "Executar os instaladores selecionados?"
 
+msgctxt "BackupWindow"
+msgid "Cancel"
+msgstr "Cancelar"
 
+msgctxt "Messages"
+msgid "Check the drive, free space and folder permissions, then try again."
+msgstr "Confira a unidade, o espaço livre e as permissões da pasta. Depois, tente de novo."
 
+msgctxt "Messages"
+msgid "Choose a valid local path and a new file name. Existing backups are kept."
+msgstr "Escolha um local válido e um nome de arquivo novo. Os backups existentes são preservados."
 
+msgctxt "Messages"
+msgid "A file changed after review. Check the selection again."
+msgstr "Um arquivo mudou após a revisão. Confira a seleção novamente."
 
+msgctxt "Messages"
+msgid "Backup engine missing, modified or unable to finish. Check the drive or reinstall Rewind."
+msgstr "O mecanismo de backup está ausente, foi alterado ou não conseguiu concluir a operação. Confira a unidade ou reinstale o Rewind."
 
+msgctxt "Messages"
+msgid "Some files could not be copied. Close the apps using them and try again."
+msgstr "Alguns arquivos não puderam ser copiados. Feche os aplicativos que os utilizam e tente novamente."
 
+msgctxt "Messages"
+msgid "Use a stronger backup password without leading or trailing spaces."
+msgstr "Use uma senha de backup mais forte, sem espaços no início ou no fim."
 
+msgctxt "Messages"
+msgid "Incorrect backup password or damaged archive."
+msgstr "Senha do backup incorreta ou arquivo danificado."
 
+msgctxt "Messages"
+msgid "No files to process. Check your selection and remove empty folders."
+msgstr "Não há arquivos para processar. Confira a seleção e remova as pastas vazias."
 
+msgctxt "Messages"
+msgid "Choose a destination outside the source folders and exclude the temporary folder."
+msgstr "Escolha um destino fora das pastas de origem e exclua a pasta temporária da seleção."
 
+msgctxt "Messages"
+msgid "A link, special file or cloud placeholder was found. Choose the original local files."
+msgstr "A seleção contém um link, um arquivo especial ou um item da nuvem. Escolha os arquivos locais originais."
 
+msgctxt "Messages"
+msgid "Enter the same backup password in both fields."
+msgstr "Digite a mesma senha de backup nos dois campos."
 
+msgctxt "Messages"
+msgid "No supported installers in the folder for this system."
+msgstr "Não há instaladores compatíveis na pasta deste sistema."
 
+msgctxt "SettingsPage"
+msgid "Entropy Rewind"
+msgstr "Entropy Rewind"
 
+msgctxt "SettingsPage"
+msgid "Save an encrypted copy to a drive, recover files or install local packages."
+msgstr "Salve uma cópia criptografada em outra unidade, recupere arquivos ou instale pacotes locais."
 
+msgctxt "SettingsPage"
+msgid "Open Rewind"
+msgstr "Abrir Rewind"
 
 msgctxt "SettingsPage"
 msgid "Unpredictable by design."
@@ -9062,61 +9242,233 @@ msgctxt "Logo"
 msgid "Entropy"
 msgstr "Entropy"
 
+msgctxt "Line"
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} arquivo"
+msgstr[1] "{n} arquivos"
 
+msgctxt "BackupWindow"
+msgid "Choose where to save…"
+msgstr "Escolher onde salvar…"
 
+msgctxt "BackupWindow"
+msgid "Opening the backup…"
+msgstr "Abrindo o backup…"
 
+msgctxt "BackupWindow"
+msgid "Verifying the backup…"
+msgstr "Verificando o backup…"
 
+msgctxt "BackupWindow"
+msgid "Working on {} of {}"
+msgstr "Processando {} de {}"
 
+msgctxt "BackupWindow"
+msgid "Added by you"
+msgstr "Adicionado por você"
 
+msgctxt "BackupWindow"
+msgid "Your vault and apps"
+msgstr "Seu cofre e seus aplicativos"
 
+msgctxt "BackupWindow"
+msgid "Your files"
+msgstr "Seus arquivos"
 
+msgctxt "BackupWindow"
+msgid "Developer tools"
+msgstr "Ferramentas de desenvolvimento"
 
+msgctxt "BackupWindow"
+msgid "How your desktop looks"
+msgstr "Aparência da área de trabalho"
 
+msgctxt "BackupWindow"
+msgid "Installed"
+msgstr "Instalado"
 
+msgctxt "BackupWindow"
+msgid "Installed, restart needed"
+msgstr "Instalado, é preciso reiniciar"
 
+msgctxt "BackupWindow"
+msgid "Changed since you checked it, not run"
+msgstr "Mudou depois da revisão, não foi executado"
 
+msgctxt "BackupWindow"
+msgid "Not run"
+msgstr "Não executado"
 
+msgctxt "BackupWindow"
+msgid "Files, keys and your desktop's look in one encrypted file"
+msgstr "Arquivos, chaves e a aparência da sua área de trabalho em um só arquivo criptografado"
 
+msgctxt "BackupWindow"
+msgid "A .rewind file's contents into a new folder"
+msgstr "O conteúdo de um arquivo .rewind em uma pasta nova"
 
+msgctxt "BackupWindow"
+msgid "Your own installers, one after the other"
+msgstr "Seus próprios instaladores, um depois do outro"
 
+msgctxt "BackupWindow"
+msgid "Choose what to save"
+msgstr "Escolha o que salvar"
 
+msgctxt "BackupWindow"
+msgid "Set the backup's password"
+msgstr "Defina a senha do backup"
 
+msgctxt "BackupWindow"
+msgid "Saved and verified"
+msgstr "Salvo e verificado"
 
+msgctxt "BackupWindow"
+msgid "Choose the installers' folder"
+msgstr "Escolha a pasta"
 
+msgctxt "BackupWindow"
+msgid "Check the installers"
+msgstr "Confira os instaladores"
 
+msgctxt "BackupWindow"
+msgid "Installers run"
+msgstr "Instaladores executados"
 
+msgctxt "BackupWindow"
+msgid "To open a recovered vault you still need its Secret Key, master password and any keyfile. Keep them apart from the backup."
+msgstr "Para abrir um cofre recuperado, você ainda precisa da Chave Secreta, da senha mestra e do arquivo-chave, se houver. Guarde-os longe do backup."
 
+msgctxt "BackupWindow"
+msgid "Files go into a new folder. Nothing is replaced or started. Recover SSH keys onto a private drive."
+msgstr "Os arquivos vão para uma pasta nova. Nada é substituído nem executado. Recupere chaves SSH em uma unidade privada."
 
+msgctxt "BackupWindow"
+msgid "Check each name and SHA-256 against a source you trust. Installers can change this computer and reach the internet."
+msgstr "Confira cada nome e SHA-256 em uma fonte confiável. Instaladores podem alterar este computador e acessar a internet."
 
+msgctxt "BackupWindow"
+msgid "Backup saved and verified"
+msgstr "Backup salvo e verificado"
 
+msgctxt "BackupWindow"
+msgid "Install apps from a folder"
+msgstr "Instalar aplicativos de uma pasta"
 
+msgctxt "BackupWindow"
+msgid "The copy was read back and matches. Keep the backup password somewhere else: you need it even if you know your master password."
+msgstr "A cópia foi lida de novo e confere. Guarde a senha do backup em outro lugar: você vai precisar dela mesmo sabendo a senha mestra."
 
+msgctxt "BackupWindow"
+msgid "Choose a .rewind file on this computer or an external drive. Files can be recovered without opening a vault."
+msgstr "Escolha um arquivo .rewind neste computador ou em uma unidade externa. Dá para recuperar arquivos sem abrir um cofre."
 
+msgctxt "BackupWindow"
+msgid "Choose the folder that holds your installers. Rewind reads only the folder for this system:"
+msgstr "Escolha a pasta com seus instaladores. O Rewind lê só a pasta deste sistema:"
 
+msgctxt "BackupWindow"
+msgid "Backup file"
+msgstr "Arquivo de backup"
 
+msgctxt "BackupWindow"
+msgid "Installers' folder"
+msgstr "Pasta dos instaladores"
 
+msgctxt "BackupWindow"
+msgid "No backup chosen yet"
+msgstr "Nenhum backup escolhido"
 
+msgctxt "BackupWindow"
+msgid "No folder chosen yet"
+msgstr "Nenhuma pasta escolhida"
 
+msgctxt "BackupWindow"
+msgid "Linux installs through the system's package manager, which may ask for your password. What the packages need must be available."
+msgstr "No Linux, a instalação passa pelo gerenciador de pacotes do sistema, que pode pedir sua senha. O que os pacotes exigem precisa estar disponível."
 
+msgctxt "BackupWindow"
+msgid "Windows runs one installer at a time. An EXE may open its own setup window; an MSI shows its progress and never restarts the computer by itself."
+msgstr "O Windows executa um instalador por vez. Um EXE pode abrir a própria janela de instalação; um MSI mostra o progresso e nunca reinicia o computador sozinho."
 
+msgctxt "BackupWindow"
+msgid "Some installers didn't finish"
+msgstr "Alguns instaladores não terminaram"
 
+msgctxt "BackupWindow"
+msgid "Stopped before the end"
+msgstr "Parou antes do fim"
 
+msgctxt "BackupWindow"
+msgid "Every installer ran"
+msgstr "Todos os instaladores foram executados"
 
+msgctxt "BackupWindow"
+msgid "Check your backup"
+msgstr "Confira seu backup"
 
+msgctxt "BackupWindow"
+msgid "Ticked items go into one encrypted .rewind file, on any drive you choose."
+msgstr "Os itens marcados vão para um só arquivo .rewind criptografado, na unidade que você escolher."
 
+msgctxt "BackupWindow"
+msgid "Everything below goes into one encrypted file."
+msgstr "Tudo abaixo vai para um só arquivo criptografado."
 
+msgctxt "BackupWindow"
+msgid "Ticked items are recovered into a new folder."
+msgstr "Os itens marcados são recuperados em uma pasta nova."
 
+msgctxt "BackupWindow"
+msgid "Ticked installers run one after the other, in this order."
+msgstr "Os instaladores marcados são executados um depois do outro, nesta ordem."
 
+msgctxt "BackupWindow"
+msgid "Saved to"
+msgstr "Salvo em"
 
+msgctxt "BackupWindow"
+msgid "Repeat the password"
+msgstr "Repita a senha"
 
+msgctxt "BackupWindow"
+msgid "A forgotten backup password can't be reset. Keep it apart from this drive."
+msgstr "Uma senha de backup esquecida não pode ser redefinida. Guarde-a longe desta unidade."
 
+msgctxt "BackupWindow"
+msgid "Restore into"
+msgstr "Restaurar em"
 
+msgctxt "BackupWindow"
+msgid "Choose where the new folder goes"
+msgstr "Escolha onde a pasta nova vai ficar"
 
+msgctxt "BackupWindow"
+msgid "Add a file…"
+msgstr "Adicionar arquivo…"
 
+msgctxt "BackupWindow"
+msgid "Add a folder…"
+msgstr "Adicionar pasta…"
 
+msgctxt "BackupWindow"
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} item selecionado"
+msgstr[1] "{n} itens selecionados"
 
+msgctxt "BackupWindow"
+msgid "Continue only if you trust every selected package. Each one can change this computer."
+msgstr "Continue só se você confia em cada pacote selecionado. Cada um pode alterar este computador."
 
+msgctxt "BackupWindow"
+msgid "Keep the password apart from this drive. A forgotten backup password can't be reset."
+msgstr "Guarde a senha longe desta unidade. Uma senha de backup esquecida não pode ser redefinida."
 
+msgctxt "BackupWindow"
+msgid "The selected files will be readable in a new folder there."
+msgstr "Os arquivos selecionados ficarão legíveis em uma pasta nova nesse local."
 
 msgctxt "Messages"
 msgid "Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."
@@ -9234,22 +9586,76 @@ msgctxt "Messages"
 msgid "Screen capture protection depends on your compositor. Clipboard history may keep copied passwords."
 msgstr "A proteção contra capturas de tela depende do ambiente gráfico. O histórico da área de transferência pode guardar senhas copiadas."
 
+msgctxt "BackupWindow"
+msgid "Installers"
+msgstr "Instaladores"
 
+msgctxt "BackupWindow"
+msgid "Open as administrator"
+msgstr "Abrir como administrador"
 
+msgctxt "BackupWindow"
+msgid "Needed only for protected folders and files in use."
+msgstr "Só é preciso para pastas protegidas e arquivos em uso."
 
+msgctxt "BackupWindow"
+msgid "Running as administrator: protected folders and files in use can be read."
+msgstr "Rodando como administrador: pastas protegidas e arquivos em uso podem ser lidos."
 
+msgctxt "BackupWindow"
+msgid "{n} file written"
+msgid_plural "{n} files written"
+msgstr[0] "{n} arquivo gravado"
+msgstr[1] "{n} arquivos gravados"
 
+msgctxt "BackupWindow"
+msgid "{n} file was already in its place and was kept as it was"
+msgid_plural "{n} files were already in their places and were kept as they were"
+msgstr[0] "{n} arquivo já estava no lugar e foi mantido como estava"
+msgstr[1] "{n} arquivos já estavam no lugar e foram mantidos como estavam"
 
+msgctxt "BackupWindow"
+msgid "{n} file couldn't be read (in use or no permission) and was left out:"
+msgid_plural "{n} files couldn't be read (in use or no permission) and were left out:"
+msgstr[0] "{n} arquivo não pôde ser lido (em uso ou sem permissão) e ficou de fora:"
+msgstr[1] "{n} arquivos não puderam ser lidos (em uso ou sem permissão) e ficaram de fora:"
 
+msgctxt "BackupWindow"
+msgid "Open Rewind as administrator and save again to include them."
+msgstr "Abra o Rewind como administrador e salve de novo para incluí-los."
 
+msgctxt "BackupWindow"
+msgid "Goes back to {}"
+msgstr "Volta para {}"
 
+msgctxt "BackupWindow"
+msgid "Add installers…"
+msgstr "Adicionar instaladores…"
 
+msgctxt "BackupWindow"
+msgid "Put known folders back in their places"
+msgstr "Devolver as pastas conhecidas aos seus lugares"
 
+msgctxt "BackupWindow"
+msgid "Desktop, Documents, SSH and settings go back to this computer's own folders. Files already there are kept, never replaced."
+msgstr "Área de trabalho, Documentos, SSH e configurações voltam para as pastas deste computador. Arquivos que já existem são mantidos, nunca substituídos."
 
+msgctxt "BackupWindow"
+msgid "A new folder for the rest, in"
+msgstr "Uma pasta nova para o restante, em"
 
+msgctxt "BackupWindow"
+msgid "Known folders go back to their places on this computer; files already there are kept. The rest goes into a new folder."
+msgstr "As pastas conhecidas voltam aos seus lugares neste computador; arquivos que já existem são mantidos. O restante vai para uma pasta nova."
 
+msgctxt "Messages"
+msgid "This drive keeps no access rights (FAT or exFAT), so recovered files would be open to anyone. Choose a folder on this computer's own disk."
+msgstr "Esta unidade não guarda permissões de acesso (FAT ou exFAT), então os arquivos recuperados ficariam abertos a qualquer pessoa. Escolha uma pasta no disco deste computador."
 
 msgctxt "Messages"
 msgid "The compositor didn't take the typed keys for “{}”."
 msgstr "O compositor não aceitou as teclas digitadas em “{}”."
 
+msgctxt "BackupWindow"
+msgid "Ticked items go back to their places, or into a new folder."
+msgstr "Os itens marcados voltam aos seus lugares ou vão para uma pasta nova."

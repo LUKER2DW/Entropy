@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 root=$PWD
-if [[ $# -gt 0 ]]; then
-    echo "Usage: $0" >&2
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --with-backup ) ]]; then
+    echo "Usage: $0 [--with-backup]" >&2
     exit 2
 fi
 version=$(sed -n 's/^version = "\([0-9.]*\)"$/\1/p' < <(tr -d '\r' < apps/desktop/Cargo.toml))
@@ -32,6 +32,22 @@ install -Dm644 apps/extension/icons/icon128.png "$pkg/usr/share/icons/hicolor/12
 docs="$pkg/usr/share/doc/vault-desktop-preview"
 install -Dm644 LICENSE "$docs/copyright"
 install -m644 docs/LINUX.md apps/desktop/linux/capture.kdl "$docs/"
+if [[ ${1:-} == --with-backup ]]; then
+    [[ "$arch" == amd64 ]] || { echo "Backup currently requires x64." >&2; exit 1; }
+    python3 tools/prepare-backup.py "$stage/engine" --platform linux
+    install -Dm755 "$stage/engine/vault-backup-engine" "$pkg/usr/bin/vault-backup-engine"
+    install -m644 apps/desktop/installer/backup-LICENSE.txt docs/BACKUP.md "$docs/"
+    cat > "$pkg/usr/share/applications/entropy-rewind.desktop" <<'ENTRY'
+[Desktop Entry]
+Type=Application
+Name=Entropy Rewind
+Exec=/usr/bin/vault-desktop --backup
+Icon=vault-desktop
+Terminal=false
+Categories=Utility;Archiving;
+ENTRY
+    desktop-file-validate "$pkg/usr/share/applications/entropy-rewind.desktop"
+fi
 # Derive the required library versions from the ELF file on this distribution.
 cd "$stage"
 printf '%s\n' 'Source: vault-desktop-preview' 'Section: utils' 'Priority: optional' > debian/control

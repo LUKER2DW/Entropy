@@ -682,6 +682,19 @@ export global Messages {
     }
 
     public pure function error(code: int, detail: string) -> string {
+        if (code == 800) { return @tr("Check the drive, free space and folder permissions, then try again."); }
+        if (code == 801) { return @tr("Choose a valid local path and a new file name. Existing backups are kept."); }
+        if (code == 802) { return @tr("A file changed after review. Check the selection again."); }
+        if (code == 803) { return @tr("Backup engine missing, modified or unable to finish. Check the drive or reinstall Rewind."); }
+        if (code == 804) { return @tr("Some files could not be copied. Close the apps using them and try again."); }
+        if (code == 805) { return @tr("Use a stronger backup password without leading or trailing spaces."); }
+        if (code == 806) { return @tr("Incorrect backup password or damaged archive."); }
+        if (code == 807) { return @tr("No files to process. Check your selection and remove empty folders."); }
+        if (code == 808) { return @tr("Choose a destination outside the source folders and exclude the temporary folder."); }
+        if (code == 809) { return @tr("A link, special file or cloud placeholder was found. Choose the original local files."); }
+        if (code == 810) { return @tr("Enter the same backup password in both fields."); }
+        if (code == 811) { return @tr("No supported installers in the folder for this system."); }
+        if (code == 812) { return @tr("This drive keeps no access rights (FAT or exFAT), so recovered files would be open to anyone. Choose a folder on this computer's own disk."); }
         if (code == 0) { return ""; }
         if (code == 150) { return @tr("That isn't a site: type its address, such as example.com."); }
         if (code == 250) { return @tr("A bank code is three digits, such as 341."); }

@@ -30,6 +30,7 @@ missing_debug_implementations = "warn"
 all = { level = "warn", priority = -1 }
 
 [dependencies]
+vault-backup = { path = "../../crates/backup" }
 vault-core = { path = "../../crates/core" }
 vault-platform = { path = "../../crates/platform" }
 vault-import = { path = "../../crates/import" }

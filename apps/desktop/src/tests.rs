@@ -56,6 +56,48 @@ mod ssh_agent;
 /// An item's earlier versions: their values, what differs, restoring asked first.
 mod versions;
 
+#[test]
+fn backup_selection_is_separate_and_changing_tools_wipes_the_password() {
+    i_slint_backend_testing::init_no_event_loop();
+    let win = crate::controller::backup::test_window();
+    assert_eq!(win.get_selected_count(), 1);
+    win.invoke_toggle(1, true);
+    assert_eq!(win.get_selected_count(), 2);
+    assert!(win.get_rows().row_data(1).unwrap().checked);
+    win.invoke_switch_mode(1);
+    assert_eq!(win.get_rows().row_count(), 0);
+    let secrets = win.global::<Secrets>();
+    secrets.invoke_insert(0, "demo".into());
+    assert_eq!(secrets.get_lengths().row_data(0), Some(4));
+    // The eye: the text reaches the window only while it is open, and follows what is typed.
+    assert_eq!(secrets.get_shown().row_data(0).unwrap(), "");
+    secrets.invoke_toggle_shown(0);
+    assert_eq!(secrets.get_showing().row_data(0), Some(true));
+    assert_eq!(secrets.get_shown().row_data(0).unwrap(), "demo");
+    secrets.invoke_insert(0, "!".into());
+    assert_eq!(secrets.get_shown().row_data(0).unwrap(), "demo!");
+    assert_eq!(
+        secrets.get_shown().row_data(1).unwrap(),
+        "",
+        "the other field stays hidden"
+    );
+    secrets.invoke_toggle_shown(0);
+    assert_eq!(secrets.get_shown().row_data(0).unwrap(), "");
+    secrets.invoke_toggle_shown(0);
+    win.set_confirming(true);
+    win.invoke_switch_mode(2);
+    assert_eq!(win.get_mode(), 1);
+    win.set_confirming(false);
+    win.invoke_switch_mode(2);
+    assert_eq!(win.get_mode(), 2);
+    assert_eq!(secrets.get_lengths().row_data(0), Some(0));
+    // Changing tools closes the eye with the text.
+    assert_eq!(secrets.get_showing().row_data(0), Some(false));
+    assert_eq!(secrets.get_shown().row_data(0).unwrap(), "");
+    assert!(!win.get_busy());
+    assert_eq!(win.get_step(), 0);
+}
+
 /// The clock the main flow's item lock tries read, moved past each wait.
 static ITEM_NOW: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
 

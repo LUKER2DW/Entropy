@@ -20,6 +20,7 @@ import { NewPassword } from "review.slint";
 import { WhatsNew, DesktopNotes, WhatsNewDialog, HowItRunsDialog } from "whats_new.slint";
 // A second window: the notification area icon's menu (src/tray.rs).
 export { TrayMenu } from "tray.slint";
+export { BackupWindow, BackupRow } from "backup.slint";
 export { WhatsNew, DesktopNotes }
 
 export { Theme, Sketch, Secrets, Clip, ShownChar, Screen, Panel, ItemRow, DetailField, FolderRow, CodeRow, AuthRow, RecentVault, EditField, HistoryRow, HealthRow, ImportRow, ExportCounts, SourceRow, DeviceLine, ExtensionBrowser, Messages, ItemLock, NewPassword, SecurityLine, PasswordCheckResult, PasswordLeak }
@@ -1495,6 +1496,8 @@ export component AppWindow inherits Window {
     // Told once: 1 this copy is portable, 2 it could be installed instead (0 nothing).
     in-out property <int> how-it-runs;
     callback get-installer();
+    callback open-backup();
+    in property <bool> backup-addon;
     // What's new: the version updated to while its alert waits to be read (empty: none), the
     // card open, and which notes it shows (WhatsNew.releases from `whats-new-first`,
     // `whats-new-count` of them).
@@ -2390,6 +2393,8 @@ export component AppWindow inherits Window {
                 ai-addon: root.ai-addon;
                 browser-addon: root.browser-addon;
                 command-addon: root.command-addon;
+                backup-addon: root.backup-addon;
+                open-backup => { root.open-backup(); }
                 get-installer => { root.get-installer(); }
                 ai-agents <=> root.ai-agents;
                 ai-setting-toggled(enabled) => { root.ai-setting-toggled(enabled); }

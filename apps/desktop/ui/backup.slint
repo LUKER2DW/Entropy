@@ -1,0 +1,870 @@
+// Entropy Rewind: its own window (`--backup`), with the app's look. A rail on the left (the
+// three tools, the steps of the one in use, what it never does) and the page on the right: a
+// list to tick and check, or a short form, with the one main action at its bottom right.
+import { ScrollView } from "std-widgets.slint";
+import { Modal } from "dialogs.slint";
+import { Theme, Secrets, Sketch } from "theme.slint";
+import { Messages, DesktopPlatform } from "model.slint";
+import { Button, QuietButton, SecretField, Logo, MarkStroke, Well, Rule, Backdrop } from "widgets.slint";
+import { Glyph, FieldIcon } from "icons.slint";
+
+// One line of the page's list: a place to back up (`kind`, its path in `detail`), a part of an
+// opened backup (`name`, its size and file count), or an installer (`name`, its SHA-256 in
+// `detail`). `status` is an installer's result; `place`, where a part of a backup goes back to
+// on this computer ("" when it has no place of its own).
+export struct BackupRow {
+    kind: int, name: string, detail: string, size: string, files: int, checked: bool, status: int,
+    place: string,
+}
+
+component Caption inherits Text {
+    color: Theme.graphite;
+    font-size: Theme.body;
+    wrap: word-wrap;
+}
+
+component Title inherits Text {
+    color: Theme.ink;
+    font-size: Theme.headline;
+    font-weight: 300;
+    wrap: word-wrap;
+}
+
+// The box of a tick, as the app's own check boxes draw it.
+component Tick inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> focused;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: root.checked ? Theme.marker : Theme.field;
+    border-width: root.checked ? 0px : 1px;
+    border-color: root.focused ? Theme.ink : Theme.graphite;
+    if root.checked: Path {
+        width: 14px;
+        height: 14px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: Sketch.check;
+        stroke: Theme.on-marker;
+        stroke-width: 2px;
+        fill: transparent;
+    }
+}
+
+// A line of the list, ticked anywhere on it. Its icon in its own colour, the name, what it is
+// underneath, and on the right how big it is.
+component Line inherits Rectangle {
+    in property <BackupRow> item;
+    in property <string> label;
+    in property <string> icon;
+    in property <bool> checkable;
+    // Being worked on now.
+    in property <bool> active;
+    // An extra line under the detail: the apps' names, or an installer's result.
+    in property <string> note;
+    in property <color> note-color: Theme.graphite;
+    callback toggled(bool);
+
+    accessible-role: list-item;
+    accessible-checkable: root.checkable;
+    accessible-checked: root.item.checked;
+    accessible-label: root.label;
+    forward-focus: focus;
+    border-radius: Theme.radius;
+    background: root.active ? Theme.selected
+        : root.checkable && (touch.has-hover || focus.has-focus) ? Theme.hover : transparent;
+    animate background { duration: Theme.quick; }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 12px;
+        padding-top: 9px;
+        padding-bottom: 9px;
+        spacing: 12px;
+        if root.checkable: VerticalLayout {
+            alignment: start;
+            padding-top: 1px;
+            Tick { checked: root.item.checked; focused: focus.has-focus; }
+        }
+        VerticalLayout {
+            alignment: start;
+            FieldIcon { name: root.icon; size: 20px; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Text {
+                text: root.label;
+                font-size: Theme.body;
+                color: Theme.ink;
+                overflow: elide;
+            }
+            if root.item.detail != "": Text {
+                text: root.item.detail;
+                font-size: Theme.small;
+                color: Theme.graphite;
+                overflow: elide;
+            }
+            if root.note != "": Text {
+                text: root.note;
+                font-size: Theme.small;
+                color: root.note-color;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            width: 88px;
+            alignment: start;
+            spacing: 2px;
+            Text {
+                text: root.item.size;
+                font-size: Theme.small;
+                color: Theme.ink;
+                horizontal-alignment: right;
+            }
+            if root.item.files > 0: Text {
+                text: @tr("{n} file" | "{n} files" % root.item.files);
+                font-size: Theme.small;
+                color: Theme.graphite;
+                horizontal-alignment: right;
+            }
+        }
+    }
+    touch := TouchArea {
+        enabled: root.checkable;
+        mouse-cursor: root.checkable ? MouseCursor.pointer : MouseCursor.default;
+        clicked => { root.toggled(!root.item.checked); }
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        enabled: root.checkable;
+        key-pressed(event) => {
+            if (event.text == " ") {
+                root.toggled(!root.item.checked);
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+// A line that can be ticked.
+component CheckLine inherits Line {
+    accessible-role: checkbox;
+    checkable: true;
+}
+
+// A path the person chose, in a well like a field's, with the button that changes it.
+component PathPick inherits HorizontalLayout {
+    in property <string> path;
+    in property <string> empty;
+    in property <string> action;
+    callback clicked;
+    spacing: 8px;
+    Well {
+        height: Theme.control-height;
+        horizontal-stretch: 1;
+        Text {
+            x: 12px;
+            width: parent.width - 24px;
+            text: root.path != "" ? root.path : root.empty;
+            color: root.path != "" ? Theme.ink : Theme.faint;
+            font-size: Theme.body;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    QuietButton { text: root.action; outlined: true; clicked => { root.clicked(); } }
+}
+
+// A label above what it names, as the app's fields have.
+component Label inherits Text {
+    font-size: Theme.small;
+    color: Theme.graphite;
+}
+
+export component BackupWindow inherits Window {
+    title: @tr("Entropy Rewind");
+    icon: @image-url("brand/icon-64.png");
+    preferred-width: 980px;
+    preferred-height: 690px;
+    min-width: 860px;
+    min-height: 620px;
+    background: Theme.canvas;
+    default-font-family: Theme.ui-font;
+    default-font-size: Theme.body;
+    // 0 back up, 1 restore, 2 install. Step 0 chooses, 1 reviews, 2 reports.
+    in property <int> mode;
+    in property <int> step;
+    in property <[BackupRow]> rows;
+    in property <int> selected-count;
+    in property <string> location;
+    in property <string> target;
+    in property <string> amount;
+    // The installed apps' names in the backup, a comma between each.
+    in property <string> applications;
+    in property <int> error-code;
+    // The engine's own words for what went wrong, when it said something.
+    in property <string> error-detail;
+    in property <int> current;
+    // A restore: known parts go back to their places here; a folder is asked only for the rest.
+    in-out property <bool> origins: true;
+    in property <bool> needs-folder: true;
+    // As administrator: protected folders and files in use can be read.
+    in property <bool> elevated;
+    in property <bool> can-elevate;
+    // What a finished backup couldn't read, and what a restore wrote and kept.
+    in property <int> unread;
+    in property <string> unread-names;
+    in property <int> written;
+    in property <int> kept;
+    in property <bool> has-installers;
+    in property <bool> busy;
+    in property <bool> stopping;
+    in property <bool> stopped;
+    in property <bool> failed;
+    in-out property <bool> confirming;
+    callback switch-mode(int);
+    callback choose(int);
+    callback toggle(int, bool);
+    callback proceed();
+    callback stop();
+    callback reveal-folder();
+    callback origins-changed(bool);
+    callback install-restored();
+    callback elevate();
+    property <bool> picking: root.step == 0;
+    property <bool> reviewing: root.step == 1;
+    property <bool> done: root.step == 2;
+    property <bool> create: root.mode == 0;
+    property <bool> restore: root.mode == 1;
+    property <bool> install: root.mode == 2;
+    property <bool> checkable: !root.done && (root.picking ? root.create : !root.create);
+    // A short form centred on the page rather than a list.
+    property <bool> form: (root.picking && !root.create) || (root.done && !root.install);
+    property <bool> can-go: !root.busy && (!root.checkable || root.selected-count > 0)
+        && (root.create ? (!root.reviewing || (Secrets.lengths[0] > 0 && Secrets.lengths[1] > 0))
+            : root.restore ? (root.reviewing ? (!root.needs-folder || root.target != "") : root.location != "" && Secrets.lengths[0] > 0)
+            : root.location != "");
+    property <string> action: root.picking ? (root.create ? @tr("Choose where to save…") : root.restore ? @tr("Open backup") : @tr("Scan folder"))
+        : root.create ? @tr("Save backup") : root.restore ? @tr("Restore files") : @tr("Install selected");
+    property <string> busy-line: root.stopping ? @tr("Stopping after this step…")
+        : root.current <= 0 ? (root.restore && root.picking ? @tr("Opening the backup…") : @tr("Checking files…"))
+        : root.current > root.rows.length ? @tr("Verifying the backup…")
+        : @tr("Working on {} of {}", root.current, root.rows.length);
+
+    pure function kind-label(k: int) -> string {
+        if (k == 1) { return @tr("Encrypted vault"); }
+        if (k == 2) { return @tr("Installed app names"); }
+        if (k == 3) { return @tr("Desktop and shortcuts"); }
+        if (k == 4) { return @tr("Documents"); }
+        if (k == 5) { return @tr("Pictures"); }
+        if (k == 6) { return @tr("Downloads"); }
+        if (k == 7) { return @tr("SSH keys and connections"); }
+        if (k == 8) { return @tr("Git settings"); }
+        if (k == 9) { return @tr("Wallpaper"); }
+        if (k == 10) { return @tr("Rainmeter settings and layouts"); }
+        if (k == 11) { return @tr("Rainmeter skins"); }
+        if (k == 12) { return @tr("Visual Studio Code"); }
+        if (k == 13) { return @tr("Shell profiles"); }
+        if (k == 14) { return @tr("Desktop preferences"); }
+        if (k == 16) { return @tr("Desktop icon positions"); }
+        if (k == 17) { return @tr("Installers"); }
+        return @tr("Added by you");
+    }
+    pure function kind-icon(k: int) -> string {
+        if (k == 0) { return "download"; }
+        if (k == 1) { return "vault"; }
+        if (k == 2) { return "list"; }
+        if (k == 3) { return "home"; }
+        if (k == 4) { return "note"; }
+        if (k == 5 || k == 9) { return "image"; }
+        if (k == 6) { return "download"; }
+        if (k == 7) { return "key"; }
+        if (k == 8) { return "history"; }
+        if (k == 10) { return "sliders"; }
+        if (k == 11) { return "palette"; }
+        if (k == 12) { return "code"; }
+        if (k == 13) { return "terminal"; }
+        if (k == 14) { return "gear"; }
+        if (k == 16) { return "stack"; }
+        if (k == 17) { return "download"; }
+        return "folder";
+    }
+    // The heading a place to back up comes under; -1 for none (installers).
+    pure function group-of(k: int) -> int {
+        if (k == 1 || k == 2) { return 0; }
+        if (k >= 3 && k <= 6) { return 1; }
+        if (k == 7 || k == 8 || k == 12 || k == 13) { return 2; }
+        if (k == 9 || k == 10 || k == 11 || k == 14 || k == 16) { return 3; }
+        if (k == 15 || k == 17) { return 4; }
+        return -1;
+    }
+    pure function group-label(g: int) -> string {
+        if (g == 0) { return @tr("Your vault and apps"); }
+        if (g == 1) { return @tr("Your files"); }
+        if (g == 2) { return @tr("Developer tools"); }
+        if (g == 3) { return @tr("How your desktop looks"); }
+        return @tr("Added by you");
+    }
+    pure function result-label(s: int) -> string {
+        if (s == 1) { return @tr("Installed"); }
+        if (s == 2) { return @tr("Installed, restart needed"); }
+        if (s == 3) { return @tr("Failed"); }
+        if (s == 4) { return @tr("Changed since you checked it, not run"); }
+        return @tr("Not run");
+    }
+
+    HorizontalLayout {
+        // ---- the rail ----
+        Rectangle {
+            width: 264px;
+            background: Theme.panel;
+            Rectangle { x: parent.width - 1px; width: 1px; background: Theme.rule; }
+            VerticalLayout {
+                padding: 22px;
+                padding-top: 24px;
+                spacing: 22px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    Logo { small: true; width: 30px; height: 30px; }
+                    Text {
+                        text: @tr("Entropy Rewind");
+                        font-size: Theme.lead;
+                        font-weight: 600;
+                        color: Theme.ink;
+                        vertical-alignment: center;
+                    }
+                }
+                // The three tools.
+                VerticalLayout {
+                    spacing: 4px;
+                    for tool[i] in [
+                        { name: @tr("Back up"), line: @tr("Files, keys and your desktop's look in one encrypted file"), icon: "stack" },
+                        { name: @tr("Restore"), line: @tr("A .rewind file's contents into a new folder"), icon: "history" },
+                        { name: @tr("Install apps"), line: @tr("Your own installers, one after the other"), icon: "download" },
+                    ]: Rectangle {
+                        height: words.preferred-height + 18px;
+                        border-radius: Theme.radius;
+                        background: i == root.mode ? Theme.selected : pick.has-hover ? Theme.hover : transparent;
+                        accessible-role: button;
+                        accessible-label: tool.name;
+                        animate background { duration: Theme.quick; }
+                        HorizontalLayout {
+                            padding: 9px;
+                            padding-left: 10px;
+                            spacing: 11px;
+                            VerticalLayout {
+                                alignment: start;
+                                padding-top: 1px;
+                                Glyph {
+                                    width: 18px;
+                                    height: 18px;
+                                    name: tool.icon;
+                                    tint: i == root.mode ? Theme.ink : Theme.graphite;
+                                }
+                            }
+                            words := VerticalLayout {
+                                spacing: 2px;
+                                Text {
+                                    text: tool.name;
+                                    font-size: Theme.body;
+                                    font-weight: i == root.mode ? 600 : 400;
+                                    color: i == root.mode ? Theme.ink : Theme.graphite;
+                                }
+                                Text {
+                                    text: tool.line;
+                                    font-size: Theme.small;
+                                    color: Theme.graphite;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                        pick := TouchArea {
+                            enabled: !root.busy && !root.confirming;
+                            mouse-cursor: MouseCursor.pointer;
+                            clicked => { root.switch-mode(i); }
+                        }
+                    }
+                }
+                Rule {}
+                // Where the tool in use is: its three steps, the hand-drawn stroke under the
+                // one in progress, a check by those behind it.
+                VerticalLayout {
+                    spacing: 6px;
+                    for label[j] in (root.create ? [@tr("Choose what to save"), @tr("Set the backup's password"), @tr("Saved and verified")]
+                        : root.restore ? [@tr("Open a backup"), @tr("Choose what to restore"), @tr("Files recovered")]
+                        : [@tr("Choose the installers' folder"), @tr("Check the installers"), @tr("Installers run")]): HorizontalLayout {
+                        spacing: 10px;
+                        height: 28px;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 22px;
+                                height: 22px;
+                                border-radius: 11px;
+                                border-width: j < root.step || root.done ? 0px : 1px;
+                                border-color: j == root.step && !root.done ? Theme.ink : Theme.rule;
+                                if !(j < root.step || root.done): Text {
+                                    text: j + 1;
+                                    font-size: Theme.small;
+                                    color: j == root.step ? Theme.ink : Theme.graphite;
+                                }
+                                if j < root.step || root.done: Path {
+                                    width: 18px;
+                                    height: 18px;
+                                    viewbox-width: 24;
+                                    viewbox-height: 24;
+                                    commands: Sketch.check;
+                                    stroke: Theme.good;
+                                    stroke-width: 2.2px;
+                                    fill: transparent;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            step-text := Text {
+                                x: 0;
+                                width: min(self.preferred-width, parent.width);
+                                overflow: elide;
+                                text: label;
+                                font-size: Theme.body;
+                                font-weight: j == root.step && !root.done ? 600 : 400;
+                                color: j <= root.step || root.done ? Theme.ink : Theme.graphite;
+                                vertical-alignment: center;
+                            }
+                            MarkStroke {
+                                x: -2px;
+                                y: parent.height - 5px;
+                                width: step-text.width + 4px;
+                                variant: j;
+                                reveal: j == root.step && !root.done ? 1 : 0;
+                                animate reveal { duration: Theme.sweep; easing: ease-out; }
+                            }
+                        }
+                    }
+                }
+                Rectangle { vertical-stretch: 1; }
+                // As administrator, protected folders and files in use can be read too.
+                if root.can-elevate: VerticalLayout {
+                    spacing: 4px;
+                    HorizontalLayout {
+                        alignment: start;
+                        QuietButton {
+                            icon: "shield";
+                            text: @tr("Open as administrator");
+                            outlined: true;
+                            enabled: !root.busy;
+                            clicked => { root.elevate(); }
+                        }
+                    }
+                    Caption {
+                        font-size: Theme.small;
+                        text: @tr("Needed only for protected folders and files in use.");
+                    }
+                }
+                if root.elevated: Caption {
+                    font-size: Theme.small;
+                    color: Theme.ink;
+                    text: @tr("Running as administrator: protected folders and files in use can be read.");
+                }
+                // What the tool never does, and what stays the person's to keep.
+                Caption {
+                    font-size: Theme.small;
+                    text: root.create ? @tr("To open a recovered vault you still need its Secret Key, master password and any keyfile. Keep them apart from the backup.")
+                        : root.restore ? @tr("Files go into a new folder. Nothing is replaced or started. Recover SSH keys onto a private drive.")
+                        : @tr("Check each name and SHA-256 against a source you trust. Installers can change this computer and reach the internet.");
+                }
+            }
+        }
+
+        // ---- the page ----
+        Rectangle {
+            horizontal-stretch: 1;
+            background: Theme.sheet;
+            // The app's own background (its setting in Appearance).
+            if Theme.backdrop == 1 || Theme.backdrop == 4: Backdrop {
+                width: parent.width;
+                height: parent.height;
+                strength: Theme.backdrop == 4 ? 0.26 : 0.34;
+            }
+
+            // A short form, centred: open a backup, the installers' folder, a finished copy.
+            if root.form: VerticalLayout {
+                padding: 36px;
+                alignment: center;
+                HorizontalLayout {
+                    alignment: center;
+                    VerticalLayout {
+                        width: min(500px, root.width - 264px - 72px);
+                        spacing: 16px;
+                        if root.done: HorizontalLayout {
+                            alignment: start;
+                            Path {
+                                width: 44px;
+                                height: 44px;
+                                viewbox-width: 24;
+                                viewbox-height: 24;
+                                commands: Sketch.check;
+                                stroke: Theme.good;
+                                stroke-width: 2.6px;
+                                fill: transparent;
+                            }
+                        }
+                        Title {
+                            text: root.done ? (root.create ? @tr("Backup saved and verified") : @tr("Files recovered"))
+                                : root.restore ? @tr("Open a backup") : @tr("Install apps from a folder");
+                        }
+                        Caption {
+                            text: root.done ? (root.create ? @tr("The copy was read back and matches. Keep the backup password somewhere else: you need it even if you know your master password.")
+                                    : @tr("Open the recovered .vault file in Entropy. Check the other files before moving them into your profile."))
+                                : root.restore ? @tr("Choose a .rewind file on this computer or an external drive. Files can be recovered without opening a vault.")
+                                : @tr("Choose the folder that holds your installers. Rewind reads only the folder for this system:");
+                        }
+                        // The folder layout the installers go in.
+                        if root.install: VerticalLayout {
+                            spacing: 6px;
+                            padding-left: 2px;
+                            for place[k] in [
+                                { name: "Windows", kinds: ".exe  .msi", here: !DesktopPlatform.linux },
+                                { name: "Linux", kinds: ".deb  .rpm  .pkg.tar.zst", here: DesktopPlatform.linux },
+                            ]: HorizontalLayout {
+                                spacing: 10px;
+                                Glyph { width: 18px; height: 18px; name: "folder"; tint: place.here ? Theme.ink : Theme.graphite; }
+                                Text { text: place.name; width: 70px; font-size: Theme.body; color: place.here ? Theme.ink : Theme.graphite; font-weight: place.here ? 600 : 400; }
+                                Text { text: place.kinds; font-size: Theme.body; color: Theme.graphite; }
+                            }
+                        }
+                        if root.done && root.restore: Text {
+                            text: @tr("{n} file written" | "{n} files written" % root.written)
+                                + (root.kept > 0 ? "\n" + @tr("{n} file was already in its place and was kept as it was" | "{n} files were already in their places and were kept as they were" % root.kept) : "");
+                            color: Theme.ink;
+                            font-size: Theme.body;
+                            wrap: word-wrap;
+                        }
+                        if root.done && root.target != "": Text {
+                            text: root.target;
+                            color: Theme.ink;
+                            font-size: Theme.body;
+                            wrap: char-wrap;
+                        }
+                        // What the backup couldn't read: named, and how to take it too.
+                        if root.done && root.create && root.unread > 0: VerticalLayout {
+                            spacing: 6px;
+                            Text {
+                                text: @tr("{n} file couldn't be read (in use or no permission) and was left out:" | "{n} files couldn't be read (in use or no permission) and were left out:" % root.unread);
+                                color: Theme.seal;
+                                font-size: Theme.body;
+                                wrap: word-wrap;
+                            }
+                            Text {
+                                text: root.unread-names;
+                                color: Theme.graphite;
+                                font-size: Theme.small;
+                                wrap: char-wrap;
+                            }
+                            if root.can-elevate: Caption {
+                                font-size: Theme.small;
+                                text: @tr("Open Rewind as administrator and save again to include them.");
+                            }
+                        }
+                        if !root.done: VerticalLayout {
+                            spacing: 6px;
+                            Label { text: root.restore ? @tr("Backup file") : @tr("Installers' folder"); }
+                            PathPick {
+                                path: root.location;
+                                empty: root.restore ? @tr("No backup chosen yet") : @tr("No folder chosen yet");
+                                action: root.restore ? @tr("Choose backup…") : @tr("Choose folder…");
+                                clicked => { if !root.busy { root.choose(root.restore ? 2 : 3); } }
+                            }
+                        }
+                        if root.picking && root.restore: SecretField { label: @tr("Backup password"); field: 0; eye: true; accepted => { if root.can-go { root.proceed(); } } }
+                        if root.picking && root.install: Caption {
+                            font-size: Theme.small;
+                            text: DesktopPlatform.linux ? @tr("Linux installs through the system's package manager, which may ask for your password. What the packages need must be available.")
+                                : @tr("Windows runs one installer at a time. An EXE may open its own setup window; an MSI shows its progress and never restarts the computer by itself.");
+                        }
+                        if root.error-code != 0: Caption { color: Theme.seal; text: Messages.error(root.error-code, ""); }
+                        if root.error-code != 0 && root.error-detail != "": Caption { font-size: Theme.small; text: root.error-detail; wrap: char-wrap; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            padding-top: 4px;
+                            if root.done && root.target != "": QuietButton { text: @tr("Show folder"); outlined: true; clicked => { root.reveal-folder(); } }
+                            if root.done && root.has-installers: QuietButton { icon: "download"; text: @tr("Install apps"); outlined: true; clicked => { root.install-restored(); } }
+                            if root.picking && root.install: QuietButton {
+                                text: @tr("Create both folders…");
+                                clicked => { if !root.busy { root.choose(4); } }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Button {
+                                text: root.done ? @tr("Done") : root.action;
+                                busy-text: root.busy-line;
+                                busy: root.busy;
+                                enabled: root.done || root.can-go;
+                                clicked => {
+                                    if root.done { root.switch-mode(root.mode); }
+                                    else { root.proceed(); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // A list: what to back up, what a backup holds, the installers found or run.
+            if !root.form: VerticalLayout {
+                VerticalLayout {
+                    vertical-stretch: 0;
+                    padding: 28px;
+                    padding-bottom: 14px;
+                    spacing: 6px;
+                    Title {
+                        text: root.done ? (root.failed ? @tr("Some installers didn't finish") : root.stopped ? @tr("Stopped before the end") : @tr("Every installer ran"))
+                            : root.create ? (root.picking ? @tr("What would you like to save?") : @tr("Check your backup"))
+                            : root.restore ? @tr("Choose what to restore")
+                            : @tr("Check the installers");
+                    }
+                    Caption {
+                        text: root.done ? root.location
+                            : root.create ? (root.picking ? @tr("Ticked items go into one encrypted .rewind file, on any drive you choose.") : @tr("Everything below goes into one encrypted file."))
+                            : root.restore ? (root.origins ? @tr("Ticked items go back to their places, or into a new folder.") : @tr("Ticked items are recovered into a new folder."))
+                            : @tr("Ticked installers run one after the other, in this order.");
+                    }
+                }
+                ScrollView {
+                    vertical-stretch: 1;
+                    content-width: self.visible-width;
+                    VerticalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        padding-bottom: 12px;
+                        alignment: start;
+                        for row[i] in root.rows: VerticalLayout {
+                            if root.group-of(row.kind) >= 0 && (i == 0 || root.group-of(root.rows[i - 1].kind) != root.group-of(row.kind)): HorizontalLayout {
+                                padding-left: 10px;
+                                padding-top: i == 0 ? 2px : 16px;
+                                padding-bottom: 4px;
+                                spacing: 10px;
+                                Text {
+                                    text: root.group-label(root.group-of(row.kind));
+                                    font-size: Theme.small;
+                                    font-weight: 600;
+                                    color: Theme.graphite;
+                                    vertical-alignment: center;
+                                }
+                                VerticalLayout { alignment: center; horizontal-stretch: 1; Rule {} }
+                            }
+                            if root.checkable && !root.busy: CheckLine {
+                                item: row;
+                                label: (row.kind == 0 || row.kind == 15) && row.name != "" ? row.name : root.kind-label(row.kind);
+                                icon: root.kind-icon(row.kind);
+                                active: root.busy && root.current == i + 1;
+                                note: root.done && root.install ? root.result-label(row.status)
+                                    : row.kind == 2 ? (root.picking ? @tr("Names only. No programs or app data.") : root.applications)
+                                    : root.restore && root.origins && row.place != "" ? @tr("Goes back to {}", row.place)
+                                    : "";
+                                note-color: !(root.done && root.install) ? Theme.graphite
+                                    : row.status >= 3 ? Theme.seal : row.status >= 1 ? Theme.good : Theme.graphite;
+                                toggled(on) => { root.toggle(i, on); }
+                            }
+                            if !root.checkable || root.busy: Line {
+                                item: row;
+                                label: (row.kind == 0 || row.kind == 15) && row.name != "" ? row.name : root.kind-label(row.kind);
+                                icon: root.kind-icon(row.kind);
+                                active: root.busy && root.current == i + 1;
+                                note: root.done && root.install ? root.result-label(row.status)
+                                    : row.kind == 2 ? (root.picking ? @tr("Names only. No programs or app data.") : root.applications)
+                                    : root.restore && root.origins && row.place != "" ? @tr("Goes back to {}", row.place)
+                                    : "";
+                                note-color: !(root.done && root.install) ? Theme.graphite
+                                    : row.status >= 3 ? Theme.seal : row.status >= 1 ? Theme.good : Theme.graphite;
+                                toggled(on) => { root.toggle(i, on); }
+                            }
+                        }
+                        // What the person adds: a file, a folder, their installers.
+                        if root.picking && root.create && !root.busy: HorizontalLayout {
+                            padding-left: 4px;
+                            padding-top: 12px;
+                            spacing: 4px;
+                            alignment: start;
+                            QuietButton { icon: "plus"; text: @tr("Add a file…"); clicked => { root.choose(0); } }
+                            QuietButton { icon: "folder"; text: @tr("Add a folder…"); clicked => { root.choose(1); } }
+                            QuietButton { icon: "download"; text: @tr("Add installers…"); clicked => { root.choose(6); } }
+                        }
+                    }
+                }
+                // Where it goes, and its password: under the list, never scrolled away.
+                if root.reviewing && !root.install && !root.busy: VerticalLayout {
+                    vertical-stretch: 0;
+                    padding-left: 28px;
+                    padding-right: 28px;
+                    padding-top: 14px;
+                    padding-bottom: 4px;
+                    spacing: 12px;
+                    Rule {}
+                    if root.create: HorizontalLayout {
+                        spacing: 10px;
+                        Label { text: @tr("Saved to"); vertical-alignment: center; }
+                        Text { text: root.target; color: Theme.ink; font-size: Theme.body; overflow: elide; horizontal-stretch: 1; }
+                    }
+                    if root.create: HorizontalLayout {
+                        spacing: 14px;
+                        SecretField { label: @tr("Backup password"); field: 0; eye: true; horizontal-stretch: 1; }
+                        SecretField { label: @tr("Repeat the password"); field: 1; eye: true; horizontal-stretch: 1; }
+                    }
+                    if root.create: Caption {
+                        font-size: Theme.small;
+                        text: @tr("A forgotten backup password can't be reset. Keep it apart from this drive.");
+                    }
+                    if root.restore: Rectangle {
+                        height: origins-row.preferred-height;
+                        accessible-role: checkbox;
+                        accessible-checkable: true;
+                        accessible-checked: root.origins;
+                        accessible-label: @tr("Put known folders back in their places");
+                        origins-row := HorizontalLayout {
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: start;
+                                padding-top: 2px;
+                                Tick { checked: root.origins; }
+                            }
+                            VerticalLayout {
+                                spacing: 2px;
+                                Text { text: @tr("Put known folders back in their places"); color: Theme.ink; font-size: Theme.body; }
+                                Caption {
+                                    font-size: Theme.small;
+                                    text: @tr("Desktop, Documents, SSH and settings go back to this computer's own folders. Files already there are kept, never replaced.");
+                                }
+                            }
+                        }
+                        TouchArea {
+                            mouse-cursor: MouseCursor.pointer;
+                            clicked => { root.origins-changed(!root.origins); }
+                        }
+                    }
+                    if root.restore && root.needs-folder: VerticalLayout {
+                        spacing: 6px;
+                        Label { text: root.origins ? @tr("A new folder for the rest, in") : @tr("Restore into"); }
+                        PathPick {
+                            path: root.target;
+                            empty: @tr("Choose where the new folder goes");
+                            action: @tr("Choose folder…");
+                            clicked => { if !root.busy { root.choose(5); } }
+                        }
+                    }
+                }
+                // The bar at the bottom: how much is ticked or how far it got, and the action.
+                Rectangle {
+                    height: 72px;
+                    Rule { y: 0; width: parent.width; }
+                    if root.busy: Rectangle {
+                        x: 0;
+                        y: 0;
+                        height: 2px;
+                        width: parent.width * Math.clamp(root.current / Math.max(1, root.rows.length + 1), 0.03, 1);
+                        background: Theme.marker;
+                        animate width { duration: Theme.sweep; }
+                    }
+                    HorizontalLayout {
+                        padding-left: 28px;
+                        padding-right: 28px;
+                        padding-top: 16px;
+                        padding-bottom: 16px;
+                        spacing: 10px;
+                        if root.reviewing && !root.busy: QuietButton { horizontal-stretch: 0; text: @tr("Back"); clicked => { root.switch-mode(root.mode); } }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            if root.error-code != 0: Text {
+                                text: Messages.error(root.error-code, "");
+                                color: Theme.seal;
+                                font-size: Theme.small;
+                                wrap: word-wrap;
+                                horizontal-alignment: right;
+                            }
+                            if root.error-code != 0 && root.error-detail != "": Text {
+                                text: root.error-detail;
+                                color: Theme.graphite;
+                                font-size: Theme.small;
+                                wrap: char-wrap;
+                                horizontal-alignment: right;
+                            }
+                        }
+                        if root.busy: Text {
+                            horizontal-stretch: 0;
+                            text: root.busy-line;
+                            color: Theme.ink;
+                            vertical-alignment: center;
+                        }
+                        if root.busy: QuietButton { horizontal-stretch: 0; text: @tr("Stop after this step"); outlined: true; enabled: !root.stopping; clicked => { root.stop(); } }
+                        if !root.busy && root.checkable: HorizontalLayout {
+                            horizontal-stretch: 0;
+                            spacing: 10px;
+                            Text {
+                                text: @tr("{n} item selected" | "{n} items selected" % root.selected-count);
+                                color: Theme.ink;
+                                vertical-alignment: center;
+                            }
+                            if root.amount != "": Text {
+                                text: root.amount;
+                                color: Theme.graphite;
+                                vertical-alignment: center;
+                            }
+                        }
+                        if !root.busy: Button {
+                            horizontal-stretch: 0;
+                            text: root.done ? @tr("Done") : root.action;
+                            enabled: root.done || root.can-go;
+                            clicked => {
+                                if root.done { root.switch-mode(root.mode); }
+                                else if root.reviewing { root.confirming = true; }
+                                else { root.proceed(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // While it works, only Stop answers.
+    if root.busy: TouchArea {
+        height: parent.height - 72px;
+    }
+    if root.confirming: Modal {
+        card-width: 460px;
+        dismissed => { root.confirming = false; }
+        VerticalLayout {
+            spacing: 16px;
+            Text {
+                text: root.create ? @tr("Save this backup?") : root.restore ? @tr("Recover the selected files?") : @tr("Run the selected installers?");
+                font-size: Theme.title;
+                color: Theme.ink;
+                wrap: word-wrap;
+            }
+            Caption {
+                text: root.install ? @tr("Continue only if you trust every selected package. Each one can change this computer.")
+                    : root.create ? @tr("Keep the password apart from this drive. A forgotten backup password can't be reset.")
+                    : root.origins ? @tr("Known folders go back to their places on this computer; files already there are kept. The rest goes into a new folder.")
+                : @tr("The selected files will be readable in a new folder there.");
+            }
+            if !(root.restore && !root.needs-folder): Text {
+                text: root.install ? root.location : root.target;
+                color: Theme.ink;
+                font-size: Theme.body;
+                wrap: char-wrap;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 10px;
+                QuietButton { text: @tr("Cancel"); clicked => { root.confirming = false; } }
+                Button {
+                    text: root.action;
+                    clicked => { root.confirming = false; root.proceed(); }
+                }
+            }
+        }
+    }
+}

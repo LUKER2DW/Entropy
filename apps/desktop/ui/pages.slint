@@ -5150,6 +5150,8 @@ export component SettingsPage inherits Rectangle {
     in property <bool> browser-addon: true;
     in property <bool> command-addon: true;
     callback get-installer();
+    callback open-backup();
+    in property <bool> backup-addon;
     in-out property <bool> ai-agents;
     callback ai-setting-toggled(bool);
     in property <string> ai-connected;
@@ -6920,6 +6922,19 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
                     }
+                    if root.backup-addon: SettingsCard {
+                        icon: "download";
+                        title: @tr("Entropy Rewind");
+                        summary: @tr("Save an encrypted copy to a drive, recover files or install local packages.");
+                        HorizontalLayout {
+                            alignment: start;
+                            QuietButton {
+                                text: @tr("Open Rewind");
+                                outlined: true;
+                                clicked => { root.open-backup(); }
+                            }
+                        }
+                    }
                     if root.install-mode == 1: SettingsCard {
                         icon: "gear";
                         title: @tr("Add-ons");
@@ -6933,6 +6948,10 @@ export component SettingsPage inherits Rectangle {
                             Fact {
                                 label: @tr("Entropy CLI");
                                 value: root.command-addon ? @tr("Installed") : @tr("Not installed");
+                            }
+                            Fact {
+                                label: @tr("Entropy Rewind");
+                                value: root.backup-addon ? @tr("Installed") : @tr("Not installed");
                             }
                             Fact {
                                 label: @tr("MCP server");

@@ -255,6 +255,208 @@ fn main() {
     }))
     .expect("set platform");
 
+    // Run on its own: the software platform owns a single window.
+    if std::env::var_os("SHOT_BACKUP").is_some() {
+        use vault_desktop::ui::{BackupRow, BackupWindow};
+        let app = BackupWindow::new().expect("backup window");
+        vault_desktop::backup_sketches(&app);
+        vault_desktop::i18n::apply("");
+        window.set_size(PhysicalSize::new(980, 690));
+        app.set_can_elevate(true);
+        app.show().expect("show");
+        let mut camera = Camera {
+            window: window.clone(),
+            dir,
+            shots: vec![],
+        };
+        let row = |kind: i32, detail: &str, checked: bool| BackupRow {
+            kind,
+            detail: detail.into(),
+            checked,
+            ..Default::default()
+        };
+        let model = |rows: Vec<BackupRow>| slint::ModelRc::new(slint::VecModel::from(rows));
+        app.set_rows(model(vec![
+            row(
+                1,
+                "C:\\Users\\example\\Documents\\Vaults\\example.vault",
+                true,
+            ),
+            row(2, "", true),
+            row(3, "C:\\Users\\example\\Desktop", true),
+            row(4, "C:\\Users\\example\\Documents", true),
+            row(5, "C:\\Users\\example\\Pictures", false),
+            row(6, "C:\\Users\\example\\Downloads", false),
+            row(7, "C:\\Users\\example\\.ssh", false),
+            row(8, "C:\\Users\\example\\.gitconfig", false),
+            row(
+                12,
+                "C:\\Users\\example\\AppData\\Roaming\\Code\\User",
+                false,
+            ),
+            row(9, "C:\\Users\\example\\Pictures\\mountains.jpg", true),
+            row(16, "", true),
+            row(10, "C:\\Users\\example\\AppData\\Roaming\\Rainmeter", false),
+            row(11, "C:\\Users\\example\\Documents\\Rainmeter\\Skins", false),
+            BackupRow {
+                name: "notes".into(),
+                ..row(15, "D:\\Projects\\notes", true)
+            },
+        ]));
+        app.set_selected_count(7);
+        camera.shot("backup-pick", "Rewind: what to save");
+        let held = |kind: i32, name: &str, size: &str, files: i32| BackupRow {
+            kind,
+            detail: name.into(),
+            size: size.into(),
+            files,
+            checked: true,
+            ..Default::default()
+        };
+        let summary = vec![
+            held(1, "example.vault", "2.1 MB", 1),
+            held(2, "", "1.2 KB", 1),
+            held(3, "Desktop", "48.3 MB", 37),
+            held(4, "Documents", "1.27 GB", 1240),
+            held(9, "mountains.jpg", "6.4 MB", 1),
+            held(16, "", "3.1 KB", 1),
+            BackupRow {
+                name: "notes".into(),
+                ..held(15, "", "212.0 KB", 18)
+            },
+        ];
+        app.set_rows(model(summary.clone()));
+        app.set_applications(
+            "Example Browser, Example Chat, Example Music, Example Notes, Example Player".into(),
+        );
+        app.set_target("E:\\Backups\\Backup.rewind".into());
+        app.set_step(1);
+        app.set_amount("1.33 GB".into());
+        // The first password shown by its eye, the second one hidden.
+        {
+            use slint::ComponentHandle;
+            let secrets = app.global::<vault_desktop::ui::Secrets>();
+            // Each character in its colour, as the app draws a password shown in clear.
+            secrets.on_split(|text| {
+                let chars: Vec<vault_desktop::ui::ShownChar> = text
+                    .chars()
+                    .map(|ch| vault_desktop::ui::ShownChar {
+                        text: ch.to_string().as_str().into(),
+                        kind: if ch.is_alphabetic() {
+                            0
+                        } else if ch.is_numeric() {
+                            1
+                        } else if ch.is_whitespace() {
+                            3
+                        } else {
+                            2
+                        },
+                    })
+                    .collect();
+                slint::ModelRc::new(slint::VecModel::from(chars))
+            });
+            let ints = |v: Vec<i32>| slint::ModelRc::new(slint::VecModel::from(v));
+            secrets.set_lengths(ints(vec![17, 17]));
+            secrets.set_carets(ints(vec![17, 17]));
+            secrets.set_showing(slint::ModelRc::new(slint::VecModel::from(vec![
+                true, false,
+            ])));
+            secrets.set_shown(slint::ModelRc::new(slint::VecModel::from(vec![
+                slint::SharedString::from("test-rewind-2026!"),
+                slint::SharedString::default(),
+            ])));
+        }
+        camera.shot(
+            "backup-review",
+            "Rewind: check the backup and set its password",
+        );
+        app.set_busy(true);
+        app.set_current(4);
+        camera.shot("backup-busy", "Rewind: saving, item by item");
+        app.set_busy(false);
+        app.set_current(0);
+        app.set_step(2);
+        app.set_unread(2);
+        app.set_unread_names(
+            "C:\\Users\\example\\Documents\\Outlook.pst\nC:\\Users\\example\\Desktop\\locked.db"
+                .into(),
+        );
+        camera.shot(
+            "backup-saved",
+            "Rewind: saved and verified, two files in use left out",
+        );
+        app.set_unread(0);
+        app.set_mode(1);
+        app.set_step(0);
+        app.set_rows(Default::default());
+        app.set_location("E:\\Backups\\Backup.rewind".into());
+        camera.shot("backup-open", "Rewind: open a backup");
+        app.set_step(1);
+        let places = [
+            "",
+            "",
+            "C:\\Users\\example\\Desktop",
+            "C:\\Users\\example\\Documents",
+            "",
+            "",
+            "",
+        ];
+        app.set_rows(model(
+            summary
+                .into_iter()
+                .zip(places)
+                .map(|(row, place)| BackupRow {
+                    place: place.into(),
+                    ..row
+                })
+                .collect(),
+        ));
+        app.set_selected_count(7);
+        app.set_target("C:\\Users\\example\\Documents\\Recovered".into());
+        camera.shot("backup-restore", "Rewind: choose what to restore and where");
+        app.set_confirming(true);
+        camera.shot("backup-confirm", "Rewind: confirmation before recovery");
+        app.set_confirming(false);
+        app.set_step(2);
+        app.set_written(1290);
+        app.set_kept(14);
+        app.set_has_installers(true);
+        camera.shot(
+            "backup-recovered",
+            "Rewind: files back in their places, the rest in a folder",
+        );
+        app.set_has_installers(false);
+        app.set_mode(2);
+        app.set_applications(Default::default());
+        app.set_step(0);
+        app.set_rows(Default::default());
+        app.set_location("".into());
+        camera.shot("backup-install", "Rewind: the installers' folder");
+        let package = |name: &str, size: &str, status: i32| BackupRow {
+            name: name.into(),
+            detail: "SHA-256 4f6c0e1d8a2b9c3e7f5a1d0c6b8e2f4a9c7d3b1e5f0a2c4e6b8d0f1a3c5e7b9d"
+                .into(),
+            size: size.into(),
+            checked: true,
+            status,
+            ..Default::default()
+        };
+        app.set_location("E:\\Installers\\Windows".into());
+        app.set_rows(model(vec![
+            package("ExampleBrowserSetup.exe", "112.4 MB", 1),
+            package("example-chat-x64.msi", "96.0 MB", 2),
+            package("ExamplePlayer.exe", "4.2 MB", 3),
+        ]));
+        app.set_step(1);
+        app.set_selected_count(3);
+        app.set_amount("212.6 MB".into());
+        camera.shot("backup-queue", "Rewind: check the installers");
+        app.set_step(2);
+        app.set_failed(true);
+        camera.shot("backup-installed", "Rewind: what each installer did");
+        camera.write_gallery();
+        return;
+    }
     let app = AppWindow::new().expect("create window");
     apply_sketches(&app);
     app.window()

@@ -24,6 +24,16 @@ static ALLOCATOR: vault_platform::wiping_alloc::WipingAllocator =
 
 use slint::ComponentHandle;
 
+/// Reuse the same marker and check mark in the isolated backup process.
+pub fn backup_sketches(app: &ui::BackupWindow) {
+    let sketches = sketch::Sketches::generate();
+    let global = app.global::<ui::Sketch>();
+    global.set_marker_a(sketches.markers[0].as_str().into());
+    global.set_marker_b(sketches.markers[1].as_str().into());
+    global.set_marker_c(sketches.markers[2].as_str().into());
+    global.set_check(sketches.check.as_str().into());
+}
+
 /// Generates the hand-drawn details and hands them to the UI.
 pub fn apply_sketches(app: &ui::AppWindow) {
     let sketches = sketch::Sketches::generate();

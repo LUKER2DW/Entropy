@@ -49,6 +49,7 @@ mod ai_agents;
 mod attachments;
 mod attempts;
 mod autotype;
+pub mod backup;
 mod bank;
 mod browser;
 mod capture;
@@ -170,6 +171,19 @@ mod field {
 
 /// Error codes (texts live in model.slint → Messages.error).
 mod error {
+    pub const BACKUP_IO: i32 = 800;
+    pub const BACKUP_INVALID: i32 = 801;
+    pub const BACKUP_CHANGED: i32 = 802;
+    pub const BACKUP_ENGINE: i32 = 803;
+    pub const BACKUP_INCOMPLETE: i32 = 804;
+    pub const BACKUP_WEAK: i32 = 805;
+    pub const BACKUP_CORRUPT: i32 = 806;
+    pub const BACKUP_EMPTY: i32 = 807;
+    pub const BACKUP_RECURSIVE: i32 = 808;
+    pub const BACKUP_LINK: i32 = 809;
+    pub const BACKUP_PASSWORD: i32 = 810;
+    pub const BACKUP_PACKAGES: i32 = 811;
+    pub const BACKUP_PRIVATE: i32 = 812;
     pub const NONE: i32 = 0;
     pub const WRONG_PASSWORD: i32 = 1;
     pub const SECRET_KEY_TYPO: i32 = 2;
@@ -1109,6 +1123,9 @@ impl Controller {
         app.set_browser_addon(addons.browser_extension);
         app.set_ai_addon(addons.mcp);
         app.set_command_addon(addons.command);
+        app.set_backup_addon(
+            runner == Runner::Inline || vault_backup::Engine::beside_app().is_some(),
+        );
         // Left over from a crash or a viewer that kept the file open last time.
         files::wipe_print_dir();
         // Asking Windows whether Hello is set up can take a moment: never on the UI thread.
@@ -1799,6 +1816,7 @@ impl Controller {
         on!(on_whats_new_read, |c| c.whats_new_read());
         on!(on_open_whats_new_release, |c| c.open_whats_new_release());
         on!(on_get_installer, |c| c.get_installer());
+        on!(on_open_backup, |c| c.open_backup());
         on!(on_vault_files_changed, |c, on| c.vault_files_changed(on));
         on!(on_alerts_changed, |c| c.refresh_alerts());
         on!(on_health_open, |c, index| c.health_open(index));

@@ -79,7 +79,7 @@ if (Test-Path -LiteralPath $maintenance -PathType Container) {
     Assert-ProtectedEntry (Join-Path $maintenance 'Vault-Setup.exe') $false $false $true
 }
 foreach ($name in 'vault-updater.exe', 'vault-desktop.exe', 'vault.exe', 'vault-mcp.exe',
-        'entropy.exe', 'vaults-folder.ps1', 'vaults.ico', 'LICENSE.txt') {
+        'entropy.exe', 'vault-backup-engine.exe', 'backup-LICENSE.txt', 'vaults-folder.ps1', 'vaults.ico', 'LICENSE.txt') {
     Assert-ProtectedEntry (Join-Path $install $name) $false ($RequireUpdater -and
         $name -eq 'vault-updater.exe') $true
 }

@@ -179,7 +179,8 @@ fn server_config(
         .signed_by(&leaf_key, issuer)
         .context("making the server's certificate")?;
 
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    // aws-lc-rs: its default key exchange puts X25519MLKEM768 (hybrid post-quantum) first.
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let mut config = ServerConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .context("setting up TLS")?

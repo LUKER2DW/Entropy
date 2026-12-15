@@ -34,6 +34,11 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "rsa"
         update-types: ["version-update:semver-major"]
+      # zbus 6 drops the blocking API the Linux modules use, and Slint's accessibility, ksni and
+      # the Secret Service keyring are on zbus 5: ours moves with theirs, by hand, so the Linux
+      # app builds one zbus.
+      - dependency-name: zbus
+        update-types: ["version-update:semver-major"]
     groups:
       cargo:
         patterns: ["*"]

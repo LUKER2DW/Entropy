@@ -148,14 +148,13 @@ pub(super) fn decode_svg(bytes: &[u8]) -> Option<Vec<u8>> {
     if bytes.starts_with(&[0x1f, 0x8b]) {
         return None;
     }
-    let options = usvg::Options {
-        image_href_resolver: usvg::ImageHrefResolver {
-            resolve_data: Box::new(|_, _, _| None),
-            resolve_string: Box::new(|_, _| None),
+    let resolvers = usvg::Resolvers {
+        image_href: usvg::ImageHrefResolver {
+            resolve_data: Box::new(|_, _, _, _| None),
+            resolve_string: Box::new(|_, _, _| None),
         },
-        ..usvg::Options::default()
     };
-    let tree = usvg::Tree::from_data(bytes, &options).ok()?;
+    let tree = usvg::Tree::from_data(bytes, &usvg::Options::default(), &resolvers).ok()?;
     let size = tree.size();
     let longest = size.width().max(size.height());
     if !longest.is_finite() || longest <= 0.0 || !icon_shaped(size.width(), size.height()) {

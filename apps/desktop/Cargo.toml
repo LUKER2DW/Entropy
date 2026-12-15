@@ -62,7 +62,7 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # Fingerprint of the vault file, to notice changes made outside this window.
 sha2 = "0.11"
-ureq = "3.5"
+ureq = "3.6"
 # Sync: the invite another device joins with, and its QR code.
 vault-sync-wire = { path = "../../crates/sync-wire" }
 qrcode = { version = "0.15", default-features = false }
@@ -70,11 +70,11 @@ slint = { version = "1.18", features = ["raw-window-handle-06", "unstable-winit-
 zeroize = "1.9"
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
-tray-icon = { version = "0.27", default-features = false }
+tray-icon = { version = "0.28", default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 vault-platform = { path = "../../crates/platform", features = ["linux-tpm", "linux-prompt", "linux-autotype"] }
-ksni = { version = "0.3.7", default-features = false, features = ["blocking", "async-io"] }
+ksni = { version = "0.3.8", default-features = false, features = ["blocking", "async-io"] }
 
 [build-dependencies]
 # The app's icon and version information in the .exe (Windows resource).

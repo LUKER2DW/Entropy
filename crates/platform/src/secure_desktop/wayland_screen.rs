@@ -32,8 +32,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result, anyhow};
 use smithay_client_toolkit::{
     compositor::{CompositorHandler, CompositorState},
-    delegate_compositor, delegate_keyboard, delegate_layer, delegate_output, delegate_pointer,
-    delegate_registry, delegate_seat, delegate_shm, delegate_xdg_shell, delegate_xdg_window,
+    delegate_registry,
     output::{OutputHandler, OutputState},
     reexports::{
         calloop::{EventLoop, LoopHandle},
@@ -758,7 +757,7 @@ impl SeatHandler for Screen {
                 }),
             );
             self.keyboard = repeats
-                .or_else(|_| self.seats.get_keyboard::<Screen, Screen>(qh, &seat, None))
+                .or_else(|_| self.seats.get_keyboard::<Screen>(qh, &seat, None))
                 .ok();
         }
         if capability == Capability::Pointer
@@ -938,13 +937,5 @@ impl ProvidesRegistryState for Screen {
     registry_handlers![OutputState, SeatState];
 }
 
-delegate_compositor!(Screen);
-delegate_output!(Screen);
-delegate_shm!(Screen);
-delegate_seat!(Screen);
-delegate_keyboard!(Screen);
-delegate_pointer!(Screen);
-delegate_layer!(Screen);
-delegate_xdg_shell!(Screen);
-delegate_xdg_window!(Screen);
+smithay_client_toolkit::delegate_dispatch2!(Screen);
 delegate_registry!(Screen);

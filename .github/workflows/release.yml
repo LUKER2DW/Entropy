@@ -2,9 +2,9 @@
 #  - the phone app's APK, built unsigned and signed in every run with keys made for that run
 #    (one key, and a rotated key with its lineage), so signing is tried end to end; signed with
 #    the release key by "Sign and publish" when the run publishes;
-#  - the desktop app for Windows three ways: its installer Vault-Setup-<version>.exe (Inno
+#  - the desktop app for Windows three ways: its installer Entropy-Setup-<version>.exe (Inno
 #    Setup: the app, the `vault` command and the update service vault-updater.exe, for the
-#    whole computer), the portable zip Vault-portable-<version>.zip, and vault-desktop.exe on
+#    whole computer), the portable zip Entropy-portable-<version>.zip, and vault-desktop.exe on
 #    its own (one file: it is also the browser extension's native host; what a portable or
 #    loose copy updates itself with), with the `vault` command;
 #  - the sync server for Linux (x64, arm64) and Windows;
@@ -338,12 +338,12 @@ jobs:
           $maintenance = New-Item -Type Directory -Force (Join-Path $out.FullName "maintenance")
           & $env:ISCC /Q "/DVersion=$env:VERSION" "/DBin=$bin" "/DOut=$($maintenance.FullName)" vault.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:ISCC /Q "/DVersion=$env:VERSION" "/DBin=$bin" "/DOut=$($out.FullName)" "/DMaintenanceSetup=$($maintenance.FullName)/Vault-Setup-$env:VERSION.exe" vault.iss
+          & $env:ISCC /Q "/DVersion=$env:VERSION" "/DBin=$bin" "/DOut=$($out.FullName)" "/DMaintenanceSetup=$($maintenance.FullName)/Entropy-Setup-$env:VERSION.exe" vault.iss
           $code = $LASTEXITCODE
           Pop-Location
           if ($code -ne 0) { exit 1 }
-          Get-Item "target/installer/Vault-Setup-$env:VERSION.exe"
-      # The portable zip: a folder Vault with the app and its add-ons' programs (the `vault`
+          Get-Item "target/installer/Entropy-Setup-$env:VERSION.exe"
+      # The portable zip: a folder Entropy with the app and its add-ons' programs (the `vault`
       # command, the MCP server), the `portable` marker and its README.
       - name: Portable zip
         shell: pwsh
@@ -351,20 +351,21 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           $root = Join-Path $env:RUNNER_TEMP "portable"
-          $dir = New-Item -ItemType Directory -Force (Join-Path $root "Vault")
+          $dir = New-Item -ItemType Directory -Force (Join-Path $root "Entropy")
           Copy-Item target/release/vault-desktop.exe $dir
           Copy-Item target/release/vault.exe $dir
+          Copy-Item target/release/vault.exe (Join-Path $dir "entropy.exe")
           Copy-Item target/release/vault-mcp.exe $dir
           Copy-Item apps/desktop/portable/README.txt $dir
           New-Item -ItemType File -Force (Join-Path $dir "portable") | Out-Null
           New-Item -ItemType Directory -Force out | Out-Null
-          Compress-Archive -Path (Join-Path $root "Vault") -DestinationPath "out/Vault-portable-$env:VERSION.zip" -CompressionLevel Optimal
+          Compress-Archive -Path (Join-Path $root "Entropy") -DestinationPath "out/Entropy-portable-$env:VERSION.zip" -CompressionLevel Optimal
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "out/Vault-portable-$env:VERSION.zip"))
+          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "out/Entropy-portable-$env:VERSION.zip"))
           $names = $zip.Entries | ForEach-Object FullName | Sort-Object
           $zip.Dispose()
           $names
-          $want = @("Vault/README.txt", "Vault/portable", "Vault/vault-desktop.exe", "Vault/vault-mcp.exe", "Vault/vault.exe")
+          $want = @("Entropy/README.txt", "Entropy/entropy.exe", "Entropy/portable", "Entropy/vault-desktop.exe", "Entropy/vault-mcp.exe", "Entropy/vault.exe")
           if (Compare-Object ($names -replace '\\', '/') $want) {
             Write-Output "::error::The portable zip doesn't hold what it should"
             exit 1
@@ -377,9 +378,12 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
-          Copy-Item "target/installer/Vault-Setup-$env:VERSION.exe" out/
+          Copy-Item "target/installer/Entropy-Setup-$env:VERSION.exe" out/
+          # Already deployed updaters request this exact signed filename.
+          Copy-Item "target/installer/Entropy-Setup-$env:VERSION.exe" "out/Vault-Setup-$env:VERSION.exe"
           Copy-Item target/release/vault-desktop.exe out/vault-desktop.exe
           Copy-Item target/release/vault.exe out/vault.exe
+          Copy-Item target/release/vault.exe out/entropy.exe
           Copy-Item target/release/vault-mcp.exe out/vault-mcp.exe
           Copy-Item target/release/vault-server.exe out/vault-server-windows-x64.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -459,6 +463,7 @@ jobs:
         run: |
           mkdir out
           cp target/release/vault "out/vault-cli-linux-$ARCH"
+          cp target/release/vault "out/entropy-cli-linux-$ARCH"
           "out/vault-cli-linux-$ARCH" --version
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -755,15 +760,15 @@ jobs:
           cat >> "$notes" << EOF
 
           ### Downloads
-          - **Desktop (Windows x64), installed:** \`Vault-Setup-$VERSION.exe\` puts Vault in Program Files for everyone on the computer, where only an administrator can change it, with a small update service that installs new versions once Vault is closed. The safest choice.
-          - **Desktop, portable:** \`Vault-portable-$VERSION.zip\`: unzip it anywhere (a USB stick); everything it keeps stays in its folder, and it updates on a click. See its README.txt.
+          - **Desktop (Windows x64), installed:** \`Entropy-Setup-$VERSION.exe\` puts Entropy in Program Files for everyone on the computer, where only an administrator can change it, with a small update service that installs new versions once Entropy is closed. The safest choice.
+          - **Desktop, portable:** \`Entropy-portable-$VERSION.zip\`: unzip it anywhere (a USB stick); everything it keeps stays in its folder, and it updates on a click. See its README.txt.
           - **Desktop, one file:** \`vault-desktop.exe\`: run it from where you saved it; it replaces itself on updates. It is also what the browser extension talks to.
           - The desktop programs need the Microsoft Visual C++ runtime (\`vc_redist.x64.exe\`), which most computers already have; a copy of its DLL beside the exe is ignored, on purpose. Not signed for Windows yet, so SmartScreen may ask first (More info → Run anyway).
           - **Phone (Android, 64-bit ARM):** \`vault-mobile-android-$VERSION.apk\`, signed with the release certificate (SHA-256 \`$RELEASE_CERTIFICATE\`). Phones find it by themselves within the hour (Settings → About and updates), from GitHub or from a sync server that follows the releases.
           - **Browser extension (Chrome, Edge, Firefox):** \`vault-extension-$VERSION.zip\` (Chrome, Edge and the other Chromium browsers). Turn the link on in the desktop app first (Settings → Browser extension). Chrome and Edge: unzip it, open \`chrome://extensions\`, turn on Developer mode, choose *Load unpacked*. Firefox 153+: \`vault-extension-firefox-$VERSION.zip\`: open \`about:debugging#/runtime/this-firefox\`, choose *Load Temporary Add-on…* and pick that zip (it stays until Firefox closes; not signed by Mozilla yet).
           - **Sync server:** the image \`$image:$VERSION\` (amd64, arm64), or the program \`vault-server-linux-x64\`, \`vault-server-linux-arm64\`, \`vault-server-windows-x64.exe\`. With \`--app-updates $GITHUB_REPOSITORY\` (as in \`apps/server/compose.yaml\`) it hands each new phone app to your phones by itself.
-          - **Command line:** \`vault.exe\` (Windows x64; the installer offers it and PATH), \`vault-cli-linux-x64\`, \`vault-cli-linux-arm64\` (glibc 2.35+; \`chmod +x\`, then put it on PATH as \`vault\`). Run \`vault\` alone for its full-screen interface; docs/CLI.md says the rest.
-          - **MCP server for AI agents:** \`vault-mcp.exe\` (Windows x64; an add-on of the installer, off by default, and in the portable zip). The app answers it only from its own folder; docs/CLI.md says how to connect an agent.
+          - **Entropy CLI:** \`entropy.exe\` (Windows x64; the installer offers it and PATH), \`entropy-cli-linux-x64\`, \`entropy-cli-linux-arm64\` (glibc 2.35+; \`chmod +x\`, then put it on PATH as \`vault\`). Run \`vault\` alone for its full-screen interface; docs/CLI.md says the rest.
+          - **Entropy MCP:** \`vault-mcp.exe\` (Windows x64; an add-on of the installer, off by default, and in the portable zip). The app answers it only from its own folder; docs/CLI.md says how to connect an agent.
 
           Each file's SHA-256 is listed next to it below, and in \`manifest.json\`, signed with the project's manifest key (\`manifest.json.minisig\`): the apps take an update only with that signature. \`minisign -Vm manifest.json -P <key>\` checks it, with a key from docs/CODE_SIGNING.md. \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\` checks a file was built here, from commit $GITHUB_SHA.
           EOF
@@ -772,7 +777,7 @@ jobs:
               "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$prev" "$TAG" >> "$notes"
           fi
           gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Vault $VERSION" --notes-file "$notes" --latest
+            --title "Entropy $VERSION" --notes-file "$notes" --latest
 
   image:
     name: Server image (ghcr.io)
@@ -830,7 +835,7 @@ jobs:
             org.opencontainers.image.version=${{ needs.version.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.licenses=AGPL-3.0-or-later
-            org.opencontainers.image.description=Vault's self-hosted sync server
+            org.opencontainers.image.description=Entropy's self-hosted sync server
           sbom: true
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:

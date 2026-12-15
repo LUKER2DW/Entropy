@@ -32,7 +32,7 @@
 # secret is ever printed or put on a command line.
 param(
     [string]$Dir = "$env:APPDATA\PasswordVault\signing",
-    [string]$Repository = "LUKER2DW/Password-manager",
+    [string]$Repository = "LUKER2DW/Entropy",
     # Put the key into the `release` environment (RELEASE_MANIFEST_KEY and
     # RELEASE_MANIFEST_PASSWORD), making the keys first when there are none.
     [switch]$SetSecrets,

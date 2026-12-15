@@ -55,8 +55,8 @@ BEGIN
     END
 END
 ",
-        company = quoted("Vault"),
-        product = quoted("Vault"),
+        company = quoted("Entropy"),
+        product = quoted("Entropy"),
         description = quoted(description),
         version_text = quoted(&version),
         internal = quoted(file_name.trim_end_matches(".exe")),

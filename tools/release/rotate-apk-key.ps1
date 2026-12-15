@@ -36,7 +36,7 @@ param(
     [string]$ExistingLineage,
     [string]$Alias = "vault",
     [string]$Out,
-    [string]$Repository = "LUKER2DW/Password-manager",
+    [string]$Repository = "LUKER2DW/Entropy",
     # Put the new key into the `release` environment once the lineage is checked.
     [switch]$SetSecrets,
     # Replace a lineage already at -Out after preserving its history.

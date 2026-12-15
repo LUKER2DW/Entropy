@@ -16,6 +16,8 @@ pub mod clipboard;
 #[cfg(target_os = "android")]
 #[path = "clipboard_android.rs"]
 pub mod clipboard;
+#[cfg(windows)]
+pub mod desktop_backup;
 #[cfg(target_os = "linux")]
 mod desktop_entry;
 pub mod device;

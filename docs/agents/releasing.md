@@ -7,7 +7,9 @@
   author.
 
 - The Windows installer and portable zip include the pinned x64 backup engine and its BSD
-  license. `tools/prepare-backup.py` verifies package and binary hashes before packaging.
+  license, and the one-file Rewind (`Entropy-Rewind-<version>.exe`, `…-linux-x64`) carries it
+  inside (`rewind-engine`, docs/BACKUP.md). `tools/prepare-backup.py` verifies package and
+  binary hashes before packaging.
   Update the build pins and `crates/backup/src/engine.rs` together and recheck both x64
   round trips. The installer task is off by default.
 - Releases: bump the version in every app (`.github/workflows/release.yml` lists the files),
@@ -16,7 +18,8 @@
   `apps/desktop/ui/whats_new.slint`, newest first, with its pt_BR translation: the card every
   copy shows once it has updated) and write its section in `CHANGELOG.md`; the push to `main`
   builds, signs and publishes `v<version>` (the desktop's installer `Entropy-Setup-<version>.exe`
-  with the update service, its portable zip and its exe, the CLI, the server for Linux and
+  with the update service, its portable zip and its exe, the one-file Rewind for Windows and
+  Linux, the CLI, the server for Linux and
   Windows and its image on ghcr.io, the APK, the extension, and `manifest.json` with its
   signature), once the maintainer approves the run's one signing job, "Sign and publish" (the
   APK's key and the manifest's, the `release` environment, docs/CODE_SIGNING.md).

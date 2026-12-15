@@ -91,6 +91,10 @@ Each release has three ways to run the desktop app; take one from the
   says more.
 - **`Entropy-desktop.exe` on its own.** Run it from where you saved it; it replaces itself when
   a new version is out.
+- **Entropy Rewind on its own, `Entropy-Rewind-<version>.exe`** (and
+  `Entropy-Rewind-<version>-linux-x64` for Linux): only the backup tool, one file with nothing
+  to install, to back up or restore a computer with or without Entropy on it
+  ([BACKUP.md](docs/BACKUP.md)).
 
 Each one tells you, after an update, what the new version brings.
 

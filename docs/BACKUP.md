@@ -6,8 +6,11 @@ The optional desktop add-on makes one independent, password-protected `.rewind` 
 
 - **Windows x64** — choose Entropy Rewind on the installer's Add-ons page. It starts unchecked. Open it from the Start menu, from Settings → About → Open Rewind, or by opening a `.rewind` file (the installer associates them; Restore opens with that file chosen). Opening from the desktop locks that vault and hands the separate process only its file path. Run Setup again to remove the add-on. Existing archives stay in place.
 - **As administrator** — Rewind runs as you. **Open as administrator** (in its rail) starts it again elevated, after Windows asks: then protected folders can be read, and Windows' shadow copy (VSS) reads files in use. Restoring never needs it.
-- **Portable Windows x64** — keep the packaged backup engine next to the desktop program. Run `vault-desktop.exe --backup` from that directory before creating or unlocking a vault.
-- **Linux x64 preview** — use the desktop build in [LINUX.md](LINUX.md), prepare the engine as below and run `target/debug/vault-desktop --backup`. There is no signed Linux release.
+- **Rewind on its own (one file)** — every release has `Entropy-Rewind-<version>.exe` for Windows x64 and `Entropy-Rewind-<version>-linux-x64` for Linux x64: Rewind alone, with its backup engine inside, nothing to install. Run it from anywhere (a USB stick, Downloads); a `.rewind` file dropped on it, or opened with it, opens in Restore. At its first start it writes the engine into your own app folder (`%LOCALAPPDATA%\vault\rewind` on Windows, `~/.local/share/vault/rewind` on Linux) and checks it against the pinned digest before every run; a changed copy is written again. On Windows the copy can't be changed between that check and the engine's start. It doesn't update itself: download the new file from the release. Windows' SmartScreen may warn about a downloaded program until the releases are code-signed ([CODE_SIGNING.md](CODE_SIGNING.md)).
+  - **Linux:** make the file executable once, then start it: `chmod +x Entropy-Rewind-*-linux-x64 && ./Entropy-Rewind-*-linux-x64` (or a `.rewind` file after it). In a file manager: Properties → Permissions → "Allow executing file as program", then double-click or Run. It needs a graphical session (Wayland or X11) and nothing else installed; there is no "Open as administrator" on Linux.
+  - Running it as administrator runs a file from a folder you can change: a program that runs as you could have replaced it. For protected folders on a computer you don't trust, prefer the installed add-on.
+- **Portable zip (Windows x64)** — the engine is next to the desktop program in the zip. Run `vault-desktop.exe --backup` from that directory, or the one-file Rewind above.
+- **Linux x64 preview, from source** — use the desktop build in [LINUX.md](LINUX.md), prepare the engine as below and run `target/debug/vault-desktop --backup` (or `target/debug/vault-rewind`).
 
 ## Save
 
@@ -68,4 +71,14 @@ cargo build --locked -p vault-desktop
 cargo test --locked -p vault-backup -- --include-ignored
 ```
 
-Use `python3` on Linux. For an installer build prepare `target/release` instead. The Windows release job does this before packaging. The app uses its desktop translations. Set `SHOT_BACKUP=1` when running the desktop screenshot example for the dedicated off-screen gallery. The integration test creates a temporary test vault with a disposable key, opens that recovered vault, checks selective recovery, rejects a wrong password and detects damaged data. The package queue uses a fake runner in tests.
+Use `python3` on Linux. For an installer build prepare `target/release` instead. The Windows release job does this before packaging.
+
+The one-file Rewind is the desktop package's second program, `vault-rewind` (`apps/desktop/src/rewind.rs`). With the `rewind-engine` feature it carries the engine, whose file `VAULT_REWIND_ENGINE` names (an absolute path), and its test checks that what it carries is the pinned one:
+
+```sh
+python tools/prepare-backup.py target/release
+VAULT_REWIND_ENGINE="$PWD/target/release/vault-backup-engine.exe" cargo build --release --locked -p vault-desktop --bin vault-rewind --features rewind-engine
+VAULT_REWIND_ENGINE="$PWD/target/release/vault-backup-engine.exe" cargo test --release --locked -p vault-desktop --features rewind-engine --bin vault-rewind
+```
+
+Without the feature it looks for the engine beside itself, as `vault-desktop --backup` does. The Linux release job also refuses a `vault-rewind` that would need the TPM's library (`libtss2`), which the desktop app links and most computers lack. The app uses its desktop translations. Set `SHOT_BACKUP=1` when running the desktop screenshot example for the dedicated off-screen gallery. The integration test creates a temporary test vault with a disposable key, opens that recovered vault, checks selective recovery, rejects a wrong password and detects damaged data. The package queue uses a fake runner in tests.

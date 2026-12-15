@@ -11,6 +11,9 @@ never use the apps with real passwords yet.
   with the files, SSH keys, settings and desktop look you tick, and the names of your
   installed apps; restoring it into a new folder on any computer; and running your own
   installers from a folder of yours, one after the other, after you check each one.
+- Entropy Rewind on its own, one file with nothing to install: `Entropy-Rewind-<version>.exe`
+  for Windows and `Entropy-Rewind-<version>-linux-x64` for Linux, its backup engine inside
+  and checked before every use.
 - A Linux preview of the desktop app (Ubuntu 24.04, Wayland): the same vault, the browser
   extension's link, the SSH agent, the panel icon, TPM 2.0 for the Secret Key, and a TPM PIN
   of 4 to 12 digits that unlocks without the master password once it has opened the vault.

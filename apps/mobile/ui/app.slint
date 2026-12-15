@@ -3205,6 +3205,7 @@ export component PhoneWindow inherits Window {
     callback folder-delete();
     // About: the versions and what each brought (the newest first).
     property <[Release]> releases: [
+        { version: "0.8.0", notes: @tr("Vault is now Entropy. Looking for updates works again: it had stopped when the project's page on GitHub was renamed. The item lock's PIN can have 4 to 12 digits, and connections use post-quantum key exchange where the other side offers it.") },
         { version: "0.7.4", notes: @tr("Wrong passwords typed into a vault file opened from another app no longer remove this phone's copy. Updated libraries, with their latest security fixes.") },
         { version: "0.7.3", notes: @tr("Autofill recognizes Android apps from Google imports and offers matching accounts in the keyboard. Turn on system notifications in Settings → Appearance. Entropy blocks screenshots while secrets are visible and keeps the last measured password strength for protected logins.") },
         { version: "0.7.2", notes: @tr("Android autofill separates sign-in forms and can save logins entered across two screens. Choose how long the master password session lasts in Security. In Authenticator, tap an eye or copy a protected code to confirm it there. Password health remembers the last check results. This update is signed with the new keys. Update through 0.7.1 first if you are on 0.6.1 or earlier.") },

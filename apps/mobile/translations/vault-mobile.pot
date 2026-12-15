@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: vault-mobile VERSION\n"
-"POT-Creation-Date: 2026-12-15 08:08+0000\n"
+"POT-Creation-Date: 2026-12-15 17:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1629,7 +1629,7 @@ msgctxt "LiveCode"
 msgid "{} s"
 msgstr ""
 
-#: ui/app.slint:2666 ui/app.slint:5509 ui/app.slint:6412
+#: ui/app.slint:2666 ui/app.slint:5510 ui/app.slint:6413
 msgctxt "PhoneWindow"
 msgid "Entropy"
 msgstr ""
@@ -1659,8 +1659,8 @@ msgid "Cards"
 msgstr ""
 
 #. one folder of `folders`, or -1 every item
-#: ui/app.slint:2754 ui/app.slint:7555 ui/app.slint:8425 ui/app.slint:8437
-#: ui/app.slint:2754 ui/app.slint:7555 ui/app.slint:8425 ui/app.slint:8437
+#: ui/app.slint:2754 ui/app.slint:7556 ui/app.slint:8426 ui/app.slint:8438
+#: ui/app.slint:2754 ui/app.slint:7556 ui/app.slint:8426 ui/app.slint:8438
 msgctxt "PhoneWindow"
 msgid "Notes"
 msgstr ""
@@ -1672,7 +1672,7 @@ msgid "SSH"
 msgstr ""
 
 #. one folder of `folders`, or -1 every item
-#: ui/app.slint:2754 ui/app.slint:7650
+#: ui/app.slint:2754 ui/app.slint:7651
 msgctxt "PhoneWindow"
 msgid "Passkeys"
 msgstr ""
@@ -1729,8 +1729,8 @@ msgctxt "PhoneWindow"
 msgid "Password health"
 msgstr ""
 
-#: ui/app.slint:3141 ui/app.slint:4360 ui/app.slint:4376 ui/app.slint:4536
-#: ui/app.slint:3141 ui/app.slint:4360 ui/app.slint:4376 ui/app.slint:4536
+#: ui/app.slint:3141 ui/app.slint:4361 ui/app.slint:4377 ui/app.slint:4537
+#: ui/app.slint:3141 ui/app.slint:4361 ui/app.slint:4377 ui/app.slint:4537
 msgctxt "PhoneWindow"
 msgid "Folders"
 msgstr ""
@@ -1738,12 +1738,21 @@ msgstr ""
 #: ui/app.slint:3208
 msgctxt "PhoneWindow"
 msgid ""
+"Vault is now Entropy. Looking for updates works again: it had stopped when "
+"the project's page on GitHub was renamed. The item lock's PIN can have 4 to "
+"12 digits, and connections use post-quantum key exchange where the other "
+"side offers it."
+msgstr ""
+
+#: ui/app.slint:3209
+msgctxt "PhoneWindow"
+msgid ""
 "Wrong passwords typed into a vault file opened from another app no longer "
 "remove this phone's copy. Updated libraries, with their latest security "
 "fixes."
 msgstr ""
 
-#: ui/app.slint:3209
+#: ui/app.slint:3210
 msgctxt "PhoneWindow"
 msgid ""
 "Autofill recognizes Android apps from Google imports and offers matching "
@@ -1752,7 +1761,7 @@ msgid ""
 "the last measured password strength for protected logins."
 msgstr ""
 
-#: ui/app.slint:3210
+#: ui/app.slint:3211
 msgctxt "PhoneWindow"
 msgid ""
 "Android autofill separates sign-in forms and can save logins entered across "
@@ -1762,7 +1771,7 @@ msgid ""
 "the new keys. Update through 0.7.1 first if you are on 0.6.1 or earlier."
 msgstr ""
 
-#: ui/app.slint:3211
+#: ui/app.slint:3212
 msgctxt "PhoneWindow"
 msgid ""
 "Autofill offers “Fill from Entropy” again while the vault is locked, in "
@@ -1773,7 +1782,7 @@ msgid ""
 "adding a copy."
 msgstr ""
 
-#: ui/app.slint:3212
+#: ui/app.slint:3213
 msgctxt "PhoneWindow"
 msgid ""
 "The item lock works as on the computer: a locked login shows with its "
@@ -1786,7 +1795,7 @@ msgid ""
 "new keys."
 msgstr ""
 
-#: ui/app.slint:3213
+#: ui/app.slint:3214
 msgctxt "PhoneWindow"
 msgid ""
 "Save bank accounts, copy a Pix key or IBAN, and link cards to their account. "
@@ -1795,7 +1804,7 @@ msgid ""
 "field on a supported HTTPS page."
 msgstr ""
 
-#: ui/app.slint:3214
+#: ui/app.slint:3215
 msgctxt "PhoneWindow"
 msgid ""
 "Logins appear in the keyboard's bar, an app a site lists can use that site's "
@@ -1806,7 +1815,7 @@ msgid ""
 "always within reach, and the vault's filters with their whole names."
 msgstr ""
 
-#: ui/app.slint:3215
+#: ui/app.slint:3216
 msgctxt "PhoneWindow"
 msgid ""
 "Cards show their number, CVV and PIN one at a time, each after your "
@@ -1817,7 +1826,7 @@ msgid ""
 "the background."
 msgstr ""
 
-#: ui/app.slint:3216
+#: ui/app.slint:3217
 msgctxt "PhoneWindow"
 msgid ""
 "Your vault's passkeys in the phone's browsers and apps (Android 14 and "
@@ -1826,14 +1835,14 @@ msgid ""
 "now keeps attached files and passkeys."
 msgstr ""
 
-#: ui/app.slint:3217
+#: ui/app.slint:3218
 msgctxt "PhoneWindow"
 msgid ""
 "Nothing changes on the phone: this version makes the Windows apps harder to "
 "take over through a bug."
 msgstr ""
 
-#: ui/app.slint:3218
+#: ui/app.slint:3219
 msgctxt "PhoneWindow"
 msgid ""
 "Updates hold up on a phone whose network stumbles: a request GitHub didn't "
@@ -1841,7 +1850,7 @@ msgid ""
 "again in a few minutes."
 msgstr ""
 
-#: ui/app.slint:3219
+#: ui/app.slint:3220
 msgctxt "PhoneWindow"
 msgid ""
 "Opens again: 0.4.2 and 0.4.3 closed as soon as they started. Updates come "
@@ -1850,14 +1859,14 @@ msgid ""
 "the same day."
 msgstr ""
 
-#: ui/app.slint:3220
+#: ui/app.slint:3221
 msgctxt "PhoneWindow"
 msgid ""
 "Your server can now fetch each new version from the project's releases by "
 "itself, so updates show up here without anyone publishing them by hand."
 msgstr ""
 
-#: ui/app.slint:3221
+#: ui/app.slint:3222
 msgctxt "PhoneWindow"
 msgid ""
 "Autofill in other apps checks who signed the app, not only its name: a login "
@@ -1867,7 +1876,7 @@ msgid ""
 "installing it."
 msgstr ""
 
-#: ui/app.slint:3222
+#: ui/app.slint:3223
 msgctxt "PhoneWindow"
 msgid ""
 "Passwords shown evenly spaced, in a font of the app's own. The Secret Key "
@@ -1876,7 +1885,7 @@ msgid ""
 "it. The languages with their flags."
 msgstr ""
 
-#: ui/app.slint:3223
+#: ui/app.slint:3224
 msgctxt "PhoneWindow"
 msgid ""
 "Pages spring back at their ends. Codes: tap or drag left to copy, drag right "
@@ -1887,7 +1896,7 @@ msgid ""
 "for on every server the vault syncs through."
 msgstr ""
 
-#: ui/app.slint:3224
+#: ui/app.slint:3225
 msgctxt "PhoneWindow"
 msgid ""
 "Secret fields with a cursor: tap where to fix a typo. Pages stretch at their "
@@ -1898,7 +1907,7 @@ msgid ""
 "app, hidden in the recent apps view."
 msgstr ""
 
-#: ui/app.slint:3225
+#: ui/app.slint:3226
 msgctxt "PhoneWindow"
 msgid ""
 "Scan the QR code from the computer to set up or sync. Unlock with "
@@ -1907,7 +1916,7 @@ msgid ""
 "previews of attached pictures and PDFs."
 msgstr ""
 
-#: ui/app.slint:3226
+#: ui/app.slint:3227
 msgctxt "PhoneWindow"
 msgid ""
 "The first phone app: opens the vault made on the computer, syncs with your "
@@ -1915,214 +1924,214 @@ msgid ""
 msgstr ""
 
 #. The words of the system's fingerprint prompt.
-#: ui/app.slint:3276
+#: ui/app.slint:3277
 msgctxt "PhoneWindow"
 msgid "Open your vault"
 msgstr ""
 
-#: ui/app.slint:3277
+#: ui/app.slint:3278
 msgctxt "PhoneWindow"
 msgid "Turn on unlock with the phone"
 msgstr ""
 
-#: ui/app.slint:3278
+#: ui/app.slint:3279
 msgctxt "PhoneWindow"
 msgid "Use the master password"
 msgstr ""
 
-#: ui/app.slint:3322
+#: ui/app.slint:3323
 msgctxt "PhoneWindow"
 msgid "Use the PIN"
 msgstr ""
 
-#: ui/app.slint:3323
+#: ui/app.slint:3324
 msgctxt "PhoneWindow"
 msgid "Use the item password"
 msgstr ""
 
-#: ui/app.slint:3324
+#: ui/app.slint:3325
 msgctxt "PhoneWindow"
 msgid "Open locked items with the fingerprint"
 msgstr ""
 
-#: ui/app.slint:3346 ui/app.slint:4070 ui/app.slint:5585 ui/app.slint:6143
-#: ui/app.slint:3346 ui/app.slint:4070 ui/app.slint:5585 ui/app.slint:6143 ui/app.slint:6877 ui/app.slint:7670
+#: ui/app.slint:3347 ui/app.slint:4071 ui/app.slint:5586 ui/app.slint:6144
+#: ui/app.slint:3347 ui/app.slint:4071 ui/app.slint:5586 ui/app.slint:6144 ui/app.slint:6878 ui/app.slint:7671
 msgctxt "PhoneWindow"
 msgid "Cancel"
 msgstr ""
 
 #. The secure fields of each sheet that asks for a password.
-#: ui/app.slint:3544 ui/app.slint:3568
+#: ui/app.slint:3545 ui/app.slint:3569
 msgctxt "PhoneWindow"
 msgid "Your master password"
 msgstr ""
 
-#: ui/app.slint:3548
+#: ui/app.slint:3549
 msgctxt "PhoneWindow"
 msgid "Current PIN"
 msgstr ""
 
-#: ui/app.slint:3548
+#: ui/app.slint:3549
 msgctxt "PhoneWindow"
 msgid "Current item password"
 msgstr ""
 
-#: ui/app.slint:3549
+#: ui/app.slint:3550
 msgctxt "PhoneWindow"
 msgid "New PIN, or empty to keep it"
 msgstr ""
 
-#: ui/app.slint:3549
+#: ui/app.slint:3550
 msgctxt "PhoneWindow"
 msgid "New PIN, 4 to 12 digits"
 msgstr ""
 
-#: ui/app.slint:3549
+#: ui/app.slint:3550
 msgctxt "PhoneWindow"
 msgid "New item password, or empty to keep it"
 msgstr ""
 
-#: ui/app.slint:3549
+#: ui/app.slint:3550
 msgctxt "PhoneWindow"
 msgid "New item password"
 msgstr ""
 
-#: ui/app.slint:3550 ui/app.slint:3557 ui/app.slint:4221
+#: ui/app.slint:3551 ui/app.slint:3558 ui/app.slint:4222
 msgctxt "PhoneWindow"
 msgid "Type it again"
 msgstr ""
 
-#: ui/app.slint:3552
+#: ui/app.slint:3553
 msgctxt "PhoneWindow"
 msgid "A password for the export"
 msgstr ""
 
-#: ui/app.slint:3553
+#: ui/app.slint:3554
 msgctxt "PhoneWindow"
 msgid "The file's password"
 msgstr ""
 
-#: ui/app.slint:3555
+#: ui/app.slint:3556
 msgctxt "PhoneWindow"
 msgid "Current master password"
 msgstr ""
 
-#: ui/app.slint:3556 ui/app.slint:4137 ui/app.slint:4214
+#: ui/app.slint:3557 ui/app.slint:4138 ui/app.slint:4215
 msgctxt "PhoneWindow"
 msgid "New master password"
 msgstr ""
 
-#: ui/app.slint:3559 ui/app.slint:3560 ui/app.slint:4029 ui/app.slint:4246
-#: ui/app.slint:3559 ui/app.slint:3560 ui/app.slint:4029 ui/app.slint:4246 ui/app.slint:5428
+#: ui/app.slint:3560 ui/app.slint:3561 ui/app.slint:4030 ui/app.slint:4247
+#: ui/app.slint:3560 ui/app.slint:3561 ui/app.slint:4030 ui/app.slint:4247 ui/app.slint:5429
 msgctxt "PhoneWindow"
 msgid "Master password"
 msgstr ""
 
-#: ui/app.slint:3559 ui/app.slint:3560
+#: ui/app.slint:3560 ui/app.slint:3561
 msgctxt "PhoneWindow"
 msgid "Item PIN"
 msgstr ""
 
-#: ui/app.slint:3559 ui/app.slint:3560 ui/app.slint:5292
+#: ui/app.slint:3560 ui/app.slint:3561 ui/app.slint:5293
 msgctxt "PhoneWindow"
 msgid "Item password"
 msgstr ""
 
-#: ui/app.slint:3565
+#: ui/app.slint:3566
 msgctxt "PhoneWindow"
 msgid "The key's passphrase"
 msgstr ""
 
-#: ui/app.slint:3567
+#: ui/app.slint:3568
 msgctxt "PhoneWindow"
 msgid "New Secret Key"
 msgstr ""
 
-#: ui/app.slint:3715 ui/app.slint:3986 ui/app.slint:5553 ui/app.slint:8708
+#: ui/app.slint:3716 ui/app.slint:3987 ui/app.slint:5554 ui/app.slint:8709
 msgctxt "PhoneWindow"
 msgid "Add a vault"
 msgstr ""
 
-#: ui/app.slint:3715
+#: ui/app.slint:3716
 msgctxt "PhoneWindow"
 msgid "No vault on this phone yet"
 msgstr ""
 
-#: ui/app.slint:3722
+#: ui/app.slint:3723
 msgctxt "PhoneWindow"
 msgid ""
 "Bring the vault you made on your computer. Neither way opens it on its own: "
 "it still needs your master password and Secret Key."
 msgstr ""
 
-#: ui/app.slint:3729
+#: ui/app.slint:3730
 msgctxt "PhoneWindow"
 msgid "From your vault server"
 msgstr ""
 
-#: ui/app.slint:3746
+#: ui/app.slint:3747
 msgctxt "PhoneWindow"
 msgid "On the computer: Settings, Sync, Add a device."
 msgstr ""
 
-#: ui/app.slint:3765
+#: ui/app.slint:3766
 msgctxt "PhoneWindow"
 msgid "Scan the QR code it shows with this phone."
 msgstr ""
 
-#: ui/app.slint:3765
+#: ui/app.slint:3766
 msgctxt "PhoneWindow"
 msgid "Copy the line it shows to this phone."
 msgstr ""
 
-#: ui/app.slint:3784
+#: ui/app.slint:3785
 msgctxt "PhoneWindow"
 msgid "Type your master password; the vault comes over."
 msgstr ""
 
-#: ui/app.slint:3793 ui/app.slint:3810
+#: ui/app.slint:3794 ui/app.slint:3811
 msgctxt "PhoneWindow"
 msgid "Fetching the vault…"
 msgstr ""
 
-#: ui/app.slint:3793 ui/app.slint:5787 ui/app.slint:6182
+#: ui/app.slint:3794 ui/app.slint:5788 ui/app.slint:6183
 msgctxt "PhoneWindow"
 msgid "Scan the QR code"
 msgstr ""
 
-#: ui/app.slint:3798 ui/app.slint:5792
+#: ui/app.slint:3799 ui/app.slint:5793
 msgctxt "PhoneWindow"
 msgid "or paste the line under the code"
 msgstr ""
 
-#: ui/app.slint:3810
+#: ui/app.slint:3811
 msgctxt "PhoneWindow"
 msgid "Set up with the line"
 msgstr ""
 
-#: ui/app.slint:3823
+#: ui/app.slint:3824
 msgctxt "PhoneWindow"
 msgid "From its file"
 msgstr ""
 
-#: ui/app.slint:3824
+#: ui/app.slint:3825
 msgctxt "PhoneWindow"
 msgid ""
 "Copy the .vault file to the phone (a USB cable, Quick Share, a folder you "
 "sync). It works offline; sync can be turned on later in Settings."
 msgstr ""
 
-#: ui/app.slint:3827
+#: ui/app.slint:3828
 msgctxt "PhoneWindow"
 msgid "Choose the vault file"
 msgstr ""
 
-#: ui/app.slint:3840 ui/app.slint:6423
+#: ui/app.slint:3841 ui/app.slint:6424
 msgctxt "PhoneWindow"
 msgid "Updates"
 msgstr ""
 
-#: ui/app.slint:3841
+#: ui/app.slint:3842
 msgctxt "PhoneWindow"
 msgid ""
 "The app asks GitHub whether a newer version is out: one request, with "
@@ -2131,154 +2140,154 @@ msgid ""
 "own sync server: Settings, About and updates."
 msgstr ""
 
-#: ui/app.slint:3843 ui/app.slint:6440
+#: ui/app.slint:3844 ui/app.slint:6441
 msgctxt "PhoneWindow"
 msgid "Look for updates by itself"
 msgstr ""
 
-#: ui/app.slint:3844 ui/app.slint:6441
+#: ui/app.slint:3845 ui/app.slint:6442
 msgctxt "PhoneWindow"
 msgid "Every hour while a vault is open"
 msgstr ""
 
-#: ui/app.slint:3853
+#: ui/app.slint:3854
 msgctxt "PhoneWindow"
 msgid "Back to my vault"
 msgstr ""
 
-#: ui/app.slint:3915
+#: ui/app.slint:3916
 msgctxt "PhoneWindow"
 msgid "Choose the vault"
 msgstr ""
 
-#: ui/app.slint:3933
+#: ui/app.slint:3934
 msgctxt "PhoneWindow"
 msgid "Your vault"
 msgstr ""
 
-#: ui/app.slint:3940
+#: ui/app.slint:3941
 msgctxt "PhoneWindow"
 msgid "{n} vault on this phone: tap to switch"
 msgid_plural "{n} vaults on this phone: tap to switch"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3940
+#: ui/app.slint:3941
 msgctxt "PhoneWindow"
 msgid "Tap to add another vault"
 msgstr ""
 
-#: ui/app.slint:3960
+#: ui/app.slint:3961
 msgctxt "PhoneWindow"
 msgid "Locked after {n} minute without use."
 msgid_plural "Locked after {n} minutes without use."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3996
+#: ui/app.slint:3997
 msgctxt "PhoneWindow"
 msgid ""
 "First time on this phone: it needs the Secret Key from your emergency kit, "
 "once."
 msgstr ""
 
-#: ui/app.slint:3998
+#: ui/app.slint:3999
 msgctxt "PhoneWindow"
 msgid ""
 "Type your master password. The file you chose replaces the phone's copy once "
 "it opens."
 msgstr ""
 
-#: ui/app.slint:3999
+#: ui/app.slint:4000
 msgctxt "PhoneWindow"
 msgid "Locked. Type your master password to open it."
 msgstr ""
 
-#: ui/app.slint:4010
+#: ui/app.slint:4011
 msgctxt "PhoneWindow"
 msgid "Secret Key"
 msgstr ""
 
-#: ui/app.slint:4020
+#: ui/app.slint:4021
 msgctxt "PhoneWindow"
 msgid "Scan it from the kit"
 msgstr ""
 
-#: ui/app.slint:4039
+#: ui/app.slint:4040
 msgctxt "PhoneWindow"
 msgid ""
 "{} failed tries in a row on this phone. To slow down guessing, the next one "
 "can start in {}."
 msgstr ""
 
-#: ui/app.slint:4046
+#: ui/app.slint:4047
 msgctxt "PhoneWindow"
 msgid "Try again in {}"
 msgstr ""
 
-#: ui/app.slint:4046 ui/app.slint:4179 ui/app.slint:4254
+#: ui/app.slint:4047 ui/app.slint:4180 ui/app.slint:4255
 msgctxt "PhoneWindow"
 msgid "Open my vault"
 msgstr ""
 
-#: ui/app.slint:4048 ui/app.slint:4256
+#: ui/app.slint:4049 ui/app.slint:4257
 msgctxt "PhoneWindow"
 msgid "Opening…"
 msgstr ""
 
-#: ui/app.slint:4053 ui/app.slint:5248
+#: ui/app.slint:4054 ui/app.slint:5249
 msgctxt "PhoneWindow"
 msgid "Fingerprint, face or screen lock"
 msgstr ""
 
-#: ui/app.slint:4060
+#: ui/app.slint:4061
 msgctxt "PhoneWindow"
 msgid ""
 "The master password session ended. Type it to unlock with the phone again."
 msgstr ""
 
-#: ui/app.slint:4069
+#: ui/app.slint:4070
 msgctxt "PhoneWindow"
 msgid "Another file"
 msgstr ""
 
-#: ui/app.slint:4080 ui/app.slint:4129
+#: ui/app.slint:4081 ui/app.slint:4130
 msgctxt "PhoneWindow"
 msgid "Forgot your master password?"
 msgstr ""
 
-#: ui/app.slint:4088
+#: ui/app.slint:4089
 msgctxt "PhoneWindow"
 msgid "No Secret Key? Use two recovery parts"
 msgstr ""
 
-#: ui/app.slint:4120 ui/app.slint:6922 ui/app.slint:8750
+#: ui/app.slint:4121 ui/app.slint:6923 ui/app.slint:8751
 msgctxt "PhoneWindow"
 msgid "Back"
 msgstr ""
 
 #. 42: two parts brought it back, but the phone couldn't keep it.
-#: ui/app.slint:4127
+#: ui/app.slint:4128
 msgctxt "PhoneWindow"
 msgid "Your Secret Key"
 msgstr ""
 
-#: ui/app.slint:4128
+#: ui/app.slint:4129
 msgctxt "PhoneWindow"
 msgid "Your new Secret Key"
 msgstr ""
 
-#: ui/app.slint:4130
+#: ui/app.slint:4131
 msgctxt "PhoneWindow"
 msgid "No Secret Key on this phone?"
 msgstr ""
 
-#: ui/app.slint:4137
+#: ui/app.slint:4138
 msgctxt "PhoneWindow"
 msgid "Bring back the Secret Key"
 msgstr ""
 
-#: ui/app.slint:4143
+#: ui/app.slint:4144
 msgctxt "PhoneWindow"
 msgid ""
 "The vault now opens with your new master password and this Secret Key. Write "
@@ -2287,7 +2296,7 @@ msgid ""
 "new emergency kit on your computer soon."
 msgstr ""
 
-#: ui/app.slint:4145
+#: ui/app.slint:4146
 msgctxt "PhoneWindow"
 msgid ""
 "Your emergency kit has three recovery parts, A, B and C, each on a page of "
@@ -2295,492 +2304,492 @@ msgid ""
 "then gets a new Secret Key too, and the parts you used stop working."
 msgstr ""
 
-#: ui/app.slint:4146
+#: ui/app.slint:4147
 msgctxt "PhoneWindow"
 msgid ""
 "Any two of the kit's three recovery parts bring back your Secret Key. Your "
 "master password still opens the vault, as usual."
 msgstr ""
 
-#: ui/app.slint:4170 ui/app.slint:4688 ui/app.slint:5066 ui/app.slint:5110
-#: ui/app.slint:4170 ui/app.slint:4688 ui/app.slint:5066 ui/app.slint:5110 ui/app.slint:7386 ui/app.slint:7408 ui/app.slint:7473
+#: ui/app.slint:4171 ui/app.slint:4689 ui/app.slint:5067 ui/app.slint:5111
+#: ui/app.slint:4171 ui/app.slint:4689 ui/app.slint:5067 ui/app.slint:5111 ui/app.slint:7387 ui/app.slint:7409 ui/app.slint:7474
 msgctxt "PhoneWindow"
 msgid "Copy"
 msgstr ""
 
-#: ui/app.slint:4186
+#: ui/app.slint:4187
 msgctxt "PhoneWindow"
 msgid "A recovery part"
 msgstr ""
 
-#: ui/app.slint:4186
+#: ui/app.slint:4187
 msgctxt "PhoneWindow"
 msgid "Another recovery part"
 msgstr ""
 
-#: ui/app.slint:4186
+#: ui/app.slint:4187
 msgctxt "PhoneWindow"
 msgid "The third recovery part"
 msgstr ""
 
-#: ui/app.slint:4200
+#: ui/app.slint:4201
 msgctxt "PhoneWindow"
 msgid "Scan a part"
 msgstr ""
 
-#: ui/app.slint:4206
+#: ui/app.slint:4207
 msgctxt "PhoneWindow"
 msgid "From a picture"
 msgstr ""
 
-#: ui/app.slint:4232
+#: ui/app.slint:4233
 msgctxt "PhoneWindow"
 msgid "Check it against known data breaches first"
 msgstr ""
 
-#: ui/app.slint:4238 ui/app.slint:8825
+#: ui/app.slint:4239 ui/app.slint:8826
 msgctxt "PhoneWindow"
 msgid "Go on without the check"
 msgstr ""
 
-#: ui/app.slint:4238 ui/app.slint:8825
+#: ui/app.slint:4239 ui/app.slint:8826
 msgctxt "PhoneWindow"
 msgid "Keep this one"
 msgstr ""
 
-#: ui/app.slint:4254
+#: ui/app.slint:4255
 msgctxt "PhoneWindow"
 msgid "Choose the new master password"
 msgstr ""
 
-#: ui/app.slint:4256
+#: ui/app.slint:4257
 msgctxt "PhoneWindow"
 msgid "Recovering…"
 msgstr ""
 
-#: ui/app.slint:4282 ui/app.slint:6912
+#: ui/app.slint:4283 ui/app.slint:6913
 msgctxt "PhoneWindow"
 msgid "Vault"
 msgstr ""
 
-#: ui/app.slint:4286 ui/app.slint:7669
+#: ui/app.slint:4287 ui/app.slint:7670
 msgctxt "PhoneWindow"
 msgid "New"
 msgstr ""
 
-#: ui/app.slint:4314
+#: ui/app.slint:4315
 msgctxt "PhoneWindow"
 msgid "Search {} items"
 msgstr ""
 
-#: ui/app.slint:4330
+#: ui/app.slint:4331
 msgctxt "PhoneWindow"
 msgid "Search"
 msgstr ""
 
-#: ui/app.slint:4404
+#: ui/app.slint:4405
 msgctxt "PhoneWindow"
 msgid "Leave the folder"
 msgstr ""
 
-#: ui/app.slint:4435
+#: ui/app.slint:4436
 msgctxt "PhoneWindow"
 msgid "Nothing saved yet"
 msgstr ""
 
-#: ui/app.slint:4435
+#: ui/app.slint:4436
 msgctxt "PhoneWindow"
 msgid "Nothing matches"
 msgstr ""
 
-#: ui/app.slint:4442
+#: ui/app.slint:4443
 msgctxt "PhoneWindow"
 msgid "Tap New to save your first login or note."
 msgstr ""
 
-#: ui/app.slint:4443
+#: ui/app.slint:4444
 msgctxt "PhoneWindow"
 msgid "Try another word, or look under All."
 msgstr ""
 
-#: ui/app.slint:4564 ui/app.slint:6913
+#: ui/app.slint:4565 ui/app.slint:6914
 msgctxt "PhoneWindow"
 msgid "Codes"
 msgstr ""
 
-#: ui/app.slint:4566
+#: ui/app.slint:4567
 msgctxt "PhoneWindow"
 msgid "Add"
 msgstr ""
 
-#: ui/app.slint:4578
+#: ui/app.slint:4579
 msgctxt "PhoneWindow"
 msgid "No one-time codes yet"
 msgstr ""
 
-#: ui/app.slint:4584
+#: ui/app.slint:4585
 msgctxt "PhoneWindow"
 msgid ""
 "When a site offers two-step sign-in with an authenticator app, tap Add and "
 "scan the QR code it shows. The codes then show up on this page."
 msgstr ""
 
-#: ui/app.slint:4688 ui/app.slint:6923 ui/app.slint:7669
+#: ui/app.slint:4689 ui/app.slint:6924 ui/app.slint:7670
 msgctxt "PhoneWindow"
 msgid "Edit"
 msgstr ""
 
-#: ui/app.slint:4802
+#: ui/app.slint:4803
 msgctxt "PhoneWindow"
 msgid "{}s"
 msgstr ""
 
-#: ui/app.slint:4816 ui/app.slint:7061 ui/app.slint:7196
+#: ui/app.slint:4817 ui/app.slint:7062 ui/app.slint:7197
 msgctxt "PhoneWindow"
 msgid "Next"
 msgstr ""
 
-#: ui/app.slint:4852
+#: ui/app.slint:4853
 msgctxt "PhoneWindow"
 msgid ""
 "Tap a code to copy it, or drag its card to the left. Drag it to the right to "
 "edit or delete it. Hold a card to move it up or down."
 msgstr ""
 
-#: ui/app.slint:4864 ui/app.slint:6914
+#: ui/app.slint:4865 ui/app.slint:6915
 msgctxt "PhoneWindow"
 msgid "Generator"
 msgstr ""
 
-#: ui/app.slint:4866
+#: ui/app.slint:4867
 msgctxt "PhoneWindow"
 msgid "Back to the login"
 msgstr ""
 
-#: ui/app.slint:4896
+#: ui/app.slint:4897
 msgctxt "PhoneWindow"
 msgid "Generated password: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/app.slint:4908
+#: ui/app.slint:4909
 msgctxt "PhoneWindow"
 msgid "New login with it"
 msgstr ""
 
-#: ui/app.slint:4922
+#: ui/app.slint:4923
 msgctxt "PhoneWindow"
 msgid "Characters"
 msgstr ""
 
-#: ui/app.slint:4922 ui/app.slint:4984 ui/app.slint:4988
+#: ui/app.slint:4923 ui/app.slint:4985 ui/app.slint:4989
 msgctxt "PhoneWindow"
 msgid "Words"
 msgstr ""
 
-#: ui/app.slint:4929 ui/app.slint:4933
+#: ui/app.slint:4930 ui/app.slint:4934
 msgctxt "PhoneWindow"
 msgid "Length"
 msgstr ""
 
-#: ui/app.slint:4939
+#: ui/app.slint:4940
 msgctxt "PhoneWindow"
 msgid "Capital letters"
 msgstr ""
 
-#: ui/app.slint:4940
+#: ui/app.slint:4941
 msgctxt "PhoneWindow"
 msgid "Small letters"
 msgstr ""
 
-#: ui/app.slint:4941
+#: ui/app.slint:4942
 msgctxt "PhoneWindow"
 msgid "Digits"
 msgstr ""
 
-#: ui/app.slint:4942
+#: ui/app.slint:4943
 msgctxt "PhoneWindow"
 msgid "Symbols"
 msgstr ""
 
-#: ui/app.slint:4948
+#: ui/app.slint:4949
 msgctxt "PhoneWindow"
 msgid "Fewer options"
 msgstr ""
 
-#: ui/app.slint:4948
+#: ui/app.slint:4949
 msgctxt "PhoneWindow"
 msgid "Advanced options"
 msgstr ""
 
-#: ui/app.slint:4955
+#: ui/app.slint:4956
 msgctxt "PhoneWindow"
 msgid ""
 "For sites with rules: at least this many of each kind. The length grows if "
 "they need more room."
 msgstr ""
 
-#: ui/app.slint:4960
+#: ui/app.slint:4961
 msgctxt "PhoneWindow"
 msgid "Capitals, at least"
 msgstr ""
 
-#: ui/app.slint:4961
+#: ui/app.slint:4962
 msgctxt "PhoneWindow"
 msgid "Small letters, at least"
 msgstr ""
 
-#: ui/app.slint:4962
+#: ui/app.slint:4963
 msgctxt "PhoneWindow"
 msgid "Digits, at least"
 msgstr ""
 
-#: ui/app.slint:4963
+#: ui/app.slint:4964
 msgctxt "PhoneWindow"
 msgid "Symbols, at least"
 msgstr ""
 
-#: ui/app.slint:4964
+#: ui/app.slint:4965
 msgctxt "PhoneWindow"
 msgid "Leave out look-alikes (I l 1 O 0 o |)"
 msgstr ""
 
-#: ui/app.slint:4966
+#: ui/app.slint:4967
 msgctxt "PhoneWindow"
 msgid "Also use"
 msgstr ""
 
-#: ui/app.slint:4967
+#: ui/app.slint:4968
 msgctxt "PhoneWindow"
 msgid "e.g. ñ€"
 msgstr ""
 
-#: ui/app.slint:4973
+#: ui/app.slint:4974
 msgctxt "PhoneWindow"
 msgid "Never use"
 msgstr ""
 
-#: ui/app.slint:4974
+#: ui/app.slint:4975
 msgctxt "PhoneWindow"
 msgid "e.g. <>'\""
 msgstr ""
 
-#: ui/app.slint:4994
+#: ui/app.slint:4995
 msgctxt "PhoneWindow"
 msgid "Letters"
 msgstr ""
 
-#: ui/app.slint:4996
+#: ui/app.slint:4997
 msgctxt "PhoneWindow"
 msgid "abc"
 msgstr ""
 
-#: ui/app.slint:4996
+#: ui/app.slint:4997
 msgctxt "PhoneWindow"
 msgid "Abc"
 msgstr ""
 
-#: ui/app.slint:4996
+#: ui/app.slint:4997
 msgctxt "PhoneWindow"
 msgid "ABC"
 msgstr ""
 
-#: ui/app.slint:4996
+#: ui/app.slint:4997
 msgctxt "PhoneWindow"
 msgid "Mixed"
 msgstr ""
 
-#: ui/app.slint:5000
+#: ui/app.slint:5001
 msgctxt "PhoneWindow"
 msgid "Between the words"
 msgstr ""
 
-#: ui/app.slint:5002
+#: ui/app.slint:5003
 msgctxt "PhoneWindow"
 msgid "Space"
 msgstr ""
 
-#: ui/app.slint:5006
+#: ui/app.slint:5007
 msgctxt "PhoneWindow"
 msgid "Add a digit to one word"
 msgstr ""
 
-#: ui/app.slint:5010
+#: ui/app.slint:5011
 msgctxt "PhoneWindow"
 msgid "Copied or used here"
 msgstr ""
 
-#: ui/app.slint:5012
+#: ui/app.slint:5013
 msgctxt "PhoneWindow"
 msgid ""
 "Hidden while the item lock is closed: any of these may be a locked item's "
 "password now. Open a locked item to see them again."
 msgstr ""
 
-#: ui/app.slint:5013
+#: ui/app.slint:5014
 msgctxt "PhoneWindow"
 msgid ""
 "The passwords you copied or used from here, newest first, sealed on this "
 "phone with the vault's key. One that a login now uses leaves the list."
 msgstr ""
 
-#: ui/app.slint:5019 ui/app.slint:5027
+#: ui/app.slint:5020 ui/app.slint:5028
 msgctxt "PhoneWindow"
 msgid "Hide them"
 msgstr ""
 
-#: ui/app.slint:5019 ui/app.slint:5027
+#: ui/app.slint:5020 ui/app.slint:5028
 msgctxt "PhoneWindow"
 msgid "Show them"
 msgstr ""
 
-#: ui/app.slint:5075
+#: ui/app.slint:5076
 msgctxt "PhoneWindow"
 msgid "Delete"
 msgstr ""
 
-#: ui/app.slint:5087
+#: ui/app.slint:5088
 msgctxt "PhoneWindow"
 msgid "Clear the list"
 msgstr ""
 
-#: ui/app.slint:5102
+#: ui/app.slint:5103
 msgctxt "PhoneWindow"
 msgid "Another"
 msgstr ""
 
-#: ui/app.slint:5116
+#: ui/app.slint:5117
 msgctxt "PhoneWindow"
 msgid "Use this password"
 msgstr ""
 
-#: ui/app.slint:5126 ui/app.slint:5129 ui/app.slint:6915
+#: ui/app.slint:5127 ui/app.slint:5130 ui/app.slint:6916
 msgctxt "PhoneWindow"
 msgid "Settings"
 msgstr ""
 
-#: ui/app.slint:5148
+#: ui/app.slint:5149
 msgctxt "PhoneWindow"
 msgid "Master password, unlock with the phone, locking, clipboard"
 msgstr ""
 
-#: ui/app.slint:5157
+#: ui/app.slint:5158
 msgctxt "PhoneWindow"
 msgid "{n} login needs a look"
 msgid_plural "{n} logins need a look"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:5158
+#: ui/app.slint:5159
 msgctxt "PhoneWindow"
 msgid "Weak, reused, old and leaked passwords"
 msgstr ""
 
-#: ui/app.slint:5169
+#: ui/app.slint:5170
 msgctxt "PhoneWindow"
 msgid "On: Android fills in logins from this vault"
 msgstr ""
 
-#: ui/app.slint:5169 ui/app.slint:6693
+#: ui/app.slint:5170 ui/app.slint:6694
 msgctxt "PhoneWindow"
 msgid "Off"
 msgstr ""
 
-#: ui/app.slint:5178
+#: ui/app.slint:5179
 msgctxt "PhoneWindow"
 msgid "{n} vault on this phone"
 msgid_plural "{n} vaults on this phone"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:5186
+#: ui/app.slint:5187
 msgctxt "PhoneWindow"
 msgid "None yet"
 msgstr ""
 
-#: ui/app.slint:5186
+#: ui/app.slint:5187
 msgctxt "PhoneWindow"
 msgid "{n} folder"
 msgid_plural "{n} folders"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:5194
+#: ui/app.slint:5195
 msgctxt "PhoneWindow"
 msgid "A copy of the vault, an export, another manager's file"
 msgstr ""
 
-#: ui/app.slint:5202
+#: ui/app.slint:5203
 msgctxt "PhoneWindow"
 msgid "Off: this vault works offline"
 msgstr ""
 
-#: ui/app.slint:5203
+#: ui/app.slint:5204
 msgctxt "PhoneWindow"
 msgid "Failed the last time"
 msgstr ""
 
-#: ui/app.slint:5213
+#: ui/app.slint:5214
 msgctxt "PhoneWindow"
 msgid "Theme, language, background, website icons"
 msgstr ""
 
-#: ui/app.slint:5221
+#: ui/app.slint:5222
 msgctxt "PhoneWindow"
 msgid "Version {} is ready to install"
 msgstr ""
 
-#: ui/app.slint:5221 ui/app.slint:6481 ui/app.slint:6510 ui/app.slint:6528
+#: ui/app.slint:5222 ui/app.slint:6482 ui/app.slint:6511 ui/app.slint:6529
 msgctxt "PhoneWindow"
 msgid "Version {}"
 msgstr ""
 
-#: ui/app.slint:5226
+#: ui/app.slint:5227
 msgctxt "PhoneWindow"
 msgid "Lock now"
 msgstr ""
 
-#: ui/app.slint:5242
+#: ui/app.slint:5243
 msgctxt "PhoneWindow"
 msgid "Unlock with the phone"
 msgstr ""
 
-#: ui/app.slint:5244
+#: ui/app.slint:5245
 msgctxt "PhoneWindow"
 msgid ""
 "After you type the master password, your fingerprint, face or screen lock "
 "can unlock the vault and confirm autofill until this session ends."
 msgstr ""
 
-#: ui/app.slint:5245
+#: ui/app.slint:5246
 msgctxt "PhoneWindow"
 msgid ""
 "Set up a fingerprint, a face or a screen lock in Android's settings to use "
 "it here."
 msgstr ""
 
-#: ui/app.slint:5249
+#: ui/app.slint:5250
 msgctxt "PhoneWindow"
 msgid "Instead of the master password, most of the time"
 msgstr ""
 
-#: ui/app.slint:5262 ui/app.slint:5274
+#: ui/app.slint:5263 ui/app.slint:5275
 msgctxt "PhoneWindow"
 msgid "Master password session"
 msgstr ""
 
-#: ui/app.slint:5268
+#: ui/app.slint:5269
 msgctxt "PhoneWindow"
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:5284
+#: ui/app.slint:5285
 msgctxt "PhoneWindow"
 msgid "Item lock"
 msgstr ""
 
-#: ui/app.slint:5285
+#: ui/app.slint:5286
 msgctxt "PhoneWindow"
 msgid ""
 "A second check before an open vault shows passwords, codes and hidden "
@@ -2788,7 +2797,7 @@ msgid ""
 "as the check nothing extra is encrypted."
 msgstr ""
 
-#: ui/app.slint:5286
+#: ui/app.slint:5287
 msgctxt "PhoneWindow"
 msgid ""
 "Locked secrets are encrypted, and only the PIN opens them (or your "
@@ -2797,7 +2806,7 @@ msgid ""
 "kit."
 msgstr ""
 
-#: ui/app.slint:5287
+#: ui/app.slint:5288
 msgctxt "PhoneWindow"
 msgid ""
 "Locked secrets are encrypted, and only this password opens them (or your "
@@ -2805,52 +2814,52 @@ msgid ""
 "master password, they can't be recovered, not even with your emergency kit."
 msgstr ""
 
-#: ui/app.slint:5292 ui/app.slint:7149 ui/app.slint:8096
+#: ui/app.slint:5293 ui/app.slint:7150 ui/app.slint:8097
 msgctxt "PhoneWindow"
 msgid "PIN"
 msgstr ""
 
-#: ui/app.slint:5299
+#: ui/app.slint:5300
 msgctxt "PhoneWindow"
 msgid "Lock every secret"
 msgstr ""
 
-#: ui/app.slint:5300
+#: ui/app.slint:5301
 msgctxt "PhoneWindow"
 msgid "Passwords, codes and hidden fields of every item ask first"
 msgstr ""
 
-#: ui/app.slint:5307
+#: ui/app.slint:5308
 msgctxt "PhoneWindow"
 msgid "Lock every item"
 msgstr ""
 
-#: ui/app.slint:5308
+#: ui/app.slint:5309
 msgctxt "PhoneWindow"
 msgid "Every item shows only its name until the check"
 msgstr ""
 
-#: ui/app.slint:5315
+#: ui/app.slint:5316
 msgctxt "PhoneWindow"
 msgid "Open locked items with the fingerprint too"
 msgstr ""
 
-#: ui/app.slint:5316
+#: ui/app.slint:5317
 msgctxt "PhoneWindow"
 msgid "Asked first on this phone; the PIN or password stays the other way in"
 msgstr ""
 
-#: ui/app.slint:5323
+#: ui/app.slint:5324
 msgctxt "PhoneWindow"
 msgid "Save item lock"
 msgstr ""
 
-#: ui/app.slint:5332
+#: ui/app.slint:5333
 msgctxt "PhoneWindow"
 msgid "Failed unlocks"
 msgstr ""
 
-#: ui/app.slint:5333
+#: ui/app.slint:5334
 msgctxt "PhoneWindow"
 msgid ""
 "After 5 failed tries in a row the next one waits, up to 15 minutes, even if "
@@ -2859,29 +2868,29 @@ msgid ""
 "with the phone; your sync server and your other devices keep the vault."
 msgstr ""
 
-#: ui/app.slint:5336
+#: ui/app.slint:5337
 msgctxt "PhoneWindow"
 msgid "Remove this phone's copy after 10 failed tries"
 msgstr ""
 
-#: ui/app.slint:5337
+#: ui/app.slint:5338
 msgctxt "PhoneWindow"
 msgid "Asks for the master password to turn on"
 msgstr ""
 
-#: ui/app.slint:5345
+#: ui/app.slint:5346
 msgctxt "PhoneWindow"
 msgid "Each password"
 msgstr ""
 
-#: ui/app.slint:5346
+#: ui/app.slint:5347
 msgctxt "PhoneWindow"
 msgid ""
 "Off: a password, a code or a card shows and copies with a tap while the "
 "vault is open."
 msgstr ""
 
-#: ui/app.slint:5347
+#: ui/app.slint:5348
 msgctxt "PhoneWindow"
 msgid ""
 "Before a password, a one-time code, a card's number or code, a secure note "
@@ -2890,7 +2899,7 @@ msgid ""
 "remembered in between."
 msgstr ""
 
-#: ui/app.slint:5348
+#: ui/app.slint:5349
 msgctxt "PhoneWindow"
 msgid ""
 "Before a password, a one-time code, a card's number or code, a secure note "
@@ -2900,21 +2909,21 @@ msgid ""
 "every time."
 msgstr ""
 
-#: ui/app.slint:5349
+#: ui/app.slint:5350
 msgctxt "PhoneWindow"
 msgid ""
 "This phone has no screen lock, so the item PIN is asked each time instead. "
 "Set a screen lock in Android's settings to use the fingerprint."
 msgstr ""
 
-#: ui/app.slint:5350
+#: ui/app.slint:5351
 msgctxt "PhoneWindow"
 msgid ""
 "This phone has no screen lock, so the item password is asked each time "
 "instead. Set a screen lock in Android's settings to use the fingerprint."
 msgstr ""
 
-#: ui/app.slint:5351
+#: ui/app.slint:5352
 msgctxt "PhoneWindow"
 msgid ""
 "This phone has no screen lock, so nothing can ask for you: passwords, codes "
@@ -2922,89 +2931,89 @@ msgid ""
 "turn this off."
 msgstr ""
 
-#: ui/app.slint:5352
+#: ui/app.slint:5353
 msgctxt "PhoneWindow"
 msgid ""
 "Nothing on this device can ask for a fingerprint or a screen lock, so "
 "nothing is asked here."
 msgstr ""
 
-#: ui/app.slint:5355
+#: ui/app.slint:5356
 msgctxt "PhoneWindow"
 msgid "Ask for the fingerprint or screen lock every time"
 msgstr ""
 
-#: ui/app.slint:5356
+#: ui/app.slint:5357
 msgctxt "PhoneWindow"
 msgid "Before each password shows or is copied"
 msgstr ""
 
-#: ui/app.slint:5366
+#: ui/app.slint:5367
 msgctxt "PhoneWindow"
 msgid "One right answer lasts"
 msgstr ""
 
-#: ui/app.slint:5368
+#: ui/app.slint:5369
 msgctxt "PhoneWindow"
 msgid "One use"
 msgstr ""
 
-#: ui/app.slint:5368 ui/app.slint:5382 ui/app.slint:5403
+#: ui/app.slint:5369 ui/app.slint:5383 ui/app.slint:5404
 msgctxt "PhoneWindow"
 msgid "1 minute"
 msgstr ""
 
-#: ui/app.slint:5368 ui/app.slint:5382
+#: ui/app.slint:5369 ui/app.slint:5383
 msgctxt "PhoneWindow"
 msgid "5 minutes"
 msgstr ""
 
-#: ui/app.slint:5375
+#: ui/app.slint:5376
 msgctxt "PhoneWindow"
 msgid "Locking"
 msgstr ""
 
-#: ui/app.slint:5380
+#: ui/app.slint:5381
 msgctxt "PhoneWindow"
 msgid "Lock by itself after"
 msgstr ""
 
-#: ui/app.slint:5382
+#: ui/app.slint:5383
 msgctxt "PhoneWindow"
 msgid "15 minutes"
 msgstr ""
 
-#: ui/app.slint:5389
+#: ui/app.slint:5390
 msgctxt "PhoneWindow"
 msgid "Lock as soon as I leave the app"
 msgstr ""
 
-#: ui/app.slint:5396
+#: ui/app.slint:5397
 msgctxt "PhoneWindow"
 msgid "Clipboard"
 msgstr ""
 
-#: ui/app.slint:5401
+#: ui/app.slint:5402
 msgctxt "PhoneWindow"
 msgid "Clear a copied secret after"
 msgstr ""
 
-#: ui/app.slint:5403
+#: ui/app.slint:5404
 msgctxt "PhoneWindow"
 msgid "15 seconds"
 msgstr ""
 
-#: ui/app.slint:5403
+#: ui/app.slint:5404
 msgctxt "PhoneWindow"
 msgid "30 seconds"
 msgstr ""
 
-#: ui/app.slint:5410
+#: ui/app.slint:5411
 msgctxt "PhoneWindow"
 msgid "Privacy"
 msgstr ""
 
-#: ui/app.slint:5411
+#: ui/app.slint:5412
 msgctxt "PhoneWindow"
 msgid ""
 "The leak check sends only the first 5 characters of each password's SHA-1 "
@@ -3012,39 +3021,39 @@ msgid ""
 "the app out of screenshots, recordings and the recent apps view."
 msgstr ""
 
-#: ui/app.slint:5413 ui/app.slint:6692
+#: ui/app.slint:5414 ui/app.slint:6693
 msgctxt "PhoneWindow"
 msgid "Watch for leaked passwords every day"
 msgstr ""
 
-#: ui/app.slint:5414
+#: ui/app.slint:5415
 msgctxt "PhoneWindow"
 msgid "New leaks are told and marked in the list"
 msgstr ""
 
-#: ui/app.slint:5421
+#: ui/app.slint:5422
 msgctxt "PhoneWindow"
 msgid "Allow screenshots"
 msgstr ""
 
-#: ui/app.slint:5429
+#: ui/app.slint:5430
 msgctxt "PhoneWindow"
 msgid ""
 "The Secret Key and your emergency kit stay the same. Devices that sync this "
 "vault ask for the new password at their next unlock."
 msgstr ""
 
-#: ui/app.slint:5432
+#: ui/app.slint:5433
 msgctxt "PhoneWindow"
 msgid "Change master password"
 msgstr ""
 
-#: ui/app.slint:5438
+#: ui/app.slint:5439
 msgctxt "PhoneWindow"
 msgid "Security log"
 msgstr ""
 
-#: ui/app.slint:5439
+#: ui/app.slint:5440
 msgctxt "PhoneWindow"
 msgid ""
 "What was done with this vault on this phone, newest first. Kept on this "
@@ -3052,32 +3061,32 @@ msgid ""
 "in it. Look here for anything you didn't do."
 msgstr ""
 
-#: ui/app.slint:5442
+#: ui/app.slint:5443
 msgctxt "PhoneWindow"
 msgid "Nothing yet"
 msgstr ""
 
-#: ui/app.slint:5465
+#: ui/app.slint:5466
 msgctxt "PhoneWindow"
 msgid "Newer"
 msgstr ""
 
-#: ui/app.slint:5470
+#: ui/app.slint:5471
 msgctxt "PhoneWindow"
 msgid "Page {} of {}"
 msgstr ""
 
-#: ui/app.slint:5477
+#: ui/app.slint:5478
 msgctxt "PhoneWindow"
 msgid "Older"
 msgstr ""
 
-#: ui/app.slint:5485
+#: ui/app.slint:5486
 msgctxt "PhoneWindow"
 msgid "Clear the log"
 msgstr ""
 
-#: ui/app.slint:5505
+#: ui/app.slint:5506
 msgctxt "PhoneWindow"
 msgid ""
 "A website's logins are offered on that site only: its exact address, or "
@@ -3087,27 +3096,27 @@ msgid ""
 "signer shown by Android."
 msgstr ""
 
-#: ui/app.slint:5508
+#: ui/app.slint:5509
 msgctxt "PhoneWindow"
 msgid "Autofill service"
 msgstr ""
 
-#: ui/app.slint:5509
+#: ui/app.slint:5510
 msgctxt "PhoneWindow"
 msgid "Another app"
 msgstr ""
 
-#: ui/app.slint:5514
+#: ui/app.slint:5515
 msgctxt "PhoneWindow"
 msgid "Change it in Android's settings"
 msgstr ""
 
-#: ui/app.slint:5514
+#: ui/app.slint:5515
 msgctxt "PhoneWindow"
 msgid "Turn it on in Android's settings"
 msgstr ""
 
-#: ui/app.slint:5520
+#: ui/app.slint:5521
 msgctxt "PhoneWindow"
 msgid ""
 "With Entropy as Android's autofill service, a sign-in form in another app or "
@@ -3116,24 +3125,24 @@ msgid ""
 "turn on “Autofill using another service” in the browser's own settings."
 msgstr ""
 
-#: ui/app.slint:5540 ui/app.slint:8692
+#: ui/app.slint:5541 ui/app.slint:8693
 msgctxt "PhoneWindow"
 msgid "Vaults on this phone"
 msgstr ""
 
-#: ui/app.slint:5541
+#: ui/app.slint:5542
 msgctxt "PhoneWindow"
 msgid ""
 "Each vault opens with its own master password and Secret Key, and syncs on "
 "its own. Tap the vault's name at the top of the list to switch."
 msgstr ""
 
-#: ui/app.slint:5559
+#: ui/app.slint:5560
 msgctxt "PhoneWindow"
 msgid "This vault"
 msgstr ""
 
-#: ui/app.slint:5560
+#: ui/app.slint:5561
 msgctxt "PhoneWindow"
 msgid ""
 "The name and the icon are kept in the vault, so your other devices show them "
@@ -3141,101 +3150,101 @@ msgid ""
 "can't read it and Android encrypts it with the phone."
 msgstr ""
 
-#: ui/app.slint:5563 ui/app.slint:5575 ui/app.slint:6789
+#: ui/app.slint:5564 ui/app.slint:5576 ui/app.slint:6790
 msgctxt "PhoneWindow"
 msgid "Name"
 msgstr ""
 
-#: ui/app.slint:5564
+#: ui/app.slint:5565
 msgctxt "PhoneWindow"
 msgid "Unnamed vault"
 msgstr ""
 
-#: ui/app.slint:5591 ui/app.slint:6149 ui/app.slint:6883 ui/app.slint:7645
-#: ui/app.slint:5591 ui/app.slint:6149 ui/app.slint:6883 ui/app.slint:7645
+#: ui/app.slint:5592 ui/app.slint:6150 ui/app.slint:6884 ui/app.slint:7646
+#: ui/app.slint:5592 ui/app.slint:6150 ui/app.slint:6884 ui/app.slint:7646
 msgctxt "PhoneWindow"
 msgid "Save"
 msgstr ""
 
-#: ui/app.slint:5597
+#: ui/app.slint:5598
 msgctxt "PhoneWindow"
 msgid "Items"
 msgstr ""
 
-#: ui/app.slint:5599
+#: ui/app.slint:5600
 msgctxt "PhoneWindow"
 msgid "File size"
 msgstr ""
 
-#: ui/app.slint:5616
+#: ui/app.slint:5617
 msgctxt "PhoneWindow"
 msgid "Vault icon"
 msgstr ""
 
-#: ui/app.slint:5627 ui/app.slint:6064 ui/app.slint:6859 ui/app.slint:7530
-#: ui/app.slint:5627 ui/app.slint:6064 ui/app.slint:6859 ui/app.slint:7530
+#: ui/app.slint:5628 ui/app.slint:6065 ui/app.slint:6860 ui/app.slint:7531
+#: ui/app.slint:5628 ui/app.slint:6065 ui/app.slint:6860 ui/app.slint:7531
 msgctxt "PhoneWindow"
 msgid "Done"
 msgstr ""
 
-#: ui/app.slint:5627 ui/app.slint:6859
+#: ui/app.slint:5628 ui/app.slint:6860
 msgctxt "PhoneWindow"
 msgid "Choose"
 msgstr ""
 
-#: ui/app.slint:5648
+#: ui/app.slint:5649
 msgctxt "PhoneWindow"
 msgid "Remove this vault from the phone"
 msgstr ""
 
-#: ui/app.slint:5668
+#: ui/app.slint:5669
 msgctxt "PhoneWindow"
 msgid "A copy of this vault"
 msgstr ""
 
-#: ui/app.slint:5670
+#: ui/app.slint:5671
 msgctxt "PhoneWindow"
 msgid "Last copy saved and checked: {}"
 msgstr ""
 
-#: ui/app.slint:5671
+#: ui/app.slint:5672
 msgctxt "PhoneWindow"
 msgid ""
 "A saved copy is read back and checked before the app calls it a backup. It "
 "opens only with your master password and Secret Key."
 msgstr ""
 
-#: ui/app.slint:5674
+#: ui/app.slint:5675
 msgctxt "PhoneWindow"
 msgid "Save a copy"
 msgstr ""
 
-#: ui/app.slint:5675
+#: ui/app.slint:5676
 msgctxt "PhoneWindow"
 msgid "The encrypted vault file, to keep elsewhere"
 msgstr ""
 
-#: ui/app.slint:5682
+#: ui/app.slint:5683
 msgctxt "PhoneWindow"
 msgid "Bring a newer copy"
 msgstr ""
 
-#: ui/app.slint:5683
+#: ui/app.slint:5684
 msgctxt "PhoneWindow"
 msgid "Changed on the computer? Choose its newest file"
 msgstr ""
 
-#: ui/app.slint:5683
+#: ui/app.slint:5684
 msgctxt "PhoneWindow"
 msgid "A copy from a backup or another computer"
 msgstr ""
 
-#: ui/app.slint:5692
+#: ui/app.slint:5693
 msgctxt "PhoneWindow"
 msgid "Export"
 msgstr ""
 
-#: ui/app.slint:5693
+#: ui/app.slint:5694
 msgctxt "PhoneWindow"
 msgid ""
 "Your master password is asked first. A plain export (JSON or CSV) holds "
@@ -3243,275 +3252,275 @@ msgid ""
 "protected export opens only with the password you give it."
 msgstr ""
 
-#: ui/app.slint:5696
+#: ui/app.slint:5697
 msgctxt "PhoneWindow"
 msgid "Protected export (.vaultx)"
 msgstr ""
 
-#: ui/app.slint:5697
+#: ui/app.slint:5698
 msgctxt "PhoneWindow"
 msgid "Encrypted with a password you choose"
 msgstr ""
 
-#: ui/app.slint:5704
+#: ui/app.slint:5705
 msgctxt "PhoneWindow"
 msgid "Plain JSON"
 msgstr ""
 
-#: ui/app.slint:5705
+#: ui/app.slint:5706
 msgctxt "PhoneWindow"
 msgid "For another password manager"
 msgstr ""
 
-#: ui/app.slint:5712
+#: ui/app.slint:5713
 msgctxt "PhoneWindow"
 msgid "Plain CSV"
 msgstr ""
 
-#: ui/app.slint:5713
+#: ui/app.slint:5714
 msgctxt "PhoneWindow"
 msgid "For a browser or another password manager"
 msgstr ""
 
-#: ui/app.slint:5719
+#: ui/app.slint:5720
 msgctxt "PhoneWindow"
 msgid "Import from a file"
 msgstr ""
 
-#: ui/app.slint:5720
+#: ui/app.slint:5721
 msgctxt "PhoneWindow"
 msgid ""
 "A protected file asks for its own password. Logins already in the vault are "
 "skipped. Delete a plain export once it is imported."
 msgstr ""
 
-#: ui/app.slint:5723
+#: ui/app.slint:5724
 msgctxt "PhoneWindow"
 msgid "Entropy (.vaultx)"
 msgstr ""
 
-#: ui/app.slint:5724
+#: ui/app.slint:5725
 msgctxt "PhoneWindow"
 msgid "Open a protected Entropy export"
 msgstr ""
 
-#: ui/app.slint:5732 ui/app.slint:8832
+#: ui/app.slint:5733 ui/app.slint:8833
 msgctxt "PhoneWindow"
 msgid "Importing…"
 msgstr ""
 
-#: ui/app.slint:5732
+#: ui/app.slint:5733
 msgctxt "PhoneWindow"
 msgid "Choose a file to import"
 msgstr ""
 
-#: ui/app.slint:5733
+#: ui/app.slint:5734
 msgctxt "PhoneWindow"
 msgid "JSON, CSV, or a KeePass database (.kdbx)"
 msgstr ""
 
-#: ui/app.slint:5741
+#: ui/app.slint:5742
 msgctxt "PhoneWindow"
 msgid "{} imported; {} already in the vault were skipped."
 msgstr ""
 
-#: ui/app.slint:5742
+#: ui/app.slint:5743
 msgctxt "PhoneWindow"
 msgid "{n} item imported."
 msgid_plural "{n} items imported."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:5752
+#: ui/app.slint:5753
 msgctxt "PhoneWindow"
 msgid "Read this before you delete the file:"
 msgstr ""
 
-#: ui/app.slint:5753
+#: ui/app.slint:5754
 msgctxt "PhoneWindow"
 msgid "… and {n} more"
 msgid_plural "… and {n} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:5780
+#: ui/app.slint:5781
 msgctxt "PhoneWindow"
 msgid "Join your vault server"
 msgstr ""
 
-#: ui/app.slint:5781
+#: ui/app.slint:5782
 msgctxt "PhoneWindow"
 msgid ""
 "On the computer: Settings, Sync, Add a device. The invite works once, within "
 "an hour, and the phone still needs your master password and Secret Key."
 msgstr ""
 
-#: ui/app.slint:5787 ui/app.slint:5829 ui/app.slint:6224
+#: ui/app.slint:5788 ui/app.slint:5830 ui/app.slint:6225
 msgctxt "PhoneWindow"
 msgid "Joining…"
 msgstr ""
 
-#: ui/app.slint:5798
+#: ui/app.slint:5799
 msgctxt "PhoneWindow"
 msgid "Invite"
 msgstr ""
 
-#: ui/app.slint:5799
+#: ui/app.slint:5800
 msgctxt "PhoneWindow"
 msgid "32 letters and digits"
 msgstr ""
 
-#: ui/app.slint:5811 ui/app.slint:6134
+#: ui/app.slint:5812 ui/app.slint:6135
 msgctxt "PhoneWindow"
 msgid "Server address"
 msgstr ""
 
-#: ui/app.slint:5817 ui/app.slint:6204
+#: ui/app.slint:5818 ui/app.slint:6205
 msgctxt "PhoneWindow"
 msgid "Certificate pin (only for the server's own HTTPS)"
 msgstr ""
 
-#: ui/app.slint:5820
+#: ui/app.slint:5821
 msgctxt "PhoneWindow"
 msgid "Leave empty behind Tailscale or a domain"
 msgstr ""
 
-#: ui/app.slint:5829
+#: ui/app.slint:5830
 msgctxt "PhoneWindow"
 msgid "Join"
 msgstr ""
 
-#: ui/app.slint:5829
+#: ui/app.slint:5830
 msgctxt "PhoneWindow"
 msgid "Join with the line"
 msgstr ""
 
-#: ui/app.slint:5836
+#: ui/app.slint:5837
 msgctxt "PhoneWindow"
 msgid "Paste a line instead"
 msgstr ""
 
-#: ui/app.slint:5836
+#: ui/app.slint:5837
 msgctxt "PhoneWindow"
 msgid "Type the address"
 msgstr ""
 
-#: ui/app.slint:5853
+#: ui/app.slint:5854
 msgctxt "PhoneWindow"
 msgid "Use a WebDAV folder instead"
 msgstr ""
 
-#: ui/app.slint:5854
+#: ui/app.slint:5855
 msgctxt "PhoneWindow"
 msgid "Nextcloud, a NAS"
 msgstr ""
 
-#: ui/app.slint:5863
+#: ui/app.slint:5864
 msgctxt "PhoneWindow"
 msgid "A WebDAV folder"
 msgstr ""
 
-#: ui/app.slint:5864
+#: ui/app.slint:5865
 msgctxt "PhoneWindow"
 msgid ""
 "The same address and user your computer uses. The password stays in this "
 "phone's keystore."
 msgstr ""
 
-#: ui/app.slint:5870
+#: ui/app.slint:5871
 msgctxt "PhoneWindow"
 msgid "WebDAV address"
 msgstr ""
 
-#: ui/app.slint:5875
+#: ui/app.slint:5876
 msgctxt "PhoneWindow"
 msgid "User name"
 msgstr ""
 
-#: ui/app.slint:5880 ui/app.slint:7149 ui/app.slint:7862
+#: ui/app.slint:5881 ui/app.slint:7150 ui/app.slint:7863
 msgctxt "PhoneWindow"
 msgid "Password"
 msgstr ""
 
-#: ui/app.slint:5885 ui/app.slint:7243
+#: ui/app.slint:5886 ui/app.slint:7244
 msgctxt "PhoneWindow"
 msgid "Connect"
 msgstr ""
 
-#: ui/app.slint:5887
+#: ui/app.slint:5888
 msgctxt "PhoneWindow"
 msgid "Connecting…"
 msgstr ""
 
-#: ui/app.slint:5895
+#: ui/app.slint:5896
 msgctxt "PhoneWindow"
 msgid "Use your vault server instead"
 msgstr ""
 
-#: ui/app.slint:5922
+#: ui/app.slint:5923
 msgctxt "PhoneWindow"
 msgid "Syncing…"
 msgstr ""
 
-#: ui/app.slint:5923
+#: ui/app.slint:5924
 msgctxt "PhoneWindow"
 msgid "The last sync failed"
 msgstr ""
 
-#: ui/app.slint:5924
+#: ui/app.slint:5925
 msgctxt "PhoneWindow"
 msgid "Not synced yet"
 msgstr ""
 
-#: ui/app.slint:5925
+#: ui/app.slint:5926
 msgctxt "PhoneWindow"
 msgid "Synced just now"
 msgstr ""
 
-#: ui/app.slint:5926
+#: ui/app.slint:5927
 msgctxt "PhoneWindow"
 msgid "Synced {n} minute ago"
 msgid_plural "Synced {n} minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:5934
+#: ui/app.slint:5935
 msgctxt "PhoneWindow"
 msgid "Through WebDAV: {}"
 msgstr ""
 
-#: ui/app.slint:5934
+#: ui/app.slint:5935
 msgctxt "PhoneWindow"
 msgid "Through your vault server: {}"
 msgstr ""
 
-#: ui/app.slint:5948
+#: ui/app.slint:5949
 msgctxt "PhoneWindow"
 msgid "Its own HTTPS certificate, checked against the one this phone knows"
 msgstr ""
 
-#: ui/app.slint:5969
+#: ui/app.slint:5970
 msgctxt "PhoneWindow"
 msgid ""
 "The main server isn't answering: the vault syncs through the backup server, "
 "and the main one catches up as soon as it answers."
 msgstr ""
 
-#: ui/app.slint:5971
+#: ui/app.slint:5972
 msgctxt "PhoneWindow"
 msgid ""
 "Neither server is answering. Changes stay on this phone and go out as soon "
 "as one answers."
 msgstr ""
 
-#: ui/app.slint:5972
+#: ui/app.slint:5973
 msgctxt "PhoneWindow"
 msgid ""
 "The backup server isn't answering: the vault syncs through the main one, and "
 "the backup catches up as soon as it answers."
 msgstr ""
 
-#: ui/app.slint:5981
+#: ui/app.slint:5982
 msgctxt "PhoneWindow"
 msgid ""
 "{n} device still uses the vault's former key: its changes come in once it "
@@ -3522,7 +3531,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:5993
+#: ui/app.slint:5994
 msgctxt "PhoneWindow"
 msgid ""
 "The vault key was renewed on another device: its copies open only with the "
@@ -3530,22 +3539,22 @@ msgid ""
 "keep syncing."
 msgstr ""
 
-#: ui/app.slint:6001
+#: ui/app.slint:6002
 msgctxt "PhoneWindow"
 msgid "Type the new Secret Key"
 msgstr ""
 
-#: ui/app.slint:6013
+#: ui/app.slint:6014
 msgctxt "PhoneWindow"
 msgid "Sync now"
 msgstr ""
 
-#: ui/app.slint:6025 ui/app.slint:6096
+#: ui/app.slint:6026 ui/app.slint:6097
 msgctxt "PhoneWindow"
 msgid "Add a device"
 msgstr ""
 
-#: ui/app.slint:6026
+#: ui/app.slint:6027
 msgctxt "PhoneWindow"
 msgid ""
 "On the other device: Settings, Sync (or its start screen). Scan this code or "
@@ -3553,99 +3562,99 @@ msgid ""
 "your master password and Secret Key."
 msgstr ""
 
-#: ui/app.slint:6057
+#: ui/app.slint:6058
 msgctxt "PhoneWindow"
 msgid "Copy the line"
 msgstr ""
 
-#: ui/app.slint:6073
+#: ui/app.slint:6074
 msgctxt "PhoneWindow"
 msgid "Devices that sync this vault"
 msgstr ""
 
-#: ui/app.slint:6079
+#: ui/app.slint:6080
 msgctxt "PhoneWindow"
 msgid "This phone, since {}"
 msgstr ""
 
-#: ui/app.slint:6080
+#: ui/app.slint:6081
 msgctxt "PhoneWindow"
 msgid "Its copy wasn't used (found {}): {}"
 msgstr ""
 
-#: ui/app.slint:6081
+#: ui/app.slint:6082
 msgctxt "PhoneWindow"
 msgid "Its copy couldn't be read (found {}): {}"
 msgstr ""
 
-#: ui/app.slint:6082
+#: ui/app.slint:6083
 msgctxt "PhoneWindow"
 msgid "No copy here yet: it synced somewhere else"
 msgstr ""
 
-#: ui/app.slint:6082
+#: ui/app.slint:6083
 msgctxt "PhoneWindow"
 msgid "Since {}"
 msgstr ""
 
-#: ui/app.slint:6084 ui/app.slint:6161 ui/app.slint:8483
+#: ui/app.slint:6085 ui/app.slint:6162 ui/app.slint:8484
 msgctxt "PhoneWindow"
 msgid "Remove"
 msgstr ""
 
-#: ui/app.slint:6096
+#: ui/app.slint:6097
 msgctxt "PhoneWindow"
 msgid "Asking the server…"
 msgstr ""
 
-#: ui/app.slint:6097
+#: ui/app.slint:6098
 msgctxt "PhoneWindow"
 msgid "Shows a QR code for the other device"
 msgstr ""
 
-#: ui/app.slint:6105
+#: ui/app.slint:6106
 msgctxt "PhoneWindow"
 msgid "WebDAV"
 msgstr ""
 
-#: ui/app.slint:6105
+#: ui/app.slint:6106
 msgctxt "PhoneWindow"
 msgid "Your vault server"
 msgstr ""
 
-#: ui/app.slint:6108
+#: ui/app.slint:6109
 msgctxt "PhoneWindow"
 msgid "In the folder"
 msgstr ""
 
-#: ui/app.slint:6108
+#: ui/app.slint:6109
 msgctxt "PhoneWindow"
 msgid "On the server"
 msgstr ""
 
-#: ui/app.slint:6109
+#: ui/app.slint:6110
 msgctxt "PhoneWindow"
 msgid "One sealed copy per device; this phone's is {}"
 msgstr ""
 
-#: ui/app.slint:6110
+#: ui/app.slint:6111
 msgctxt "PhoneWindow"
 msgid "{n} copy"
 msgid_plural "{n} copies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:6115
+#: ui/app.slint:6116
 msgctxt "PhoneWindow"
 msgid "Change the server's address"
 msgstr ""
 
-#: ui/app.slint:6116
+#: ui/app.slint:6117
 msgctxt "PhoneWindow"
 msgid "When it moved to a new name or address"
 msgstr ""
 
-#: ui/app.slint:6128
+#: ui/app.slint:6129
 msgctxt "PhoneWindow"
 msgid ""
 "Type where the server is now. The phone checks that the server there knows "
@@ -3653,64 +3662,64 @@ msgid ""
 "the address you type brings a new #pin=."
 msgstr ""
 
-#: ui/app.slint:6151 ui/app.slint:8835
+#: ui/app.slint:6152 ui/app.slint:8836
 msgctxt "PhoneWindow"
 msgid "Checking…"
 msgstr ""
 
-#: ui/app.slint:6159
+#: ui/app.slint:6160
 msgctxt "PhoneWindow"
 msgid "Backup server"
 msgstr ""
 
-#: ui/app.slint:6166
+#: ui/app.slint:6167
 msgctxt "PhoneWindow"
 msgid "Add a backup server"
 msgstr ""
 
-#: ui/app.slint:6167
+#: ui/app.slint:6168
 msgctxt "PhoneWindow"
 msgid "Keeps syncing while one doesn't answer"
 msgstr ""
 
-#: ui/app.slint:6176
+#: ui/app.slint:6177
 msgctxt "PhoneWindow"
 msgid ""
 "Paste the backup server's vaultsync: link, read its QR code, or type the "
 "details below."
 msgstr ""
 
-#: ui/app.slint:6189
+#: ui/app.slint:6190
 msgctxt "PhoneWindow"
 msgid "Invite or vaultsync: link"
 msgstr ""
 
-#: ui/app.slint:6196
+#: ui/app.slint:6197
 msgctxt "PhoneWindow"
 msgid "Backup server address or vaultsync: link"
 msgstr ""
 
-#: ui/app.slint:6222
+#: ui/app.slint:6223
 msgctxt "PhoneWindow"
 msgid "Add the backup"
 msgstr ""
 
-#: ui/app.slint:6232
+#: ui/app.slint:6233
 msgctxt "PhoneWindow"
 msgid "Stop syncing"
 msgstr ""
 
-#: ui/app.slint:6243
+#: ui/app.slint:6244
 msgctxt "PhoneWindow"
 msgid "Hide how sync works"
 msgstr ""
 
-#: ui/app.slint:6243
+#: ui/app.slint:6244
 msgctxt "PhoneWindow"
 msgid "How sync works"
 msgstr ""
 
-#: ui/app.slint:6253
+#: ui/app.slint:6254
 msgctxt "PhoneWindow"
 msgid ""
 "Every device keeps the whole vault and works offline. Syncing only moves "
@@ -3719,7 +3728,7 @@ msgid ""
 "the other password goes into the login's history, so nothing is lost."
 msgstr ""
 
-#: ui/app.slint:6259
+#: ui/app.slint:6260
 msgctxt "PhoneWindow"
 msgid ""
 "Your vault server: a small program you run yourself (Docker, reached over "
@@ -3728,7 +3737,7 @@ msgid ""
 "joins with a one-time invite from a device already in."
 msgstr ""
 
-#: ui/app.slint:6265
+#: ui/app.slint:6266
 msgctxt "PhoneWindow"
 msgid ""
 "Neither place can open the vault, put an older copy back or add a device of "
@@ -3736,90 +3745,90 @@ msgid ""
 "remembers the newest one it saw from every other device."
 msgstr ""
 
-#: ui/app.slint:6288
+#: ui/app.slint:6289
 msgctxt "PhoneWindow"
 msgid "Notifications"
 msgstr ""
 
-#: ui/app.slint:6290
+#: ui/app.slint:6291
 msgctxt "PhoneWindow"
 msgid "Allow Entropy notifications in Android settings."
 msgstr ""
 
-#: ui/app.slint:6291
+#: ui/app.slint:6292
 msgctxt "PhoneWindow"
 msgid ""
 "Show sync, app updates and new breach alerts in Android's notification panel."
 msgstr ""
 
-#: ui/app.slint:6294
+#: ui/app.slint:6295
 msgctxt "PhoneWindow"
 msgid "Android notifications"
 msgstr ""
 
-#: ui/app.slint:6301
+#: ui/app.slint:6302
 msgctxt "PhoneWindow"
 msgid "Open Android notification settings"
 msgstr ""
 
-#: ui/app.slint:6306
+#: ui/app.slint:6307
 msgctxt "PhoneWindow"
 msgid "Theme"
 msgstr ""
 
-#: ui/app.slint:6311
+#: ui/app.slint:6312
 msgctxt "PhoneWindow"
 msgid "Dark"
 msgstr ""
 
-#: ui/app.slint:6311
+#: ui/app.slint:6312
 msgctxt "PhoneWindow"
 msgid "Light"
 msgstr ""
 
-#: ui/app.slint:6320
+#: ui/app.slint:6321
 msgctxt "PhoneWindow"
 msgid "Language"
 msgstr ""
 
-#: ui/app.slint:6325
+#: ui/app.slint:6326
 msgctxt "PhoneWindow"
 msgid "Browser language"
 msgstr ""
 
-#: ui/app.slint:6325
+#: ui/app.slint:6326
 msgctxt "PhoneWindow"
 msgid "The phone's"
 msgstr ""
 
-#: ui/app.slint:6377
+#: ui/app.slint:6378
 msgctxt "PhoneWindow"
 msgid ""
 "Each saved site is asked once for its icon, directly. Someone watching the "
 "network can see which sites were asked, so it is off until you turn it on."
 msgstr ""
 
-#: ui/app.slint:6379
+#: ui/app.slint:6380
 msgctxt "PhoneWindow"
 msgid "Background pattern"
 msgstr ""
 
-#: ui/app.slint:6386
+#: ui/app.slint:6387
 msgctxt "PhoneWindow"
 msgid "Website icons"
 msgstr ""
 
-#: ui/app.slint:6413
+#: ui/app.slint:6414
 msgctxt "PhoneWindow"
 msgid "Unpredictable by design."
 msgstr ""
 
-#: ui/app.slint:6415
+#: ui/app.slint:6416
 msgctxt "PhoneWindow"
 msgid "Version {}. Free software under the GPL, version 3 or later."
 msgstr ""
 
-#: ui/app.slint:6425
+#: ui/app.slint:6426
 msgctxt "PhoneWindow"
 msgid ""
 "Updates come from the project's releases on GitHub, and the file is taken "
@@ -3828,7 +3837,7 @@ msgid ""
 "first."
 msgstr ""
 
-#: ui/app.slint:6426
+#: ui/app.slint:6427
 msgctxt "PhoneWindow"
 msgid ""
 "Updates come from your own vault server: what it fetched from the project's "
@@ -3837,69 +3846,69 @@ msgid ""
 "and asks you first."
 msgstr ""
 
-#: ui/app.slint:6431
+#: ui/app.slint:6432
 msgctxt "PhoneWindow"
 msgid "Get updates from"
 msgstr ""
 
-#: ui/app.slint:6433
+#: ui/app.slint:6434
 msgctxt "PhoneWindow"
 msgid "GitHub"
 msgstr ""
 
-#: ui/app.slint:6433
+#: ui/app.slint:6434
 msgctxt "PhoneWindow"
 msgid "My vault server"
 msgstr ""
 
-#: ui/app.slint:6441
+#: ui/app.slint:6442
 msgctxt "PhoneWindow"
 msgid "After syncing, every few minutes"
 msgstr ""
 
-#: ui/app.slint:6449
+#: ui/app.slint:6450
 msgctxt "PhoneWindow"
 msgid "Install version {}"
 msgstr ""
 
-#: ui/app.slint:6455
+#: ui/app.slint:6456
 msgctxt "PhoneWindow"
 msgid "Asking GitHub…"
 msgstr ""
 
-#: ui/app.slint:6455
+#: ui/app.slint:6456
 msgctxt "PhoneWindow"
 msgid "Asking your vault server…"
 msgstr ""
 
-#: ui/app.slint:6456
+#: ui/app.slint:6457
 msgctxt "PhoneWindow"
 msgid "Fetching version {}…"
 msgstr ""
 
-#: ui/app.slint:6457
+#: ui/app.slint:6458
 msgctxt "PhoneWindow"
 msgid "Check for updates"
 msgstr ""
 
-#: ui/app.slint:6458
+#: ui/app.slint:6459
 msgctxt "PhoneWindow"
 msgid ""
 "This vault doesn't sync through a server. Choose GitHub, or set up sync in "
 "Settings, Sync."
 msgstr ""
 
-#: ui/app.slint:6459
+#: ui/app.slint:6460
 msgctxt "PhoneWindow"
 msgid "The newest release is version {}: nothing newer than this one."
 msgstr ""
 
-#: ui/app.slint:6460
+#: ui/app.slint:6461
 msgctxt "PhoneWindow"
 msgid "Your vault server has version {}: nothing newer than this one."
 msgstr ""
 
-#: ui/app.slint:6461
+#: ui/app.slint:6462
 msgctxt "PhoneWindow"
 msgid ""
 "No update is on your vault server yet. It fetches them itself when it "
@@ -3907,120 +3916,120 @@ msgid ""
 "there: vault-server publish-app."
 msgstr ""
 
-#: ui/app.slint:6462
+#: ui/app.slint:6463
 msgctxt "PhoneWindow"
 msgid "Android asks you to confirm the update. The vault stays as it is."
 msgstr ""
 
-#: ui/app.slint:6471
+#: ui/app.slint:6472
 msgctxt "PhoneWindow"
 msgid "What changed"
 msgstr ""
 
-#: ui/app.slint:6488
+#: ui/app.slint:6489
 msgctxt "PhoneWindow"
 msgid "installed"
 msgstr ""
 
-#: ui/app.slint:6543
+#: ui/app.slint:6544
 msgctxt "PhoneWindow"
 msgid "Only the newest"
 msgstr ""
 
-#: ui/app.slint:6543
+#: ui/app.slint:6544
 msgctxt "PhoneWindow"
 msgid "Earlier versions too"
 msgstr ""
 
-#: ui/app.slint:6549
+#: ui/app.slint:6550
 msgctxt "PhoneWindow"
 msgid ""
 "Nothing here has been audited yet: keep your real passwords in it only once "
 "it has been."
 msgstr ""
 
-#: ui/app.slint:6591
+#: ui/app.slint:6592
 msgctxt "PhoneWindow"
 msgid "{n} saved result"
 msgid_plural "{n} saved results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:6591
+#: ui/app.slint:6592
 msgctxt "PhoneWindow"
 msgid "Updated {}"
 msgstr ""
 
-#: ui/app.slint:6597
+#: ui/app.slint:6598
 msgctxt "PhoneWindow"
 msgid "Checking {}/{}…"
 msgstr ""
 
-#: ui/app.slint:6603
+#: ui/app.slint:6604
 msgctxt "PhoneWindow"
 msgid "No logins with a password yet."
 msgstr ""
 
-#: ui/app.slint:6603
+#: ui/app.slint:6604
 msgctxt "PhoneWindow"
 msgid ""
 "Nothing to fix: every password is strong, used once and not found in a leak "
 "the watch knows of."
 msgstr ""
 
-#: ui/app.slint:6609
+#: ui/app.slint:6610
 msgctxt "PhoneWindow"
 msgid "Leaked logins"
 msgstr ""
 
-#: ui/app.slint:6610
+#: ui/app.slint:6611
 msgctxt "PhoneWindow"
 msgid "Logins with a weak password"
 msgstr ""
 
-#: ui/app.slint:6611
+#: ui/app.slint:6612
 msgctxt "PhoneWindow"
 msgid "Logins that share a password"
 msgstr ""
 
-#: ui/app.slint:6612
+#: ui/app.slint:6613
 msgctxt "PhoneWindow"
 msgid "Logins not changed in a year"
 msgstr ""
 
-#: ui/app.slint:6613
+#: ui/app.slint:6614
 msgctxt "PhoneWindow"
 msgid "Logins to look at, the worst first"
 msgstr ""
 
-#: ui/app.slint:6663
+#: ui/app.slint:6664
 msgctxt "PhoneWindow"
 msgid "Leaked"
 msgstr ""
 
-#: ui/app.slint:6664
+#: ui/app.slint:6665
 msgctxt "PhoneWindow"
 msgid "Weak"
 msgstr ""
 
-#: ui/app.slint:6666
+#: ui/app.slint:6667
 msgctxt "PhoneWindow"
 msgid "Reused ×{}"
 msgstr ""
 
-#: ui/app.slint:6670
+#: ui/app.slint:6671
 msgctxt "PhoneWindow"
 msgid "{n} year old"
 msgid_plural "{n} years old"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:6686
+#: ui/app.slint:6687
 msgctxt "PhoneWindow"
 msgid "Leaks"
 msgstr ""
 
-#: ui/app.slint:6688
+#: ui/app.slint:6689
 msgctxt "PhoneWindow"
 msgid ""
 "Once a day, while the vault is open, each password is checked against known "
@@ -4028,80 +4037,80 @@ msgid ""
 "the phone, never the password."
 msgstr ""
 
-#: ui/app.slint:6689
+#: ui/app.slint:6690
 msgctxt "PhoneWindow"
 msgid ""
 "With the watch off, you can still see saved results and check again yourself."
 msgstr ""
 
-#: ui/app.slint:6693
+#: ui/app.slint:6694
 msgctxt "PhoneWindow"
 msgid "On"
 msgstr ""
 
-#: ui/app.slint:6702
+#: ui/app.slint:6703
 msgctxt "PhoneWindow"
 msgid "What these mean"
 msgstr ""
 
-#: ui/app.slint:6712
+#: ui/app.slint:6713
 msgctxt "PhoneWindow"
 msgid ""
 "Leaked: found in a data breach by the leak watch. Whoever has that breach "
 "can try it anywhere: change it first, and everywhere you used it."
 msgstr ""
 
-#: ui/app.slint:6718
+#: ui/app.slint:6719
 msgctxt "PhoneWindow"
 msgid ""
 "Weak: a guess would find it soon. A generated password of 16 characters or "
 "more, or five words, is out of reach."
 msgstr ""
 
-#: ui/app.slint:6724
+#: ui/app.slint:6725
 msgctxt "PhoneWindow"
 msgid "Reused: the same password opens another login, so one leak opens both."
 msgstr ""
 
-#: ui/app.slint:6730
+#: ui/app.slint:6731
 msgctxt "PhoneWindow"
 msgid ""
 "Old: not changed in over a year. Worth changing now and then, above all for "
 "the logins that matter most."
 msgstr ""
 
-#: ui/app.slint:6768 ui/app.slint:6783 ui/app.slint:8650 ui/app.slint:8651
+#: ui/app.slint:6769 ui/app.slint:6784 ui/app.slint:8651 ui/app.slint:8652
 msgctxt "PhoneWindow"
 msgid "New folder"
 msgstr ""
 
-#: ui/app.slint:6783
+#: ui/app.slint:6784
 msgctxt "PhoneWindow"
 msgid "This folder"
 msgstr ""
 
 #. another, never itself or one inside it.
-#: ui/app.slint:6796
+#: ui/app.slint:6797
 msgctxt "PhoneWindow"
 msgid "Inside"
 msgstr ""
 
-#: ui/app.slint:6807 ui/app.slint:6814
+#: ui/app.slint:6808 ui/app.slint:6815
 msgctxt "PhoneWindow"
 msgid "No folder: at the top"
 msgstr ""
 
-#: ui/app.slint:6850
+#: ui/app.slint:6851
 msgctxt "PhoneWindow"
 msgid "Icon and colour"
 msgstr ""
 
-#: ui/app.slint:6890
+#: ui/app.slint:6891
 msgctxt "PhoneWindow"
 msgid "Delete this folder"
 msgstr ""
 
-#: ui/app.slint:6899
+#: ui/app.slint:6900
 msgctxt "PhoneWindow"
 msgid ""
 "A folder keeps related items together; choose one in an item's editor. A "
@@ -4110,607 +4119,607 @@ msgid ""
 "(they go back to no folder) and the folders inside it."
 msgstr ""
 
-#: ui/app.slint:6964
+#: ui/app.slint:6965
 msgctxt "PhoneWindow"
 msgid "A code with no login"
 msgstr ""
 
-#: ui/app.slint:6965
+#: ui/app.slint:6966
 msgctxt "PhoneWindow"
 msgid "{} key"
 msgstr ""
 
-#: ui/app.slint:6980
+#: ui/app.slint:6981
 msgctxt "PhoneWindow"
 msgid "Remove from favourites"
 msgstr ""
 
-#: ui/app.slint:6980
+#: ui/app.slint:6981
 msgctxt "PhoneWindow"
 msgid "Add to favourites"
 msgstr ""
 
-#: ui/app.slint:7000
+#: ui/app.slint:7001
 msgctxt "PhoneWindow"
 msgid "Verify it's you to open this item."
 msgstr ""
 
-#: ui/app.slint:7001
+#: ui/app.slint:7002
 msgctxt "PhoneWindow"
 msgid "The secrets of this item are locked. Your master password shows them."
 msgstr ""
 
-#: ui/app.slint:7002
+#: ui/app.slint:7003
 msgctxt "PhoneWindow"
 msgid "The secrets of this item are locked. The item PIN shows them."
 msgstr ""
 
-#: ui/app.slint:7003
+#: ui/app.slint:7004
 msgctxt "PhoneWindow"
 msgid "The secrets of this item are locked. The item password shows them."
 msgstr ""
 
-#: ui/app.slint:7010
+#: ui/app.slint:7011
 msgctxt "PhoneWindow"
 msgid "Unlock"
 msgstr ""
 
-#: ui/app.slint:7010
+#: ui/app.slint:7011
 msgctxt "PhoneWindow"
 msgid "Show the secrets"
 msgstr ""
 
-#: ui/app.slint:7013
+#: ui/app.slint:7014
 msgctxt "PhoneWindow"
 msgid "Password strength"
 msgstr ""
 
-#: ui/app.slint:7038 ui/app.slint:7173
+#: ui/app.slint:7039 ui/app.slint:7174
 msgctxt "PhoneWindow"
 msgid "One-time code (counter), tap to copy"
 msgstr ""
 
-#: ui/app.slint:7038 ui/app.slint:7173
+#: ui/app.slint:7039 ui/app.slint:7174
 msgctxt "PhoneWindow"
 msgid "One-time code, tap to copy"
 msgstr ""
 
-#: ui/app.slint:7044 ui/app.slint:7179
+#: ui/app.slint:7045 ui/app.slint:7180
 msgctxt "PhoneWindow"
 msgid "{} s"
 msgstr ""
 
-#: ui/app.slint:7057 ui/app.slint:7192
+#: ui/app.slint:7058 ui/app.slint:7193
 msgctxt "PhoneWindow"
 msgid "Show the code"
 msgstr ""
 
-#: ui/app.slint:7065 ui/app.slint:7886 ui/app.slint:7897
+#: ui/app.slint:7066 ui/app.slint:7887 ui/app.slint:7898
 msgctxt "PhoneWindow"
 msgid "Setup key"
 msgstr ""
 
-#: ui/app.slint:7067 ui/app.slint:7921
+#: ui/app.slint:7068 ui/app.slint:7922
 msgctxt "PhoneWindow"
 msgid "{} digits, every {} seconds, {}"
 msgstr ""
 
-#: ui/app.slint:7076
+#: ui/app.slint:7077
 msgctxt "PhoneWindow"
 msgid "Show the setup key"
 msgstr ""
 
-#: ui/app.slint:7076
+#: ui/app.slint:7077
 msgctxt "PhoneWindow"
 msgid "Hide the setup key"
 msgstr ""
 
-#: ui/app.slint:7084
+#: ui/app.slint:7085
 msgctxt "PhoneWindow"
 msgid "Link to a login"
 msgstr ""
 
-#: ui/app.slint:7090 ui/app.slint:8067
+#: ui/app.slint:7091 ui/app.slint:8068
 msgctxt "PhoneWindow"
 msgid "Name on card"
 msgstr ""
 
-#: ui/app.slint:7090 ui/app.slint:7854
+#: ui/app.slint:7091 ui/app.slint:7855
 msgctxt "PhoneWindow"
 msgid "Username"
 msgstr ""
 
-#: ui/app.slint:7095
+#: ui/app.slint:7096
 msgctxt "PhoneWindow"
 msgid "Copy the username"
 msgstr ""
 
-#: ui/app.slint:7099 ui/app.slint:8039
+#: ui/app.slint:7100 ui/app.slint:8040
 msgctxt "PhoneWindow"
 msgid "Card number"
 msgstr ""
 
-#: ui/app.slint:7104
+#: ui/app.slint:7105
 msgctxt "PhoneWindow"
 msgid "Hide the card number"
 msgstr ""
 
-#: ui/app.slint:7104
+#: ui/app.slint:7105
 msgctxt "PhoneWindow"
 msgid "Show the card number"
 msgstr ""
 
-#: ui/app.slint:7108
+#: ui/app.slint:7109
 msgctxt "PhoneWindow"
 msgid "Copy the card number"
 msgstr ""
 
-#: ui/app.slint:7114 ui/app.slint:8075 ui/app.slint:8500
+#: ui/app.slint:7115 ui/app.slint:8076 ui/app.slint:8501
 msgctxt "PhoneWindow"
 msgid "Expires"
 msgstr ""
 
-#: ui/app.slint:7119
+#: ui/app.slint:7120
 msgctxt "PhoneWindow"
 msgid "Copy the expiry"
 msgstr ""
 
-#: ui/app.slint:7124 ui/app.slint:8084
+#: ui/app.slint:7125 ui/app.slint:8085
 msgctxt "PhoneWindow"
 msgid "CVV"
 msgstr ""
 
-#: ui/app.slint:7130
+#: ui/app.slint:7131
 msgctxt "PhoneWindow"
 msgid "Hide the CVV"
 msgstr ""
 
-#: ui/app.slint:7130
+#: ui/app.slint:7131
 msgctxt "PhoneWindow"
 msgid "Show the CVV"
 msgstr ""
 
-#: ui/app.slint:7136
+#: ui/app.slint:7137
 msgctxt "PhoneWindow"
 msgid "Copy the CVV"
 msgstr ""
 
-#: ui/app.slint:7159
+#: ui/app.slint:7160
 msgctxt "PhoneWindow"
 msgid "Hide the PIN"
 msgstr ""
 
-#: ui/app.slint:7159
+#: ui/app.slint:7160
 msgctxt "PhoneWindow"
 msgid "Show the PIN"
 msgstr ""
 
-#: ui/app.slint:7160 ui/app.slint:7433
+#: ui/app.slint:7161 ui/app.slint:7434
 msgctxt "PhoneWindow"
 msgid "Hide the password"
 msgstr ""
 
-#: ui/app.slint:7160 ui/app.slint:7433
+#: ui/app.slint:7161 ui/app.slint:7434
 msgctxt "PhoneWindow"
 msgid "Show the password"
 msgstr ""
 
-#: ui/app.slint:7166
+#: ui/app.slint:7167
 msgctxt "PhoneWindow"
 msgid "Copy the PIN"
 msgstr ""
 
-#: ui/app.slint:7166 ui/app.slint:7439
+#: ui/app.slint:7167 ui/app.slint:7440
 msgctxt "PhoneWindow"
 msgid "Copy the password"
 msgstr ""
 
-#: ui/app.slint:7200
+#: ui/app.slint:7201
 msgctxt "PhoneWindow"
 msgid "Website, not encrypted (http)"
 msgstr ""
 
-#: ui/app.slint:7200
+#: ui/app.slint:7201
 msgctxt "PhoneWindow"
 msgid "Website, autofill skips it"
 msgstr ""
 
-#: ui/app.slint:7200 ui/app.slint:7813
+#: ui/app.slint:7201 ui/app.slint:7814
 msgctxt "PhoneWindow"
 msgid "Website"
 msgstr ""
 
-#: ui/app.slint:7206
+#: ui/app.slint:7207
 msgctxt "PhoneWindow"
 msgid "Open the website"
 msgstr ""
 
-#: ui/app.slint:7210
+#: ui/app.slint:7211
 msgctxt "PhoneWindow"
 msgid "Copy the website"
 msgstr ""
 
-#: ui/app.slint:7215 ui/app.slint:7842
+#: ui/app.slint:7216 ui/app.slint:7843
 msgctxt "PhoneWindow"
 msgid "Android app"
 msgstr ""
 
-#: ui/app.slint:7215
+#: ui/app.slint:7216
 msgctxt "PhoneWindow"
 msgid "Android app, filled once a login is saved from it"
 msgstr ""
 
-#: ui/app.slint:7223
+#: ui/app.slint:7224
 msgctxt "PhoneWindow"
 msgid "Open the app"
 msgstr ""
 
-#: ui/app.slint:7224
+#: ui/app.slint:7225
 msgctxt "PhoneWindow"
 msgid "Copy the package name"
 msgstr ""
 
-#: ui/app.slint:7235
+#: ui/app.slint:7236
 msgctxt "PhoneWindow"
 msgid ""
 "Showing or copying the number, CVV or PIN asks your fingerprint or PIN first."
 msgstr ""
 
-#: ui/app.slint:7246
+#: ui/app.slint:7247
 msgctxt "PhoneWindow"
 msgid "User {}, host {}, port {}."
 msgstr ""
 
-#: ui/app.slint:7251 ui/app.slint:8333
+#: ui/app.slint:7252 ui/app.slint:8334
 msgctxt "PhoneWindow"
 msgid "Copy the command"
 msgstr ""
 
-#: ui/app.slint:7256
+#: ui/app.slint:7257
 msgctxt "PhoneWindow"
 msgid "Public key, for the server"
 msgstr ""
 
-#: ui/app.slint:7259
+#: ui/app.slint:7260
 msgctxt "PhoneWindow"
 msgid "Public key"
 msgstr ""
 
-#: ui/app.slint:7264
+#: ui/app.slint:7265
 msgctxt "PhoneWindow"
 msgid "Copy the public key"
 msgstr ""
 
-#: ui/app.slint:7268 ui/app.slint:8417
+#: ui/app.slint:7269 ui/app.slint:8418
 msgctxt "PhoneWindow"
 msgid "Fingerprint"
 msgstr ""
 
-#: ui/app.slint:7273
+#: ui/app.slint:7274
 msgctxt "PhoneWindow"
 msgid "Copy the fingerprint"
 msgstr ""
 
-#: ui/app.slint:7278 ui/app.slint:7281
+#: ui/app.slint:7279 ui/app.slint:7282
 msgctxt "PhoneWindow"
 msgid "Private key"
 msgstr ""
 
-#: ui/app.slint:7281
+#: ui/app.slint:7282
 msgctxt "PhoneWindow"
 msgid "Shown only after your fingerprint, face or PIN"
 msgstr ""
 
-#: ui/app.slint:7289
+#: ui/app.slint:7290
 msgctxt "PhoneWindow"
 msgid "Hide the private key"
 msgstr ""
 
-#: ui/app.slint:7289
+#: ui/app.slint:7290
 msgctxt "PhoneWindow"
 msgid "Show the private key"
 msgstr ""
 
-#: ui/app.slint:7295
+#: ui/app.slint:7296
 msgctxt "PhoneWindow"
 msgid "Copy the private key"
 msgstr ""
 
-#: ui/app.slint:7305 ui/app.slint:8199
+#: ui/app.slint:7306 ui/app.slint:8200
 msgctxt "PhoneWindow"
 msgid "Full name"
 msgstr ""
 
-#: ui/app.slint:7351
+#: ui/app.slint:7352
 msgctxt "PhoneWindow"
 msgid "Copy the address"
 msgstr ""
 
-#: ui/app.slint:7359 ui/app.slint:8104
+#: ui/app.slint:7360 ui/app.slint:8105
 msgctxt "PhoneWindow"
 msgid "Bank account"
 msgstr ""
 
-#: ui/app.slint:7365 ui/app.slint:7497 ui/app.slint:8116
+#: ui/app.slint:7366 ui/app.slint:7498 ui/app.slint:8117
 msgctxt "PhoneWindow"
 msgid "Unlink"
 msgstr ""
 
-#: ui/app.slint:7369
+#: ui/app.slint:7370
 msgctxt "PhoneWindow"
 msgid "Open the account"
 msgstr ""
 
-#: ui/app.slint:7378 ui/app.slint:8135
+#: ui/app.slint:7379 ui/app.slint:8136
 msgctxt "PhoneWindow"
 msgid "Account"
 msgstr ""
 
-#: ui/app.slint:7381 ui/app.slint:8137
+#: ui/app.slint:7382 ui/app.slint:8138
 msgctxt "PhoneWindow"
 msgid "Holder"
 msgstr ""
 
-#: ui/app.slint:7398
+#: ui/app.slint:7399
 msgctxt "PhoneWindow"
 msgid "Branch and account"
 msgstr ""
 
-#: ui/app.slint:7398
+#: ui/app.slint:7399
 msgctxt "PhoneWindow"
 msgid "Numbers"
 msgstr ""
 
-#: ui/app.slint:7402
+#: ui/app.slint:7403
 msgctxt "PhoneWindow"
 msgid "IBAN"
 msgstr ""
 
-#: ui/app.slint:7421 ui/app.slint:8179
+#: ui/app.slint:7422 ui/app.slint:8180
 msgctxt "PhoneWindow"
 msgid "Passwords"
 msgstr ""
 
-#: ui/app.slint:7424 ui/app.slint:8184
+#: ui/app.slint:7425 ui/app.slint:8185
 msgctxt "PhoneWindow"
 msgid "Bank password"
 msgstr ""
 
-#: ui/app.slint:7451 ui/app.slint:7537
+#: ui/app.slint:7452 ui/app.slint:7538
 msgctxt "PhoneWindow"
 msgid "More details"
 msgstr ""
 
-#: ui/app.slint:7464 ui/app.slint:8169
+#: ui/app.slint:7465 ui/app.slint:8170
 msgctxt "PhoneWindow"
 msgid "Pix keys"
 msgstr ""
 
-#: ui/app.slint:7467
+#: ui/app.slint:7468
 msgctxt "PhoneWindow"
 msgid "{} · main key"
 msgstr ""
 
-#: ui/app.slint:7480
+#: ui/app.slint:7481
 msgctxt "PhoneWindow"
 msgid "Cards on this account"
 msgstr ""
 
-#: ui/app.slint:7508
+#: ui/app.slint:7509
 msgctxt "PhoneWindow"
 msgid "Link a card"
 msgstr ""
 
-#: ui/app.slint:7509
+#: ui/app.slint:7510
 msgctxt "PhoneWindow"
 msgid "+ Link a card"
 msgstr ""
 
-#: ui/app.slint:7518
+#: ui/app.slint:7519
 msgctxt "PhoneWindow"
 msgid "Find the card"
 msgstr ""
 
-#: ui/app.slint:7520
+#: ui/app.slint:7521
 msgctxt "PhoneWindow"
 msgid "Its name or its last digits"
 msgstr ""
 
-#: ui/app.slint:7555 ui/app.slint:8437
+#: ui/app.slint:7556 ui/app.slint:8438
 msgctxt "PhoneWindow"
 msgid "Note"
 msgstr ""
 
-#: ui/app.slint:7556
+#: ui/app.slint:7557
 msgctxt "PhoneWindow"
 msgid "Copy all"
 msgstr ""
 
-#: ui/app.slint:7562
+#: ui/app.slint:7563
 msgctxt "PhoneWindow"
 msgid "Show the note"
 msgstr ""
 
-#: ui/app.slint:7579
+#: ui/app.slint:7580
 msgctxt "PhoneWindow"
 msgid "Notes: shown on screen, not read aloud"
 msgstr ""
 
-#: ui/app.slint:7584
+#: ui/app.slint:7585
 msgctxt "PhoneWindow"
 msgid ""
 "Press and hold to select part of it. A copy leaves the clipboard after {} "
 "seconds."
 msgstr ""
 
-#: ui/app.slint:7596
+#: ui/app.slint:7597
 msgctxt "PhoneWindow"
 msgid "Check this password"
 msgstr ""
 
-#: ui/app.slint:7611
+#: ui/app.slint:7612
 msgctxt "PhoneWindow"
 msgid "Asking the leak check…"
 msgstr ""
 
-#: ui/app.slint:7612
+#: ui/app.slint:7613
 msgctxt "PhoneWindow"
 msgid "The leak check didn't answer. Check the connection and try again."
 msgstr ""
 
-#: ui/app.slint:7613
+#: ui/app.slint:7614
 msgctxt "PhoneWindow"
 msgid "Not found in any known data breach."
 msgstr ""
 
-#: ui/app.slint:7614
+#: ui/app.slint:7615
 msgctxt "PhoneWindow"
 msgid "Found {} times in data breaches. Change it wherever you use it."
 msgstr ""
 
-#: ui/app.slint:7621
+#: ui/app.slint:7622
 msgctxt "PhoneWindow"
 msgid "Try again"
 msgstr ""
 
-#: ui/app.slint:7624
+#: ui/app.slint:7625
 msgctxt "PhoneWindow"
 msgid ""
 "Only the first 5 characters of the password's SHA-1 fingerprint went to the "
 "breach service (Have I Been Pwned), never the password."
 msgstr ""
 
-#: ui/app.slint:7633
+#: ui/app.slint:7634
 msgctxt "PhoneWindow"
 msgid "Files"
 msgstr ""
 
-#: ui/app.slint:7641
+#: ui/app.slint:7642
 msgctxt "PhoneWindow"
 msgid "View"
 msgstr ""
 
-#: ui/app.slint:7653
+#: ui/app.slint:7654
 msgctxt "PhoneWindow"
 msgid "Passkey for {}"
 msgstr ""
 
-#: ui/app.slint:7654
+#: ui/app.slint:7655
 msgctxt "PhoneWindow"
 msgid "No account name"
 msgstr ""
 
-#: ui/app.slint:7659
+#: ui/app.slint:7660
 msgctxt "PhoneWindow"
 msgid "Created {}"
 msgstr ""
 
-#: ui/app.slint:7660
+#: ui/app.slint:7661
 msgctxt "PhoneWindow"
 msgid "Last edited {}"
 msgstr ""
 
-#: ui/app.slint:7710
+#: ui/app.slint:7711
 msgctxt "PhoneWindow"
 msgid "Title, from the linked login"
 msgstr ""
 
-#: ui/app.slint:7710
+#: ui/app.slint:7711
 msgctxt "PhoneWindow"
 msgid "Title"
 msgstr ""
 
-#: ui/app.slint:7712
+#: ui/app.slint:7713
 msgctxt "PhoneWindow"
 msgid "Visa ending 4242"
 msgstr ""
 
-#: ui/app.slint:7713
+#: ui/app.slint:7714
 msgctxt "PhoneWindow"
 msgid "Home Wi-Fi"
 msgstr ""
 
-#: ui/app.slint:7714
+#: ui/app.slint:7715
 msgctxt "PhoneWindow"
 msgid "Taken from the setup key"
 msgstr ""
 
-#: ui/app.slint:7715
+#: ui/app.slint:7716
 msgctxt "PhoneWindow"
 msgid "Home server"
 msgstr ""
 
-#: ui/app.slint:7716
+#: ui/app.slint:7717
 msgctxt "PhoneWindow"
 msgid "Me"
 msgstr ""
 
-#: ui/app.slint:7717
+#: ui/app.slint:7718
 msgctxt "PhoneWindow"
 msgid "Main account"
 msgstr ""
 
-#: ui/app.slint:7718
+#: ui/app.slint:7719
 msgctxt "PhoneWindow"
 msgid "The site or app"
 msgstr ""
 
-#: ui/app.slint:7727
+#: ui/app.slint:7728
 msgctxt "PhoneWindow"
 msgid "Icon"
 msgstr ""
 
-#: ui/app.slint:7729
+#: ui/app.slint:7730
 msgctxt "PhoneWindow"
 msgid "Automatic"
 msgstr ""
 
-#: ui/app.slint:7745
+#: ui/app.slint:7746
 msgctxt "PhoneWindow"
 msgid "Back to automatic"
 msgstr ""
 
-#: ui/app.slint:7760
+#: ui/app.slint:7761
 msgctxt "PhoneWindow"
 msgid "Folder"
 msgstr ""
 
-#: ui/app.slint:7771 ui/app.slint:7778
+#: ui/app.slint:7772 ui/app.slint:7779
 msgctxt "PhoneWindow"
 msgid "No folder"
 msgstr ""
 
-#: ui/app.slint:7800
+#: ui/app.slint:7801
 msgctxt "PhoneWindow"
 msgid "Account in"
 msgstr ""
 
-#: ui/app.slint:7800
+#: ui/app.slint:7801
 msgctxt "PhoneWindow"
 msgid "Documents of"
 msgstr ""
 
-#: ui/app.slint:7802
+#: ui/app.slint:7803
 msgctxt "PhoneWindow"
 msgid "Brazil"
 msgstr ""
 
-#: ui/app.slint:7802
+#: ui/app.slint:7803
 msgctxt "PhoneWindow"
 msgid "Another country"
 msgstr ""
 
-#: ui/app.slint:7810
+#: ui/app.slint:7811
 msgctxt "PhoneWindow"
 msgid "Sign-in"
 msgstr ""
 
-#: ui/app.slint:7836
+#: ui/app.slint:7837
 msgctxt "PhoneWindow"
 msgid "Remove this app"
 msgstr ""
 
-#: ui/app.slint:7843
+#: ui/app.slint:7844
 msgctxt "PhoneWindow"
 msgid ""
 "The app's package name, as its page in the store shows it after id=. Nothing "
@@ -4719,44 +4728,44 @@ msgid ""
 "login fills in that app only."
 msgstr ""
 
-#: ui/app.slint:7850
+#: ui/app.slint:7851
 msgctxt "PhoneWindow"
 msgid "Add the app"
 msgstr ""
 
-#: ui/app.slint:7871
+#: ui/app.slint:7872
 msgctxt "PhoneWindow"
 msgid "Make a strong password"
 msgstr ""
 
-#: ui/app.slint:7886
+#: ui/app.slint:7887
 msgctxt "PhoneWindow"
 msgid "Two-step sign-in"
 msgstr ""
 
-#: ui/app.slint:7889
+#: ui/app.slint:7890
 msgctxt "PhoneWindow"
 msgid "View or replace setup key"
 msgstr ""
 
-#: ui/app.slint:7898
+#: ui/app.slint:7899
 msgctxt "PhoneWindow"
 msgid "otpauth:// link or key"
 msgstr ""
 
-#: ui/app.slint:7907
+#: ui/app.slint:7908
 msgctxt "PhoneWindow"
 msgid "Scan the QR"
 msgstr ""
 
-#: ui/app.slint:7911
+#: ui/app.slint:7912
 msgctxt "PhoneWindow"
 msgid ""
 "Scan the QR code the site shows, or type the text key shown under it (often "
 "under “Can't scan it?”)."
 msgstr ""
 
-#: ui/app.slint:7912
+#: ui/app.slint:7913
 msgctxt "PhoneWindow"
 msgid ""
 "Scan the QR code the site shows for its authenticator app, or paste the key "
@@ -4764,187 +4773,187 @@ msgid ""
 "site has none."
 msgstr ""
 
-#: ui/app.slint:7928
+#: ui/app.slint:7929
 msgctxt "PhoneWindow"
 msgid "Linked login"
 msgstr ""
 
-#: ui/app.slint:7958
+#: ui/app.slint:7959
 msgctxt "PhoneWindow"
 msgid "Change"
 msgstr ""
 
-#: ui/app.slint:7971
+#: ui/app.slint:7972
 msgctxt "PhoneWindow"
 msgid "Pick a login"
 msgstr ""
 
-#: ui/app.slint:7979
+#: ui/app.slint:7980
 msgctxt "PhoneWindow"
 msgid "Find the login"
 msgstr ""
 
-#: ui/app.slint:7981
+#: ui/app.slint:7982
 msgctxt "PhoneWindow"
 msgid "Its name, site or username"
 msgstr ""
 
-#: ui/app.slint:8021
+#: ui/app.slint:8022
 msgctxt "PhoneWindow"
 msgid ""
 "The code lives in this login and shows on its page, with its site and icon."
 msgstr ""
 
-#: ui/app.slint:8022
+#: ui/app.slint:8023
 msgctxt "PhoneWindow"
 msgid ""
 "Link it to the login it signs in to: the code then lives in that login, "
 "which gives it its site and icon. Or leave it on its own."
 msgstr ""
 
-#: ui/app.slint:8029
+#: ui/app.slint:8030
 msgctxt "PhoneWindow"
 msgid "Unlink: keep the code on its own"
 msgstr ""
 
-#: ui/app.slint:8035
+#: ui/app.slint:8036
 msgctxt "PhoneWindow"
 msgid "Card"
 msgstr ""
 
-#: ui/app.slint:8076
+#: ui/app.slint:8077
 msgctxt "PhoneWindow"
 msgid "MM/YY"
 msgstr ""
 
-#: ui/app.slint:8120
+#: ui/app.slint:8121
 msgctxt "PhoneWindow"
 msgid "Find the account"
 msgstr ""
 
-#: ui/app.slint:8122
+#: ui/app.slint:8123
 msgctxt "PhoneWindow"
 msgid "Its name, bank or holder"
 msgstr ""
 
-#: ui/app.slint:8141
+#: ui/app.slint:8142
 msgctxt "PhoneWindow"
 msgid "Filled in from the code"
 msgstr ""
 
-#: ui/app.slint:8161
+#: ui/app.slint:8162
 msgctxt "PhoneWindow"
 msgid "Account type"
 msgstr ""
 
-#: ui/app.slint:8163
+#: ui/app.slint:8164
 msgctxt "PhoneWindow"
 msgid "Checking"
 msgstr ""
 
-#: ui/app.slint:8163
+#: ui/app.slint:8164
 msgctxt "PhoneWindow"
 msgid "Savings"
 msgstr ""
 
-#: ui/app.slint:8163
+#: ui/app.slint:8164
 msgctxt "PhoneWindow"
 msgid "Payment"
 msgstr ""
 
-#: ui/app.slint:8163
+#: ui/app.slint:8164
 msgctxt "PhoneWindow"
 msgid "Salary"
 msgstr ""
 
-#: ui/app.slint:8172
+#: ui/app.slint:8173
 msgctxt "PhoneWindow"
 msgid "One key per line, the main one first"
 msgstr ""
 
-#: ui/app.slint:8173
+#: ui/app.slint:8174
 msgctxt "PhoneWindow"
 msgid "A CPF or CNPJ, an e-mail, a phone (+55 11 90000-0000) or a random key"
 msgstr ""
 
-#: ui/app.slint:8200
+#: ui/app.slint:8201
 msgctxt "PhoneWindow"
 msgid "If you use another"
 msgstr ""
 
-#: ui/app.slint:8203 ui/app.slint:8220 ui/app.slint:8226 ui/app.slint:8239
+#: ui/app.slint:8204 ui/app.slint:8221 ui/app.slint:8227 ui/app.slint:8240
 msgctxt "PhoneWindow"
 msgid "DD/MM/YYYY"
 msgstr ""
 
-#: ui/app.slint:8213
+#: ui/app.slint:8214
 msgctxt "PhoneWindow"
 msgid "Numbers stay hidden"
 msgstr ""
 
-#: ui/app.slint:8245
+#: ui/app.slint:8246
 msgctxt "PhoneWindow"
 msgid "you@example.com"
 msgstr ""
 
-#: ui/app.slint:8263
+#: ui/app.slint:8264
 msgctxt "PhoneWindow"
 msgid "Looking it up…"
 msgstr ""
 
-#: ui/app.slint:8263
+#: ui/app.slint:8264
 msgctxt "PhoneWindow"
 msgid "Fill in"
 msgstr ""
 
-#: ui/app.slint:8272
+#: ui/app.slint:8273
 msgctxt "PhoneWindow"
 msgid ""
 "Only the CEP goes to ViaCEP, and only when you tap Fill in. It fills the "
 "empty fields below."
 msgstr ""
 
-#: ui/app.slint:8295
+#: ui/app.slint:8296
 msgctxt "PhoneWindow"
 msgid "Connection"
 msgstr ""
 
-#: ui/app.slint:8298
+#: ui/app.slint:8299
 msgctxt "PhoneWindow"
 msgid "User"
 msgstr ""
 
-#: ui/app.slint:8307
+#: ui/app.slint:8308
 msgctxt "PhoneWindow"
 msgid "Host or IP address"
 msgstr ""
 
-#: ui/app.slint:8314
+#: ui/app.slint:8315
 msgctxt "PhoneWindow"
 msgid "Port"
 msgstr ""
 
-#: ui/app.slint:8337
+#: ui/app.slint:8338
 msgctxt "PhoneWindow"
 msgid "Key"
 msgstr ""
 
-#: ui/app.slint:8352
+#: ui/app.slint:8353
 msgctxt "PhoneWindow"
 msgid "Making the key…"
 msgstr ""
 
-#: ui/app.slint:8352
+#: ui/app.slint:8353
 msgctxt "PhoneWindow"
 msgid "Make a new key"
 msgstr ""
 
-#: ui/app.slint:8355
+#: ui/app.slint:8356
 msgctxt "PhoneWindow"
 msgid "Import a file"
 msgstr ""
 
-#: ui/app.slint:8359
+#: ui/app.slint:8360
 msgctxt "PhoneWindow"
 msgid ""
 "Ed25519 is short, fast and taken by most servers. Choose ECDSA (P-256 or "
@@ -4953,7 +4962,7 @@ msgid ""
 "pasted."
 msgstr ""
 
-#: ui/app.slint:8360
+#: ui/app.slint:8361
 msgctxt "PhoneWindow"
 msgid ""
 "Ed25519 is short, fast and taken by most servers. Choose ECDSA for a server "
@@ -4961,229 +4970,229 @@ msgid ""
 "or pasted."
 msgstr ""
 
-#: ui/app.slint:8372
+#: ui/app.slint:8373
 msgctxt "PhoneWindow"
 msgid "Private key: shown after your fingerprint, face or PIN"
 msgstr ""
 
-#: ui/app.slint:8373
+#: ui/app.slint:8374
 msgctxt "PhoneWindow"
 msgid "Private key: edit or paste it here"
 msgstr ""
 
-#: ui/app.slint:8379
+#: ui/app.slint:8380
 msgctxt "PhoneWindow"
 msgid "Paste"
 msgstr ""
 
-#: ui/app.slint:8412
+#: ui/app.slint:8413
 msgctxt "PhoneWindow"
 msgid "Public key, made from the private key"
 msgstr ""
 
-#: ui/app.slint:8413
+#: ui/app.slint:8414
 msgctxt "PhoneWindow"
 msgid "Kept as it is; its public half couldn't be read."
 msgstr ""
 
-#: ui/app.slint:8430
+#: ui/app.slint:8431
 msgctxt "PhoneWindow"
 msgid "Who this code is for, where it is used"
 msgstr ""
 
-#: ui/app.slint:8437
+#: ui/app.slint:8438
 msgctxt "PhoneWindow"
 msgid "Work and notes"
 msgstr ""
 
-#: ui/app.slint:8437
+#: ui/app.slint:8438
 msgctxt "PhoneWindow"
 msgid "Notes and more"
 msgstr ""
 
-#: ui/app.slint:8448
+#: ui/app.slint:8449
 msgctxt "PhoneWindow"
 msgid "The bank's phone, the limit"
 msgstr ""
 
-#: ui/app.slint:8448
+#: ui/app.slint:8449
 msgctxt "PhoneWindow"
 msgid "What this server is"
 msgstr ""
 
-#: ui/app.slint:8464
+#: ui/app.slint:8465
 msgctxt "PhoneWindow"
 msgid "Add a field"
 msgstr ""
 
-#: ui/app.slint:8487
+#: ui/app.slint:8488
 msgctxt "PhoneWindow"
 msgid "Attach a scan"
 msgstr ""
 
-#: ui/app.slint:8487
+#: ui/app.slint:8488
 msgctxt "PhoneWindow"
 msgid "Attach a file"
 msgstr ""
 
-#: ui/app.slint:8493
+#: ui/app.slint:8494
 msgctxt "PhoneWindow"
 msgid "Tags"
 msgstr ""
 
-#: ui/app.slint:8494
+#: ui/app.slint:8495
 msgctxt "PhoneWindow"
 msgid "work, bank"
 msgstr ""
 
-#: ui/app.slint:8501
+#: ui/app.slint:8502
 msgctxt "PhoneWindow"
 msgid "YYYY-MM-DD"
 msgstr ""
 
-#: ui/app.slint:8511
+#: ui/app.slint:8512
 msgctxt "PhoneWindow"
 msgid "Favorite"
 msgstr ""
 
-#: ui/app.slint:8512
+#: ui/app.slint:8513
 msgctxt "PhoneWindow"
 msgid "Lock this item"
 msgstr ""
 
-#: ui/app.slint:8513
+#: ui/app.slint:8514
 msgctxt "PhoneWindow"
 msgid "Keep out of autofill and AI agents"
 msgstr ""
 
-#: ui/app.slint:8516
+#: ui/app.slint:8517
 msgctxt "PhoneWindow"
 msgid "Bank items are excluded from autofill and AI agents"
 msgstr ""
 
-#: ui/app.slint:8522
+#: ui/app.slint:8523
 msgctxt "PhoneWindow"
 msgid "Use as a template"
 msgstr ""
 
-#: ui/app.slint:8528
+#: ui/app.slint:8529
 msgctxt "PhoneWindow"
 msgid "Move to the trash"
 msgstr ""
 
-#: ui/app.slint:8538
+#: ui/app.slint:8539
 msgctxt "PhoneWindow"
 msgid "Restore"
 msgstr ""
 
-#: ui/app.slint:8543
+#: ui/app.slint:8544
 msgctxt "PhoneWindow"
 msgid "Delete for good"
 msgstr ""
 
-#: ui/app.slint:8569
+#: ui/app.slint:8570
 msgctxt "PhoneWindow"
 msgid "Locks in {} s without use. Touch the app to keep it open."
 msgstr ""
 
-#: ui/app.slint:8609
+#: ui/app.slint:8610
 msgctxt "PhoneWindow"
 msgid "Every item"
 msgstr ""
 
-#: ui/app.slint:8636
+#: ui/app.slint:8637
 msgctxt "PhoneWindow"
 msgid "No folders yet"
 msgstr ""
 
-#: ui/app.slint:8642
+#: ui/app.slint:8643
 msgctxt "PhoneWindow"
 msgid "Folders keep items together: work, family, banks."
 msgstr ""
 
-#: ui/app.slint:8650 ui/app.slint:8651
+#: ui/app.slint:8651 ui/app.slint:8652
 msgctxt "PhoneWindow"
 msgid "Create your first folder"
 msgstr ""
 
-#: ui/app.slint:8716
+#: ui/app.slint:8717
 msgctxt "PhoneWindow"
 msgid "Manage vaults"
 msgstr ""
 
-#: ui/app.slint:8801
+#: ui/app.slint:8802
 msgctxt "PhoneWindow"
 msgid "Show the setup key?"
 msgstr ""
 
-#: ui/app.slint:8802
+#: ui/app.slint:8803
 msgctxt "PhoneWindow"
 msgid ""
 "Anyone with this key can generate the same one-time codes. Verify it’s you "
 "to show it."
 msgstr ""
 
-#: ui/app.slint:8804 ui/app.slint:8812
+#: ui/app.slint:8805 ui/app.slint:8813
 msgctxt "PhoneWindow"
 msgid "Type your master password to see its secrets."
 msgstr ""
 
-#: ui/app.slint:8805 ui/app.slint:8813
+#: ui/app.slint:8806 ui/app.slint:8814
 msgctxt "PhoneWindow"
 msgid "Type the item PIN to see its secrets."
 msgstr ""
 
-#: ui/app.slint:8806 ui/app.slint:8814
+#: ui/app.slint:8807 ui/app.slint:8815
 msgctxt "PhoneWindow"
 msgid "Type the item password to see its secrets."
 msgstr ""
 
-#: ui/app.slint:8808
+#: ui/app.slint:8809
 msgctxt "PhoneWindow"
 msgid "Type your master password to confirm it’s you."
 msgstr ""
 
-#: ui/app.slint:8809
+#: ui/app.slint:8810
 msgctxt "PhoneWindow"
 msgid ""
 "This phone has no screen lock, so the item PIN is asked each time instead."
 msgstr ""
 
-#: ui/app.slint:8810
+#: ui/app.slint:8811
 msgctxt "PhoneWindow"
 msgid ""
 "This phone has no screen lock, so the item password is asked each time "
 "instead."
 msgstr ""
 
-#: ui/app.slint:8817
+#: ui/app.slint:8818
 msgctxt "PhoneWindow"
 msgid ""
 "This was counted again because the vault changed. Tap Export again to make "
 "the file."
 msgstr ""
 
-#: ui/app.slint:8818
+#: ui/app.slint:8819
 msgctxt "PhoneWindow"
 msgid "Continue"
 msgstr ""
 
-#: ui/app.slint:8818
+#: ui/app.slint:8819
 msgctxt "PhoneWindow"
 msgid "Confirm"
 msgstr ""
 
-#: ui/app.slint:8831
+#: ui/app.slint:8832
 msgctxt "PhoneWindow"
 msgid "Saving…"
 msgstr ""
 
-#: ui/app.slint:8833
+#: ui/app.slint:8834
 msgctxt "PhoneWindow"
 msgid "Changing…"
 msgstr ""
 
-#: ui/app.slint:8834
+#: ui/app.slint:8835
 msgctxt "PhoneWindow"
 msgid "Exporting…"
 msgstr ""

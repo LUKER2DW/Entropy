@@ -37,6 +37,15 @@ export global WhatsNew {
     }
     out property <[DesktopNotes]> releases: [
         {
+            version: "0.8.0",
+            summary: @tr("Vault is now Entropy, with Entropy Rewind for backups and a preview for Linux."),
+            points: "• " + @tr("Entropy Rewind keeps your files, settings and the names of your apps in one encrypted file, and restores them on any computer. Choose it in the installer, or take its one file from the release.")
+                + "\n• " + @tr("A preview of the desktop app for Linux (Wayland), with the secure screen, the TPM and auto-type.")
+                + "\n• " + @tr("The item lock's PIN can have 4 to 12 digits.")
+                + "\n• " + @tr("Looking for updates works again. It had stopped when the project's page on GitHub was renamed.")
+                + "\n• " + @tr("Connections use post-quantum key exchange where the other side offers it, as your sync server now does."),
+        },
+        {
             version: "0.7.4",
             summary: @tr("A security update for the logins the browser saves while the vault is locked."),
             points: "• " + @tr("When you unlock, Entropy tells you and writes in the security log if another program changed those saved logins, including by removing their key.")

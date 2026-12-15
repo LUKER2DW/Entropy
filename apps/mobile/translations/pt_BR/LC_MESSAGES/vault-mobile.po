@@ -6728,3 +6728,7 @@ msgstr "Esta unidade não guarda permissões de acesso (FAT ou exFAT), então os
 msgctxt "Messages"
 msgid "The compositor didn't take the typed keys for “{}”."
 msgstr "O compositor não aceitou as teclas digitadas em “{}”."
+
+msgctxt "PhoneWindow"
+msgid "Vault is now Entropy. Looking for updates works again: it had stopped when the project's page on GitHub was renamed. The item lock's PIN can have 4 to 12 digits, and connections use post-quantum key exchange where the other side offers it."
+msgstr "O Vault agora se chama Entropy. Procurar atualizações voltou a funcionar: tinha parado quando a página do projeto no GitHub mudou de nome. O PIN da trava de itens pode ter de 4 a 12 dígitos, e as conexões usam troca de chaves pós-quântica quando o outro lado oferece."

@@ -9659,3 +9659,27 @@ msgstr "O compositor não aceitou as teclas digitadas em “{}”."
 msgctxt "BackupWindow"
 msgid "Ticked items go back to their places, or into a new folder."
 msgstr "Os itens marcados voltam aos seus lugares ou vão para uma pasta nova."
+
+msgctxt "WhatsNew"
+msgid "Vault is now Entropy, with Entropy Rewind for backups and a preview for Linux."
+msgstr "O Vault agora se chama Entropy, com o Entropy Rewind para backups e uma prévia para Linux."
+
+msgctxt "WhatsNew"
+msgid "Entropy Rewind keeps your files, settings and the names of your apps in one encrypted file, and restores them on any computer. Choose it in the installer, or take its one file from the release."
+msgstr "O Entropy Rewind guarda seus arquivos, configurações e os nomes dos seus apps em um arquivo criptografado e os restaura em qualquer computador. Escolha-o no instalador ou baixe o arquivo único dele na página da versão."
+
+msgctxt "WhatsNew"
+msgid "A preview of the desktop app for Linux (Wayland), with the secure screen, the TPM and auto-type."
+msgstr "Uma prévia do app para Linux (Wayland), com a tela segura, o TPM e a digitação automática."
+
+msgctxt "WhatsNew"
+msgid "The item lock's PIN can have 4 to 12 digits."
+msgstr "O PIN da trava de itens pode ter de 4 a 12 dígitos."
+
+msgctxt "WhatsNew"
+msgid "Looking for updates works again. It had stopped when the project's page on GitHub was renamed."
+msgstr "Procurar atualizações voltou a funcionar. Tinha parado quando a página do projeto no GitHub mudou de nome."
+
+msgctxt "WhatsNew"
+msgid "Connections use post-quantum key exchange where the other side offers it, as your sync server now does."
+msgstr "As conexões usam troca de chaves pós-quântica quando o outro lado oferece, como o seu servidor de sincronização agora faz."

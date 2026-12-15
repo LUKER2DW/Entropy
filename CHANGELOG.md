@@ -4,7 +4,14 @@ What each release brought, newest first. A version's section is the text of its 
 release (`.github/workflows/release.yml`), so write it for the people who install it. Alpha:
 never use the apps with real passwords yet.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-15
+
+Vault is now Entropy. This release brings Entropy Rewind, a preview of the desktop app for
+Linux, and post-quantum key exchange for the apps' connections. It also fixes looking for
+updates, which stopped when the project's repository was renamed: a copy before 0.8.0
+doesn't find this release by itself, so install it once by hand (the installer over the
+installed copy, the APK over the phone's app). It uses the same signing keys and the same
+vault format as 0.7.4.
 
 ### Added
 - Entropy Rewind, an optional add-on of the Windows installer: one encrypted `.rewind` file
@@ -22,6 +29,15 @@ never use the apps with real passwords yet.
   shell (GNOME), ending when anything takes the keyboard.
 - Auto-type on Linux compositors that list their windows and take a virtual keyboard (niri,
   Sway, Hyprland).
+
+### Security
+- The apps' connections (updates, sync, WebDAV, the leak check, website icons) and the sync
+  server's own HTTPS use the hybrid post-quantum key exchange X25519MLKEM768 where the other
+  side offers it: TLS now goes through aws-lc-rs instead of ring.
+- Updated libraries: `ureq` 3.6, `rustls` 0.23.49, `windows` 0.101, `resvg` 0.51,
+  `smithay-client-toolkit` 0.21, `tray-icon` 0.28, `ksni` 0.3.8, `hyper` 1.13.1, `rcgen`
+  0.14.12, `sha2` 0.11.3, `android-native-keyring-store` 2 and `psl` 2.1.279; the server's
+  image builds with the newest Rust.
 
 ### Changed
 - An item lock PIN can have 4 to 12 digits (it was 4 to 8).

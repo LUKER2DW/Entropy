@@ -98,7 +98,7 @@ suggestions show the network and last four digits.
   CSV from Chrome/Edge/Firefox/Bitwarden; duplicate skipping, `--dry-run`, `--delete-source`
 - ✅ KeePass import keeps attachments, entry tags and groups as folders. KDBX export writes
   native tags and preserves the exact list in `vault.item` when a tag contains a delimiter.
-  Tags that exceed Vault's limits are counted in the import warnings.
+  Tags that exceed Entropy's limits are counted in the import warnings.
 - ✅ Printable emergency kit (PDF): `vault kit --pdf` saves it protected by its PDF password
 - **Done when:** a vault can be fully managed from the terminal ✅; import tests use fixtures ✅.
 
@@ -129,7 +129,7 @@ suggestions show the network and last four digits.
   overwritten: the save is refused with an explanation until it matches again
 - ✅ Import & export page: Bitwarden/KeePass/CSV import with preview, duplicate skipping and
   wiping of the plain-text file; encrypted backup copy; unencrypted export after a password check
-- ✅ Protected export import on desktop and Android. Choose Vault (.vaultx) and enter the
+- ✅ Protected export import on desktop and Android. Choose Entropy (.vaultx) and enter the
   export's password. The apps identify the format by content before asking for the password.
 - ✅ Emergency kit page, encrypted PDF export and Windows printing from memory with the system
   printer dialog. Old temporary print copies are still cleaned up on lock, exit and start.
@@ -228,7 +228,7 @@ suggestions show the network and last four digits.
 - ✅ Item lock (format v5): with the vault open, an item still shows its name, username,
   website, plain fields and notes, but its password, one-time code, recovery codes, hidden
   fields and history open only after a second check. Settings choose the check (master
-  password, a 4–8 digit PIN, or another password) and whether it covers every item or only
+  password, a 4–12 digit PIN, or another password) and whether it covers every item or only
   the ones marked in the editor; 5 wrong tries lock the whole vault. Edit, delete and the
   right-click menu follow the lock.
   The mark is imported from and exported to the `reprompt` field of other managers
@@ -335,7 +335,7 @@ suggestions show the network and last four digits.
   for the login's own site); "Update the saved password?" after signing in with another
   password, the old one kept in the history
 - ✅ Extension 0.3: Chrome's own "Offer to save passwords and passkeys" is off while the
-  extension's setting leaves saving to Vault (the default; `privacy` permission, for that
+  extension's setting leaves saving to Entropy (the default; `privacy` permission, for that
   setting only)
 - ✅ Passkeys (extension 0.4, format v10): the extension stands in front of a page's
   `navigator.credentials` (top frame, HTTPS), the person chooses in the extension's own window,
@@ -568,7 +568,7 @@ Plan, screens and security decisions: [MOBILE.md](MOBILE.md).
 - ✅ Phone generator: "Make a strong one" in the editor opens it and Use brings the password
   back, "New login with it", the history of copied passwords (sealed, masked, used ones hidden)
 - ✅ M7.4 Autofill Service (exact site or app, a fingerprint or the phone's lock before every
-  fill, a strong password suggested, "Save to Vault?" with a drop box while locked);
+  fill, a strong password suggested, "Save to Entropy?" with a drop box while locked);
   ⬜ reported as failing on Android, investigation and device verification tracked in U94
 - ✅ M7.5 Passkeys through the Credential Manager (Android 14+, `VaultCredentialService`,
   `PasskeyActivity`, `vault_mobile::passkeys`): sign-in and new passkeys for the browsers
@@ -595,8 +595,21 @@ Plan, screens and security decisions: [MOBILE.md](MOBILE.md).
 
 ### M8 — Advanced ⬜
 - Secure sharing (Send-style links, HPKE hybrid X25519 + ML-KEM-768)
-- ✅ SSH agent (F9) and the Linux CLI (M12). Linux desktop still needs a local link for the
-  extension and platform support for capture and clipboard rules (ROADMAP.md Phase 6).
+- ✅ Windows SSH agent (F9) and Linux CLI (M12).
+- 🚧 [Linux desktop preview](LINUX.md). The shared Slint desktop builds on Ubuntu.
+  Native messaging uses a private Unix socket and the existing sealed pairing protocol.
+  Linux TPM 2.0 wrapping is tested against swtpm. Session events use logind. The desktop
+  requests private files, locked memory and clipboard history exclusion. A distinct TPM
+  credential with a PIN opens the vault or item lock and answers fresh challenges.
+  The master password's secure screen (an overlay layer surface with the keyboard held
+  exclusively, drawn as the Windows secure desktop, tested in a disposable niri session),
+  optional niri capture rules, XDG launchers, notifications,
+  StatusNotifierItem, search and lock commands, SSH agent and RSA generation are implemented.
+  A disposable Chromium test checks pairing, origin rejection, filling and lock.
+  Physical chip validation, the secure screen on GNOME (no layer shell) and on real
+  hardware, compositor-specific capture blocking beyond niri, auto-type on GNOME and KDE
+  (done on niri, Sway and Hyprland),
+  authenticated CLI/MCP links and signed distribution remain open (F15).
 - The CLI brought level with the apps: SSH keys, attached files, folders, export, health,
   item lock settings
 
@@ -607,7 +620,7 @@ Plan, screens and security decisions: [MOBILE.md](MOBILE.md).
     into that field's own form, never over `http:` (N-02); "saved" only once the vault file
     is written (N-03); Save acts on the offer its card shows; a passkey is made or signed
     only while the very document that asked still waits, and its window names the page and
-    the site; the "Vault offers to save" setting stops capture too; a page's password
+    the site; the "Entropy offers to save" setting stops capture too; a page's password
     pattern can't stall the worker.
   - Desktop: locked-fill passwords behind the item lock sealed to a Windows Hello key, bound to
     the login's version (PM-03, PM-05); pairing installs the key that was approved (PM-04);
@@ -940,7 +953,7 @@ committed by area. Items marked (owner) need the maintainer's own accounts or ke
 - ✅ S24. The extension frame's address changes each session: `"use_dynamic_url": true` on
   `inline.html` (the only web-accessible resource), its address made only with
   `chrome.runtime.getURL`, so the frame's `src` carries no fixed id and a page can't probe
-  `chrome-extension://<id>/inline.html` to learn that Vault is installed. Chrome (130 and
+  `chrome-extension://<id>/inline.html` to learn that Entropy is installed. Chrome (130 and
   later) serves the session's address from the extension's own (a redirect, Chromium's
   `extension_protocols.cc`), so the worker knows the frame by either (`isFrameUrl`, tested),
   and the card moving above its field loads the frame again (its click check starts over).
@@ -993,7 +1006,7 @@ committed by area. Items marked (owner) need the maintainer's own accounts or ke
   off), nothing is drawn in pages: no card under fields, no save card, no warning, no passkeys
   in a field's suggestions (`agent.js`, loaded before `passkeys.js`, `content.js` and
   `inline.js`). The window fills, saves and copies with its checks; the toolbar button marks
-  what waits; Vault's passkey window still answers. Unknown until read counts as on; turned
+  what waits; Entropy's passkey window still answers. Unknown until read counts as on; turned
   on, the cards on screen go; the frame refuses clicks and the worker answers no frame too.
   No other standard signal of agentic browsing was found (Chrome sets `webdriver` for
   `--enable-automation`, headless, `--remote-debugging-pipe` and `--remote-debugging-port=0`
@@ -1355,7 +1368,7 @@ password's row; every editor in sections under a large icon tile).
 - ✅ U21. A stronger secure desktop for the master password (`secure_desktop.rs`, two layers
   tried in order behind the `Prompter` trait, THREAT_MODEL.md §3). Windows' own secure screen
   (`CredUIPromptForWindowsCredentialsW` with `CREDUIWIN_SECURE_PROMPT`, the user name fixed to
-  "Vault", the password unpacked into wiped buffers and a `SecretBuffer`) is used only where
+  "Entropy", the password unpacked into wiped buffers and a `SecretBuffer`) is used only where
   the policy "Require trusted path for credential entry" is on: tried on this Windows 10 22H2
   without it, the prompt was a window of the calling process on the normal desktop, so it
   isn't offered then (with the policy on, not tried by hand yet). Otherwise the app's own
@@ -1412,7 +1425,7 @@ password's row; every editor in sections under a large icon tile).
   a login's page as one card of rows, codes as the phone draws them. A one-time code shown
   stays shown as it changes (the next five minutes of codes come with it, never the key), its
   seconds always written beside it, until hidden or the vault locks. New: Favorites (starred
-  in the app), Open in Vault (`show_item`), typing anywhere searches, the words in Brazilian
+  in the app), Open in Entropy (`show_item`), typing anywhere searches, the words in Brazilian
   Portuguese. The frame in pages, the save card and the suggested password are unchanged.
 - ✅ U28. 0.5.0 raised `vault_browser::protocol::MIN_EXTENSION_VERSION` to itself: extensions
   from before U24 (unreleased builds of 0.4.7) don't name the window's token and are refused.
@@ -1462,7 +1475,7 @@ password's row; every editor in sections under a large icon tile).
   item's kind change clears its password field (a login's password no longer becomes a card's
   PIN); the card editor's Expires and CVV side by side and the PIN on its own line.
 - ✅ U40. The phone opens .vault files: a file manager's tap (or another app's "open with")
-  on a .vault file offers Vault, and the file opens as "Open a vault file" does (the master
+  on a .vault file offers Entropy, and the file opens as "Open a vault file" does (the master
   password asked). Intent filters for VIEW of content:// and file:// data, the type a file
   manager gives an unknown file (`application/octet-stream`) with a `.vault` name, or
   `application/x-vault`; not BROWSABLE. A file:// path into the app's own folder is refused.
@@ -1504,25 +1517,25 @@ password's row; every editor in sections under a large icon tile).
   default and per computer (the browser link on where its registration names this copy;
   `.vault` files on a switch in Settings → Appearance; the start at sign-in never moved to
   it). No updates by itself: looked for, installed on Install now (`self_update`). Told once
-  (`HowItRunsDialog`). Release: `Vault-portable-<version>.zip` (Vault\ with both programs,
+  (`HowItRunsDialog`). Release: `Entropy-portable-<version>.zip` (Vault\ with both programs,
   `portable` and `README.txt`). Left: hand tests (the swap on a stick, a second computer).
 - 🚧 U50. The installer and the update service: `apps/desktop/installer/vault.iss` (Inno
   Setup 6, per-machine into Program Files, LZMA2 solid, English and Brazilian Portuguese,
   Start menu and optional desktop shortcut, the `vault` command optionally on PATH, a clean
   uninstaller, a SignTool hook); `apps/updater` (`vault-updater.exe`, the service
   `VaultUpdater`, LocalSystem): signed, newer releases only, their installer downloaded into
-  `%ProgramData%\Vault\updates` (checked, protected), run silently once no copy of Vault runs;
+  `%ProgramData%\Vault\updates` (checked, protected), run silently once no copy of Entropy runs;
   the app asks it over a pipe of fixed words (`vault_platform::update_service`), its two
   switches the computer's choices (HKLM), Close and install. The loose program tells once that
   the installer would serve better. After an install the person asked for (Close and install), the
-  service the installer starts opens Vault again for the console's user, with their own token
+  service the installer starts opens Entropy again for the console's user, with their own token
   (`update_service::open_for_console_user`); every start of the app looks for an update, and
-  one that becomes ready asks Restart now or Later. Release: `Vault-Setup-<version>.exe`, Inno Setup pinned by
+  one that becomes ready asks Restart now or Later. Release: `Entropy-Setup-<version>.exe`, Inno Setup pinned by
   version and SHA-256. Design and threats: ARCHITECTURE.md ("Three ways to run it"),
   THREAT_MODEL.md §2.2. Left: hand tests as an administrator (install, upgrade by the service,
   uninstall), Authenticode once SignPath signs.
 - 🚧 U51. What's new after every update (all three ways): the version that last ran kept in
-  the device state; a start on a newer one puts "Vault updated to X" in the title bar's
+  the device state; a start on a newer one puts "Entropy updated to X" in the title bar's
   alerts, Windows' own notification, and the card of its notes (`ui/whats_new.slint`,
   translated through `@tr()`, with Earlier for the versions since the one before); Settings →
   About opens it at any time. Each release adds its notes (AGENTS.md §4.3).

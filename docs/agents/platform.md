@@ -3,6 +3,31 @@
 <!-- Moved verbatim from AGENTS.md (2026-11-30). AGENTS.md links here; keep this file current. -->
 
 
+Linux desktop integration is outlined in [LINUX.md](../LINUX.md). The launcher and the MIME definition accept the exact former entries during the Entropy transition. The Linux modules are
+`secret_store/linux_tpm.rs` (TPM 2.0 using the kernel resource manager, desktop feature
+`linux-tpm`), `session_watch/linux.rs` (logind over the system bus) and
+`browser_link/native.rs` (native messaging manifests and a same-user socket).
+`local_socket.rs` provides private endpoints for the browser and `single_instance.rs`.
+`secure_memory.rs` requests mlock and dump/fork controls on Linux. `clipboard.rs` marks
+secret copies for history exclusion. `site_check.rs` uses the OS verifier on both desktops.
+`locale.rs` uses localtime_r for Linux's current UTC offset, including daylight saving.
+`quick_unlock/linux.rs` implements the separate PIN-authorized TPM credential and
+fresh verification challenge. `secure_desktop/wayland_screen.rs` (feature `linux-prompt`) is
+the master password's secure screen: an overlay layer surface on every output with the
+keyboard exclusively, on a Wayland connection of its own, ended as `SwitchedAway` when the
+keyboard leaves, and full-screen windows where there is no layer shell (GNOME;
+`VAULT_SECURE_SCREEN=window` forces them in debug builds, for tests);
+`secure_desktop/picture.rs` (feature `screen-picture`) draws its frames as the Windows prompt
+looks, from the shared layout, and the screenshots' `preview` of it. `linux_desktop.rs` names
+the session's desktop from its variables, for Settings' words on screen capture.
+`autotype/wayland.rs` (feature `linux-autotype`) is auto-type on compositors with the wlr
+window list and a virtual keyboard: a connection from the app's start follows the windows'
+activation order, one virtual keyboard per login (keymap in code-point order), each key
+only while the target is active. `desktop_entry.rs` handles opt-in XDG autostart and MIME
+registration. `os_notice.rs` queues Linux D-Bus notifications. `ssh_agent.rs` listens
+on a private socket with no program-based grants and `ssh_keys.rs` delegates Linux RSA
+generation to core. `device.rs` preserves case in recent paths and their icons.
+
 Everything that touches the operating system: Secret Key in the credential store
 (`secret_store.rs`; the Android Keystore on a phone), on Windows under a key in the TPM where
 there is one (`tpm.rs`: RSA-2048 made in the chip through NCrypt's Platform Crypto Provider,

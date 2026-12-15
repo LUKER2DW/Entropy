@@ -11,7 +11,7 @@
   the desktop's notes for it the same way (`WhatsNew.releases` in
   `apps/desktop/ui/whats_new.slint`, newest first, with its pt_BR translation: the card every
   copy shows once it has updated) and write its section in `CHANGELOG.md`; the push to `main`
-  builds, signs and publishes `v<version>` (the desktop's installer `Vault-Setup-<version>.exe`
+  builds, signs and publishes `v<version>` (the desktop's installer `Entropy-Setup-<version>.exe`
   with the update service, its portable zip and its exe, the CLI, the server for Linux and
   Windows and its image on ghcr.io, the APK, the extension, and `manifest.json` with its
   signature), once the maintainer approves the run's one signing job, "Sign and publish" (the

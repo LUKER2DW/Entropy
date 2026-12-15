@@ -14,7 +14,7 @@ and in docs/PRIVACY.md (what each app sends).
    file when an app on the phone asks to fill a login or use a passkey for that site (one
    HTTPS GET of `/.well-known/assetlinks.json`, nothing of the vault, the answer kept a day or
    an hour; `vault_platform::asset_links`, `vault_mobile::asset_links`), the certificate of the site the
-   browser extension is on, checked once per site and run against Windows' trust store before
+   browser extension is on, checked once per site and run against the desktop system's trust store before
    a fill (`vault_platform::site_check`; a setting, on by default), sync to a place the person set up
    (sealed copies only), the apps' updates (GitHub's release list, one anonymous request:
    looked at by the desktop and the phone every hour while they run and on the **Check for
@@ -34,4 +34,4 @@ and in docs/PRIVACY.md (what each app sends).
    Nothing is sent to a
    third-party service for icons. Links handed to the OS to open are `http(s)` only
    (`vault_platform::browsers::web_link`). The browser extension's link is local only (a
-   named pipe), off by default.
+   Windows named pipe or Linux Unix socket), off by default.

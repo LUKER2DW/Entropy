@@ -1,6 +1,13 @@
-# The `vault` command
+# Entropy CLI
 
-The command-line client (`apps/cli`, binary `vault`): the same vault as the desktop and phone
+**Unpredictable by design.**
+
+Windows Setup and the portable bundle provide `entropy.exe` and the compatibility name
+`vault.exe`. The same arguments work with either command. Use the same executable for an
+agent session and its clients. On Linux, install the CLI under the name `entropy` and
+keep a link named `vault` for older scripts. The `vault://` reference format is unchanged.
+
+The command-line client (`apps/cli`, build target `vault`): the same vault as the desktop and phone
 apps, from a terminal on Windows or Linux, over SSH too. Run `vault` alone for the full-screen
 interface; every other use is a subcommand.
 
@@ -193,14 +200,14 @@ never offered) and allow the list for 1, 2, 4 or 8 hours with your master passwo
 - `vault_sign_in {url, id?}` on those logins asks nothing (`id` picks one when the site has
   several);
 - `vault_change_password {id, url, tab_id?}`: review, edit or regenerate the suggested
-  password in Vault. On approval the app **saves it in
+  password in Entropy. On approval the app **saves it in
   the login as "Pending password" (a hidden field) before anything is typed**, and the
   extension types the current and the new one into that site's change form and sends it.
   Asking again types the same pending password;
 - `vault_confirm_change {id, result}`: `changed` makes the pending password the login's (the
   old one stays in its history), `failed` drops it, `unsure` leaves both for you.
   Changing or dropping it requires the extension to have reported filling that same
-  item version during the active rotation. Otherwise Vault keeps both for review.
+  item version during the active rotation. Otherwise Entropy keeps both for review.
 
 The list ends at its time, on Stop (Password health), when the agent disconnects, when the
 master password session ends, or when the app closes. Every tool that asks the app also
@@ -210,8 +217,8 @@ the tool's `outputSchema`.
 `vault_generate_password {url, tab_id?}` opens the desktop generator for the HTTPS page.
 Approve the password to fill its new-password fields. The person submits the page.
 
-In browser agent mode, the extension forwards submitted forms to the open Vault over its
-paired connection. Vault keeps eligible Save and Update offers in a sealed local file for
+In browser agent mode, the extension forwards submitted forms to the open Entropy over its
+paired connection. Entropy keeps eligible Save and Update offers in a sealed local file for
 that vault. Review them from the bell (Pending saves), including after closing the tab.
 `vault_review_save {url, tab_id?}` opens this review or applies an eligible matching offer
 when automatic saves are enabled. The tool takes a site and optional browser tab ID.
@@ -230,7 +237,7 @@ The MCP server does not create a session log. Closing its input also requests a 
 On disconnect, lock or replacement of the
 session, the extension clears still-filled fields for its own jobs. The page also has a
 cleanup timer for an interrupted connection. The MCP client may keep the tool transcript
-and the browser may keep its own history. Vault has no control over those records.
+and the browser may keep its own history. Entropy has no control over those records.
 The extension fills native forms for agent jobs only when they use POST and their form and
 submit buttons send to the approved HTTPS origin. A rotation also refuses a form that
 names another account.

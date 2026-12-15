@@ -22,5 +22,5 @@ Released as binaries and as an image on ghcr.io (`release.Dockerfile`). Tests:
 
 `apps/server/update-release.py` applies verified Docker releases from the host. It uses the
 signed release manifest, the image's build attestation and the packaged server's digest.
-The systemd timer is opt-in and schedules the same checker for Compose or a managed
+The repository is `LUKER2DW/Entropy`. Keep the container path stable and the legacy Windows installer alias signed for older clients. The systemd timer is opt-in and schedules the same checker for Compose or a managed
 Sentinela service.

@@ -45,7 +45,7 @@ Secret Key (128 bits) ───────────────────�
 Keyfile [optional] ──────────────────────────────────┘
                                                              │ unwraps (AEAD)
                                                              ▼
-                                                 Vault Key (256 bits, random)
+                                                 Entropy Key (256 bits, random)
                                                              │ HKDF per purpose
                                   ┌──────────────────────────┼──────────────────────┐
                                   ▼                          ▼                      ▼
@@ -53,7 +53,7 @@ Keyfile [optional] ────────────────────�
                            (one per item revision)    (the sealed body)      (icon cache, …)
 ```
 
-- **Random Vault Key**: changing the master password only re-wraps this key (fast, no
+- **Random Entropy Key**: changing the master password only re-wraps this key (fast, no
   re-encryption).
 - **Secret Key** combined with the password (the "two-secret" model): even a mediocre master
   password can't be cracked offline from the file alone. Each device keeps it in the OS
@@ -64,7 +64,7 @@ Keyfile [optional] ────────────────────�
 - **Item lock**: with a PIN or a second password, the secrets of locked items are sealed under
   a guard key only that PIN or password unwraps, so an unlocked vault taken from memory still
   doesn't show them (CRYPTO.md §3.2).
-- **Quick unlock** is another wrapping of the same Vault Key, done by a hardware-held key:
+- **Quick unlock** is another wrapping of the same Entropy Key, done by a hardware-held key:
   - Windows ✅: Windows Hello (IR face, fingerprint or PIN), key in the TPM
     (`crates/platform/src/quick_unlock.rs`, CRYPTO.md §3.1).
   - Android ⬜: Keystore/StrongBox + `BiometricPrompt` Class 3.
@@ -87,9 +87,9 @@ Keyfile [optional] ────────────────────�
   with keys (printed or saved) is encrypted with the PDF's own AES-256 protection under four
   words derived from the vault key, the Secret Key and the kit, shown on the kit page behind
   the item lock, never printed (CRYPTO.md §3.10).
-- **Renewing the Vault Key**: a new master password, Secret Key or kit leaves the Vault Key as
+- **Renewing the Entropy Key**: a new master password, Secret Key or kit leaves the Entropy Key as
   it is, so whoever opened an older copy holds the key to newer ones. A renewal (desktop
-  Emergency kit page, `vault renew-key`) draws a new Vault Key, Secret Key and kit and wraps
+  Emergency kit page, `vault renew-key`) draws a new Entropy Key, Secret Key and kit and wraps
   every item key again; other devices take it once with the new Secret Key (CRYPTO.md §3.8,
   SYNC.md §4.7).
 
@@ -133,9 +133,10 @@ with HPKE and a hybrid X25519 + ML-KEM-768 KEM against "harvest now, decrypt lat
   talks to the desktop app over **Native Messaging** (local process, no network).
 - Path of a request: extension window → native host (the desktop app's own executable,
   started by the browser with our extension's id as its argument, which it checks; it then
-  only relays and shows nothing) → named pipe of the signed-in user → desktop app. Each end
-  checks the other is that same executable (by the path of its process). The link is off
-  until turned on in Settings.
+  only relays and shows nothing) → local IPC → desktop app. Windows checks the executable
+  on both ends of a named pipe. The [Linux preview](LINUX.md) checks the user on both
+  ends of a Unix socket. The paired messages authenticate the browser connection.
+  The link is off until turned on in Settings.
 - A content script on https pages (top frame) notices sign-in fields and submitted forms; a
   background worker relays to the app. When a sign-in field is focused and the app has a
   login for the site, a small frame (the extension's own page, `inline.html`, in a
@@ -176,6 +177,13 @@ with HPKE and a hybrid X25519 + ML-KEM-768 KEM against "harvest now, decrypt lat
   by its release certificate.
 
 ### 5.1 Programs outside the browser (M10 F9, F11)
+
+The Linux preview also implements the SSH protocol on a private, same-UID Unix socket.
+Every signature requires approval. The Linux launcher and shortcuts, device PIN, the
+master password's secure screen and compositor-specific capture limits are documented in
+[LINUX.md](LINUX.md).
+The named pipes below are Windows features. Auto-type also runs on Linux compositors that
+list windows and take a virtual keyboard (niri, Sway, Hyprland; LINUX.md).
 
 - **SSH agent** (Settings → Security, off by default): the desktop app answers OpenSSH's
   agent protocol (`vault_platform::ssh_agent`, `controller/ssh_agent.rs`) on
@@ -296,6 +304,14 @@ Full design: [spec/SYNC.md](spec/SYNC.md). In short:
   (docs/CODE_SIGNING.md). Windows Authenticode signing through the SignPath Foundation is
   pending; every Windows program already carries the same version information.
 
+### Entropy compatibility
+
+The public brand is Entropy. Vaults, `.vault`, `.vaultx`, `vault://`, the existing device
+directories, credential-store identifiers, Windows AppId, install and service paths,
+native messaging host, Android package ID and IPC names keep their original identifiers.
+The CLI alias is an additional copy of the same program, checked against the same folder
+and signer. A second signed installer filename supports existing update clients.
+
 ### Three ways to run it (Windows)
 
 The same `vault-desktop.exe` runs three ways; `vault_platform::install_mode` tells which when
@@ -303,7 +319,7 @@ it starts, and the app (`controller/distribution.rs`) follows:
 
 | | Installed | Portable | Loose |
 |---|---|---|---|
-| How it got there | `Vault-Setup-<version>.exe` (Inno Setup, `apps/desktop/installer/vault.iss`), as an administrator | `Vault-portable-<version>.zip`, unzipped anywhere | `vault-desktop.exe` downloaded on its own, or a build |
+| How it got there | `Entropy-Setup-<version>.exe` (Inno Setup, `apps/desktop/installer/vault.iss`), as an administrator | `Entropy-portable-<version>.zip`, unzipped anywhere | `vault-desktop.exe` downloaded on its own, or a build |
 | Told by | its folder is the one the installer recorded, `HKLM\Software\Vault\InstallDir` | a file named `portable` next to the program | neither |
 | Its files | `%LOCALAPPDATA%\vault` for each user | `data\` next to the program, nothing elsewhere; what only one computer opens in `data\pc\<id>` | `%LOCALAPPDATA%\vault` |
 | The Secret Key | each computer's credential store (under its TPM where there is one), in every mode: never in `data\` | | |
@@ -333,7 +349,7 @@ trait (tested with releases signed by test keys); the Windows calls that need `u
    `RELEASE_KEYS`; nothing more unless that release is newer than the service (which is always
    the app's version: they are installed together).
 2. `%ProgramData%\Vault\updates` checked and given its access list (`prepare_folder`), older
-   installers removed, `Vault-Setup-<version>.exe` downloaded at most its listed size and
+   installers removed, `Entropy-Setup-<version>.exe` downloaded at most its listed size and
    checked by SHA-256 as it comes and on disk (`self_update::download_checked`).
 3. Ready. With `InstallAutomatically` 1 (the default), or once an app asked Install now, it
    waits until no `vault-desktop.exe` or `vault.exe` runs from the install folder in any
@@ -345,11 +361,11 @@ trait (tested with releases signed by test keys); the Windows calls that need `u
    empties the folder. An installer that ended while the service still runs didn't install:
    told as a failure, and not run again by itself.
 
-**Installing while the app runs.** The service never installs while a copy of Vault runs (a
+**Installing while the app runs.** The service never installs while a copy of Entropy runs (a
 browser's native host lasts a moment per message, and `/FORCECLOSEAPPLICATIONS` closes one
 that starts during the install). In the app, an update ready shows as "Version X is downloaded
 and checked", with **Close and install**: the service is told to install, the vault locks as
-Lock now does, Windows' notification says to open Vault again in a minute, and the app quits.
+Lock now does, Windows' notification says to open Entropy again in a minute, and the app quits.
 Later leaves it to the next time no copy runs (or, with installing by itself off, to Install
 now). The service doesn't start the app again afterwards: that would mean starting a program
 in a user's session from SYSTEM, which it is kept from doing.
@@ -364,7 +380,7 @@ per-user settings of the same name apply to portable and loose copies only. An i
 asks GitHub nothing itself: the newer browser extension comes with the new version of the app.
 
 **What's new.** The device state keeps the version that last ran (`last_app_version`). A
-start on a newer one keeps `whats_new` until it is read: an alert in the title bar ("Vault
+start on a newer one keeps `whats_new` until it is read: an alert in the title bar ("Entropy
 updated to X"), Windows' own notification three seconds after the start, and the card
 (`ui/whats_new.slint`) with that version's notes and, with Earlier, those since the version
 before. Settings → About opens the card at any time. The notes are written in `.slint` through

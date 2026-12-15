@@ -6,6 +6,23 @@ never use the apps with real passwords yet.
 
 ## [Unreleased]
 
+### Added
+- A Linux preview of the desktop app (Ubuntu 24.04, Wayland): the same vault, the browser
+  extension's link, the SSH agent, the panel icon, TPM 2.0 for the Secret Key, and a TPM PIN
+  of 4 to 12 digits that unlocks without the master password once it has opened the vault.
+- The master password (and the TPM PIN) typed on a secure screen over the whole desktop,
+  drawn as Windows' secure desktop: a full-screen window where the compositor has no layer
+  shell (GNOME), ending when anything takes the keyboard.
+- Auto-type on Linux compositors that list their windows and take a virtual keyboard (niri,
+  Sway, Hyprland).
+
+### Changed
+- An item lock PIN can have 4 to 12 digits (it was 4 to 8).
+- Settings word what each platform has: Linux names its TPM PIN, its secure screen and who
+  can capture the screen on its desktop, never Windows.
+- The app is now called Entropy. Vault files, settings and the browser extension's
+  connection carry over as they are.
+
 ## [0.7.4] - 2026-12-14
 
 A security update, and a fix for the item lock. It uses the same signing keys and the same
@@ -556,7 +573,7 @@ Updates that find their own way: the sync server follows the releases and hands 
 app to your phones, and the desktop app is one file that checks for a newer one when you ask.
 
 ### Added
-- **The sync server follows the releases** (`--app-updates LUKER2DW/Password-manager`, set in
+- **The sync server follows the releases** (`--app-updates LUKER2DW/Entropy`, set in
   `apps/server/compose.yaml`): every 6 hours it asks GitHub for the newest release, downloads a
   newer phone app, checks it against the SHA-256 GitHub lists and offers it to the phones
   (Settings → Updates). Its log says when a newer server is out. `vault-server fetch-app` does

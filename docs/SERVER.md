@@ -1,4 +1,4 @@
-# Running your own sync server
+# Entropy Sync
 
 `vault-server` lets the phone, the PC and every other device sync one vault without a cloud
 drive. It is small (one binary that needs little memory), does no hashing, and **never sees
@@ -91,9 +91,9 @@ that can't run Tailscale, see *Running it publicly* below.)
    password and Secret Key to open the vault.
 
 Without Docker: take `vault-server-linux-x64`, `vault-server-linux-arm64` or
-`vault-server-windows-x64.exe` from the [latest release](https://github.com/LUKER2DW/Password-manager/releases/latest)
+`vault-server-windows-x64.exe` from the [latest release](https://github.com/LUKER2DW/Entropy/releases/latest)
 (or `cargo build --release -p vault-server`), then
-`vault-server --data /var/lib/vault-server serve --app-updates LUKER2DW/Password-manager`
+`vault-server --data /var/lib/vault-server serve --app-updates LUKER2DW/Entropy`
 under a service manager, with the same `tailscale serve` in front.
 
 ### Tailscale in Docker
@@ -211,7 +211,7 @@ can take them from its sync server instead (**Get updates from: My vault server*
 hands the phone app's updates to the phones that sync through it: then the phones never ask
 GitHub themselves, and an update doesn't have to be copied to each phone by hand.
 
-**From the releases, by itself.** With `serve --app-updates LUKER2DW/Password-manager` (or
+**From the releases, by itself.** With `serve --app-updates LUKER2DW/Entropy` (or
 `VAULT_SERVER_APP_UPDATES`, which `compose.yaml` sets), the server asks GitHub for the newest
 release a minute after it starts and then every 6 hours. When that release carries a newer
 phone app than the one here, it downloads the release's `manifest.json` and its signature,

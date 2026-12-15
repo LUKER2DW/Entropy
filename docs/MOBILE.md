@@ -57,9 +57,9 @@ One column, 360–430 px wide, portrait first. Four places at the bottom, one pa
 them when an item is open.
 
 ```
- Unlock            Vault               Item                Codes
+ Unlock            Entropy               Item                Codes
 ┌──────────┐     ┌──────────┐       ┌──────────┐       ┌──────────┐
-│   logo   │     │ Name   + │       │ ‹ Vault  │       │ Codes    │
+│   logo   │     │ Name   + │       │ ‹ Entropy  │       │ Codes    │
 │  Name    │     │ [search] │       │ ▢ GitHub │       │ ▢ GitHub │
 │          │     │ All Fav… │       │ Username │       │  123 456 │
 │ [······] │     │ ▢ GitHub │       │ Password │       │ ▬▬▬▬──── │
@@ -75,7 +75,7 @@ them when an item is open.
 | Start | No vault on this phone: scan the computer's QR code (or paste its line) to set it up from the server, or choose its file | ✅ (Google's code scanner, the system's file picker on Android) |
 | Unlock | Master password (and the Secret Key the first time on this phone, typed or scanned from the kit's QR code), or the phone's unlock (fingerprint, face or screen lock); a chooser for the vaults this phone keeps; under the form the open vault's doodles fade in, with "Forgot your master password?" and, the first time, "No Secret Key? Use two recovery parts" | ✅ |
 | Recovery | With the emergency kit: all three recovery parts and a new master password (the vault gets a new Secret Key too, shown before it opens, and the parts used stop working, as on the desktop), or two parts that bring back a Secret Key the phone doesn't have (the phone reads the key back from its keystore before retiring the parts in a checked write. If retirement fails, recovery with the retained kit stays available); a vault file older than one this phone already opened or wrote is refused before anything is written, with two parts or three; each part typed or scanned from its QR code. Parts are retired in the current file only: older copies (the `.bak`, a server's copies, other devices until they sync, backups) still take them. A recovery doesn't change the vault key (CRYPTO.md §3), so whoever opens an older copy, with its kit or its factors, also holds the key to newer copies until the vault key is renewed. Renewing is done on a computer, where the new kit is printed (CRYPTO.md §3.8); the phone then takes the new key in Settings → Sync | ✅ |
-| Vault | Search, filters (all, favourites, logins, cards, notes, SSH keys), the list; the Folders button opens every folder (those inside a folder under it) with its count, and an x leaves the folder; under All, the folders follow the items after a divider; swipe between the four places | ✅ |
+| Entropy | Search, filters (all, favourites, logins, cards, notes, SSH keys), the list; the Folders button opens every folder (those inside a folder under it) with its count, and an x leaves the folder; under All, the folders follow the items after a divider; swipe between the four places | ✅ |
 | Item | One box of rows (label above value, 44 px icon buttons), the desktop's layout (M11 U20): a login's strength as four bars in its password row, its one-time code copied by a tap; a card drawn small above its rows; an identity in boxes (person, documents with eyes, contact, the address with Copy the address); an SSH key's command, public key and fingerprint, its private key shown or copied only after the phone's check every time; a code on its own with its setup key behind an eye and Link to a login. Every field with Copy; password, card number, CVV, PIN and code hidden until asked (and, by default, each show or copy of a secret asks for the fingerprint or screen lock first); item lock; open the website; notes exactly as typed, selectable, with Copy; created and last edited; previews of attached pictures, text and PDFs; an SSH key's type and fingerprint | ✅ |
 | Editor | Section cards under a 64 px icon tile (a tap opens the icon choices) and a large title, the options as switches, Save fixed at the bottom (M11 U20). New login, card, note, authenticator item, SSH key (user, host, port) or identity (Documents of, hidden document numbers, the CEP filled in from ViaCEP on a tap), a code linked to a login (it goes into that login, asking before it replaces one), edit, delete, attach files; a folder (from a list) and an icon (the site's, or a preset line icon in colours of its own, behind Choose); the setup key scanned from a QR code (the kind of code under Advanced options); "Make a strong one" opens the generator and Use brings it back; an SSH key made here, pasted or read from a file in any common form, its passphrase asked once; extra fields (a name and a value, "Hidden" a secret typed in the secure field, shown only after the phone's check; M11 U23) | ✅ |
 | Codes | One-time codes with a countdown pie and its seconds, green to yellow to red; tap a card to copy, or drag it to the left (Copy shows under it, and "Copied" on the card); drag it to the right to edit it (the page doesn't change place there); hold a card, then drag it up or down to put it elsewhere (the order is kept on this phone, per vault); Next for counter-based ones; Add | ✅ |
@@ -132,7 +132,7 @@ thumb (bottom of the form, not the top bar), nothing that needs hover.
 | Screen | ✅ `FLAG_SECURE` unless "Allow screenshots" is turned on: no screenshots, blank in the app switcher. The windows autofill and the passkey provider show over another app, and the account list autofill shows in a dialog (a window of its own, which the activity's flags don't reach), are always out of screenshots and recordings and hide other apps' overlays, setting or not (`Shield.guardAlways`, M11 U63). No autofill service sees the app's own screens (`IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS`): another manager can't offer to save the master password |
 | Clipboard | Marked sensitive (`EXTRA_IS_SENSITIVE`, Android 13+), cleared after the timeout |
 | Background | Locks when the app leaves the screen for longer than the auto-lock time; at once with "Lock as soon as I leave the app" |
-| Autofill | ✅ Offers only the logins saved for the website's exact domain (or under a saved `*.example.com`, never one over a public suffix such as `*.co.uk` or `*.github.io`; a `*` only in an address's path is no rule), or for an app by the signed `android://<base64url SHA-256>@<package>/` address saved in the login. Older signed `androidapp://` addresses also identify the package and signer. Who would receive a login is worked out from the fields that get it (`Place.java`, `autofill::Recipient`): a website only when a browser known by its package and signing certificate names it, over https, for fields under the same web view; else the app itself, by its package and Android-verified signing lineage. A facet for an earlier signer remains valid only while Android includes it in that app's verified rotation history. A differently signed app with the same package, an app with ambiguous or unavailable signer data, any other browser, an app under a known browser's name, and pages that aren't https get nothing; a domain given by any other app counts only when that website's Digital Asset Links file lists the app (`delegate_permission/common.get_login_creds`, its package and a certificate Android proved; fetched over HTTPS when the field is tapped, kept a day for yes and an hour for no, M11 U68): then the app gets the site's logins as well as its own, and without that its own only. The cases of AutoFail (USENIX Security 2026): a sandboxed frame or another opaque origin, which a browser names "null", is nobody's site (never one bucket for all of them); fields of another frame's origin are never one form with the page's, so a login goes only into the fields of the origin it is for; a form in a frame of another site than the page around it (not the same registrable domain) gets no offer and saves nothing, since the person sees the page, not the frame (`Fields.framedByAnotherSite`, `autofill::same_site`); and the list of offers tells no app which sites have logins: an app that isn't a browser known by its certificate sees only its own logins, whatever domain it claims, and a locked vault shows matching account labels only for verified recipients when quick unlock is current and the device-local snapshot matches the vault file. Saving follows the same rule, for the page the offer was made for. Each offer is scoped to the focused field's form, HTML section or local view group. The existing login goes into the current password field. "Generate password" fills the new password and its confirmation. The save uses the new password and checks any filled confirmations (M11 U64). Vault verifies the app's signing certificate before saving or rebinding a legacy package-only app address. None behind the item lock is offered or changed: a new password for one is kept as a login of its own, behind the lock. Every fill asks for a fingerprint or the phone's lock first; a phone with no screen lock gets nothing. The offers are also suggestions in the keyboard's bar when the keyboard asks for them (Android 11 on, AndroidX Autofill's templates): the same titles and usernames, nothing secret (M11 U67). A one-time code's field (Android's OTP hints, HTML's `one-time-code`, or its names, "code" alone only in a form that signs in) offers the logins for that place with a time-based code, their own key or the authenticator linked into them; the code is made after the confirmation, filled and never copied (M11 U69) |
+| Autofill | ✅ Offers only the logins saved for the website's exact domain (or under a saved `*.example.com`, never one over a public suffix such as `*.co.uk` or `*.github.io`; a `*` only in an address's path is no rule), or for an app by the signed `android://<base64url SHA-256>@<package>/` address saved in the login. Older signed `androidapp://` addresses also identify the package and signer. Who would receive a login is worked out from the fields that get it (`Place.java`, `autofill::Recipient`): a website only when a browser known by its package and signing certificate names it, over https, for fields under the same web view; else the app itself, by its package and Android-verified signing lineage. A facet for an earlier signer remains valid only while Android includes it in that app's verified rotation history. A differently signed app with the same package, an app with ambiguous or unavailable signer data, any other browser, an app under a known browser's name, and pages that aren't https get nothing; a domain given by any other app counts only when that website's Digital Asset Links file lists the app (`delegate_permission/common.get_login_creds`, its package and a certificate Android proved; fetched over HTTPS when the field is tapped, kept a day for yes and an hour for no, M11 U68): then the app gets the site's logins as well as its own, and without that its own only. The cases of AutoFail (USENIX Security 2026): a sandboxed frame or another opaque origin, which a browser names "null", is nobody's site (never one bucket for all of them); fields of another frame's origin are never one form with the page's, so a login goes only into the fields of the origin it is for; a form in a frame of another site than the page around it (not the same registrable domain) gets no offer and saves nothing, since the person sees the page, not the frame (`Fields.framedByAnotherSite`, `autofill::same_site`); and the list of offers tells no app which sites have logins: an app that isn't a browser known by its certificate sees only its own logins, whatever domain it claims, and a locked vault shows matching account labels only for verified recipients when quick unlock is current and the device-local snapshot matches the vault file. Saving follows the same rule, for the page the offer was made for. Each offer is scoped to the focused field's form, HTML section or local view group. The existing login goes into the current password field. "Generate password" fills the new password and its confirmation. The save uses the new password and checks any filled confirmations (M11 U64). Entropy verifies the app's signing certificate before saving or rebinding a legacy package-only app address. None behind the item lock is offered or changed: a new password for one is kept as a login of its own, behind the lock. Every fill asks for a fingerprint or the phone's lock first; a phone with no screen lock gets nothing. The offers are also suggestions in the keyboard's bar when the keyboard asks for them (Android 11 on, AndroidX Autofill's templates): the same titles and usernames, nothing secret (M11 U67). A one-time code's field (Android's OTP hints, HTML's `one-time-code`, or its names, "code" alone only in a form that signs in) offers the logins for that place with a time-based code, their own key or the authenticator linked into them; the code is made after the confirmation, filled and never copied (M11 U69) |
 | Typed secrets | Slint secure field → locked buffer in Rust, through an input connection that keeps no text (§6.1); the keyboard is told the field is a password (no suggestions, no learning) |
 | Keyboard | ✅ Every text field asks the keyboard not to learn what is typed (`IME_FLAG_NO_PERSONALIZED_LEARNING`, the flag Gboard's incognito mode follows): titles, usernames, notes, card numbers, recovery codes and searches never come back as suggestions in other apps. Slint's Java side sets no such flag and the app can't reach it, so the APK builds Slint's Android backend from `vendor/` with that one line added (`vendor/README.md`; a test fails if a Slint update leaves the copy behind). The secret fields ask for a password keyboard, which learns nothing anyway. A keyboard app that ignores the flag still sees and may keep what it is handed: that is the keyboard's choice (THREAT_MODEL.md) |
 | Backups | ✅ Nothing of the app goes into Android's cloud backup or its copy to a new phone: `allowBackup` is off (which, since Android 12, stops the cloud backup only) and `data_extraction_rules.xml` leaves every storage domain out of both. A vault moves by sync or an export; the Keystore keys never leave the phone |
@@ -415,7 +415,7 @@ What is in this first build (M7.1):
   permission and gets back only the code's text, which is used as a pasted line. A phone
   without Play services gets a message to paste the line instead.
 - **Back** goes one step back: an item or the editor closes, another place goes back to the
-  Vault. At the top the app goes to the background (`moveTaskToBack`), never closed by
+  Entropy. At the top the app goes to the background (`moveTaskToBack`), never closed by
   mistake. A focus scope around the window takes Back before any field does.
 - **Items:** logins, cards (number checked, expiry, security code, PIN kept as the item's
   secret), notes, and authenticator items (a setup key; the name comes from the key's
@@ -434,7 +434,7 @@ What is in this first build (M7.1):
   phone never shows a backtrace) and compressed in the APK (`useLegacyPackaging`), as
   cargo-apk did: a release build is about a third of the uncompressed one.
 
-- **Settings in groups** (Security, Autofill, Vault, Import and export, Sync, Appearance,
+- **Settings in groups** (Security, Autofill, Entropy, Import and export, Sync, Appearance,
   Updates, About). **Several vaults:** the vault's name on top of the list opens a card with
   every vault on the phone (open or locked, where each syncs), Add a vault, Manage vaults.
 - **Fingerprint unlock** (CRYPTO.md §3.1.1), **Lock as soon as I leave the app**, **Allow
@@ -442,7 +442,7 @@ What is in this first build (M7.1):
 - **Autofill** (`VaultAutofillService`, `AutofillActivity`, `src/autofill.rs` in vault-mobile):
   the logins for exactly the website or app asking; a fingerprint or the phone's lock before
   every fill; "Generate password" on new-password fields; a login's one-time code on a code's
-  field; "Save to Vault?" after a sign-in, into the open vault or, while it is locked, its drop
+  field; "Save to Entropy?" after a sign-in, into the open vault or, while it is locked, its drop
   box (CRYPTO.md §3.5). The offers show under the field and, when the keyboard asks, in its
   bar. An app that names a website gets that site's logins and passkeys only when the site's
   Digital Asset Links file lists it (`src/asset_links.rs`; an `include` followed one level,
@@ -473,7 +473,7 @@ What is in this first build (M7.1):
   a vault is open, the package taken only as the release lists it) or from the vault server
   (docs/SERVER.md, "Updates of the phone app"); Settings → About and updates chooses, and
   turns the looks on their own off.
-- **Import** of another manager's export or a protected Vault export (choose **Vault (.vaultx)**
+- **Import** of another manager's export or a protected Entropy export (choose **Entropy (.vaultx)**
   and enter the file's password). **Check this password** (strength, leak check)
   on the item page. **The leak watch** (Security, off until turned on): every login checked
   once a day while open; a new leak is told and marked in the list.
@@ -500,7 +500,7 @@ On Android, a login can use the icon of an installed app linked to it by package
 certificate. The item list, login header and linked app rows show the icon. If several linked
 apps have icons, the first available one is used for the login. An explicit item icon takes
 priority. A package-only link stays generic until a save from that app confirms its signer.
-Vault reads these icons from Android, independently of the website icon setting.
+Entropy reads these icons from Android, independently of the website icon setting.
 
 ### Autofilling personal information
 
@@ -510,14 +510,14 @@ detail. Choose the item and confirm the recipient on the system prompt. A select
 control. Offers include only items with a value eligible for that field. Guarded items are
 excluded. Card fills cover the holder, number and expiry. Type the security code yourself.
 For direct filling while the vault is locked, enable the phone's biometric or screen-lock unlock
-in Vault's security settings. The generic unlock offer then asks Android to authenticate and
+in Entropy's security settings. The generic unlock offer then asks Android to authenticate and
 continues on the form, with a picker when more than one item fits. This covers logins, time-based
-codes and supported personal fields. Vault opens for manual unlock when quick unlock is unavailable
+codes and supported personal fields. Entropy opens for manual unlock when quick unlock is unavailable
 or the master password is due.
 
 ### Setting up and checking Android autofill
 
-1. Choose Vault as Android's preferred autofill service. In Chrome, also choose **Autofill
+1. Choose Entropy as Android's preferred autofill service. In Chrome, also choose **Autofill
    using another service** in **Settings → Autofill services** and restart Chrome when asked.
    Chrome 137 and later use Android Autofill for external providers. Check equivalent settings
    if the browser has its own provider switch.
@@ -539,11 +539,11 @@ or the master password is due.
    a new confirmation.
 
 For a username and password entered on separate screens, Android can keep the first fill
-context until the password is submitted. Vault uses that username only when the signed app,
+context until the password is submitted. Entropy uses that username only when the signed app,
 website and scheme still match. It reads the context and field IDs recorded with the original
 save offer. The save prompt can also appear after a sign-in form disappears in an activity
 that stays open. On a change form the new password is required, and filled confirmation
-fields must agree. Autofill compatibility mode can supply password masks, so Vault offers
+fields must agree. Autofill compatibility mode can supply password masks, so Entropy offers
 filling there and leaves out the save prompt.
 
 Android's save prompt shows the form's username when available and a fixed password mask.
@@ -552,10 +552,10 @@ in the same Android dialog. Android retains its hidden copy until the dialog clo
 service receives the submitted password when the person confirms. A save can still open
 an app-to-site linking offer when one is available.
 Android labels the action **Update** when a value it autofilled changed in that session.
-For manually typed credentials it can say **Save**, even when Vault updates the matching login.
+For manually typed credentials it can say **Save**, even when Entropy updates the matching login.
 
-In **Authenticator**, tap a protected code to copy it or tap its eye to reveal it. Vault
-asks for the item's check in the list, using its biometric unlock when enrolled. Once Vault
+In **Authenticator**, tap a protected code to copy it or tap its eye to reveal it. Entropy
+asks for the item's check in the list, using its biometric unlock when enrolled. Once Entropy
 learns its period, the countdown can be drawn while the digits are masked. A code revealed
 from a closed item lock is masked again when it expires.
 
@@ -563,29 +563,29 @@ While the vault is locked, Android can show matching accounts for verified recip
 quick unlock is current. Turn on **Fingerprint, face or screen lock** in **Settings →
 Security**, then choose how long the **Master password session** lasts. The time runs from
 the last successful master password unlock. Confirm each fill on the phone. After the session
-ends, open Vault with the master password again to resume locked autofill. After the vault has
+ends, open Entropy with the master password again to resume locked autofill. After the vault has
 been opened, Android's Keystore protects a local
 copy of the account labels for the exact file and enrollment. The service can offer these
 after a process restart without opening the vault app. The cache has no passwords or one-time
 codes. Each fill still needs the phone's authentication. A changed file or stale quick unlock
 invalidates the saved labels. When the locked vault has no matching account labels, login fields can still offer
-**Fill from Vault**. Code fields require a matching code account.
+**Fill from Entropy**. Code fields require a matching code account.
 Suggestions use an installed app's icon, or the verified site's cached icon or bundled mark.
 When there is no icon available, the Vault icon is shown. Autofill makes no icon requests.
 
 Use **Open the app** on a login's Android app row to open its launcher. For a signed app
-address, Vault checks the installed app's signing lineage first. The action sends no login
+address, Entropy checks the installed app's signing lineage first. The action sends no login
 data. Verified installed app icons enter the vault's bounded encrypted icon table and sync
 to desktop and other devices. Copying an installed icon makes no network request.
 
-Availability depends on the browser, keyboard and form metadata. Vault checks the certificate
+Availability depends on the browser, keyboard and form metadata. Entropy checks the certificate
 of a browser before accepting its reported site. A signed native app gets its own saved login.
 Google Password Manager CSV exports can contain signed `android://` addresses. The imported
 login is available to the app whose package and signing certificate Android verifies. Any
 separate HTTPS row in the export is available to its website.
 An embedded WebView can get a website's login when the website's Digital Asset Links verify the
-host app and Android exposes the fields. Apps whose signing information is unavailable to Vault
-are skipped. Credential Manager on Android 14 and later is the separate integration for Vault
+host app and Android exposes the fields. Apps whose signing information is unavailable to Entropy
+are skipped. Credential Manager on Android 14 and later is the separate integration for Entropy
 passkeys. This form service handles passwords, time-based codes and personal fields.
 
 Use a test vault on a physical device and record the Android version, browser or app, keyboard,

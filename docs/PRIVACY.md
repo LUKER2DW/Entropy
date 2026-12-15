@@ -11,7 +11,14 @@ only syncs the live vault, and each backup opens with the credentials it was sav
 What does leave a device is listed below, all of it: where it goes, when, and how to turn it
 off. Anything not listed here is not sent.
 
-## The desktop app (Windows)
+## The desktop app (Windows and Linux preview)
+
+The [Linux preview](LINUX.md) uses the same network settings and certificate check.
+It can check for releases and update the extension, but it never downloads or installs
+the Windows program. The Windows service and Windows notifications below apply only to
+Windows. On Linux, browser messages and SSH agent requests stay on separate local Unix
+sockets. Desktop notifications for updates and leaks use the session D-Bus and may be
+retained by the notification daemon. Turn them off under Settings → Appearance.
 
 | What is sent | To | When | On or off |
 |---|---|---|---|
@@ -19,24 +26,24 @@ off. Anything not listed here is not sent.
 | The first five hex characters of each password's SHA-1 hash, with padded answers | Have I Been Pwned (`api.pwnedpasswords.com`) | When you check saved logins or press **Check for leaks** for one unsaved password in Password health. With the leak watch on, missing or changed logins and day-old results are checked in the background, including when Password health opens | Off until you ask. The leak watch is off by default |
 | Website icons: a request for each saved website's icon, including a recognized bank's website when a bank account has no saved URL. When the saved address gives none, the same site with or without `www.` and its main domain (`bank.example` for `login.bank.example`) are asked too. Each request is made as a common browser makes it (a current Chrome's User-Agent, the language always `en-US`, the usual `Accept` and `Sec-Fetch-*` headers, and a `Referer` of the site's own home for its pictures), so it says nothing about the app or your language; a site that answers that request without an icon is asked once more with the app's own plain request (`vault icon fetcher`, no language), as some sites refuse a browser's name from a program. Cookies a site sets while it is asked are sent back only to that site during that one fetch, kept in memory and then dropped. A well-known site that gives no icon shows its brand mark bundled with the app (Simple Icons), which needs no request | Each website itself, at its own address over HTTPS (never a third-party icon service). Windows may fetch a missing intermediate certificate from the address the site's certificate names, as browsers do | While website icons are on; each site once, again after a day if it couldn't be reached and after a week if it had no icon | Off by default (**Settings → Privacy**) |
 | An icon or picture link you choose for an item or folder | That address | When you choose it | Only when you do |
-| One HTTPS request (`HEAD /`, no cookies, nothing of the vault) to see whether Windows trusts the site's certificate | The site the browser extension is on, at its own address | The first time the extension lists or fills there while the app runs | **On by default** while the browser extension is: **Settings → Browser extension → Check a site's certificate before filling** |
+| One HTTPS request (`HEAD /`, no cookies, nothing of the vault) to see whether the desktop system trusts the site's certificate | The site the browser extension is on, at its own address | The first time the extension lists or fills there while the app runs | **On by default** while the browser extension is: **Settings → Browser extension → Check a site's certificate before filling** |
 | A Brazilian postal code (CEP): its eight digits, nothing else | ViaCEP (`viacep.com.br`) | When you press **Fill in from the CEP** on an identity | Only when you do |
 | Your vault, sealed (the same encrypted file, never your keys) | Your own folder, WebDAV host or sync server | When the vault opens, after each save, every 5 minutes and when you press **Sync now** | Off until you set sync up (**Settings → Sync**) |
 
-**Installed with the installer**, the app itself asks GitHub nothing about updates: Vault's
+**Installed with the installer**, the app itself asks GitHub nothing about updates: Entropy's
 update service does, for the whole computer.
 
 | What is sent | To | When | On or off |
 |---|---|---|---|
-| The same anonymous request for the project's newest release, its `manifest.json` and signature; when the release is newer, its installer (`Vault-Setup-<version>.exe`) | GitHub (`api.github.com`, `github.com` and GitHub's file store) | Two minutes after the computer starts, then once an hour, and when someone presses **Check for updates** | **On by default** (the installer's last page says so). **Settings → About → Look for updates by itself** turns it off for everyone on the computer; **Install updates by itself** off, the installer is still downloaded and checked but installed only on **Install now**. Uninstalling Vault removes the service |
+| The same anonymous request for the project's newest release, its `manifest.json` and signature; when the release is newer, its installer (`Entropy-Setup-<version>.exe`) | GitHub (`api.github.com`, `github.com` and GitHub's file store) | Two minutes after the computer starts, then once an hour, and when someone presses **Check for updates** | **On by default** (the installer's last page says so). **Settings → About → Look for updates by itself** turns it off for everyone on the computer; **Install updates by itself** off, the installer is still downloaded and checked but installed only on **Install now**. Uninstalling Entropy removes the service |
 
 The service sends nothing about you, your vaults or this computer beyond what any download
 does (your address, the user agent `vault-password-manager`). A **portable copy** asks GitHub as
 the app does above, and downloads the new program only when you press **Install now**.
 
-After Windows Hello authorizes a browser request and Vault accepts it, Vault sends a local
+After Windows Hello authorizes a browser request and Entropy accepts it, Entropy sends a local
 Windows notification showing the action, site and account. Windows may retain these details
-in notification history. The banner uses a cached site icon when available or the Vault logo.
+in notification history. The banner uses a cached site icon when available or the Entropy logo.
 Settings → Appearance → Notifications controls Windows notifications.
 
 The optional Documents/Vaults folder uses the Windows account's Documents location. If that
@@ -73,7 +80,7 @@ website and be handed its login. The site sees the request as any visit (the pho
 and the time); it learns that some app on the phone asked for its sign-in, not which login.
 
 While quick unlock is current, Android can show account labels for their verified sites or
-signed apps after Vault's process restarts. The local label cache contains no passwords or
+signed apps after Entropy's process restarts. The local label cache contains no passwords or
 codes. Android Keystore protects it with a key usable only while the phone is unlocked.
 The cache stays on the phone. Verified Android app icons can sync with the encrypted vault,
 alongside the website icons. The app draws them locally from the installed packages.

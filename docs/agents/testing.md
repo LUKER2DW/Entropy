@@ -26,6 +26,15 @@
   folders, history, health, generator, import, export, kit, second vault). Slow work runs inline
   there (`Runner::Inline`); dialogs and network are skipped. The desktop and phone tests use
   a per-thread test clipboard so copying and clearing do not touch the session clipboard.
+- `apps/desktop/tests/linux_browser.rs` — a sealed request and bound reply through the actual
+  Linux native host for Chromium and Firefox invocations. See [LINUX.md](../LINUX.md) for
+  the Linux CI checks and `tools/test-linux-tpm.sh` for the isolated swtpm test.
+- `apps/desktop/tests/linux_extension.rs` — optional Chrome for Testing with a disposable
+  profile, the shipped JS pairing, messaging and form modules, and the headless controller.
+  `crates/platform/tests/linux_session.rs` runs logind and notification fixtures on a private bus.
+  `tools/test-linux-panel.py` checks the actual app against a test StatusNotifierWatcher.
+  `tools/test-linux-capture.py` compares automatic captures with and without the niri rule
+  in two disposable Wayland sessions under Xvfb.
 - `apps/desktop/tests/memory.rs` — a running copy of the app (a process of its own, protected
   as in a release build) opens a vault with a keyfile, shows and hides a guarded item's
   password and the kit, and locks; its whole memory is read from outside at each step. Keys
@@ -75,6 +84,7 @@ node --test apps/extension/test/fill.test.mjs apps/extension/test/fields.test.mj
 
 ## What `tools/ci-local.ps1` and CI check
 
+The Linux desktop job is separate. Run the commands in [LINUX.md](../LINUX.md) on Linux.
 All four must pass before a commit. Clippy runs with `-D warnings`. `tools/ci-local.ps1` runs
 what CI runs that a push could break (format, clippy, the WebAssembly clippy, the fuzz targets
 and their lockfile, the extension's tests, cargo-deny, the workflows' linters, the phone app's

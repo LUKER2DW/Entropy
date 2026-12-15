@@ -10,7 +10,7 @@ supported file. Readers are named by format, never by product:
 - `csv_import.rs` — CSV from browsers and managers, detected by header aliases. Preserves web URLs and Android app facets and uses the package name when an app row has no title.
 - `kdbx.rs` — KDBX 3 and 4 with bounded KDF costs. The patched parser in `vendor/keepass`
   enforces the decoded-size limits. `kdbx_export.rs` writes KDBX 4 (CRYPTO.md §3.12).
-- `cxf.rs` — the FIDO Alliance's Credential Exchange Format (CXF 1.0), read and written.
+- `cxf.rs` — the FIDO Alliance's Credential Exchange Format (CXF 1.0), read and written. Entropy is the display name. The exporter RP ID remains stable for older documents.
 - `authenticator.rs` — authenticator apps' keys: `otpauth://` link lists, the
   `otpauth-migration://` transfer payload (a protocol buffer read by hand), the apps' JSON
   exports by shape.

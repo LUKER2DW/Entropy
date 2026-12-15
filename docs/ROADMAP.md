@@ -15,7 +15,7 @@
 | Android | ✅ Alpha: an APK you build and install yourself; updates from your own server |
 | Sync server | ✅ Alpha: Docker, behind Tailscale or with its own HTTPS |
 | CLI (`vault`) | ✅ Windows and Linux, including a full-screen interface. App parity remains open (see Phase 1). |
-| Desktop (Linux) | ⬜ Platform integration and testing remain open (see Phase 6) |
+| Desktop (Linux) | 🚧 [Source preview](LINUX.md), pending hardware and desktop integration tests (Phase 6) |
 | Web preview of the phone app | ✅ A demo in a browser page with a made-up vault, not a real client |
 
 ## Phase 0: Research and specification ✅
@@ -80,9 +80,10 @@
   through it (autofill serves them)
 
 ## Phase 6: Advanced features ⬜
-- **Linux desktop.** The CLI uses Secret Service, and the server runs in its Docker image.
-  The desktop app still needs integration and testing for the browser link, capture and
-  clipboard protections, device unlock, browser import and file associations.
+- **Linux desktop.** The [preview](LINUX.md) adds native messaging, TPM wrapping,
+  device PIN unlock, memory protection, clipboard hints, logind, SSH agent, desktop launchers,
+  notifications and an optional niri capture rule. Physical hardware tests, isolated input,
+  support for more compositors, app integration and signed distribution remain open.
 - **Secure sharing** of passwords and files: links with the key in the URL fragment, expiry
   and view limits, and user-to-user sharing with post-quantum hybrid HPKE
 - ✅ SSH agent on Windows (F9)

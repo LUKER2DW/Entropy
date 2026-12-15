@@ -17,7 +17,7 @@
 | Sealing to a public key (browser drop box only, §3.5) | libsodium sealed box: X25519 + XSalsa20-Poly1305, nonce = BLAKE2b(eph_pk ‖ pk) | `crypto_box` |
 | The browser extension's link only (§3.9) | ECDH P-256 to agree on its key; AES-256-GCM to seal its messages (the AEAD the browser's WebCrypto offers: XChaCha20-Poly1305 isn't there, and written in JavaScript it would be home-made) | `p256`, `aes-gcm` |
 | The release manifest's signature only (§9, not part of the vault) | Ed25519 over BLAKE2b-512, in minisign's format | signed with `ed25519-dalek` and `blake2` (`tools/release`), checked with `minisign-verify` |
-| Keeping the Secret Key on Windows only (§2.2.1) | RSA-2048 OAEP with SHA-256, the private key in the TPM | Windows NCrypt, Microsoft Platform Crypto Provider |
+| Keeping the Secret Key on Windows and Linux (§2.2.1), Linux device PIN (§3.1.2) | RSA-2048 OAEP with SHA-256, the private key in the TPM | Windows NCrypt or Linux TPM 2.0 via `tss-esapi` |
 | The emergency kit's PDF files only (§3.10) | The PDF standard security handler, revision 6 (ISO 32000-2 §7.6.4): AES-256-CBC for the content, AES-128-CBC and SHA-256/384/512 in its password hash, AES-256 on one block for its permissions (what every PDF viewer reads; nothing else opens a PDF) | `aes`, `cbc`, `sha2` |
 
 All labels below are ASCII byte strings and are used verbatim (no terminator).
@@ -32,7 +32,9 @@ randomness); ECDSA P-256 or P-384, the private scalar from the OS randomness, ta
 `p256` / `p384` accept it as a key (not zero, below the group order) and drawn again
 otherwise; or RSA 4096, made by Windows' CNG (`BCryptGenerateKeyPair`, e = 65537), exported
 once as a full private blob and its numbers checked by `rsa` (`from_components`: the primes
-multiply to n, d inverts e) before `ssh-key` writes them, the blob wiped. It is data the vault keeps, like a
+multiply to n, d inverts e) before `ssh-key` writes them, the blob wiped. Linux generates
+RSA 4096 in-process with RustCrypto `rsa::PrivateKey::new` and `getrandom::SysRng` and uses
+the same OpenSSH conversion as an imported key. It is data the vault keeps, like a
 password, and plays no part in the vault's own keys. A key brought in is read and written
 with RustCrypto's `ssh-key` (OpenSSH's form; PKCS#8, PKCS#1 and SEC1 through `rsa`, `p256`,
 `p384` and `ed25519-dalek`). One with a passphrase is opened once with it (bcrypt-pbkdf and
@@ -81,6 +83,16 @@ sealed      = seal(KEK_kept, secret_key (16 bytes), "vault-v0/secret-key-at-rest
 kept        = 0x01 ‖ wrapped_kek (256 bytes) ‖ sealed
 ```
 
+- Linux desktop uses the same `kept`, label and AEAD, with Secret Service in place of
+  Credential Manager. A TPM 2.0 owner primary (RSA-2048, AES-128-CFB) protects a per-vault
+  child created in the TPM with fixedTPM and fixedParent. The local entry
+  `vault-secret-key-<vault id>` holds standard padded base64 of `VTP1` followed by
+  postcard-encoded `tss_esapi::abstraction::transient::KeyMaterial` (public key and
+  TPM-encrypted private blob). Transient handles are released after each operation.
+  Only the kernel resource manager at `/dev/tpmrm0` is selected. The chip never asks for
+  a PIN for this operation. A TPM write failure does not create an unwrapped entry on Linux.
+  Without a device node a new key uses Secret Service alone. A Linux build without a TPM
+  cannot replace an existing wrapped entry with the plain form.
 - `vault_id_hex` is the vault id in lowercase hex, as the credential store names the vault.
 - The label is short and ends with a zero byte because a TPM takes only zero-terminated OAEP
   labels, of at most its largest digest's size (`TPM2B_DATA`: 34 bytes on a TPM with SHA-256
@@ -106,7 +118,7 @@ kept        = 0x01 ‖ wrapped_kek (256 bytes) ‖ sealed
   key is gone (the TPM cleared, reset by a firmware update or replaced, or turned off) leaves
   the plain one, if any, else asks for the Secret Key from the emergency kit. Once it opens the
   vault it is kept again, under a new device key.
-- Entries are written with `CRED_PERSIST_LOCAL_MACHINE`, so they don't travel with a domain's
+- Windows entries use `CRED_PERSIST_LOCAL_MACHINE`, so they don't travel with a domain's
   roaming profile. Forgetting the Secret Key deletes both entries and the device key.
 
 What this changes and what it doesn't:
@@ -445,6 +457,40 @@ and the vault id as associated data. Its separate Android Keystore key requires 
 phone. The plaintext contains labels and matching rules, the encrypted vault's exact file
 hash, and a hash of the hardware-sealed enrollment. It contains no vault key, password, or
 one-time code. The service checks the hashes and quick unlock's freshness before using it.
+
+### 3.1.2 Linux desktop device unlock with a TPM PIN
+
+Linux derives `KEK_device` and wraps the vault and guard keys as in §§3.1 and 3.2.
+The device secret is 32 random bytes generated at enrollment. Its protection is separate
+from the silent TPM storage key of §2.2.1. Enabling vault unlock first rechecks the
+master password. Item enrollment follows the authenticated item lock change.
+
+- Only the kernel resource manager `/dev/tpmrm0` is selected. A new context checks
+  `TPM2_PT_MAX_AUTH_FAIL` in 1–64 and `TPM2_PT_LOCKOUT_INTERVAL` greater than zero.
+  The app does not change these settings or reset dictionary-attack counters.
+- An owner primary (RSA-2048, AES-128-CFB, SHA-256) salts a TPM HMAC session with
+  SHA-256 and AES-128-CFB parameter protection in both directions. A separate RSA-2048
+  decryption key per enrollment has `fixedTPM`, `fixedParent`, `sensitiveDataOrigin`,
+  `userWithAuth` and `decrypt` set. Signing and `noDA` are clear. The auth value is
+  the 4–12 ASCII digits of the PIN. The chip limits wrong attempts.
+- RSA-OAEP with SHA-256 encrypts the device secret with the label
+  `"vault-v0/linux-device" ‖ 0x00`. Enrollment requires the same 32 bytes back
+  from a PIN-authorized decryption before the app saves the credential.
+- The local record is `seal_local(purpose, "VPD1" ‖ postcard(Credential))`.
+  The fields in order are three byte vectors holding the TPM-marshalled public area,
+  the TPM-encrypted private blob and the 256-byte OAEP ciphertext. The file is
+  `device-pin-<vault id>.bin` for the vault (`linux-tpm-unlock`) and
+  `device-pin-<vault id>-items.bin` for the item lock (`linux-tpm-items`).
+  The app loads this record only with the open vault, bounds it to 8192 bytes and
+  rejects trailing bytes, a different role or a different public template. Linux
+  rejects legacy unsealed device unlock files.
+- Verification without opening a key uses a fresh 32-byte challenge encrypted with
+  label `"vault-v0/linux-presence" ‖ 0x00`. The app compares the decrypted challenge
+  in constant time and drops both copies. A credential changed during verification
+  invalidates the result. The PIN and decrypted values are held in wiped buffers.
+- The first password unlock, master session and password-slot binding follow §3.1.
+  Key renewal removes the vault credential and reseals the item credential. No vault
+  header, item or sync bytes change. The Linux preview does not offer §3.4.
 
 ### 3.5 Saving from the browser while the vault is locked (drop box)
 
@@ -1104,7 +1150,7 @@ Deriving a fresh `K_enc` per message also removes any risk from random-nonce col
 | Guard key (§3.2) | `KEK_guard` | `"vault-v0/guard-key" ‖ vault_id ‖ slot (0x01 check, 0x02 master)` |
 | Item secrets (§3.2) | `guard_key` | `"vault-v0/item-secrets" ‖ vault_id ‖ item_id` |
 | Device unlock (§3.1) | `KEK_device` | `"vault-v0/device" ‖ vault_id ‖ SHA-256(password slot)` |
-| Secret Key kept on Windows (§2.2.1) | `KEK_kept` | `"vault-v0/secret-key-at-rest" ‖ vault_id_hex` |
+| Secret Key kept under the TPM (§2.2.1) | `KEK_kept` | `"vault-v0/secret-key-at-rest" ‖ vault_id_hex` |
 | Device-local data (e.g. icon cache) | `subkey("local/" ‖ purpose)` | `"vault-v0/local" ‖ vault_id ‖ purpose` |
 | Browser link request (§3.9) | `K_req` | `"vault-browser/request" ‖ counter (u64 LE)` |
 | Browser link answer (§3.9) | `K_ans` | `"vault-browser/answer" ‖ counter (u64 LE) ‖ request nonce` |

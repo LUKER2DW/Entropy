@@ -4,7 +4,7 @@
 > and, just as honestly, what it **cannot** protect against.
 
 Android notifications are opt-in and carry only a local event category. The fixed text
-includes no vault or credential data, and tapping one opens Vault through an immutable
+includes no vault or credential data, and tapping one opens Entropy through an immutable
 pending intent. Screen capture uses Android's secure window flag while a secret is shown,
 including when the user has enabled capture for other screens.
 
@@ -70,7 +70,7 @@ was removed. It is done on a computer (the desktop app's Emergency kit page or
 | A10 | Someone on the network who reaches the sync server, with no device key | Floods it, opens connections and never finishes a request, sends huge or slow requests, guesses invites, races requests, uses a leaked admin invite | **Yes**: unsigned requests and failures are rate-limited per address (an IPv6 /64 counts as one), a copy is read only once its whole signature is checked (64 KiB for any other body), open connections are capped in all and per address and closed when the headers or the reading of an answer stall, requests in flight and their time are capped (also per client, and a body other than a copy's must arrive within 15 seconds), copies and app packages are sent from their files a piece at a time, behind a proxy (`tailscale serve` or `funnel`, Caddy) clients are counted by the address the proxy names (`--proxied`, only where nothing else reaches the port), invites are 128 random bits used once under one lock, an admin invite only starts a new vault, an enrolled device's place can't be taken by another enrollment (docs/SERVER.md, "How it holds up"). A server opened to the internet (`serve --funnel`, docs/SERVER.md "Running it publicly") meets this adversary from anywhere: the same holds, and a large flood from many addresses can still slow sync for a while (§4) |
 | A11 | A website saved in the vault, with the website icons on | Its page links to, or redirects to, this computer or the local network (a router's page, a service on localhost) | **Yes**: the connector checks resolved addresses directly, with proxies disabled. A saved local IP or localhost grants access only to that local endpoint. Digital Asset Links allows public addresses exclusively |
 | A12 | Someone who takes a token of the project's GitHub account, pushes to it, or tampers with its releases or its CI | Swaps or adds a file in a release, publishes a release of their own making, runs a workflow, hides a release | **Partially**: the apps take a release, and any file of it, only with its manifest signed by the manifest key (CRYPTO.md §9), which only a release run on `main` gets, after the maintainer's approval for that run (admins included); the workflow checks the signature with the apps' own keys before publishing, and published releases are immutable. **Not stopped**: whoever holds the whole account, approval included, or the maintainer's signing folder with its passwords, can sign a release the apps take; anyone in control of GitHub can withhold one (docs/CODE_SIGNING.md) |
-| A13 | A program running as a standard user on a computer where Vault is installed | Talks to the update service's pipe, squats its name, plants files or links in `%ProgramData%`, races the installer's download, hopes for an older release | **Yes**: the service takes no path, link or argument from anyone, only a signed, newer release's own installer, into a folder only SYSTEM and Administrators can write, checked again through a handle nobody can write while it starts (§2.2) |
+| A13 | A program running as a standard user on a computer where Entropy is installed | Talks to the update service's pipe, squats its name, plants files or links in `%ProgramData%`, races the installer's download, hopes for an older release | **Yes**: the service takes no path, link or argument from anyone, only a signed, newer release's own installer, into a folder only SYSTEM and Administrators can write, checked again through a handle nobody can write while it starts (§2.2) |
 
 ### 2.1 A hostile sync place (A2, A3), as tested
 
@@ -103,8 +103,8 @@ sync shows it).
 
 ### 2.2 The update service of an installed copy (A13)
 
-An installed Vault (`Vault-Setup-<version>.exe`, Program Files) carries `vault-updater.exe`, a
-Windows service running as **LocalSystem** (`apps/updater`). It is the only part of Vault with
+An installed Vault (`Entropy-Setup-<version>.exe`, Program Files) carries `vault-updater.exe`, a
+Windows service running as **LocalSystem** (`apps/updater`). It is the only part of Entropy with
 that much power, so everything about it is chosen for an attacker who already runs code as a
 standard user on the same computer and wants SYSTEM, or wants to keep an old, vulnerable Vault
 in place.
@@ -112,7 +112,7 @@ in place.
 - **What it takes.** It downloads only GitHub's newest release of the project, and takes it only
   with `manifest.json` signed by one of `RELEASE_KEYS` and naming its version (CRYPTO.md §9);
   only when that version is newer than the service's own (never the same, never older: no
-  downgrade); only that release's `Vault-Setup-<version>.exe`, at the size and SHA-256 the
+  downgrade); only that release's `Entropy-Setup-<version>.exe`, at the size and SHA-256 the
   manifest lists (at most 192 MiB). Anything else is refused, the computer left as it was.
 - **What the app may ask.** A pipe, `\\.\pipe\vault-updater`, made by the service: owned by
   SYSTEM, open to SYSTEM and Administrators, and to interactive users for reading and writing
@@ -124,7 +124,7 @@ in place.
   (not until it hangs up). **It never takes a path, a link, a file
   name or an argument from a client**, so no client can make it download, run or write anything
   of the client's choosing. The worst an interactive user can do through it is ask for a look,
-  install the newest signed release now (once no copy of Vault runs), or turn the computer's
+  install the newest signed release now (once no copy of Entropy runs), or turn the computer's
   looking or installing by itself off, which only delays an update (see "Not covered").
 - **Pipe squatting.** A program that takes the pipe's name while the service is stopped could
   answer the app. The app checks the pipe's owner is SYSTEM before it says anything, which a
@@ -242,6 +242,35 @@ keyfile, item lock), and keeps what it needs in memory only (docs/CLI.md).
   clears what it copied. A terminal that logs its output (a recorded session, `script`, tmux's
   history of the alternate screen with `alternate-screen off`) can still keep what was shown
   while it was shown: secrets are masked until asked for, and shown for 15 seconds.
+
+### 2.5 Linux desktop preview
+
+The [Linux preview](LINUX.md) trusts the kernel, the compositor and the user session.
+The release process disables dumps and restricts ptrace. Locking the 64 KiB input mapping
+depends on the process's memory limit. Other processes running as this user may ask Secret
+Service for credentials and use an accessible TPM. The TPM binding protects a stolen copy.
+That storage operation is silent. The separate device-unlock credential requires the TPM
+PIN for every private operation ([CRYPTO §3.1.2](spec/CRYPTO.md)). The TPM's dictionary
+attack state is shared. An attacker may deliberately cause lockout. Resetting the chip
+destroys access to its keys. Where the compositor can show the secure screen below, the PIN
+is typed there; elsewhere the PIN dialog runs in the app and may be imitated. Neither has a
+trusted attention sequence. A malicious compositor, privileged input service or code in
+the process can intercept input. The PIN prompt requires native Wayland. The master
+password's secure screen is an overlay layer surface on a Wayland connection of the
+prompt's own, holding the keyboard exclusively. Without a layer shell (GNOME) it is a
+full-screen window that holds the keys only while it has the focus and ends when it loses
+it. It is never offered on X11. Another client can draw a look-alike overlay, so it
+opens only from the unlock screen's button, and losing the keyboard ends it.
+X11 clients can observe input. Clipboard history exclusion is advisory. The optional niri
+rule blocks automatic capture, with an exception for the interactive screenshot interface.
+Other compositors have no assumed protection. The SSH socket verifies UID alone. Any local
+program under this account may request a signature and the app always asks for approval.
+
+Native messaging checks the peer's UID in both directions. Another process of that user
+can impersonate either endpoint, block requests or try to pair. Only the normal pairing
+confirmation and authenticated envelopes authorize vault operations. The socket grants
+no CLI, SSH, updater or MCP privileges. A compromised browser profile or a replaced host
+is still a risk. Check pairing codes on both sides. No fill while locked is enabled.
 
 ## 3. Malware: the most realistic scenario
 
@@ -599,7 +628,7 @@ On top of that:
   **The frame's address** (M10 S24) is the browser's for this session
   (`use_dynamic_url`, Chrome 130 and later): the frame's `src` doesn't carry the extension's
   fixed id, and a page can't load `chrome-extension://<id>/inline.html` to learn, without the
-  person doing anything, that Vault is installed. Chrome serves that address from the
+  person doing anything, that Entropy is installed. Chrome serves that address from the
   extension's own, which is what the worker sees as the frame's (`isFrameUrl`). Limits: a page
   where the card appears sees an extension's frame there (and that session's address, the same
   on every site until the browser restarts), and a page can still tell Vault is there from
@@ -618,7 +647,7 @@ On top of that:
   "Keep agent mode on for this browser" in the extension's
   window, nothing is shown in pages: no card under fields, no save card, no passkeys in a
   field's suggestions (`apps/extension/agent.js`). The extension's window still fills, saves
-  and copies with its usual checks, and Vault's passkey window still answers a site's
+  and copies with its usual checks, and Entropy's passkey window still answers a site's
   request. Three places hold it: the content script draws nothing (and takes away what it
   drew), the frame takes no click, and the worker answers no frame while the person's choice
   is on. Limits: no other standard signal of agentic browsing exists (browsers built around an
@@ -781,7 +810,7 @@ On top of that:
   took the place of the account's earlier passkey, as a security key does, that the earlier
   one is gone too: the site may still expect it). A page can ask
   again and again, but only one window is open per tab, and closing it says no. A page can also see that
-  something stands in front of `navigator.credentials` (that Vault is installed), as it can
+  something stands in front of `navigator.credentials` (that Entropy is installed), as it can
   with other password managers. Residual risk: a site with an XSS flaw can ask for its own
   passkey, as it could from the browser's own passkeys, but still needs the person's click.
   A page's request for a field's suggestions (`mediation: "conditional"`) opens no window:
@@ -1235,7 +1264,13 @@ On top of that:
   have no other way in; copying (cleared from the clipboard, out of its history) and the
   browser extension leak less. Each auto-type is written to the security log (the login and
   the window's title). Windows silently drops keys meant for a window of a program
-  running as administrator (UIPI): nothing is typed there, and the app can't tell.
+  running as administrator (UIPI): nothing is typed there, and the app can't tell. On Linux
+  it runs only where the compositor lists the windows and takes a virtual keyboard (niri,
+  Sway, Hyprland): the window is the one last active before the app's (by the compositor's
+  list, its title shown the same way), each key only while it is still the active one. The
+  compositor sees the keys, and the keymap it is handed lists which characters beyond ASCII
+  the login has (not their order). Any program of the session that uses the same protocols
+  can do as much, as on Windows.
 
 **Files with secrets outside the vault** (each a deliberate, visible choice):
 - Windows printing: Vault renders the kit in memory and sends page images directly to the

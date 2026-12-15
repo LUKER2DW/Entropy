@@ -3,14 +3,20 @@
 <!-- Moved verbatim from AGENTS.md (2026-11-30). AGENTS.md links here; keep this file current. -->
 
 
-Slint UI (`ui/*.slint`) driven by a Rust controller.
+Slint UI (`ui/*.slint`) driven by a Rust controller. See [LINUX.md](../LINUX.md) for the
+Linux preview. `DesktopPlatform` in `ui/model.slint` gates platform-specific controls and
+screen warnings. `src/main.rs` uses the Linux tray only with a working panel. The browser controller
+uses `browser_link::native` and the same certificate checks on Windows and Linux.
 
 | File | Role |
 |---|---|
+| `src/controller/device_prompt.rs` | The Linux TPM PIN prompt. Fields 26–27 reject paste and reveal, and clear on timeout, focus loss, cancellation, lock and vault switch. The master password's Linux secure screen goes through `security.rs` as Windows' secure desktop does (`vault_platform::secure_desktop`; `DesktopPlatform.secure-screen` where the compositor can show it, its font set in `main.rs`) |
+| `src/tray_linux.rs` | StatusNotifierItem menu and panel-loss recovery. No vault details are sent to the shell |
+| `linux/capture.kdl` | Optional niri rules for automatic captures: the window (stable `vault-desktop` app ID) and the secure screen (layer namespace `vault-secure-screen`) |
 | `src/controller.rs` | Wires every callback, background jobs, timers, state, and synced site and signed Android app icons. Verifies staged vault saves and records automatic encrypted backups from the normal save path |
 | `src/controller/features.rs` | Generator, password history, health, vault-wide and unsaved-password leak checks, import review, vault settings, unlock protection (hash method and level) |
 | `src/controller/folders.rs` | Folder dialog (create, settings, picture preview, delete) and reordering |
-| `src/controller/protection.rs` | Keyfile (unlock, set, remove), the item lock, and fresh checks for identity and bank-account detail visits. Windows Hello that can't open the item lock (failed, unavailable, key gone) leaves its PIN or password to type, never a dead end (`item_hello_failed`, `guard-typed`) |
+| `src/controller/protection.rs` | Keyfile (unlock, set, remove), the item lock, and fresh checks for identity and bank-account detail visits. Windows Hello that doesn't open the item lock (closed, failed, key gone) leaves its PIN or password to type, never a dead end (`item_hello_failed`, `guard-typed`) |
 | `src/controller/secret_action.rs` | Item checks at reveal or copy, bound to the selected revision or generated password. |
 | `src/controller/browser.rs` | The browser extension's link: listens on the pipe, answers from the open vault |
 | `src/controller/browser/pairings.rs` | The active vault's browser connections, legacy key migration and the DPAPI copy used while locked |

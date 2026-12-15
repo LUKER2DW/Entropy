@@ -472,7 +472,7 @@ Editing and deleting need the check too. After 5 wrong tries the client locks th
 
 - `check = Master`: a rule for clients, not encryption. The master password is re-derived
   against the file; guarded items are stored like any other.
-- `check = Pin` (4–8 digits) or `Password` (6+ characters): encryption. A random 256-bit
+- `check = Pin` (4–12 digits) or `Password` (6+ characters): encryption. A random 256-bit
   guard key seals the `ItemSecrets` of every guarded item; the key is stored only wrapped
   (`GuardKeySlots`). The vault key alone, and so the Recovery Key alone, reads who the
   accounts are but not their secrets. A locked item may be written back with its visible

@@ -15,8 +15,8 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 |---|---|---|
 | Every release: `manifest.json`, which lists each file of the release (name, size, SHA-256), the commit it was built from and the APK's certificate | The project's **manifest key** (Ed25519, minisign's format): `manifest.json.minisig`, made in the release workflow | The release workflow itself, before it publishes; the desktop app, the phone app and the sync server (`--app-updates`) before they offer or take anything from a release; the phone again for an update its sync server hands on (spec: [CRYPTO.md](spec/CRYPTO.md) §9) |
 | The Windows programs (`vault-desktop.exe`, `vault.exe`, `vault-mcp.exe`, `vault-updater.exe`, `vault-server-windows-x64.exe`); once signed, the app and `vault-mcp.exe` take each other only signed by the same certificate (`vault_platform::signature`) | Authenticode, certificate by SignPath Foundation (**pending**) | Windows; the release workflow (`apps/desktop/check-exe.ps1 -Authenticode`) |
-| The installer (`Vault-Setup-<version>.exe`) and its uninstaller | Authenticode, the same (**pending**): Inno Setup signs both as it builds them when `/DSignTool=<name>` is passed (`apps/desktop/installer/vault.iss`), the programs inside signed before | Windows (the UAC prompt names the publisher); the update service, which until then takes the installer only by the signed manifest's SHA-256 |
-| The portable zip (`Vault-portable-<version>.zip`) | Not itself: its programs are, once the above is in place; the zip is listed in the signed manifest | The person, with the manifest (`minisign -Vm`) or `gh attestation verify` |
+| The installer (`Entropy-Setup-<version>.exe`) and its uninstaller | Authenticode, the same (**pending**): Inno Setup signs both as it builds them when `/DSignTool=<name>` is passed (`apps/desktop/installer/vault.iss`), the programs inside signed before | Windows (the UAC prompt names the publisher); the update service, which until then takes the installer only by the signed manifest's SHA-256 |
+| The portable zip (`Entropy-portable-<version>.zip`) | Not itself: its programs are, once the above is in place; the zip is listed in the signed manifest | The person, with the manifest (`minisign -Vm`) or `gh attestation verify` |
 | The phone app (`vault-mobile-android-<version>.apk`) | The app's Android release key (below): through 0.7.1 the certificate SHA-256 `5b8f1f7929a87c7bdd1a0b5b0e188fa16d0b06926f230f6ade0f85a5c9b1e971`; from 0.7.2 on `3420cd1eff20a6f5809a6503e6b226a4f4db0d0ace9cd8e00e0615a1d62a57fd`, with the proof that the first signed over to it (APK Signature Scheme v3) | The release workflow; Android; and the phone app itself before it hands an update to Android's installer |
 | Where each file was built | GitHub's provenance attestations (Sigstore), made by the release workflow | `gh attestation verify` |
 
@@ -193,7 +193,7 @@ program whose signature isn't valid, isn't timestamped or isn't the SignPath Fou
 release notes then drop their note about SmartScreen. None of this is in the workflow yet: the
 slugs exist only once the application is accepted.
 
-Every Windows program carries the same version information: the product "Vault", the project as
+Every Windows program carries the same version information: the product "Entropy", the project as
 its company, and the release's version (`apps/windows-version-info.rs`).
 
 ## Checking a download yourself
@@ -204,7 +204,7 @@ minisign -Vm manifest.json -P <public key>
 # The file is the one the manifest lists:
 sha256sum vault-desktop.exe            # PowerShell: Get-FileHash vault-desktop.exe
 # It was built by the release workflow, from the manifest's commit:
-gh attestation verify vault-desktop.exe --repo LUKER2DW/Password-manager
+gh attestation verify vault-desktop.exe --repo LUKER2DW/Entropy
 ```
 
 Once Authenticode signing is in place, Windows names "SignPath Foundation" as the publisher

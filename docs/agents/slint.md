@@ -28,3 +28,5 @@
   phone's `Fold` (a height limit instead of `if`).
 - A `Timer` that was never started ignores `restart()`. Set `running: true` first (then
   `restart()` to count again from now), and stop it with `running = false`.
+- Use numeric `MoveTo`, `LineTo` and `ArcTo` for dynamic arcs. Slint can insert a
+  decimal comma into a string built from coordinates in pt_BR, breaking SVG commands.

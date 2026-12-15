@@ -10,7 +10,7 @@ the emergency kit.
 ## Reporting a vulnerability
 
 Please report security issues **privately** using
-[Report a vulnerability](https://github.com/LUKER2DW/Password-manager/security/advisories/new).
+[Report a vulnerability](https://github.com/LUKER2DW/Entropy/security/advisories/new).
 The form is also available from the repository's **Security** tab. Do not open a public issue,
 pull request or discussion for a vulnerability.
 
@@ -64,7 +64,7 @@ libraries mitigate.
   ones; five wrong tries lock the vault. With a PIN or another password the locked secrets
   are also encrypted under a key only it opens, so a program that takes an unlocked vault
   from memory still cannot read locked items. Limits: a 4-digit PIN can be tried exhaustively
-  offline by whoever holds the vault key (use 6–8 digits or a password), and secrets are
+  offline by whoever holds the vault key (use 8–12 digits or a password), and secrets are
   readable while open. With the master password as the check it is a rule, not encryption.
 - **Browser extension:** off until turned on. The extension keeps no passwords and can't see
   any page until its button is clicked; logins are offered only for the exact https origin

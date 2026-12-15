@@ -26,7 +26,7 @@ the same `vault.exe` only, ended when Windows locks; the vault key sealed in its
 timeout, reads and `add`/`edit`/`rm` to the trash unless `--read-only`); `src/sealed_key.rs` the Secret Key sealed in a file for a server with no keyring
 (`vault remember --sealed-file`); `src/session.rs` the unlock with every check, `src/prompt.rs`
 the hidden prompts (and the answers the interface collected), `src/exit.rs` the exit codes.
-The detached agent verifies the item proof for the requested operation and file revision,
+The Windows installer also supplies the same CLI under `entropy.exe`. The detached agent verifies the item proof for the requested operation and file revision,
 and closes the guard before it accepts the next operation. The CLI and its agent verify a
 staged vault save before replacing the file, then keep a rotating encrypted copy in the app
 directory.

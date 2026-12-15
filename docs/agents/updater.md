@@ -6,7 +6,7 @@
 The update service of an installed copy (Windows, the service `VaultUpdater`, LocalSystem),
 installed by `apps/desktop/installer/vault.iss`. `src/engine.rs` decides (a signed, newer
 release's own installer only; downloaded, checked, held unwritable while it starts; once no
-copy of Vault runs, by itself or after Install now) behind a `Machine` trait, tested in
+copy of Entropy runs, by itself or after Install now) behind a `Machine` trait, tested in
 `src/engine/tests.rs` with releases signed by test keys; `src/service.rs` is the service control
 manager's side, the pipe's thread and the real `Machine`. Setup verifies the ownership and
 write ACL of the Program Files installation before registering the service. The Windows calls are in

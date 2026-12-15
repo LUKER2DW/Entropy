@@ -1,7 +1,9 @@
-# Vault
+# Entropy
 
-An open-source, local-first, zero-knowledge password manager written in Rust, with security
-above all.
+**Unpredictable by design.**
+
+Entropy is a local-first security toolkit built in Rust. It includes a zero-knowledge
+password manager, browser integration and Entropy CLI.
 
 > **Alpha.** The Windows desktop app, the browser extension, the Android app and the sync
 > server are usable, and every part was designed with security first. Nothing has had an
@@ -33,11 +35,11 @@ is optional and only ever moves sealed copies.
   other apps and browsers (a fingerprint or the phone's lock before every fill), the vault's
   passkeys in the phone's browsers and apps (Android 14+), the leak watch, and updates from
   GitHub or your own server.
-- **CLI:** the same vault from a terminal on Windows or Linux, over SSH too (`vault`): a
+- **Entropy CLI** — the same vault from a terminal on Windows or Linux, over SSH too (`entropy` or the compatible `vault` command): a
   full-screen interface, items, `vault://` references for scripts (`read`, `run` with `.env`
   files, `inject`), JSON output, generator, codes, recovery, import and sync; SSH keys, files and
   export are still only in the apps ([docs/CLI.md](docs/CLI.md)).
-- **Sync (optional):** through a folder, a WebDAV host or a small server you run yourself
+- **Entropy Sync** (optional) — through a folder, a WebDAV host or a small server you run yourself
   (Docker, behind Tailscale or with its own HTTPS). The server never sees anything that opens
   the vault.
 
@@ -45,8 +47,8 @@ is optional and only ever moves sealed copies.
 
 Windows 10 and 11 for the desktop app and the CLI, Chrome, Edge and Firefox for the extension,
 Android 12 and later for the phone, Linux (x64, arm64) for the CLI and the server, and any
-machine that runs Docker for the server. The desktop app on Linux is planned; macOS comes after
-it.
+machine that runs Docker for the server. A [Linux desktop preview](docs/LINUX.md) builds
+from source for testing with disposable vaults. macOS is planned.
 
 ## Repository layout
 
@@ -71,13 +73,13 @@ it.
 ## Installing it (Windows)
 
 Each release has three ways to run the desktop app; take one from the
-[releases page](https://github.com/LUKER2DW/Password-manager/releases/latest):
+[releases page](https://github.com/LUKER2DW/Entropy/releases/latest):
 
-- **The installer, `Vault-Setup-<version>.exe`** (the safest). It puts Vault in Program Files
+- **The installer, `Entropy-Setup-<version>.exe`** (the safest). It puts Entropy in Program Files
   for everyone on the computer, where only an administrator can change it, so a program you
-  run by mistake can't replace it. A small update service installs each new version once Vault
+  run by mistake can't replace it. A small update service installs each new version once Entropy
   is closed (or when you press Install now); Settings → About turns that off.
-- **The portable zip, `Vault-portable-<version>.zip`.** Unzip it anywhere, a USB stick
+- **The portable zip, `Entropy-portable-<version>.zip`.** Unzip it anywhere, a USB stick
   included. Everything it keeps stays in its folder, it changes nothing on the computer unless
   you ask, and it installs a new version when you click. Your Secret Key stays on each
   computer you use it on, never on the stick. Any program can change a portable copy's

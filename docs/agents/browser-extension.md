@@ -3,7 +3,9 @@
 <!-- Moved verbatim from AGENTS.md (2026-11-30). AGENTS.md links here; keep this file current. -->
 
 
-The extension holds no secrets. `origin.rs` decides which saved website belongs to which page
+The extension holds no secrets. Entropy is the user-visible name. Keep the native host ID and extension keys stable on upgrades. `popup/asks.js` maps the device-check labels to Linux
+wording, with the TPM PIN entered only in the app. The existing protocol still calls
+device verification `hello`. `origin.rs` decides which saved website belongs to which page
 (exact scheme, host and port; HTTPS, plus explicit local HTTP password fills in the verified
 toolbar) and which site a page may use passkeys for,
 `lookalike.rs` which saved site a page only looks like (from the vault's own sites, offline)
@@ -18,7 +20,8 @@ names the extension's version), `pairing.rs` is the connection key and the seali
 request and answer, `service.rs` answers
 from an open vault (with the item lock as a `Gate`), `window.rs` the token that opens the extension's window
 for the person (Windows Hello or the item lock's answer first), `host.rs` is the native host's relay
-between the browser and the app's pipe, run by the desktop app's own executable when a browser
+between the browser and the app's Windows pipe or Linux socket (`browser_link::native`),
+run by the desktop app's own executable when a browser
 starts it with the extension's origin (`apps/desktop/src/main.rs`). In `apps/extension/`,
 `manifest.json` is the Chromium browsers' manifest and `manifest.firefox.json` Firefox's (the app
 writes each into a folder of its own), `popup.js` is the extension's window (its views and their

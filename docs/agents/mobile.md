@@ -3,7 +3,7 @@
 <!-- Moved verbatim from AGENTS.md (2026-11-30). AGENTS.md links here; keep this file current. -->
 
 
-The phone app (Android first), see [docs/MOBILE.md](../../docs/MOBILE.md). `ui/app.slint` is the
+Entropy is the launcher name. Keep the Android package, Keystore aliases and activity names stable on upgrades. The phone app (Android first), see [docs/MOBILE.md](../../docs/MOBILE.md). `ui/app.slint` is the
 phone's layout and imports the desktop's `theme.slint`, `widgets.slint` and `icons.slint`
 (one design for both; `Theme.touch` sizes it for fingers). `src/controller.rs` wires it to the
 vault with the same rules as the desktop (secure fields, item lock, `changed_outside`-style

@@ -275,6 +275,19 @@ fn unlock_screen(frame: &mut Frame, app: &App, theme: Theme, area: Rect) {
     );
 }
 
+/// `text` cut from its start to fit `room` characters, its end kept (a path's file name).
+fn shortened(text: &str, room: usize) -> String {
+    let count = text.chars().count();
+    if count <= room {
+        return text.to_owned();
+    }
+    if room == 0 {
+        return String::new();
+    }
+    let tail: String = text.chars().skip(count - (room - 1)).collect();
+    format!("…{tail}")
+}
+
 fn header(frame: &mut Frame, app: &App, theme: Theme, area: Rect) {
     let [title, tabs] =
         Layout::vertical([Constraint::Length(1), Constraint::Length(1)]).areas(area);
@@ -288,10 +301,15 @@ fn header(frame: &mut Frame, app: &App, theme: Theme, area: Rect) {
     } else {
         Span::styled("  / search", theme.dim())
     };
+    // On a narrow terminal the vault's path gives way (its start first), so what is typed in
+    // the search always shows.
+    let name = " Entropy CLI ";
+    let room = usize::from(title.width)
+        .saturating_sub(name.chars().count() + search.content.chars().count());
     frame.render_widget(
         Paragraph::new(Line::from(vec![
-            Span::styled(" vault ", theme.accent()),
-            Span::styled(app.title.as_str(), theme.dim()),
+            Span::styled(name, theme.accent()),
+            Span::styled(shortened(&app.title, room), theme.dim()),
             search,
         ])),
         title,

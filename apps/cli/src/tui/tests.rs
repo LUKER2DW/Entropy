@@ -317,7 +317,7 @@ fn list_and_item_side_by_side() {
     assert_screen(
         &screen(&app, 100, 20, now),
         &[
-            " vault /home/test/vault/default.vault  / search",
+            " Entropy CLI /home/test/vault/default.vault  / search",
             " [All]  Favorites   Logins   Cards   Notes   Money",
             "╭ Items ─────────────────────────────────╮╭ Item ──────────────────────────────────────────────────╮",
             "│★ Bank  acct-001                        ││Mail                                                    │",
@@ -356,7 +356,7 @@ fn a_narrow_terminal_shows_one_pane() {
     assert_screen(
         &screen(&app, 44, 10, now),
         &[
-            " vault /home/test/vault/default.vault  / a▏",
+            " Entropy CLI …test/vault/default.vault  / a▏",
             " [All]  Favorites   Logins   Cards   Notes",
             "╭ Items ───────────────────────────────────╮",
             "│★ Bank  acct-001                          │",

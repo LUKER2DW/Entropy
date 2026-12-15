@@ -6,5 +6,5 @@ include!("../windows-version-info.rs");
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    windows_version_info("Vault command line", "vault.exe", "GPL-3.0-or-later", "");
+    windows_version_info("Entropy CLI", "vault.exe", "GPL-3.0-or-later", "");
 }

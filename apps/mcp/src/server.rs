@@ -52,7 +52,7 @@ impl Link for AppPipe {
             message,
         )
         .context(
-            "the Vault desktop app isn't running, or its Settings → Security → \"AI agents\" is off",
+            "the Entropy desktop app isn't running, or its Settings → Security → \"AI agents\" is off",
         )
     }
 }
@@ -74,14 +74,14 @@ fn now_ms() -> u64 {
 fn refusal_text(code: Refusal) -> &'static str {
     match code {
         Refusal::NotConnected => {
-            "Not connected to the Vault app. Call vault_connect first (the connection ends after \
+            "Not connected to the Entropy app. Call vault_connect first (the connection ends after \
              15 minutes, when the person disconnects it, after three refusals in a row, when \
              switching vaults, or when the app closes)."
         }
-        Refusal::Busy => "The Vault app is answering another question. Try again in a moment.",
-        Refusal::BadRequest => "The Vault app didn't take this request.",
+        Refusal::Busy => "The Entropy app is answering another question. Try again in a moment.",
+        Refusal::BadRequest => "The Entropy app didn't take this request.",
         Refusal::Locked => {
-            "The vault is locked. Ask the person to unlock it in the Vault app, then call \
+            "The vault is locked. Ask the person to unlock it in the Entropy app, then call \
              vault_connect again."
         }
     }
@@ -92,13 +92,13 @@ fn answer_text(answer: &Answer) -> String {
     match answer {
         Answer::Status {
             approved: false, ..
-        } => "Waiting for the person to approve the connection in the Vault app.".into(),
+        } => "Waiting for the person to approve the connection in the Entropy app.".into(),
         Answer::Status {
             vault_open,
             minutes_left,
             ..
         } => format!(
-            "Connected to the Vault app ({minutes_left} minutes left).{}",
+            "Connected to the Entropy app ({minutes_left} minutes left).{}",
             if *vault_open {
                 ""
             } else {
@@ -117,7 +117,7 @@ fn answer_text(answer: &Answer) -> String {
                 .into()
         }
         Answer::Locked {} => {
-            "The vault is locked. Ask the person to unlock it in the Vault app.".into()
+            "The vault is locked. Ask the person to unlock it in the Entropy app.".into()
         }
         Answer::NoLogin {} => {
             "The vault has no login (or no one-time code) for that page's site. Ask the person \
@@ -129,19 +129,19 @@ fn answer_text(answer: &Answer) -> String {
             "The person's rule for this site says never fill it. Ask the person to sign in.".into()
         }
         Answer::NeverSave {} => {
-            "The Vault app or the site's rule disallows browser saving here.".into()
+            "The Entropy app or the site's rule disallows browser saving here.".into()
         }
         Answer::Busy {} => {
-            "The Vault app is answering another question. Try again in a moment.".into()
+            "The Entropy app is answering another question. Try again in a moment.".into()
         }
         Answer::NoExtension {} => {
             "The browser extension didn't pick the sign-in up. Ask the person to check that \
-             the Vault extension is connected to the app and that its \"An AI agent or a \
+             the Entropy extension is connected to the app and that its \"An AI agent or a \
              program is using this browser\" is on, then try again."
                 .into()
         }
         Answer::Disconnected {} => {
-            "The connection to the Vault app ended. Call vault_connect to connect again.".into()
+            "The connection to the Entropy app ended. Call vault_connect to connect again.".into()
         }
         Answer::Rotation {
             minutes_left,
@@ -167,16 +167,16 @@ fn answer_text(answer: &Answer) -> String {
         Answer::NotInScope {} => {
             "The person hasn't let you change that login's password (no list of passwords to \
              change, it ended, or the login isn't on it). Ask the person to pick it on Password \
-             health in the Vault app."
+             health in the Entropy app."
                 .into()
         }
         Answer::NotSaved {} => {
-            "The Vault app couldn't save the new password in the vault first, so nothing was \
-             typed. Ask the person to look at the Vault app."
+            "The Entropy app couldn't save the new password in the vault first, so nothing was \
+             typed. Ask the person to look at the Entropy app."
                 .into()
         }
         Answer::ChangeUnverified {} => {
-            "The extension did not report filling this pending password during the active rotation. The Vault app kept both passwords for the person to review.".into()
+            "The extension did not report filling this pending password during the active rotation. The Entropy app kept both passwords for the person to review.".into()
         }
         Answer::ChangeNoted { status } => {
             format!("Noted: the login is now {}.", status_word(*status))
@@ -193,7 +193,7 @@ fn status_word(status: RotationStatus) -> &'static str {
         }
         RotationStatus::Changed => "changed",
         RotationStatus::Failed => "failed (the site kept the old password)",
-        RotationStatus::Unsure => "unsure (the person settles it in the Vault app)",
+        RotationStatus::Unsure => "unsure (the person settles it in the Entropy app)",
     }
 }
 
@@ -225,7 +225,7 @@ fn shown(answer: &Answer, structured: &mut Option<Value>, text: fn(&Answer) -> S
 fn outcome_text(outcome: Outcome) -> &'static str {
     match outcome {
         Outcome::ReviewPending => {
-            "Opened Pending saves in the Vault desktop app. The person reviews and approves the change there."
+            "Opened Pending saves in the Entropy desktop app. The person reviews and approves the change there."
         }
         Outcome::Submitted => {
             "Filled and sent. Look at the page to see whether the sign-in worked (a one-time \
@@ -242,7 +242,7 @@ fn outcome_text(outcome: Outcome) -> &'static str {
         }
         Outcome::WrongPage => "The tab left that site before the fill. Nothing was filled.",
         Outcome::WrongAccount => {
-            "The password change form names a different account. Vault did not submit it."
+            "The password change form names a different account. Entropy did not submit it."
         }
         Outcome::NoFields => {
             "No sign-in fields (or no code field) were found on the page. Open the sign-in \
@@ -253,22 +253,22 @@ fn outcome_text(outcome: Outcome) -> &'static str {
              field first, then call again."
         }
         Outcome::InsecureForm => {
-            "The form may send credentials in a URL or outside the approved HTTPS origin. Vault did not submit it."
+            "The form may send credentials in a URL or outside the approved HTTPS origin. Entropy did not submit it."
         }
-        Outcome::Refused => "The Vault app refused the fill when the extension asked for it.",
+        Outcome::Refused => "The Entropy app refused the fill when the extension asked for it.",
         Outcome::CertificateUnverified => {
-            "Vault could not verify the site's HTTPS certificate. Nothing was filled."
+            "Entropy could not verify the site's HTTPS certificate. Nothing was filled."
         }
         Outcome::TimedOut => "The browser extension didn't finish in time.",
         Outcome::ReviewOpened => {
-            "Opened the Vault extension's pending offer. The person can choose Save or Update there."
+            "Opened the Entropy extension's pending offer. The person can choose Save or Update there."
         }
         Outcome::NoSaveOffer => "No save or update offer is waiting on that tab.",
         Outcome::ActivateTab => {
             "Ask the person to bring that tab to the front before opening its save offer."
         }
         Outcome::ReviewUnavailable => {
-            "The browser could not open Vault's window. Ask the person to open it from the toolbar."
+            "The browser could not open Entropy's window. Ask the person to open it from the toolbar."
         }
         Outcome::Saved => {
             "The pending login was saved with the person's automatic-save permission."
@@ -297,7 +297,7 @@ fn tools() -> Value {
     });
     let reason = json!({
         "type": "string",
-        "description": "Why, in a few words: shown to the person in the Vault app."
+        "description": "Why, in a few words: shown to the person in the Entropy app."
     });
     let id = json!({
         "type": "string",
@@ -331,7 +331,7 @@ fn tools() -> Value {
     json!([
         {
             "name": "vault_connect",
-            "description": "Connect to the Vault desktop app. Returns a code: show it to the person, who compares it with the code in the Vault app and approves with their master password. Then call vault_status with wait=true.",
+            "description": "Connect to the Entropy desktop app. Returns a code: show it to the person, who compares it with the code in the Entropy app and approves with their master password. Then call vault_status with wait=true.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,
@@ -363,7 +363,7 @@ fn tools() -> Value {
         },
         {
             "name": "vault_sign_in",
-            "description": "Sign in on the sign-in page open in the browser: the person picks the login in the Vault app and approves; the browser extension fills the username and password and sends the form. You never see them. For a login of the list of passwords to change (vault_rotation_list), no question is asked. Returns how it went.",
+            "description": "Sign in on the sign-in page open in the browser: the person picks the login in the Entropy app and approves; the browser extension fills the username and password and sends the form. You never see them. For a login of the list of passwords to change (vault_rotation_list), no question is asked. Returns how it went.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,
@@ -379,7 +379,7 @@ fn tools() -> Value {
         },
         {
             "name": "vault_fill_code",
-            "description": "Fill the current one-time code (two-step sign-in) on the page open in the browser, approved by the person in the Vault app, and send it. You never see the code.",
+            "description": "Fill the current one-time code (two-step sign-in) on the page open in the browser, approved by the person in the Entropy app, and send it. You never see the code.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,
@@ -395,7 +395,7 @@ fn tools() -> Value {
         },
         {
             "name": "vault_review_save",
-            "description": "Request Save or Update for an offer from a completed form at this HTTPS site. The Vault desktop app opens Pending saves, or applies the offer with the person's automatic-save permission. No credentials are accepted or returned.",
+            "description": "Request Save or Update for an offer from a completed form at this HTTPS site. The Entropy desktop app opens Pending saves, or applies the offer with the person's automatic-save permission. No credentials are accepted or returned.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,
@@ -409,7 +409,7 @@ fn tools() -> Value {
         },
         {
             "name": "vault_generate_password",
-            "description": "Ask the Vault desktop app to generate a password for new-password fields on this HTTPS page. The person may review, edit, regenerate, approve or deny it. The extension fills approved fields and leaves submission to the person. No password is returned.",
+            "description": "Ask the Entropy desktop app to generate a password for new-password fields on this HTTPS page. The person may review, edit, regenerate, approve or deny it. The extension fills approved fields and leaves submission to the person. No password is returned.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,
@@ -423,13 +423,13 @@ fn tools() -> Value {
         },
         {
             "name": "vault_rotation_list",
-            "description": "The logins the person let you change the passwords of (picked on Password health in the Vault app, for a few hours): each one's id, site, change-password page and where it stands. Nothing else about them.",
+            "description": "The logins the person let you change the passwords of (picked on Password health in the Entropy app, for a few hours): each one's id, site, change-password page and where it stands. Nothing else about them.",
             "inputSchema": { "type": "object", "additionalProperties": false, "properties": {} },
             "outputSchema": answer
         },
         {
             "name": "vault_change_password",
-            "description": "Request a password change for a login in the approved rotation list. The person reviews the first password in the desktop app. The Vault saves it as pending before the extension fills and submits the form. A retry uses the same pending password. Then call vault_confirm_change.",
+            "description": "Request a password change for a login in the approved rotation list. The person reviews the first password in the desktop app. The Entropy saves it as pending before the extension fills and submits the form. A retry uses the same pending password. Then call vault_confirm_change.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,
@@ -458,7 +458,7 @@ fn tools() -> Value {
         },
         {
             "name": "vault_disconnect",
-            "description": "End the connection to the Vault app.",
+            "description": "End the connection to the Entropy app.",
             "inputSchema": { "type": "object", "additionalProperties": false, "properties": {} }
         }
     ])
@@ -556,7 +556,7 @@ impl<L: Link> Server<L> {
                 let who = text("name").unwrap_or_else(|| "AI agent".into());
                 self.connect(&who).map(|code| {
                     format!(
-                        "Connection code: {code}\n\nShow this code to the person. The Vault \
+                        "Connection code: {code}\n\nShow this code to the person. The Entropy \
                          app shows a code too: they connect only if both are the same, with \
                          their master password. Then call vault_status with wait=true."
                     )
@@ -660,7 +660,7 @@ impl<L: Link> Server<L> {
             "vault_disconnect" => {
                 let answer = self.ask(&Request::Disconnect {});
                 self.key = None;
-                answer.map(|_| "Disconnected from the Vault app.".into())
+                answer.map(|_| "Disconnected from the Entropy app.".into())
             }
             _ => Err(anyhow::anyhow!("no such tool")),
         };
@@ -690,7 +690,7 @@ impl<L: Link> Server<L> {
                     "protocolVersion": version,
                     "capabilities": { "tools": {} },
                     "serverInfo": { "name": "vault", "version": env!("CARGO_PKG_VERSION") },
-                    "instructions": "Vault signs you in to sites in the browser without showing you any password or code. Call vault_connect first and show the person its code. Read the skill from `vault-mcp --skill` for the whole flow."
+                    "instructions": "Entropy signs you in to sites in the browser without showing you any password or code. Call vault_connect first and show the person its code. Read the skill from `vault-mcp --skill` for the whole flow."
                 })
             }
             "ping" => json!({}),

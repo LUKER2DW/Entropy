@@ -29,8 +29,8 @@ static ALLOCATOR: vault_platform::wiping_alloc::WipingAllocator =
 #[command(
     name = "vault",
     version,
-    about = "Local-first, zero-knowledge password manager",
-    long_about = "Local-first, zero-knowledge password manager.\n\nRun `vault` alone (or `vault ui`) \
+    about = "Entropy CLI — Unpredictable by design.",
+    long_about = "Entropy CLI — Unpredictable by design.\n\nRun `vault` alone (or `vault ui`) \
                   for the full-screen interface. Secrets are never taken as arguments: they are \
                   typed at hidden prompts, or read from standard input with --password-stdin.\n\n\
                   Exit codes: 0 done, 1 failed, 2 wrong command line, 3 not found, 4 refused \

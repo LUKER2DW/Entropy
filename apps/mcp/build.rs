@@ -6,10 +6,5 @@ include!("../windows-version-info.rs");
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    windows_version_info(
-        "Vault MCP server for AI agents",
-        "vault-mcp.exe",
-        "GPL-3.0-or-later",
-        "",
-    );
+    windows_version_info("Entropy MCP", "vault-mcp.exe", "GPL-3.0-or-later", "");
 }

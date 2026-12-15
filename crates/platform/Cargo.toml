@@ -107,7 +107,7 @@ zbus = "5.19"
 tss-esapi = { version = "7.6", optional = true }
 # The secure screen (secure_desktop/wayland_screen.rs): a layer surface of its own over every
 # output, through a Wayland connection of its own (the release Slint's winit uses).
-smithay-client-toolkit = { version = "0.20", optional = true }
+smithay-client-toolkit = { version = "0.21", optional = true }
 
 [target.'cfg(any(windows, target_os = "linux"))'.dependencies]
 # A site's certificate checked against the system's trust store before the browser fills it

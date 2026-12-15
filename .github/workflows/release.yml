@@ -7,6 +7,9 @@
 #    whole computer), the portable zip Entropy-portable-<version>.zip, and Entropy-desktop.exe
 #    on its own (one file: it is also the browser extension's native host; what a portable or
 #    loose copy updates itself with), with the command line, entropy.exe;
+#  - Entropy Rewind on its own, one file that carries its backup engine:
+#    Entropy-Rewind-<version>.exe for Windows (in the desktop's job) and
+#    Entropy-Rewind-<version>-linux-x64;
 #  - the sync server for Linux (x64, arm64) and Windows;
 #  - the command line for Linux (x64, arm64), beside the Windows one in the desktop's job;
 #  - the browser extension, as a zip to load unpacked.
@@ -289,10 +292,17 @@ jobs:
           persist-credentials: false
       - name: Toolchain
         run: rustup show active-toolchain
-      - name: Build
-        run: cargo build --release --locked -p vault-desktop -p vault-cli -p vault-mcp -p vault-server -p vault-updater
+      # Before the build: the portable Rewind carries it (vault-desktop's `rewind-engine`).
       - name: Prepare pinned optional backup engine
         run: python tools/prepare-backup.py target/release
+      - name: Build
+        env:
+          VAULT_REWIND_ENGINE: ${{ github.workspace }}\target\release\vault-backup-engine.exe
+        run: cargo build --release --locked -p vault-desktop -p vault-cli -p vault-mcp -p vault-server -p vault-updater --features vault-desktop/rewind-engine
+      - name: The portable Rewind carries the pinned engine
+        env:
+          VAULT_REWIND_ENGINE: ${{ github.workspace }}\target\release\vault-backup-engine.exe
+        run: cargo test --release --locked -p vault-desktop --features rewind-engine --bin vault-rewind
       - name: Verify existing v18 vaults
         run: cargo test --release --locked -p vault-core --test format_v18
       - name: Installer access policy
@@ -308,7 +318,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: >-
           apps/desktop/check-exe.ps1
-          -Exe target/release/vault-desktop.exe, target/release/vault.exe, target/release/vault-mcp.exe, target/release/vault-server.exe, target/release/vault-updater.exe
+          -Exe target/release/vault-desktop.exe, target/release/vault-rewind.exe, target/release/vault.exe, target/release/vault-mcp.exe, target/release/vault-server.exe, target/release/vault-updater.exe
           -Version $env:VERSION
       # Inno Setup, pinned by version and SHA-256 (the runner image carries one too, at
       # whatever version the image has), installed into a folder of the job's own.
@@ -393,6 +403,7 @@ jobs:
           Copy-Item target/release/vault.exe out/entropy.exe
           Copy-Item target/release/vault-mcp.exe out/vault-mcp.exe
           Copy-Item target/release/vault-server.exe out/entropy-server-windows-x64.exe
+          Copy-Item target/release/vault-rewind.exe "out/Entropy-Rewind-$env:VERSION.exe"
           # What the copies before 0.8.0 update themselves from, by the names they know.
           Copy-Item target/release/vault-desktop.exe out/vault-desktop.exe
           Copy-Item target/release/vault-server.exe out/vault-server-windows-x64.exe
@@ -483,6 +494,53 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # Entropy Rewind on its own for Linux: one file with the engine inside. Built where the
+  # desktop app's preview builds (the package links the TPM's library for the app), and
+  # refused if the Rewind program itself would need that library, which most computers lack.
+  rewind-linux:
+    name: Rewind (Linux x64)
+    needs: version
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup show active-toolchain
+      - name: Build dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            libtss2-dev libfontconfig1-dev libxkbcommon-dev
+      - name: Prepare pinned backup engine
+        run: python3 tools/prepare-backup.py target/release --platform linux
+      - name: Build
+        env:
+          VAULT_REWIND_ENGINE: ${{ github.workspace }}/target/release/vault-backup-engine
+        run: |
+          cargo build --release --locked -p vault-desktop --bin vault-rewind --features rewind-engine
+          cargo test --release --locked -p vault-desktop --features rewind-engine --bin vault-rewind
+      - name: Collect
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          readelf -d target/release/vault-rewind | grep NEEDED
+          if readelf -d target/release/vault-rewind | grep NEEDED | grep -q tss2; then
+            echo "::error::The Rewind program needs the TPM's library"
+            exit 1
+          fi
+          mkdir out
+          cp target/release/vault-rewind "out/Entropy-Rewind-$VERSION-linux-x64"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-rewind-linux
+          path: out/
+          retention-days: 7
+          if-no-files-found: error
+
   extension:
     name: Browser extension
     needs: version
@@ -537,7 +595,7 @@ jobs:
   # every file against it. Only then are the files attested and the release published.
   publish:
     name: Sign and publish
-    needs: [version, apk, windows, server, cli-linux, extension]
+    needs: [version, apk, windows, server, cli-linux, rewind-linux, extension]
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45

@@ -91,7 +91,9 @@ def verify_image(signed, scratch):
     architecture = {"x86_64": "x64", "aarch64": "arm64"}.get(os.uname().machine)
     if architecture is None:
         raise ValueError("no released Entropy Sync image for this architecture")
-    asset = f"vault-server-linux-{architecture}"
+    # Named entropy-server-* from 0.8.0, vault-server-* before (0.8.0 carries both).
+    names = (f"entropy-server-linux-{architecture}", f"vault-server-linux-{architecture}")
+    asset = next((name for name in names if any(f["name"] == name for f in signed["files"])), names[0])
     binaries = [f for f in signed["files"] if f["name"] == asset]
     if len(binaries) != 1 or not re.fullmatch(r"[0-9a-f]{64}", binaries[0]["sha256"]):
         raise ValueError("the signed manifest must name exactly one server binary")

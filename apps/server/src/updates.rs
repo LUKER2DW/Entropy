@@ -305,11 +305,18 @@ const MAX_SERVER_BYTES: usize = 128 * 1024 * 1024;
 /// release job gives them), or `None` where the release makes none.
 pub fn server_program_name() -> Option<&'static str> {
     match (std::env::consts::OS, std::env::consts::ARCH) {
-        ("linux", "x86_64") => Some("vault-server-linux-x64"),
-        ("linux", "aarch64") => Some("vault-server-linux-arm64"),
-        ("windows", "x86_64") => Some("vault-server-windows-x64.exe"),
+        ("linux", "x86_64") => Some("entropy-server-linux-x64"),
+        ("linux", "aarch64") => Some("entropy-server-linux-arm64"),
+        ("windows", "x86_64") => Some("entropy-server-windows-x64.exe"),
         _ => None,
     }
+}
+
+/// [`server_program_name`] as releases before 0.8.0 named it (`vault-server-…`); those from
+/// 0.8.0 carry it under both names, for the servers before 0.8.0.
+fn legacy_server_program_name(name: &str) -> Option<String> {
+    name.strip_prefix("entropy-server-")
+        .map(|platform| format!("vault-server-{platform}"))
 }
 
 /// In a container the program comes with its image: a newer image is pulled, never a file
@@ -348,7 +355,15 @@ pub fn install_newer(release: &Verified, exe: &Path) -> Result<SelfUpdate> {
     let Some(name) = server_program_name() else {
         return Ok(SelfUpdate::NoProgram(version));
     };
-    let Ok(package) = release.package(name, MAX_SERVER_BYTES) else {
+    let package = release.package(name, MAX_SERVER_BYTES).or_else(|err| {
+        match legacy_server_program_name(name) {
+            Some(legacy) if matches!(err, releases::ManifestError::NoFile(_)) => {
+                release.package(&legacy, MAX_SERVER_BYTES)
+            }
+            _ => Err(err),
+        }
+    });
+    let Ok(package) = package else {
         return Ok(SelfUpdate::NoProgram(version));
     };
     let bytes = fetch(&package.url, package.size, MAX_SERVER_BYTES)
@@ -473,5 +488,21 @@ mod tests {
             .is_ok()
         );
         assert!(check_package(package, package.len() as u64, &"0".repeat(64)).is_err());
+    }
+
+    /// The server's program is looked for by its name from 0.8.0, then by the one before.
+    #[test]
+    fn the_servers_program_is_found_by_either_name() {
+        assert_eq!(
+            legacy_server_program_name("entropy-server-linux-x64").as_deref(),
+            Some("vault-server-linux-x64")
+        );
+        assert_eq!(
+            legacy_server_program_name("entropy-server-windows-x64.exe").as_deref(),
+            Some("vault-server-windows-x64.exe")
+        );
+        if let Some(name) = server_program_name() {
+            assert!(legacy_server_program_name(name).is_some(), "{name}");
+        }
     }
 }

@@ -86,14 +86,31 @@ pub fn is_repository(repository: &str) -> bool {
     matches!(repository.split_once('/'), Some((owner, name)) if fits(owner) && fits(name))
 }
 
+// From 0.8.0 the release's files carry Entropy's name. Each file an app before 0.8.0 fetches by
+// itself is published under its old name too (the same bytes, listed in the same manifest), so
+// those copies still update; the apps from 0.8.0 take the new name first and the old one when a
+// release has only that. The old names leave the releases once the copies before 0.8.0 have
+// had their time to update.
+
 /// The file name of the phone app's package in release `version`.
 pub fn phone_package_name(version: &str) -> String {
+    format!("Entropy-Android-{version}.apk")
+}
+
+/// The name the phone app's package had before 0.8.0, which the phones and sync servers before
+/// it look for.
+pub fn legacy_phone_package_name(version: &str) -> String {
     format!("vault-mobile-android-{version}.apk")
 }
 
 /// The file name of the browser extension's zip in release `version` (release.yml, job
 /// `extension`).
 pub fn extension_package_name(version: &str) -> String {
+    format!("Entropy-extension-{version}.zip")
+}
+
+/// The name the extension's zip had before 0.8.0, which the desktop apps before it look for.
+pub fn legacy_extension_package_name(version: &str) -> String {
     format!("vault-extension-{version}.zip")
 }
 
@@ -102,7 +119,11 @@ pub const MAX_EXTENSION_BYTES: usize = 16 * 1024 * 1024;
 
 /// The file name of the desktop app's program in every release (release.yml, job `windows`):
 /// one name, without the version, so a link to the newest release's file stays the same.
-pub const DESKTOP_EXE: &str = "vault-desktop.exe";
+pub const DESKTOP_EXE: &str = "Entropy-desktop.exe";
+
+/// The name the desktop app's program had before 0.8.0, which the portable and loose copies
+/// before it update themselves from.
+pub const LEGACY_DESKTOP_EXE: &str = "vault-desktop.exe";
 
 /// The largest desktop program taken (it is a few tens of megabytes).
 pub const MAX_DESKTOP_BYTES: usize = 192 * 1024 * 1024;
@@ -114,9 +135,9 @@ pub fn installer_name(version: &str) -> String {
 }
 
 /// The file name of the portable copy's zip in release `version` (release.yml, job
-/// `windows`): `Vaultault-desktop.exe`, `Vaultault.exe`, `Vault\portable` and its
-/// `README.txt`. Downloaded by hand; a portable copy updates only its program
-/// ([`Verified::desktop_exe`]).
+/// `windows`): a folder `Entropy` with `vault-desktop.exe`, its add-ons' programs, the
+/// `portable` marker and its `README.txt`. Downloaded by hand; a portable copy updates only its
+/// program ([`Verified::desktop_exe`]).
 pub fn portable_zip_name(version: &str) -> String {
     format!("Entropy-portable-{version}.zip")
 }
@@ -552,20 +573,45 @@ impl Verified {
         })
     }
 
+    /// The file of this release named `name`, or `legacy` when the release has no `name` (one
+    /// made before 0.8.0), as the manifest lists it.
+    fn package_or_legacy(
+        &self,
+        name: &str,
+        legacy: &str,
+        max: usize,
+    ) -> Result<Package, ManifestError> {
+        if self.release.asset(name).is_none() && self.release.asset(legacy).is_some() {
+            self.package(legacy, max)
+        } else {
+            self.package(name, max)
+        }
+    }
+
     /// The phone app's package, as the manifest lists it.
     pub fn phone_package(&self) -> Result<Package, ManifestError> {
-        self.package(&phone_package_name(self.version()), MAX_APP_BYTES)
+        let version = self.version();
+        self.package_or_legacy(
+            &phone_package_name(version),
+            &legacy_phone_package_name(version),
+            MAX_APP_BYTES,
+        )
     }
 
     /// The browser extension's zip, as the manifest lists it.
     pub fn extension_package(&self) -> Result<Package, ManifestError> {
-        self.package(&extension_package_name(self.version()), MAX_EXTENSION_BYTES)
+        let version = self.version();
+        self.package_or_legacy(
+            &extension_package_name(version),
+            &legacy_extension_package_name(version),
+            MAX_EXTENSION_BYTES,
+        )
     }
 
     /// The desktop app's program, as the manifest lists it: what the desktop app replaces
     /// itself with.
     pub fn desktop_exe(&self) -> Result<Package, ManifestError> {
-        self.package(DESKTOP_EXE, MAX_DESKTOP_BYTES)
+        self.package_or_legacy(DESKTOP_EXE, LEGACY_DESKTOP_EXE, MAX_DESKTOP_BYTES)
     }
 
     /// The Windows installer, as the manifest lists it: what the update service of an
@@ -590,11 +636,17 @@ pub fn verify_app_release(release: &AppRelease, keys: &[&str]) -> Result<Manifes
             release: release.version.clone(),
         });
     }
-    let name = phone_package_name(&release.version);
-    let listed = checked
-        .file(&name)
-        .ok_or_else(|| ManifestError::NotListed(name.clone()))?;
-    if listed.size != release.size || listed.sha256 != release.sha256 {
+    // A server before 0.8.0 took the package by its old name; the bytes are the same.
+    let names = [
+        phone_package_name(&release.version),
+        legacy_phone_package_name(&release.version),
+    ];
+    let listed = names
+        .iter()
+        .filter_map(|name| checked.file(name))
+        .any(|listed| listed.size == release.size && listed.sha256 == release.sha256);
+    if !listed {
+        let [name, _] = names;
         return Err(ManifestError::NotListed(name));
     }
     Ok(checked)
@@ -735,12 +787,12 @@ mod tests {
         format!(
             r#"{{"tag_name":"{tag}","html_url":"https://github.com/o/r/releases/tag/{tag}",{extra}
             "assets":[
-              {{"name":"vault-mobile-android-{v}.apk","size":2048,"digest":"sha256:{DIGEST}",
-                "browser_download_url":"https://github.com/o/r/releases/download/{tag}/vault-mobile-android-{v}.apk"}},
+              {{"name":"Entropy-Android-{v}.apk","size":2048,"digest":"sha256:{DIGEST}",
+                "browser_download_url":"https://github.com/o/r/releases/download/{tag}/Entropy-Android-{v}.apk"}},
               {{"name":"vault-desktop-{v}-windows-x64.exe","size":4096,"digest":null,
                 "browser_download_url":"https://github.com/o/r/releases/download/{tag}/vault-desktop-{v}-windows-x64.exe"}},
-              {{"name":"vault-extension-{v}.zip","size":300000,"digest":"sha256:{DIGEST}",
-                "browser_download_url":"https://github.com/o/r/releases/download/{tag}/vault-extension-{v}.zip"}},
+              {{"name":"Entropy-extension-{v}.zip","size":300000,"digest":"sha256:{DIGEST}",
+                "browser_download_url":"https://github.com/o/r/releases/download/{tag}/Entropy-extension-{v}.zip"}},
               {{"name":"manifest.json","size":900,"digest":null,
                 "browser_download_url":"https://github.com/o/r/releases/download/{tag}/manifest.json"}},
               {{"name":"manifest.json.minisig","size":300,"digest":null,
@@ -774,7 +826,7 @@ mod tests {
         let release = Release::parse(&answer("v0.4.3", "")).unwrap();
         assert_eq!(release.version, "0.4.3");
         assert_eq!(release.page, "https://github.com/o/r/releases/tag/v0.4.3");
-        let package = release.asset("vault-mobile-android-0.4.3.apk").unwrap();
+        let package = release.asset("Entropy-Android-0.4.3.apk").unwrap();
         assert_eq!(
             (package.size, package.sha256.as_deref()),
             (2048, Some(DIGEST))
@@ -819,7 +871,7 @@ mod tests {
         assert_eq!((phone.size, phone.sha256.as_str()), (2048, DIGEST));
         assert_eq!(
             phone.url,
-            "https://github.com/o/r/releases/download/v0.4.3/vault-mobile-android-0.4.3.apk"
+            "https://github.com/o/r/releases/download/v0.4.3/Entropy-Android-0.4.3.apk"
         );
         assert_eq!(checked.extension_package().unwrap().size, 300_000);
         assert!(checked.is_newer_than("0.4.2"));
@@ -973,7 +1025,9 @@ mod tests {
         assert!(checked.phone_package().is_ok());
         assert_eq!(
             checked.extension_package(),
-            Err(ManifestError::NotListed("vault-extension-0.4.3.zip".into()))
+            Err(ManifestError::NotListed(
+                "Entropy-extension-0.4.3.zip".into()
+            ))
         );
         assert_eq!(
             checked.package("vault-desktop.exe", 1 << 20),
@@ -998,9 +1052,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             checked.phone_package(),
-            Err(ManifestError::NotListed(
-                "vault-mobile-android-0.4.3.apk".into()
-            ))
+            Err(ManifestError::NotListed("Entropy-Android-0.4.3.apk".into()))
         );
         let other_size = String::from_utf8(answer("v0.4.3", ""))
             .unwrap()
@@ -1012,8 +1064,8 @@ mod tests {
         assert!(checked.extension_package().is_err());
         // Off github.com, a file isn't part of the release at all.
         let elsewhere = String::from_utf8(answer("v0.4.3", "")).unwrap().replace(
-            "https://github.com/o/r/releases/download/v0.4.3/vault-mobile-android",
-            "https://example.com/vault-mobile-android",
+            "https://github.com/o/r/releases/download/v0.4.3/Entropy-Android",
+            "https://example.com/Entropy-Android",
         );
         let checked = Release::parse(elsewhere.as_bytes())
             .unwrap()
@@ -1262,6 +1314,100 @@ mod tests {
             older.installer(),
             Err(ManifestError::NoFile("Entropy-Setup-2.0.0.exe".into()))
         );
+    }
+
+    /// A release from before 0.8.0 has only the old names, and one from 0.8.0 on both (for the
+    /// copies before it): the new name is taken first, the old one when it is the only one, and
+    /// never a file the manifest doesn't list.
+    #[test]
+    fn the_names_before_entropy_are_still_taken() {
+        let key = TestKey::new();
+        let (apk, zip, exe): (&[u8], &[u8], &[u8]) = (b"PK phone", b"PK zip", b"MZ program");
+        let old = verified(
+            "0.7.4",
+            &[
+                (&legacy_phone_package_name("0.7.4"), apk),
+                (&legacy_extension_package_name("0.7.4"), zip),
+                (LEGACY_DESKTOP_EXE, exe),
+            ],
+            &key,
+        );
+        assert_eq!(
+            old.phone_package().unwrap().name,
+            "vault-mobile-android-0.7.4.apk"
+        );
+        assert_eq!(
+            old.extension_package().unwrap().name,
+            "vault-extension-0.7.4.zip"
+        );
+        assert_eq!(old.desktop_exe().unwrap().name, "vault-desktop.exe");
+
+        let both = verified(
+            "0.8.0",
+            &[
+                (&phone_package_name("0.8.0"), apk),
+                (&legacy_phone_package_name("0.8.0"), apk),
+                (&extension_package_name("0.8.0"), zip),
+                (&legacy_extension_package_name("0.8.0"), zip),
+                (DESKTOP_EXE, exe),
+                (LEGACY_DESKTOP_EXE, exe),
+            ],
+            &key,
+        );
+        assert_eq!(
+            both.phone_package().unwrap().name,
+            "Entropy-Android-0.8.0.apk"
+        );
+        assert_eq!(
+            both.extension_package().unwrap().name,
+            "Entropy-extension-0.8.0.zip"
+        );
+        assert_eq!(both.desktop_exe().unwrap().name, "Entropy-desktop.exe");
+
+        // The new name in the release but not in its manifest: refused, not swapped for the old.
+        let mut unlisted = old.clone();
+        unlisted.release.assets.push(Asset {
+            name: DESKTOP_EXE.into(),
+            size: exe.len() as u64,
+            sha256: None,
+            url: "https://github.com/o/r/releases/download/v0.7.4/Entropy-desktop.exe".into(),
+        });
+        assert_eq!(
+            unlisted.desktop_exe(),
+            Err(ManifestError::NotListed(DESKTOP_EXE.into()))
+        );
+        // Neither name: the new one is said missing.
+        let none = verified("0.8.0", &[("notes.txt", b"notes")], &key);
+        assert_eq!(
+            none.phone_package(),
+            Err(ManifestError::NoFile("Entropy-Android-0.8.0.apk".into()))
+        );
+
+        // A sync server before 0.8.0 offers the package it took by the old name.
+        let manifest = manifest_of(
+            "0.8.0",
+            &[
+                (&phone_package_name("0.8.0"), apk),
+                (&legacy_phone_package_name("0.8.0"), apk),
+            ],
+        );
+        let offered = AppRelease {
+            version: "0.8.0".into(),
+            sha256: sha256(apk),
+            size: apk.len() as u64,
+            signature: Some(key.sign_release(&manifest, "0.8.0")),
+            manifest: Some(manifest),
+        };
+        assert!(verify_app_release(&offered, &[&key.public()]).is_ok());
+        let only_old = manifest_of("0.7.4", &[(&legacy_phone_package_name("0.7.4"), apk)]);
+        let offered = AppRelease {
+            version: "0.7.4".into(),
+            sha256: sha256(apk),
+            size: apk.len() as u64,
+            signature: Some(key.sign_release(&only_old, "0.7.4")),
+            manifest: Some(only_old),
+        };
+        assert!(verify_app_release(&offered, &[&key.public()]).is_ok());
     }
 
     #[test]

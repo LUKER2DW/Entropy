@@ -81,7 +81,7 @@ services:
       # Tailscale names (X-Forwarded-For), not as one.
       VAULT_SERVER_PROXIED: "true"
       # Follow the project's releases for the phone app's updates (remove to stop it).
-      VAULT_SERVER_APP_UPDATES: LUKER2DW/Password-manager
+      VAULT_SERVER_APP_UPDATES: LUKER2DW/Entropy
     read_only: true
     cap_drop: [ALL]
     security_opt:

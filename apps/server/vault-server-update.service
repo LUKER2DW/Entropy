@@ -1,5 +1,5 @@
 [Unit]
-Description=Apply a verified Vault Server Docker release
+Description=Apply a verified Entropy Sync Docker release
 Wants=network-online.target
 After=network-online.target docker.service
 Requires=docker.service

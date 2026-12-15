@@ -26,7 +26,7 @@ use serde::Deserialize;
 use crate::{AppRelease, MAX_APP_BYTES, parse_version};
 
 /// The repository whose releases the apps follow.
-pub const REPOSITORY: &str = "LUKER2DW/Password-manager";
+pub const REPOSITORY: &str = "LUKER2DW/Entropy";
 
 /// The public keys whose signature on a release manifest the apps take (minisign's form, the
 /// second line of its `.pub` file): a primary, which signs releases in the release workflow,
@@ -110,7 +110,7 @@ pub const MAX_DESKTOP_BYTES: usize = 192 * 1024 * 1024;
 /// The file name of the Windows installer in release `version` (release.yml, job `windows`;
 /// `apps/desktop/installer/vault.iss`): what the update service of an installed copy runs.
 pub fn installer_name(version: &str) -> String {
-    format!("Vault-Setup-{version}.exe")
+    format!("Entropy-Setup-{version}.exe")
 }
 
 /// The file name of the portable copy's zip in release `version` (release.yml, job
@@ -118,7 +118,7 @@ pub fn installer_name(version: &str) -> String {
 /// `README.txt`. Downloaded by hand; a portable copy updates only its program
 /// ([`Verified::desktop_exe`]).
 pub fn portable_zip_name(version: &str) -> String {
-    format!("Vault-portable-{version}.zip")
+    format!("Entropy-portable-{version}.zip")
 }
 
 /// The update service's program, inside the installer (`apps/updater`).
@@ -1249,18 +1249,18 @@ mod tests {
     fn the_installer_is_this_versions_and_listed() {
         let key = TestKey::new();
         let setup: &[u8] = b"MZ a test installer";
-        assert_eq!(installer_name("2.0.0"), "Vault-Setup-2.0.0.exe");
-        assert_eq!(portable_zip_name("2.0.0"), "Vault-portable-2.0.0.zip");
-        let release = verified("2.0.0", &[("Vault-Setup-2.0.0.exe", setup)], &key);
+        assert_eq!(installer_name("2.0.0"), "Entropy-Setup-2.0.0.exe");
+        assert_eq!(portable_zip_name("2.0.0"), "Entropy-portable-2.0.0.zip");
+        let release = verified("2.0.0", &[("Entropy-Setup-2.0.0.exe", setup)], &key);
         let package = release.installer().unwrap();
-        assert_eq!(package.name, "Vault-Setup-2.0.0.exe");
+        assert_eq!(package.name, "Entropy-Setup-2.0.0.exe");
         assert_eq!(package.size, setup.len() as u64);
         assert_eq!(package.sha256, sha256(setup));
 
-        let older = verified("2.0.0", &[("Vault-Setup-1.9.0.exe", setup)], &key);
+        let older = verified("2.0.0", &[("Entropy-Setup-1.9.0.exe", setup)], &key);
         assert_eq!(
             older.installer(),
-            Err(ManifestError::NoFile("Vault-Setup-2.0.0.exe".into()))
+            Err(ManifestError::NoFile("Entropy-Setup-2.0.0.exe".into()))
         );
     }
 

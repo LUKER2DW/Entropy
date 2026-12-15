@@ -1,5 +1,5 @@
 [Unit]
-Description=Check for a published Vault Server release daily
+Description=Check for a published Entropy Sync release daily
 
 [Timer]
 OnCalendar=*-*-* 04:10:00 UTC

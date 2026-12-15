@@ -33,7 +33,7 @@ enum Command {
         /// in it).
         #[arg(long = "tls-name", value_name = "NAME")]
         tls_names: Vec<String>,
-        /// Follow this GitHub repository's releases (owner/name, e.g. LUKER2DW/Password-manager):
+        /// Follow this GitHub repository's releases (owner/name, e.g. LUKER2DW/Entropy):
         /// every 6 hours, a newer phone app there is downloaded, checked against the SHA-256
         /// GitHub lists and offered to the phones, and the log says when a newer server is out.
         /// Off when not given.

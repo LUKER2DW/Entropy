@@ -7,7 +7,7 @@ include!("../windows-version-info.rs");
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     windows_version_info(
-        "Vault sync server",
+        "Entropy Sync",
         "vault-server-windows-x64.exe",
         "AGPL-3.0-or-later",
         "",

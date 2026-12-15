@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the newest signed Vault Server release on an opted-in Docker host."""
+"""Install the newest signed Entropy Sync release on an opted-in Docker host."""
 
 import argparse
 import fcntl
@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from urllib import error, parse, request
 
-REPOSITORY = "LUKER2DW/Password-manager"
+REPOSITORY = "LUKER2DW/Entropy"
 IMAGE = "ghcr.io/luker2dw/vault-server"
 PROGRAM = "/usr/local/bin/vault-server"
 HEALTH = {"protocol": "vault-sync-v1"}
@@ -90,7 +90,7 @@ def latest(scratch):
 def verify_image(signed, scratch):
     architecture = {"x86_64": "x64", "aarch64": "arm64"}.get(os.uname().machine)
     if architecture is None:
-        raise ValueError("no released Vault Server image for this architecture")
+        raise ValueError("no released Entropy Sync image for this architecture")
     asset = f"vault-server-linux-{architecture}"
     binaries = [f for f in signed["files"] if f["name"] == asset]
     if len(binaries) != 1 or not re.fullmatch(r"[0-9a-f]{64}", binaries[0]["sha256"]):
@@ -153,7 +153,7 @@ def verify_health(port):
         except (ValueError, OSError):
             pass
         time.sleep(2)
-    raise RuntimeError("Vault Server did not pass the local health check")
+    raise RuntimeError("Entropy Sync did not pass the local health check")
 
 
 def write_compose(path, text, metadata):
@@ -203,7 +203,7 @@ def apply(args, signed, scratch):
             "--filter", f"label=com.docker.compose.service={service}",
         )
     if not re.fullmatch(r"[0-9a-f]{12,64}", containers):
-        raise RuntimeError("expected exactly one running Vault Server container")
+        raise RuntimeError("expected exactly one running Entropy Sync container")
     label = run("docker", "exec", containers, PROGRAM, "--version")
     match = re.fullmatch("vault-server (" + VERSION + ")", label)
     if not match:
@@ -217,11 +217,11 @@ def apply(args, signed, scratch):
         raise ValueError("the latest published version is older than the running one")
     verify_health(args.port)
     if wanted == current and pinned:
-        print(f"Vault Server {current} is current and healthy")
+        print(f"Entropy Sync {current} is current and healthy")
         return
     candidate = verify_image(signed, scratch)
     if args.check:
-        print(f"Vault Server {wanted} verified and ready")
+        print(f"Entropy Sync {wanted} verified and ready")
         return
     if config is not None:
         allowed = re.escape(IMAGE) + r"(?::latest|@sha256:[0-9a-f]{64})"
@@ -230,7 +230,7 @@ def apply(args, signed, scratch):
             lambda match: match[1] + candidate, config,
         )
         if count != 1:
-            raise ValueError("expected exactly one Vault Server image in the Compose file")
+            raise ValueError("expected exactly one Entropy Sync image in the Compose file")
         compose_update(path, config, after, service, args.port)
     else:
         run(
@@ -238,7 +238,7 @@ def apply(args, signed, scratch):
             f"http://127.0.0.1:{args.port}/v1/health", "--expect-json", json.dumps(HEALTH),
             timeout=900,
         )
-    print(f"Vault Server {wanted} installed and healthy")
+    print(f"Entropy Sync {wanted} installed and healthy")
 
 
 def main():

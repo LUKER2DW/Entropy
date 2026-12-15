@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     # Libraries
     "crates/core",
+    "crates/backup",
     "crates/platform",
     "crates/import",
     "crates/browser",

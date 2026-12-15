@@ -8056,6 +8056,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "vault-backup"
+version = "0.0.0"
+dependencies = [
+ "dirs",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tar",
+ "tempfile",
+ "vault-core",
+ "vault-platform",
+ "walkdir",
+ "winreg",
+ "zeroize",
+]
+
+[[package]]
 name = "vault-browser"
 version = "0.0.0"
 dependencies = [
@@ -8162,6 +8179,7 @@ dependencies = [
  "tempfile",
  "tray-icon",
  "ureq",
+ "vault-backup",
  "vault-browser",
  "vault-core",
  "vault-desktop-ui",

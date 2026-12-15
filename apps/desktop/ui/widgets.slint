@@ -12,7 +12,7 @@ export component Logo inherits Image {
         ? (Theme.dark ? @image-url("brand/logo-small.svg") : @image-url("brand/logo-small-light.svg"))
         : (Theme.dark ? @image-url("brand/logo.svg") : @image-url("brand/logo-light.svg"));
     accessible-role: image;
-    accessible-label: "Vault";
+    accessible-label: @tr("Entropy");
 }
 
 // The open vault's background: a light doodle texture (brand/vault-texture*.png, a seamless
@@ -1913,11 +1913,18 @@ export component Countdown inherits Rectangle {
         viewbox-height: 24;
         fill: root.tone;
         stroke: transparent;
-        commands: root.share >= 0.995
-            ? "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z"
-            : "M 12 12 L 12 3 A 9 9 0 " + (root.share > 0.5 ? "1" : "0") + " 1 "
-                + (12 + 9 * Math.sin(root.share * 360deg)) + " "
-                + (12 - 9 * Math.cos(root.share * 360deg)) + " Z";
+        // Keep coordinates numeric. A localized decimal comma breaks SVG commands.
+        MoveTo { x: 12; y: 12; }
+        LineTo { x: 12; y: 3; }
+        ArcTo {
+            radius-x: 9;
+            radius-y: 9;
+            large-arc: root.share > 0.5;
+            sweep: true;
+            x: root.share >= 0.995 ? 11.999 : 12 + 9 * Math.sin(root.share * 360deg);
+            y: root.share >= 0.995 ? 3 : 12 - 9 * Math.cos(root.share * 360deg);
+        }
+        Close { }
     }
 }
 

@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Entropy (Linux preview)
+Name[pt_BR]=Entropy (versão de teste para Linux)
+Exec=/usr/bin/vault-desktop %f
+Icon=vault-desktop
+Terminal=false
+Categories=Utility;Security;
+Actions=Search;Lock;
+
+[Desktop Action Search]
+Name=Search Entropy
+Name[pt_BR]=Pesquisar no Entropy
+Exec=/usr/bin/vault-desktop --search
+
+[Desktop Action Lock]
+Name=Lock Entropy
+Name[pt_BR]=Trancar o Entropy
+Exec=/usr/bin/vault-desktop --lock

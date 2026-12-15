@@ -11,12 +11,12 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgctxt "TrayMenu"
-msgid "Vault"
-msgstr "Cofre"
+msgid "Entropy"
+msgstr "Entropy"
 
 msgctxt "TrayMenu"
-msgid "Open Vault"
-msgstr "Abrir o cofre"
+msgid "Open Entropy"
+msgstr "Abrir o Entropy"
 
 msgctxt "TrayMenu"
 msgid "Locked"
@@ -55,10 +55,6 @@ msgid "Language"
 msgstr "Idioma"
 
 msgctxt "SettingsPage"
-msgid "Same as Windows"
-msgstr "Igual ao Windows"
-
-msgctxt "SettingsPage"
 msgid "Dark"
 msgstr "Escuro"
 
@@ -93,10 +89,6 @@ msgstr "A trava de itens foi trocada em outro aparelho. Um item trancado, ou Con
 msgctxt "Messages"
 msgid "The item lock changed on another device is in use here now. Locked items closed again: they open with its PIN or password."
 msgstr "A trava de itens trocada em outro aparelho agora vale aqui. Os itens trancados foram fechados de novo: eles abrem com o PIN ou a senha dela."
-
-msgctxt "Messages"
-msgid "The vault locked before the item lock was saved, so it was not changed. Windows Hello for locked items, if it was being set up, is off until the item lock is saved again."
-msgstr "O cofre trancou antes de a trava de itens ser salva, então ela não mudou. O Windows Hello para itens trancados, se estava sendo configurado, fica desligado até a trava de itens ser salva de novo."
 
 msgctxt "Messages"
 msgid "Filling while the vault is locked needs setting up again after this update: open a locked item with Windows Hello once, or turn the option off and on in Settings → Browser extension."
@@ -147,20 +139,12 @@ msgid "Open the key"
 msgstr "Abrir a chave"
 
 msgctxt "EditorPage"
-msgid "Private key"
-msgstr "Chave privada"
-
-msgctxt "EditorPage"
 msgid "Icon: automatic (the site's icon, or the first letter)"
 msgstr "Ícone: automático (o ícone do site, ou a primeira letra)"
 
 msgctxt "EditorPage"
 msgid "Icon: a line icon"
 msgstr "Ícone: um ícone de traço"
-
-msgctxt "EditorPage"
-msgid "Choose…"
-msgstr "Escolher…"
 
 msgctxt "EditorPage"
 msgid "Done"
@@ -285,12 +269,12 @@ msgid "This was counted again: locked items could be opened, or the vault change
 msgstr "Isto foi contado de novo: itens trancados puderam ser abertos, ou o cofre mudou. Escolha Exportar… de novo para criar o arquivo."
 
 msgctxt "TitleBar"
-msgid "Vault"
-msgstr "Cofre"
+msgid "Entropy"
+msgstr "Entropy"
 
 msgctxt "AppWindow"
-msgid "Vault"
-msgstr "Cofre"
+msgid "Entropy"
+msgstr "Entropy"
 
 msgctxt "AppWindow"
 msgid "Light"
@@ -461,10 +445,6 @@ msgid "Add a backup server"
 msgstr "Adicionar um servidor de backup"
 
 msgctxt "BackupServerDialog"
-msgid "Invite"
-msgstr "Convite"
-
-msgctxt "BackupServerDialog"
 msgid "Joining…"
 msgstr "Entrando…"
 
@@ -493,8 +473,8 @@ msgid "Master password"
 msgstr "Senha mestra"
 
 msgctxt "Messages"
-msgid "Vault"
-msgstr "Cofre"
+msgid "Entropy"
+msgstr "Entropy"
 
 msgctxt "Messages"
 msgid "Card"
@@ -601,12 +581,12 @@ msgid "That file couldn't be imported: {}"
 msgstr "Não foi possível importar este arquivo: {}"
 
 msgctxt "Messages"
-msgid "Choose a protected Vault export (.vaultx)."
-msgstr "Escolha uma exportação protegida do Vault (.vaultx)."
+msgid "Choose a protected Entropy export (.vaultx)."
+msgstr "Escolha uma exportação protegida do Entropy (.vaultx)."
 
 msgctxt "Messages"
-msgid "Vault couldn't print the kit ({})."
-msgstr "O Vault não conseguiu imprimir o kit ({})."
+msgid "Entropy couldn't print the kit ({})."
+msgstr "O Entropy não conseguiu imprimir o kit ({})."
 
 msgctxt "Messages"
 msgid "Emergency kit sent to the Windows print queue."
@@ -633,8 +613,8 @@ msgid "This password opens the kit's saved PDFs."
 msgstr "Esta senha abre os PDFs salvos do kit."
 
 msgctxt "TransferPage"
-msgid "Choose the .vaultx file you exported from Vault. You'll be asked for the password you set for that file."
-msgstr "Escolha o arquivo .vaultx exportado pelo Vault. Digite a senha que você definiu para esse arquivo quando ela for solicitada."
+msgid "Choose the .vaultx file you exported from Entropy. You'll be asked for the password you set for that file."
+msgstr "Escolha o arquivo .vaultx exportado pelo Entropy. Digite a senha que você definiu para esse arquivo quando ela for solicitada."
 
 msgctxt "Messages"
 msgid "That card number has a typo: check the digits (12 to 19, as printed on the card)."
@@ -693,8 +673,8 @@ msgid "That isn't it. {} tries left before the vault locks."
 msgstr "Não é isso. Restam {} tentativas antes de o cofre trancar."
 
 msgctxt "Messages"
-msgid "A PIN has 4 to 8 digits; an item password at least 6 characters."
-msgstr "O PIN tem de 4 a 8 números; a senha do item, pelo menos 6 caracteres."
+msgid "A PIN has 4 to 12 digits; an item password at least 6 characters."
+msgstr "O PIN tem de 4 a 12 números; a senha do item, pelo menos 6 caracteres."
 
 msgctxt "Messages"
 msgid "Paste the setup key the site shows for its authenticator app (often under “Can't scan it?”), or an otpauth:// link."
@@ -703,14 +683,6 @@ msgstr "Cole a chave de configuração que o site mostra para o app autenticador
 msgctxt "Messages"
 msgid "Filling while the vault is locked uses Windows Hello: turn it on in Settings → Item lock first (with a PIN or another password)."
 msgstr "Preencher com o cofre trancado usa o Windows Hello: ligue-o primeiro em Configurações → Trava de itens (com um PIN ou outra senha)."
-
-msgctxt "Messages"
-msgid "Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."
-msgstr "O Windows Hello não abre mais a trava de itens neste computador, então foi desligado para ela. Digite o PIN ou a senha da trava de itens e depois ligue o Windows Hello de novo em Configurações → Trava de itens."
-
-msgctxt "Messages"
-msgid "Windows Hello didn't answer ({}). Type the item lock's PIN or password instead."
-msgstr "O Windows Hello não respondeu ({}). Digite o PIN ou a senha da trava de itens."
 
 msgctxt "Messages"
 msgid "The browser extension can't reach this window: its channel is already in use, by another window of the app or by another program. Close the other window, then turn the extension setting off and on again."
@@ -731,10 +703,6 @@ msgstr "O Windows Hello não conseguiu abrir o cofre ({}). Use sua senha mestra.
 msgctxt "Messages"
 msgid "The master password changed, so Windows Hello was turned off on this computer. Unlock with the master password, then turn it on again in Settings."
 msgstr "A senha mestra mudou, então o Windows Hello foi desligado neste computador. Destranque com a senha mestra e depois ligue-o de novo em Configurações."
-
-msgctxt "Messages"
-msgid "It's been {} days: type your master password this time, so you keep remembering it. Windows Hello works again right after."
-msgstr "Já se passaram {} dias: digite sua senha mestra desta vez, para continuar lembrando dela. O Windows Hello volta a funcionar logo depois."
 
 msgctxt "Messages"
 msgid "Windows Hello was reset on this computer, so this vault's key is gone. Unlock with the master password, then turn Windows Hello on again in Settings."
@@ -1093,10 +1061,6 @@ msgid "Unlock protection changed. Unlocking now takes about {} s on this compute
 msgstr "A proteção do destrancamento mudou. Destrancar agora leva cerca de {} s neste computador."
 
 msgctxt "Messages"
-msgid "Unlock protection changed (about {} s per unlock here). Windows Hello was turned off: turn it on again in Settings."
-msgstr "A proteção do destrancamento mudou (cerca de {} s por destrancamento aqui). O Windows Hello foi desligado: ligue-o de novo em Configurações."
-
-msgctxt "Messages"
 msgid "Folder deleted. Its items are still in All items."
 msgstr "Pasta excluída. Os itens dela continuam em Todos os itens."
 
@@ -1107,14 +1071,6 @@ msgstr "Site copiado."
 msgctxt "Messages"
 msgid "Couldn't open {} in a browser."
 msgstr "Não foi possível abrir {} no navegador."
-
-msgctxt "Messages"
-msgid "Keyfile set: the vault now needs {} together with your master password. Keep a copy somewhere safe. Windows Hello, if it was on, is off until you turn it on again."
-msgstr "Arquivo de chave definido: o cofre agora precisa de {} junto com sua senha mestra. Guarde uma cópia em um lugar seguro. O Windows Hello, se estava ligado, fica desligado até você ligá-lo de novo."
-
-msgctxt "Messages"
-msgid "The vault no longer needs a keyfile. Windows Hello, if it was on, is off until you turn it on again."
-msgstr "O cofre não precisa mais de arquivo de chave. O Windows Hello, se estava ligado, fica desligado até você ligá-lo de novo."
 
 msgctxt "Messages"
 msgid "Item lock saved."
@@ -1311,10 +1267,6 @@ msgid "Password"
 msgstr "Senha"
 
 msgctxt "DetailPage"
-msgid "Weak"
-msgstr "Fracas"
-
-msgctxt "DetailPage"
 msgid "{n} earlier password"
 msgid_plural "{n} earlier passwords"
 msgstr[0] "{n} senha anterior"
@@ -1341,20 +1293,8 @@ msgid "No account name"
 msgstr "Sem nome de usuário"
 
 msgctxt "DetailPage"
-msgid "Notes"
-msgstr "Notas"
-
-msgctxt "DetailPage"
 msgid "Edit"
 msgstr "Editar"
-
-msgctxt "DetailPage"
-msgid "Delete"
-msgstr "Apagar"
-
-msgctxt "SeparatorPicker"
-msgid "Between the words"
-msgstr "Entre as palavras"
 
 msgctxt "QuickGenerator"
 msgid "Length"
@@ -1401,16 +1341,8 @@ msgid "Account"
 msgstr "Conta"
 
 msgctxt "EditorPage"
-msgid "User or comment"
-msgstr "Usuário ou comentário"
-
-msgctxt "EditorPage"
 msgid "Website"
 msgstr "Site"
-
-msgctxt "EditorPage"
-msgid "The site's icon"
-msgstr "O ícone do site"
 
 msgctxt "EditorPage"
 msgid "Setup key"
@@ -1437,28 +1369,12 @@ msgid "Password"
 msgstr "Senha"
 
 msgctxt "EditorPage"
-msgid "Another"
-msgstr "Outra"
-
-msgctxt "EditorPage"
-msgid "Security code"
-msgstr "Código de segurança"
-
-msgctxt "EditorPage"
-msgid "otpauth:// link or key"
-msgstr "Link otpauth:// ou chave"
-
-msgctxt "EditorPage"
 msgid "Paste"
 msgstr "Colar"
 
 msgctxt "EditorPage"
 msgid "Notes"
 msgstr "Notas"
-
-msgctxt "EditorPage"
-msgid "Files"
-msgstr "Arquivos"
 
 msgctxt "EditorPage"
 msgid "Remove"
@@ -1678,10 +1594,6 @@ msgid_plural "Same password as {n} other logins"
 msgstr[0] "Mesma senha de {n} outro login"
 msgstr[1] "Mesma senha de {n} outros logins"
 
-msgctxt "KitPage"
-msgid "Hide"
-msgstr "Ocultar"
-
 msgctxt "StrengthMeter"
 msgid "· {} bits"
 msgstr "· {} bits"
@@ -1689,10 +1601,6 @@ msgstr "· {} bits"
 msgctxt "StrengthMeter"
 msgid "Worst realistic case: a site you use is breached and its password list leaks with fast (MD5) hashes. An attacker runs hashcat on six RTX 4090 graphics cards, about a trillion guesses per second, and on average finds the password halfway through. Sites that store passwords properly (bcrypt, Argon2) make this millions of times slower. Each extra bit doubles the time."
 msgstr "Pior caso realista: um site que você usa é invadido e a lista de senhas vaza com hashes rápidos (MD5). Um atacante roda o hashcat em seis placas RTX 4090, cerca de um trilhão de tentativas por segundo, e em média acha a senha na metade do caminho. Sites que guardam senhas direito (bcrypt, Argon2) deixam isso milhões de vezes mais lento. Cada bit a mais dobra o tempo."
-
-msgctxt "VaultIndex"
-msgid "Vault"
-msgstr "Cofre"
 
 msgctxt "VaultIndex"
 msgid "Logins"
@@ -1717,10 +1625,6 @@ msgstr "Saúde das senhas"
 msgctxt "VaultIndex"
 msgid "Settings"
 msgstr "Configurações"
-
-msgctxt "VaultIndex"
-msgid "Lock now"
-msgstr "Trancar agora"
 
 msgctxt "ItemList"
 msgid "Search"
@@ -1879,10 +1783,6 @@ msgid "Change the unlock protection?"
 msgstr "Alterar a proteção de desbloqueio?"
 
 msgctxt "AppWindow"
-msgid "The vault's password lock is written again with {}. Your items stay as they are; every device that opens the vault then needs that much memory and time per unlock. Windows Hello turns off until you turn it on again."
-msgstr "A trava de senha do cofre é gravada de novo com {}. Seus itens continuam como estão; cada aparelho que abrir o cofre passa a precisar dessa mesma quantidade de memória e tempo a cada desbloqueio. O Windows Hello será desativado até você ativá-lo de novo."
-
-msgctxt "AppWindow"
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -1897,18 +1797,6 @@ msgstr "Usar outro arquivo como arquivo de chave?"
 msgctxt "AppWindow"
 msgid "Remove the keyfile?"
 msgstr "Remover o arquivo de chave?"
-
-msgctxt "AppWindow"
-msgid "A new file with a random key is written where you choose, and from then on the vault opens only with your master password and that file. Keep a second copy apart from it: losing it locks you out. Windows Hello turns off until you turn it on again."
-msgstr "Um novo arquivo com uma chave aleatória será gravado no local que você escolher, e a partir daí o cofre só abre com sua senha mestra e esse arquivo. Guarde uma segunda cópia separada dele: perdê-lo trancará você para fora. O Windows Hello será desativado até você ativá-lo de novo."
-
-msgctxt "AppWindow"
-msgid "Any file that never changes, not even by one byte, can be the keyfile: from then on the vault opens only with your master password and that file. Keep a copy apart from it. Windows Hello turns off until you turn it on again."
-msgstr "Qualquer arquivo que nunca mude, nem em um único byte, pode ser o arquivo de chave: a partir daí o cofre só abre com sua senha mestra e esse arquivo. Guarde uma cópia separada dele. O Windows Hello será desativado até você ativá-lo de novo."
-
-msgctxt "AppWindow"
-msgid "The vault opens with your master password alone again. The file itself is left where it is. Windows Hello turns off until you turn it on again."
-msgstr "O cofre volta a abrir só com sua senha mestra. O arquivo em si continua onde está. O Windows Hello será desativado até você ativá-lo de novo."
 
 msgctxt "AppWindow"
 msgid "Choose where to save it…"
@@ -1935,10 +1823,6 @@ msgid "Add a device?"
 msgstr "Adicionar um aparelho?"
 
 msgctxt "AppWindow"
-msgid "Disconnect the browser extension?"
-msgstr "Desconectar a extensão do navegador?"
-
-msgctxt "AppWindow"
 msgid "This computer stops syncing and forgets its key for the server (or the WebDAV password). The copies already there stay, and your other devices keep syncing. You can join again later."
 msgstr "Este computador para de sincronizar e esquece sua chave no servidor (ou a senha do WebDAV). As cópias que já estão lá continuam, e seus outros aparelhos seguem sincronizando. Você pode entrar de novo depois."
 
@@ -1953,10 +1837,6 @@ msgstr "O servidor cria um convite que funciona uma única vez, por uma hora: um
 msgctxt "AppWindow"
 msgid "This computer stops syncing through it and forgets its key there. Its copy there is left, and the main place goes on as before."
 msgstr "Este computador para de sincronizar por ele e esquece sua chave ali. A cópia que está ali continua, e o local principal segue como antes."
-
-msgctxt "AppWindow"
-msgid "It can't ask for logins any more until it is connected again, which asks for the master password and the code its window shows."
-msgstr "Ela não consegue mais pedir logins até ser conectada de novo, o que pede a senha mestra e o código que a janela dela mostra."
 
 msgctxt "AppWindow"
 msgid "Make an invite"
@@ -2135,10 +2015,6 @@ msgid "Use the renewed vault key"
 msgstr "Usar a chave do cofre renovada"
 
 msgctxt "TakeKeyDialog"
-msgid "Another device renewed the vault key and printed a new kit. Type the Secret Key from that kit, and your master password: this computer then keeps the new key and syncs again. Windows Hello turns off until you turn it on again."
-msgstr "Outro aparelho renovou a chave do cofre e imprimiu um novo kit. Digite a chave secreta desse kit e sua senha mestra: assim este computador passa a guardar a nova chave e volta a sincronizar. O Windows Hello será desativado até você ativá-lo de novo."
-
-msgctxt "TakeKeyDialog"
 msgid "New Secret Key"
 msgstr "Nova chave secreta"
 
@@ -2149,10 +2025,6 @@ msgstr "Usar a nova chave"
 msgctxt "TakeKeyDialog"
 msgid "Working…"
 msgstr "Trabalhando…"
-
-msgctxt "MasterPasswordDialog"
-msgid "Your items, Secret Key and recovery parts stay the same. Your other devices ask for the new one at their next unlock, once they have synced. Windows Hello turns off until you turn it on again."
-msgstr "Seus itens, sua chave secreta e suas partes de recuperação continuam iguais. Seus outros aparelhos pedem a nova no próximo desbloqueio, depois de sincronizar. O Windows Hello será desativado até você ativá-lo de novo."
 
 msgctxt "MasterPasswordDialog"
 msgid "Working…"
@@ -2175,20 +2047,12 @@ msgid "A password of its own opens locked items, and their secrets are encrypted
 msgstr "Uma senha própria abre os itens trancados, e os segredos deles são criptografados com uma chave que só ela abre. Se você esquecer essa senha e a senha mestra, os itens não poderão ser recuperados."
 
 msgctxt "ItemLockDialog"
-msgid "Every item is locked."
-msgstr "Todos os itens estão trancados."
-
-msgctxt "ItemLockDialog"
-msgid "Only items marked “Lock this item's secrets” are locked."
-msgstr "Somente os itens marcados com “Trancar os segredos deste item” ficam trancados."
-
-msgctxt "ItemLockDialog"
 msgid "New PIN (leave empty to keep the current one)"
 msgstr "Novo PIN (deixe em branco para manter o atual)"
 
 msgctxt "ItemLockDialog"
-msgid "PIN: 4 to 8 digits"
-msgstr "PIN: de 4 a 8 dígitos"
+msgid "PIN: 4 to 12 digits"
+msgstr "PIN: de 4 a 12 dígitos"
 
 msgctxt "ItemLockDialog"
 msgid "New item password (leave empty to keep the current one)"
@@ -2255,10 +2119,6 @@ msgid "The file holds the passwords in plain text: anyone or any program that ge
 msgstr "O arquivo guarda as senhas em texto puro: quem ou qualquer programa que tiver acesso a ele pode lê-las, e programas maliciosos procuram justamente esse tipo de arquivo. Use-o só para passar para outro gerenciador de senhas e, depois, apague-o."
 
 msgctxt "ExportDialog"
-msgid "Password for this file: at least 12 characters"
-msgstr "Senha para este arquivo: pelo menos 12 caracteres"
-
-msgctxt "ExportDialog"
 msgid "Export…"
 msgstr "Exportar…"
 
@@ -2269,10 +2129,6 @@ msgstr "Sincronizar pelo WebDAV"
 msgctxt "WebDavDialog"
 msgid "A folder on your WebDAV host (Nextcloud, a NAS). The vault's sealed copies go in a folder of their own inside it."
 msgstr "Uma pasta no seu servidor WebDAV (Nextcloud, um NAS). As cópias seladas do cofre vão para uma pasta própria dentro dela."
-
-msgctxt "WebDavDialog"
-msgid "Kept in Windows Credential Manager on this computer, never in the vault. An app password from your host is better than your account's own."
-msgstr "Guardada no Gerenciador de Credenciais do Windows neste computador, nunca no cofre. Uma senha de aplicativo do seu servidor é melhor do que a senha da própria conta."
 
 msgctxt "BackupServerDialog"
 msgid "Paste the backup server's vaultsync: link, read its QR code, or type the details below."
@@ -2359,16 +2215,8 @@ msgid "That folder already holds part {}. Keep each recovery part in a different
 msgstr "Essa pasta já tem a parte {}. Guarde cada parte de recuperação num lugar diferente: duas delas trazem de volta a chave secreta, três abrem o cofre. Nada foi salvo."
 
 msgctxt "Messages"
-msgid "The vault key was renewed: the old kit, the old Secret Key and older copies of the file no longer open it. Print the new kit now. Windows Hello is off until you turn it on again."
-msgstr "A chave do cofre foi renovada: o kit antigo, a chave secreta antiga e as cópias antigas do arquivo não o abrem mais. Imprima o novo kit agora. O Windows Hello fica desativado até você ativá-lo de novo."
-
-msgctxt "Messages"
 msgid "The vault key was renewed: the old kit, the old Secret Key and older copies of the file no longer open it. Print the new kit now."
 msgstr "A chave do cofre foi renovada: o kit antigo, a chave secreta antiga e as cópias antigas do arquivo não o abrem mais. Imprima o novo kit agora."
-
-msgctxt "Messages"
-msgid "This computer uses the renewed vault key now and syncs again. Windows Hello is off until you turn it on again."
-msgstr "Este computador agora usa a chave do cofre renovada e volta a sincronizar. O Windows Hello fica desativado até você ativá-lo de novo."
 
 msgctxt "Messages"
 msgid "This computer uses the renewed vault key now and syncs again."
@@ -2383,10 +2231,6 @@ msgid "The vault key was renewed, but the vault locked before the new kit showed
 msgstr "A chave do cofre foi renovada, mas o cofre foi trancado antes de o novo kit aparecer. Abra o Kit de emergência e gere novas partes de recuperação: as criadas naquele momento não podem ser mostradas de novo."
 
 msgctxt "LockBox"
-msgid "Secrets locked"
-msgstr "Segredos trancados"
-
-msgctxt "LockBox"
 msgid "Unlock"
 msgstr "Desbloquear"
 
@@ -2397,10 +2241,6 @@ msgstr "Usar o Windows Hello"
 msgctxt "DetailPage"
 msgid "Pick an item on the left, or add a new one."
 msgstr "Escolha um item à esquerda ou adicione um novo."
-
-msgctxt "DetailPage"
-msgid "{} · in {}"
-msgstr "{} · em {}"
 
 msgctxt "DetailPage"
 msgid "Remove from favorites"
@@ -2417,22 +2257,6 @@ msgstr "E-mail"
 msgctxt "DetailPage"
 msgid "hides in {} s"
 msgstr "oculta em {} s"
-
-msgctxt "DetailPage"
-msgid "Strong"
-msgstr "Forte"
-
-msgctxt "DetailPage"
-msgid "Good"
-msgstr "Boa"
-
-msgctxt "DetailPage"
-msgid "Very weak"
-msgstr "Muito fraca"
-
-msgctxt "DetailPage"
-msgid "changed {}"
-msgstr "alterada em {}"
 
 msgctxt "DetailPage"
 msgid "Also used by {n} other item: a leak at one site opens both."
@@ -2489,32 +2313,12 @@ msgid "Saved {}"
 msgstr "Salvo em {}"
 
 msgctxt "DetailPage"
-msgid "Hidden"
-msgstr "Oculto"
-
-msgctxt "DetailPage"
 msgid "Lock"
 msgstr "Trancar"
 
 msgctxt "DetailPage"
-msgid "Delete “{}”? This can't be undone."
-msgstr "Apagar “{}”? Isso não pode ser desfeito."
-
-msgctxt "DetailPage"
 msgid "Keep it"
 msgstr "Manter"
-
-msgctxt "SeparatorPicker"
-msgid "space"
-msgstr "espaço"
-
-msgctxt "SeparatorPicker"
-msgid "nothing"
-msgstr "nada"
-
-msgctxt "SeparatorPicker"
-msgid "Other…"
-msgstr "Outro…"
 
 msgctxt "QuickGenerator"
 msgid "Random characters"
@@ -2573,14 +2377,6 @@ msgid "More options (extra characters, characters to leave out, your own word li
 msgstr "Mais opções (caracteres extras, caracteres a deixar de fora e suas próprias listas de palavras) estão na página Gerador de senhas."
 
 msgctxt "EditorPage"
-msgid "New item"
-msgstr "Novo item"
-
-msgctxt "EditorPage"
-msgid "Edit item"
-msgstr "Editar item"
-
-msgctxt "EditorPage"
 msgid "Authenticator"
 msgstr "Autenticador"
 
@@ -2613,36 +2409,8 @@ msgid "you@example.com"
 msgstr "you@example.com"
 
 msgctxt "EditorPage"
-msgid "The bank's site, for its icon"
-msgstr "O site do banco, usado para o ícone"
-
-msgctxt "EditorPage"
-msgid "When you turn on two-step sign-in, the site shows a QR code and a text key, often under “Can't scan it?” or “Enter a setup key”. Paste that key here, or an otpauth:// link. The 6-digit codes then appear on the Authenticator page."
-msgstr "Ao ativar a verificação em duas etapas, o site mostra um código QR e uma chave de texto, muitas vezes sob “Não consegue escanear?” ou “Digite uma chave de configuração”. Cole essa chave aqui, ou um link otpauth://. Os códigos de 6 dígitos então aparecem na página Autenticador."
-
-msgctxt "EditorPage"
 msgid "otpauth:// link or key, e.g. JBSW Y3DP EHPK 3PXP"
 msgstr "link ou chave otpauth://, por exemplo JBSW Y3DP EHPK 3PXP"
-
-msgctxt "EditorPage"
-msgid "Digits only, as the bank gave it"
-msgstr "Somente dígitos, como o banco informou"
-
-msgctxt "EditorPage"
-msgid "Generate"
-msgstr "Gerar"
-
-msgctxt "EditorPage"
-msgid "One-time code secret"
-msgstr "Segredo do código de uso único"
-
-msgctxt "EditorPage"
-msgid "Optional. Only for sites with two-step sign-in through an authenticator app. When you turn it on, the site shows a QR code and a text key (often under “Can't scan it?”): paste that key here, or an otpauth:// link. This item will then show the 6-digit codes."
-msgstr "Opcional. Só para sites com verificação em duas etapas por um aplicativo autenticador. Ao ativá-la, o site mostra um código QR e uma chave de texto (muitas vezes sob “Não consegue escanear?”): cole essa chave aqui, ou um link otpauth://. Depois disso, este item mostrará os códigos de 6 dígitos."
-
-msgctxt "EditorPage"
-msgid "No key yet: make one here, or bring yours from a file or the clipboard."
-msgstr "Ainda não há chave: crie uma aqui, ou traga a sua de um arquivo ou da área de transferência."
 
 msgctxt "EditorPage"
 msgid "Kept as it is; its public half couldn't be read."
@@ -2659,10 +2427,6 @@ msgstr "Criar uma chave"
 msgctxt "EditorPage"
 msgid "Making the key…"
 msgstr "Criando a chave…"
-
-msgctxt "EditorPage"
-msgid "Load from a file…"
-msgstr "Carregar de um arquivo…"
 
 msgctxt "EditorPage"
 msgid "Recovery codes"
@@ -2693,10 +2457,6 @@ msgid "Up to 10 files of 5 MB each. They are encrypted with the item and go wher
 msgstr "Até 10 arquivos de 5 MB cada. Eles são criptografados junto com o item e vão para onde o cofre for, então arquivos grandes deixam cada salvamento e cada sincronização mais lentos."
 
 msgctxt "EditorPage"
-msgid "More fields"
-msgstr "Mais campos"
-
-msgctxt "EditorPage"
 msgid "Name, e.g. Customer no."
 msgstr "Nome, por exemplo: Nº do cliente"
 
@@ -2713,24 +2473,12 @@ msgid "+ Add a field"
 msgstr "+ Adicionar um campo"
 
 msgctxt "EditorPage"
-msgid "Lock this item's secrets"
-msgstr "Trancar os segredos deste item"
-
-msgctxt "EditorPage"
-msgid "For the accounts that matter most (bank, main email). The item still shows its name, username and website, but its password, codes and hidden fields open only after a second check: your master password, or the PIN or password chosen in Settings → Item lock. Editing and deleting need it too. Settings can also lock every item at once."
-msgstr "Para as contas mais importantes (banco, e-mail principal). O item continua mostrando o nome, o usuário e o site, mas a senha, os códigos e os campos ocultos só se abrem depois de uma segunda verificação: sua senha mestra, ou o PIN ou a senha escolhidos em Configurações → Trava de itens. Editar e apagar também exigem isso. As Configurações também podem trancar todos os itens de uma vez."
-
-msgctxt "EditorPage"
 msgid "Item lock PIN, to save this locked item"
 msgstr "PIN da trava de itens, para salvar este item trancado"
 
 msgctxt "EditorPage"
 msgid "Item lock password, to save this locked item"
 msgstr "Senha da trava de itens, para salvar este item trancado"
-
-msgctxt "EditorPage"
-msgid "Favorite"
-msgstr "Favorito"
 
 msgctxt "GeneratorPage"
 msgid "Password generator"
@@ -2839,10 +2587,6 @@ msgid "A word list is a text file with one word per line (Diceware lists with nu
 msgstr "Uma lista de palavras é um arquivo de texto com uma palavra por linha (listas Diceware com números também funcionam). Use uma lista do seu idioma para frases-senha que você consiga lembrar; ela precisa ter pelo menos 500 palavras diferentes."
 
 msgctxt "GeneratorPage"
-msgid "Recently generated"
-msgstr "Gerados recentemente"
-
-msgctxt "GeneratorPage"
 msgid "Passwords you copied or used from here or from the browser extension, newest first, in case a sign-up failed before you saved the login. Kept encrypted with this vault on this computer, at most 50."
 msgstr "Senhas que você copiou ou usou aqui ou pela extensão do navegador, das mais recentes para as mais antigas, caso um cadastro falhe antes de você salvar o login. Guardadas criptografadas com este cofre neste computador, no máximo 50."
 
@@ -2943,10 +2687,6 @@ msgid "Unlock with Windows Hello"
 msgstr "Desbloquear com o Windows Hello"
 
 msgctxt "SettingsPage"
-msgid "Open this vault with your face, fingerprint or Windows PIN instead of typing the master password. The key is made inside this computer's security chip and only works here, after Windows Hello checks it's you. Every few days (you choose how many) the master password is asked once, so you don't forget it, and changing the master password turns this off. Anyone who knows your Windows PIN could open the vault on this computer."
-msgstr "Abra este cofre com seu rosto, sua digital ou o PIN do Windows em vez de digitar a senha mestra. A chave é criada dentro do chip de segurança deste computador e só funciona aqui, depois que o Windows Hello confirma que é você. A cada poucos dias (você escolhe quantos) a senha mestra é pedida uma vez, para que você não a esqueça, e trocar a senha mestra desativa isso. Quem souber o seu PIN do Windows poderia abrir o cofre neste computador."
-
-msgctxt "SettingsPage"
 msgid "Your items, Secret Key and recovery parts stay the same."
 msgstr "Seus itens, sua chave secreta e suas partes de recuperação continuam iguais."
 
@@ -2983,10 +2723,6 @@ msgid "Locked secrets are encrypted, and only this password opens them. If you f
 msgstr "Os segredos trancados são criptografados, e só esta senha os abre. Se você esquecer ela e a senha mestra, eles não podem ser recuperados, nem mesmo com o kit de emergência."
 
 msgctxt "SettingsPage"
-msgid "Lock every item (otherwise only items marked “Lock this item's secrets”)"
-msgstr "Trancar todos os itens (senão, só os itens marcados com “Trancar os segredos deste item”)"
-
-msgctxt "SettingsPage"
 msgid "Open locked items with Windows Hello too"
 msgstr "Abrir itens trancados também com o Windows Hello"
 
@@ -3009,10 +2745,6 @@ msgstr "Ativado: o cofre só abre com sua senha mestra e este arquivo."
 msgctxt "SettingsPage"
 msgid "Off. A keyfile is a file the vault needs together with your master password."
 msgstr "Desativado. Um arquivo de chave é um arquivo de que o cofre precisa junto com sua senha mestra."
-
-msgctxt "SettingsPage"
-msgid "Keep the keyfile on a USB stick or another place apart from the vault. Someone who steals the vault file, your master password and even this computer's Secret Key still can't open it without the file. The file must never change, not even by one byte, and losing it (with no Recovery Key) locks you out for good: keep a second copy. Any file works, but one made here holds a full-strength random key. Setting or removing it turns Windows Hello off until you turn it on again."
-msgstr "Guarde o arquivo de chave em um pen drive ou em outro lugar separado do cofre. Quem roubar o arquivo do cofre, sua senha mestra e até a chave secreta deste computador ainda não consegue abri-lo sem o arquivo. O arquivo nunca pode mudar, nem por um byte, e perdê-lo (sem a chave de recuperação) deixa você trancado para sempre: tenha uma segunda cópia. Qualquer arquivo serve, mas um criado aqui tem uma chave aleatória de força total. Definir ou remover o arquivo desativa o Windows Hello até você ativá-lo de novo."
 
 msgctxt "SettingsPage"
 msgid "File"
@@ -3353,14 +3085,6 @@ msgid "Remove the backup…"
 msgstr "Remover o backup…"
 
 msgctxt "SettingsPage"
-msgid "The extension keeps no passwords. The first time, it asks to be connected and this app asks for your master password; after that only that extension gets answers, only while the vault is open, only for the exact site a login was saved for (write *.example.com as the website to include every site under it), and only on pages with https. A login behind the item lock is opened for one fill, show or copy by Windows Hello or by its PIN, typed in the extension's own window. Copies are made by this app, out of clipboard history. Limit: a malicious program already running under your Windows account could copy the browser's data and ask like the extension, which is why the accounts that matter belong behind the item lock."
-msgstr "A extensão não guarda senhas. Na primeira vez, ela pede para ser conectada, e este aplicativo pede a sua senha mestra; depois disso, só essa extensão recebe respostas, só enquanto o cofre estiver aberto, só para o site exato em que um login foi salvo (escreva *.example.com como site para incluir todos os sites abaixo dele) e só em páginas com https. Um login protegido pela trava de itens é aberto para um único preenchimento, exibição ou cópia por Windows Hello ou pelo PIN dele, digitado na própria janela da extensão. As cópias são feitas por este aplicativo, fora do histórico da área de transferência. Limite: um programa malicioso já em execução na sua conta do Windows poderia copiar os dados do navegador e pedir como a extensão faria, por isso as contas que importam devem ficar atrás da trava de itens."
-
-msgctxt "SettingsPage"
-msgid "An extension is connected to this vault."
-msgstr "Uma extensão está conectada a este cofre."
-
-msgctxt "SettingsPage"
 msgid "Disconnect…"
 msgstr "Desconectar…"
 
@@ -3469,8 +3193,8 @@ msgid "The browser handles sign-ins and passkeys more reliably, and protected ca
 msgstr "O navegador lida melhor com logins e passkeys, e os dados protegidos do cartão pedem confirmação ao mostrar ou copiar."
 
 msgctxt "WhatsNew"
-msgid "Passkeys use Vault's card inside the page. Typed checks use the toolbar popup."
-msgstr "As passkeys usam o cartão do Vault dentro da página. As confirmações digitadas abrem no popup da barra de ferramentas."
+msgid "Passkeys use Entropy's card inside the page. Typed checks use the toolbar popup."
+msgstr "As passkeys usam o cartão do Entropy dentro da página. As confirmações digitadas abrem no popup da barra de ferramentas."
 
 msgctxt "WhatsNew"
 msgid "Choose whether to show Windows alerts in Settings → Appearance → Notifications."
@@ -3501,8 +3225,8 @@ msgid "Closing the window then hides it: nothing is drawn and the app uses very 
 msgstr "Ao fechar a janela, ela fica oculta: nada é desenhado e o aplicativo usa muito pouco, a extensão do navegador continua funcionando, e o cofre ainda se tranca sozinho após o tempo de inatividade definido em Segurança. Abra-o de novo pelo ícone ao lado do relógio; o menu desse ícone também tranca o cofre ou encerra o aplicativo."
 
 msgctxt "SettingsPage"
-msgid "Vault {}"
-msgstr "Cofre {}"
+msgid "Entropy {}"
+msgstr "Entropy {}"
 
 msgctxt "SettingsPage"
 msgid "A password manager that keeps everything in one encrypted file on your devices. Free software under the GPL, version 3 or later."
@@ -3529,10 +3253,6 @@ msgid "Add a code"
 msgstr "Adicionar um código"
 
 msgctxt "AuthenticatorPage"
-msgid "Every two-step sign-in code in your vault, always current. Click Copy, then paste the code where the site asks for it."
-msgstr "Todos os códigos de uso único de login em duas etapas do seu cofre, sempre atualizados. Clique em Copiar e cole o código onde o site pedir."
-
-msgctxt "AuthenticatorPage"
 msgid "Lock the codes again"
 msgstr "Trancar os códigos novamente"
 
@@ -3555,14 +3275,6 @@ msgstr "Nada corresponde a “{}”."
 msgctxt "AuthenticatorPage"
 msgid "{} s"
 msgstr "{} s"
-
-msgctxt "TransferPage"
-msgid "In Chrome open Google Password Manager (button below), then Settings → Export passwords → Download file. Chrome asks for your Windows PIN and saves a .csv file."
-msgstr "No Chrome, abra o Google Password Manager (botão abaixo), depois Configurações → Exportar senhas → Baixar arquivo. O Chrome pede o seu PIN do Windows e salva um arquivo .csv."
-
-msgctxt "TransferPage"
-msgid "In Edge open Passwords (button below), click … (More actions) → Export passwords, confirm with your Windows PIN and save the .csv file."
-msgstr "No Edge, abra Senhas (botão abaixo), clique em … (Mais ações) → Exportar senhas, confirme com o seu PIN do Windows e salve o arquivo .csv."
 
 msgctxt "TransferPage"
 msgid "In Firefox open Passwords (button below), click … (menu) → Export passwords…, confirm, and save the .csv file."
@@ -3659,10 +3371,6 @@ msgstr "De um arquivo CSV exportado"
 msgctxt "TransferPage"
 msgid "No saved passwords found for {} on this computer."
 msgstr "Nenhuma senha salva encontrada para {} neste computador."
-
-msgctxt "TransferPage"
-msgid "Reads the passwords {} saved for your Windows account, here on this computer. Nothing is sent anywhere, and you review them before anything is added. Close {} first."
-msgstr "Lê as senhas {} salvas na sua conta do Windows, aqui neste computador. Nada é enviado para lugar nenhum, e você revisa tudo antes de qualquer coisa ser adicionada. Feche {} primeiro."
 
 msgctxt "TransferPage"
 msgid "Profile"
@@ -3787,10 +3495,6 @@ msgid "Import another file"
 msgstr "Importar outro arquivo"
 
 msgctxt "TransferPage"
-msgid "An encrypted backup is a copy of your vault file: it opens only with your master password and Secret Key, or with your emergency kit. The copy is read back and checked before the app calls it done. “Protected by a password” is one file with every item, encrypted with a password you choose for it: good for carrying your items to another computer, where Import reads it; it has that one password only, so make it long. JSON and CSV are NOT encrypted: anyone who gets the file can read every password, and malware looks for exactly these files. Use them only to move to another password manager, then delete the file."
-msgstr "Um backup criptografado é uma cópia do seu arquivo de cofre: ele só abre com a sua senha mestra e chave secreta, ou com o seu kit de emergência. A cópia é lida de volta e verificada antes de o app dar a operação por concluída. “Protegido por senha” é um arquivo com todos os itens, criptografado com uma senha que você escolhe para ele: bom para levar seus itens para outro computador, onde a opção Importar o lê; ele tem apenas essa senha, então torne-a longa. JSON e CSV NÃO são criptografados: quem obtiver o arquivo pode ler todas as senhas, e programas maliciosos procuram exatamente esses arquivos. Use-os só para passar para outro gerenciador de senhas e depois apague o arquivo."
-
-msgctxt "TransferPage"
 msgid "Format"
 msgstr "Formato"
 
@@ -3831,42 +3535,8 @@ msgid "Export…"
 msgstr "Exportar…"
 
 msgctxt "HealthPage"
-msgid "Add some logins and their passwords are checked here."
-msgstr "Adicione alguns logins e as senhas deles serão verificadas aqui."
-
-msgctxt "HealthPage"
-msgid "{n} login checked on this computer. Fix the red ones first: a leaked or reused password is the usual way accounts are taken over."
-msgid_plural "{n} logins checked on this computer. Fix the red ones first: a leaked or reused password is the usual way accounts are taken over."
-msgstr[0] "{n} login verificado neste computador. Corrija primeiro os que estão em vermelho: uma senha vazada ou repetida é a forma mais comum de contas serem invadidas."
-msgstr[1] "{n} logins verificados neste computador. Corrija primeiro os que estão em vermelho: uma senha vazada ou repetida é a forma mais comum de contas serem invadidas."
-
-msgctxt "HealthPage"
-msgid "score"
-msgstr "pontuação"
-
-msgctxt "HealthPage"
 msgid "Over a year old"
 msgstr "Com mais de um ano"
-
-msgctxt "HealthPage"
-msgid "Expired cards"
-msgstr "Cartões vencidos"
-
-msgctxt "HealthPage"
-msgid "Leak check done"
-msgstr "Verificação de vazamentos concluída"
-
-msgctxt "HealthPage"
-msgid "Check for leaked passwords"
-msgstr "Verificar senhas vazadas"
-
-msgctxt "HealthPage"
-msgid "Asks the Have I Been Pwned service (haveibeenpwned.com) whether each password appeared in a known breach. Your passwords never leave this computer: only the first 5 characters of each one's SHA-1 fingerprint are sent, and the service answers with hundreds of fingerprints that start the same way. The match is made here. Runs only when you click."
-msgstr "Consulta o serviço Have I Been Pwned (haveibeenpwned.com) para saber se cada senha apareceu em algum vazamento de dados conhecido. Suas senhas nunca saem deste computador: só os 5 primeiros caracteres da impressão digital SHA-1 de cada uma são enviados, e o serviço responde com centenas de impressões digitais que começam do mesmo jeito. A comparação é feita aqui. Só roda quando você clicar."
-
-msgctxt "HealthPage"
-msgid "Compares your passwords with 900+ million leaked ones without sending them. Takes a few seconds."
-msgstr "Compara suas senhas com mais de 900 milhões de senhas vazadas, sem enviá-las. Leva alguns segundos."
 
 msgctxt "HealthPage"
 msgid "Check again"
@@ -3977,14 +3647,6 @@ msgid "Issue recovery parts"
 msgstr "Emitir partes de recuperação"
 
 msgctxt "KitPage"
-msgid "Renew the vault key…"
-msgstr "Renovar a chave do cofre…"
-
-msgctxt "KitPage"
-msgid "A copy of a photo of yours, as a PNG that looks the same with part C in its pixels. Keep the file as it is: a resized or converted copy loses the part."
-msgstr "Uma cópia de uma foto sua, em PNG, que fica igual com a parte C nos pixels. Mantenha o arquivo como está: uma cópia redimensionada ou convertida perde a parte."
-
-msgctxt "KitPage"
 msgid "Exclude part C from prints and separate PDFs"
 msgstr "Omitir a parte C da impressão e dos PDFs separados"
 
@@ -3992,21 +3654,9 @@ msgctxt "OnboardingScreen"
 msgid "Exclude part C from prints and separate PDFs"
 msgstr "Omitir a parte C da impressão e dos PDFs separados"
 
-msgctxt "KitPage"
-msgid "Printing makes a temporary PDF that is wiped from this computer when the vault locks. Save as PDF keeps the Secret Key only: the recovery parts, which together open the vault without the master password, go on paper or each to a file of its own, in different places. Neither goes to a folder a cloud copies away."
-msgstr "A impressão cria um PDF temporário que é apagado deste computador quando o cofre trancar. Salvar como PDF guarda só a chave secreta: as partes de recuperação, que juntas abrem o cofre sem a senha mestra, vão para o papel ou cada uma para um arquivo próprio, em lugares diferentes. Nenhum dos dois vai para uma pasta copiada para a nuvem."
-
 msgctxt "IndexTab"
 msgid "Edit folder"
 msgstr "Editar pasta"
-
-msgctxt "VaultIndex"
-msgid "Back (Alt+Left)"
-msgstr "Voltar (Alt+Left)"
-
-msgctxt "VaultIndex"
-msgid "Forward (Alt+Right)"
-msgstr "Avançar (Alt+Right)"
 
 msgctxt "VaultIndex"
 msgid "All items"
@@ -4043,10 +3693,6 @@ msgstr "Kit de emergência"
 msgctxt "VaultIndex"
 msgid "Import & export"
 msgstr "Importar e exportar"
-
-msgctxt "VaultIndex"
-msgid "Switch vault"
-msgstr "Trocar de cofre"
 
 msgctxt "ItemList"
 msgid "New item"
@@ -4149,18 +3795,6 @@ msgid "Suggest a passphrase"
 msgstr "Sugerir uma frase-senha"
 
 msgctxt "OnboardingScreen"
-msgid "Suggest another"
-msgstr "Sugerir outra"
-
-msgctxt "OnboardingScreen"
-msgid "Six random words from the EFF word list: about 77 bits of entropy, far beyond guessing, and easier to remember than a jumble of symbols."
-msgstr "Seis palavras aleatórias da lista de palavras da EFF: cerca de 77 bits de entropia, muito além do que pode ser adivinhado, e mais fáceis de lembrar do que uma mistura de símbolos."
-
-msgctxt "OnboardingScreen"
-msgid "Use this passphrase"
-msgstr "Usar esta frase-senha"
-
-msgctxt "OnboardingScreen"
 msgid "Learn it by heart before you continue."
 msgstr "Decore-a antes de continuar."
 
@@ -4185,8 +3819,8 @@ msgid "Another password"
 msgstr "Outra senha"
 
 msgctxt "OnboardingScreen"
-msgid "Recommended. Locked secrets are encrypted with a key only the PIN opens, so a program that reads the open vault from memory still can't read them. Use 6 to 8 digits."
-msgstr "Recomendado. Os segredos trancados são criptografados com uma chave que só o PIN abre, então um programa que lê o cofre aberto da memória ainda não consegue lê-los. Use de 6 a 8 dígitos."
+msgid "Recommended. Locked secrets are encrypted with a key only the PIN opens, so a program that reads the open vault from memory still can't read them. Use 8 to 12 digits."
+msgstr "Recomendado. Os segredos trancados são criptografados com uma chave que só o PIN abre, então um programa que lê o cofre aberto da memória ainda não consegue lê-los. Use de 8 a 12 dígitos."
 
 msgctxt "OnboardingScreen"
 msgid "Locked secrets are encrypted with a key only this password opens. At least 6 characters, different from your master password."
@@ -4197,16 +3831,12 @@ msgid "You type your master password again. A check only: nothing extra is encry
 msgstr "Digite sua senha mestra de novo. Só uma conferência: nada extra é criptografado."
 
 msgctxt "OnboardingScreen"
-msgid "PIN: 4 to 8 digits"
-msgstr "PIN: de 4 a 8 dígitos"
+msgid "PIN: 4 to 12 digits"
+msgstr "PIN: de 4 a 12 dígitos"
 
 msgctxt "OnboardingScreen"
 msgid "Item password: at least 6 characters"
 msgstr "Senha do item: pelo menos 6 caracteres"
-
-msgctxt "OnboardingScreen"
-msgid "Lock every item (otherwise only items you mark)"
-msgstr "Trancar todos os itens (senão, só os itens que você marcar)"
 
 msgctxt "OnboardingScreen"
 msgid "Open locked items with Windows Hello too"
@@ -4501,8 +4131,8 @@ msgid "Back to unlock"
 msgstr "Voltar ao desbloqueio"
 
 msgctxt "Messages"
-msgid "Vault couldn't find its own program file, which the browsers start for the extension, so the extension can't be connected."
-msgstr "O Vault não encontrou o próprio arquivo do programa, que os navegadores abrem para a extensão, então a extensão não pode ser conectada."
+msgid "Entropy couldn't find its own program file, which the browsers start for the extension, so the extension can't be connected."
+msgstr "O Entropy não encontrou o próprio arquivo do programa, que os navegadores abrem para a extensão, então a extensão não pode ser conectada."
 
 msgctxt "SettingsPage"
 msgid "Updates"
@@ -4513,10 +4143,6 @@ msgid "Check for updates"
 msgstr "Procurar atualizações"
 
 msgctxt "SettingsPage"
-msgid "Open the release page"
-msgstr "Abrir a página da versão"
-
-msgctxt "SettingsPage"
 msgid "This is the newest version."
 msgstr "Esta é a versão mais nova."
 
@@ -4525,16 +4151,16 @@ msgid "Couldn't look for updates: {}"
 msgstr "Não foi possível procurar atualizações: {}"
 
 msgctxt "Messages"
-msgid "Windows now starts this copy of Vault when you sign in, instead of {}."
-msgstr "Agora o Windows abre esta cópia do Vault quando você entra, em vez de {}."
+msgid "Windows now starts this copy of Entropy when you sign in, instead of {}."
+msgstr "Agora o Windows abre esta cópia do Entropy quando você entra, em vez de {}."
 
 msgctxt "Messages"
 msgid "{} recovery parts saved, each in a file of its own. Keep them in different places."
 msgstr "{} partes de recuperação salvas, cada uma num arquivo próprio. Guarde-as em lugares diferentes."
 
 msgctxt "Messages"
-msgid "Another program changed how the browser reaches Vault. Vault put it back and ignored that request. If you didn't install something like that, check this computer."
-msgstr "Outro programa mudou o caminho do navegador até o Vault. O Vault desfez a mudança e ignorou aquele pedido. Se você não instalou nada assim, verifique este computador."
+msgid "Another program changed how the browser reaches Entropy. Entropy put it back and ignored that request. If you didn't install something like that, check this computer."
+msgstr "Outro programa mudou o caminho do navegador até o Entropy. O Entropy desfez a mudança e ignorou aquele pedido. Se você não instalou nada assim, verifique este computador."
 
 msgctxt "Messages"
 msgid "The browser extension's folder couldn't be written ({}). Try again; if it keeps failing, close the browser first."
@@ -4545,12 +4171,12 @@ msgid "The browser extension's folder couldn't be opened ({})."
 msgstr "Não foi possível abrir a pasta da extensão do navegador ({})."
 
 msgctxt "Messages"
-msgid "Another program changed the browser extension's files. Vault put them back: restart the browser so it runs them as Vault wrote them. If you didn't install something like that, check this computer."
-msgstr "Outro programa mudou os arquivos da extensão do navegador. O Vault os restaurou: reinicie o navegador para que ele rode os arquivos como o Vault os gravou. Se você não instalou nada assim, verifique este computador."
+msgid "Another program changed the browser extension's files. Entropy put them back: restart the browser so it runs them as Entropy wrote them. If you didn't install something like that, check this computer."
+msgstr "Outro programa mudou os arquivos da extensão do navegador. O Entropy os restaurou: reinicie o navegador para que ele rode os arquivos como o Entropy os gravou. Se você não instalou nada assim, verifique este computador."
 
 msgctxt "Messages"
-msgid "Vault couldn't check the browser extension's files ({}). It tries again in a few minutes; if this keeps coming back, restart the browser, then Vault."
-msgstr "O Vault não conseguiu verificar os arquivos da extensão do navegador ({}). Ele tenta de novo em alguns minutos; se isso continuar aparecendo, reinicie o navegador e depois o Vault."
+msgid "Entropy couldn't check the browser extension's files ({}). It tries again in a few minutes; if this keeps coming back, restart the browser, then Entropy."
+msgstr "O Entropy não conseguiu verificar os arquivos da extensão do navegador ({}). Ele tenta de novo em alguns minutos; se isso continuar aparecendo, reinicie o navegador e depois o Entropy."
 
 msgctxt "SettingsPage"
 msgid "Asks GitHub, where the project's releases are, every hour while the app runs and when you press the button. Nothing about your vault is sent."
@@ -4588,10 +4214,6 @@ msgctxt "DetailPage"
 msgid "Recovery code {}: shown on screen, not read aloud"
 msgstr "Código de recuperação {}: mostrado na tela, não lido em voz alta"
 
-msgctxt "DetailPage"
-msgid "Notes: shown on screen, not read aloud"
-msgstr "Notas: mostradas na tela, não lidas em voz alta"
-
 msgctxt "GeneratorPage"
 msgid "Generated password: shown on screen, not read aloud"
 msgstr "Senha gerada: mostrada na tela, não lida em voz alta"
@@ -4604,17 +4226,9 @@ msgctxt "PairingDialog"
 msgid "The browser extension on this computer asks to fill logins from this vault. Connect it only if you just clicked “Connect” in the extension and its window shows this same code:"
 msgstr "A extensão do navegador neste computador pede para preencher logins deste cofre. Conecte-a somente se você acabou de clicar em “Conectar” na extensão e a janela dela mostra este mesmo código:"
 
-msgctxt "PairingDialog"
-msgid "Code: {}"
-msgstr "Código: {}"
-
 msgctxt "Messages"
 msgid "Another request to connect came while this one waited, so this is a new code. Connect only if the extension shows this same code; if it doesn't, refuse."
 msgstr "Outro pedido de conexão chegou enquanto este esperava, por isso este é um código novo. Conecte somente se a extensão mostrar este mesmo código; se não mostrar, recuse."
-
-msgctxt "KitPage"
-msgid "Makes a temporary PDF, wiped from this computer when the vault locks."
-msgstr "Gera um PDF temporário, apagado deste computador quando o cofre trava."
 
 msgctxt "KitPage"
 msgid "Keep a copy in a file"
@@ -4729,8 +4343,8 @@ msgid "Firefox keeps an add-on loaded this way only until it closes: one that st
 msgstr "O Firefox mantém uma extensão carregada assim só até fechar: uma que fique precisa ser assinada pela Mozilla, e esta ainda não é. Adicione de novo depois que o Firefox reiniciar."
 
 msgctxt "ExtensionStepsDialog"
-msgid "Leave the folder where it is: Vault writes each new version of the extension into it, and the extension reloads itself to take it."
-msgstr "Deixe a pasta onde está: o Vault grava nela cada nova versão da extensão, e a extensão se recarrega sozinha para usá-la."
+msgid "Leave the folder where it is: Entropy writes each new version of the extension into it, and the extension reloads itself to take it."
+msgstr "Deixe a pasta onde está: o Entropy grava nela cada nova versão da extensão, e a extensão se recarrega sozinha para usá-la."
 
 msgctxt "ExtensionStepsDialog"
 msgid "Open the folder"
@@ -4753,20 +4367,20 @@ msgid "Let the browser extension connect to this app"
 msgstr "Permitir que a extensão do navegador se conecte a este aplicativo"
 
 msgctxt "SettingsPage"
-msgid "Updated with the app: each new version of Vault brings the extension's, and the extension reloads itself. Choose a browser: it opens on its extensions page, and the steps show here."
-msgstr "Atualizada com o app: cada nova versão do Vault traz a da extensão, e a extensão se recarrega sozinha. Escolha um navegador: ele abre na página de extensões, e os passos aparecem aqui."
+msgid "Updated with the app: each new version of Entropy brings the extension's, and the extension reloads itself. Choose a browser: it opens on its extensions page, and the steps show here."
+msgstr "Atualizada com o app: cada nova versão do Entropy traz a da extensão, e a extensão se recarrega sozinha. Escolha um navegador: ele abre na página de extensões, e os passos aparecem aqui."
 
 msgctxt "SettingsPage"
-msgid "In use: version {} from your folder {}. Vault copies it into a folder of its own and follows your changes."
-msgstr "Em uso: versão {} da sua pasta {}. O Vault a copia para uma pasta própria e acompanha as suas mudanças."
+msgid "In use: version {} from your folder {}. Entropy copies it into a folder of its own and follows your changes."
+msgstr "Em uso: versão {} da sua pasta {}. O Entropy a copia para uma pasta própria e acompanha as suas mudanças."
 
 msgctxt "SettingsPage"
 msgid "In use: version {} from the project's releases on GitHub, checked against the SHA-256 that GitHub lists."
 msgstr "Em uso: versão {} das versões publicadas do projeto no GitHub, conferida com o SHA-256 que o GitHub informa."
 
 msgctxt "SettingsPage"
-msgid "In use: version {}, built into this app. Newer ones come from the project's releases on GitHub when Vault looks for its own updates."
-msgstr "Em uso: versão {}, embutida neste aplicativo. As mais novas vêm das versões publicadas do projeto no GitHub quando o Vault procura as próprias atualizações."
+msgid "In use: version {}, built into this app. Newer ones come from the project's releases on GitHub when Entropy looks for its own updates."
+msgstr "Em uso: versão {}, embutida neste aplicativo. As mais novas vêm das versões publicadas do projeto no GitHub quando o Entropy procura as próprias atualizações."
 
 msgctxt "SettingsPage"
 msgid "Use the extension from GitHub"
@@ -4793,8 +4407,8 @@ msgid "That folder can't be used as the browser extension ({}). It needs a manif
 msgstr "Essa pasta não pode ser usada como a extensão do navegador ({}). Ela precisa de um manifest.json no topo e de nenhum link."
 
 msgctxt "Messages"
-msgid "Vault didn't take the browser extension of GitHub's release {}. It keeps the one it has."
-msgstr "O Vault não aceitou a extensão do navegador da versão {} do GitHub. Ele continua com a que tem."
+msgid "Entropy didn't take the browser extension of GitHub's release {}. It keeps the one it has."
+msgstr "O Entropy não aceitou a extensão do navegador da versão {} do GitHub. Ele continua com a que tem."
 
 msgctxt "Messages"
 msgid "This computer's security chip (TPM) no longer opens the Secret Key it kept for this vault: the chip was cleared, replaced or turned off. Type the Secret Key from your emergency kit. Once the vault opens, it's kept again."
@@ -4813,12 +4427,12 @@ msgid "The Secret Key couldn't be kept on this computer just now ({}). The vault
 msgstr "Não foi possível guardar agora a chave secreta neste computador ({}). O cofre está aberto; se o próximo desbloqueio pedir a chave secreta, digite a do seu kit de emergência."
 
 msgctxt "Messages"
-msgid "Vault {} has already opened this vault on this computer, and this copy is older. If you didn't go back to an older version yourself, someone may have put back an old one with a known fault: get the newest in Settings → About → Check for updates."
-msgstr "O Vault {} já abriu este cofre neste computador, e esta cópia é mais antiga. Se não foi você quem voltou para uma versão anterior, alguém pode ter posto de volta uma versão antiga com uma falha conhecida: pegue a mais nova em Configurações → Sobre → Procurar atualizações."
+msgid "Entropy {} has already opened this vault on this computer, and this copy is older. If you didn't go back to an older version yourself, someone may have put back an old one with a known fault: get the newest in Settings → About → Check for updates."
+msgstr "O Entropy {} já abriu este cofre neste computador, e esta cópia é mais antiga. Se não foi você quem voltou para uma versão anterior, alguém pode ter posto de volta uma versão antiga com uma falha conhecida: pegue a mais nova em Configurações → Sobre → Procurar atualizações."
 
 msgctxt "Messages"
-msgid "The browser extension is older than this Vault accepts (it needs {} or later), so Vault doesn't answer it. Settings → Browser extension → Add to a browser writes the newest one into its folder; then reload it on the browser's extensions page."
-msgstr "A extensão do navegador é mais antiga do que este Vault aceita (precisa ser a {} ou mais nova), então o Vault não responde a ela. Configurações → Extensão do navegador → Adicionar a um navegador grava a mais nova na pasta dela; depois recarregue-a na página de extensões do navegador."
+msgid "The browser extension is older than this Entropy accepts (it needs {} or later), so Entropy doesn't answer it. Settings → Browser extension → Add to a browser writes the newest one into its folder; then reload it on the browser's extensions page."
+msgstr "A extensão do navegador é mais antiga do que este Entropy aceita (precisa ser a {} ou mais nova), então o Entropy não responde a ela. Configurações → Extensão do navegador → Adicionar a um navegador grava a mais nova na pasta dela; depois recarregue-a na página de extensões do navegador."
 
 msgctxt "SettingsPage"
 msgid "Secret Key on this computer"
@@ -4864,10 +4478,6 @@ msgctxt "PdfPassword"
 msgid "Copy"
 msgstr "Copiar"
 
-msgctxt "PdfPassword"
-msgid "Printing and Save as PDF make files that open only with this password: type it in the PDF viewer to open or print one. Someone who copies such a file, or opens it while you're away from the computer, sees nothing without it."
-msgstr "Imprimir e Salvar como PDF criam arquivos que só abrem com esta senha: digite-a no leitor de PDF para abrir ou imprimir um deles. Quem copiar um desses arquivos, ou abri-lo enquanto você está longe do computador, não vê nada sem ela."
-
 msgctxt "Messages"
 msgid "Kit opened for printing: type the PDF password to open it. The file is wiped when the vault locks."
 msgstr "Kit aberto para impressão: digite a senha do PDF para abri-lo. O arquivo é apagado quando o cofre trava."
@@ -4875,10 +4485,6 @@ msgstr "Kit aberto para impressão: digite a senha do PDF para abri-lo. O arquiv
 msgctxt "Messages"
 msgid "PDF password copied. The clipboard clears in {} seconds."
 msgstr "Senha do PDF copiada. A área de transferência é limpa em {} segundos."
-
-msgctxt "KitPage"
-msgid "Opens a temporary PDF that asks for the PDF password, wiped from this computer when the vault locks."
-msgstr "Abre um PDF temporário que pede a senha do PDF, apagado deste computador quando o cofre trava."
 
 msgctxt "OnboardingScreen"
 msgid "Looking for updates"
@@ -5041,12 +4647,12 @@ msgid "Version {} is installed. Restart now?"
 msgstr "A versão {} está instalada. Reiniciar agora?"
 
 msgctxt "AppWindow"
-msgid "Vault locks first, exactly as Lock now does, and opens again in the new version. Later, nothing changes until the next start."
-msgstr "O Vault tranca primeiro, exatamente como Trancar agora, e abre de novo na nova versão. Mais tarde: nada muda até a próxima vez que ele abrir."
+msgid "Entropy locks first, exactly as Lock now does, and opens again in the new version. Later, nothing changes until the next start."
+msgstr "O Entropy tranca primeiro, exatamente como Trancar agora, e abre de novo na nova versão. Mais tarde: nada muda até a próxima vez que ele abrir."
 
 msgctxt "AppWindow"
-msgid "Vault opens again in the new version. Later, nothing changes until the next start."
-msgstr "O Vault abre de novo na nova versão. Mais tarde: nada muda até a próxima vez que ele abrir."
+msgid "Entropy opens again in the new version. Later, nothing changes until the next start."
+msgstr "O Entropy abre de novo na nova versão. Mais tarde: nada muda até a próxima vez que ele abrir."
 
 msgctxt "AppWindow"
 msgid "Restart"
@@ -5081,16 +4687,16 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 msgctxt "Messages"
-msgid "Version {} of Vault is out: the download button in the title bar, or Settings → About, installs it."
-msgstr "A versão {} do Vault saiu: o botão de download na barra de título, ou Configurações → Sobre, a instala."
+msgid "Version {} of Entropy is out: the download button in the title bar, or Settings → About, installs it."
+msgstr "A versão {} do Entropy saiu: o botão de download na barra de título, ou Configurações → Sobre, a instala."
 
 msgctxt "Messages"
-msgid "Vault can't replace itself in {}: that folder can't be written. Download the new version from its release page (the download button in the title bar has it)."
-msgstr "O Vault não consegue se substituir em {}: essa pasta não pode ser gravada. Baixe a nova versão na página da versão (o botão de download na barra de título leva até ela)."
+msgid "Entropy can't replace itself in {}: that folder can't be written. Download the new version from its release page (the download button in the title bar has it)."
+msgstr "O Entropy não consegue se substituir em {}: essa pasta não pode ser gravada. Baixe a nova versão na página da versão (o botão de download na barra de título leva até ela)."
 
 msgctxt "Messages"
-msgid "The new version is in place but couldn't be started ({}). Start Vault again."
-msgstr "A nova versão está no lugar, mas não pôde ser iniciada ({}). Abra o Vault de novo."
+msgid "The new version is in place but couldn't be started ({}). Start Entropy again."
+msgstr "A nova versão está no lugar, mas não pôde ser iniciada ({}). Abra o Entropy de novo."
 
 msgctxt "UpdateCard"
 msgid "Version {} is installed."
@@ -5133,28 +4739,28 @@ msgid "Putting it in this program's place"
 msgstr "Colocando-o no lugar deste programa"
 
 msgctxt "UpdateCard"
-msgid "This program's folder ({}) can't be written, so Vault can't replace itself there. Download the new version from the release page and put it where you keep Vault."
-msgstr "A pasta deste programa ({}) não pode ser gravada, então o Vault não consegue se substituir ali. Baixe a nova versão na página da versão e coloque-a onde você guarda o Vault."
+msgid "This program's folder ({}) can't be written, so Entropy can't replace itself there. Download the new version from the release page and put it where you keep Entropy."
+msgstr "A pasta deste programa ({}) não pode ser gravada, então o Entropy não consegue se substituir ali. Baixe a nova versão na página da versão e coloque-a onde você guarda o Entropy."
 
 msgctxt "UpdateCard"
 msgid "What came isn't what the release's signed manifest lists ({}), so it wasn't used. Nothing was changed."
 msgstr "O que chegou não é o que o manifesto assinado da versão lista ({}), então não foi usado. Nada foi alterado."
 
 msgctxt "UpdateCard"
-msgid "The download didn't finish ({}). Nothing was changed; try again, or Vault does at its next look."
-msgstr "O download não terminou ({}). Nada foi alterado; tente de novo, ou o Vault tenta na próxima verificação."
+msgid "The download didn't finish ({}). Nothing was changed; try again, or Entropy does at its next look."
+msgstr "O download não terminou ({}). Nada foi alterado; tente de novo, ou o Entropy tenta na próxima verificação."
 
 msgctxt "UpdateCard"
 msgid "The new version couldn't be put in place ({}). This version was kept as it was."
 msgstr "A nova versão não pôde ser colocada no lugar ({}). Esta versão foi mantida como estava."
 
 msgctxt "UpdateCard"
-msgid "Restart Vault to use it. Until then this version keeps running, and the next start runs the new one."
-msgstr "Reinicie o Vault para usá-la. Até lá esta versão continua rodando, e a próxima abertura já usa a nova."
+msgid "Restart Entropy to use it. Until then this version keeps running, and the next start runs the new one."
+msgstr "Reinicie o Entropy para usá-la. Até lá esta versão continua rodando, e a próxima abertura já usa a nova."
 
 msgctxt "UpdateCard"
-msgid "Install it now: Vault downloads it, checks it against the release's signed manifest and puts it in this program's place. Your vault stays where it is."
-msgstr "Instale agora: o Vault a baixa, confere com o manifesto assinado da versão e a coloca no lugar deste programa. Seu cofre fica onde está."
+msgid "Install it now: Entropy downloads it, checks it against the release's signed manifest and puts it in this program's place. Your vault stays where it is."
+msgstr "Instale agora: o Entropy a baixa, confere com o manifesto assinado da versão e a coloca no lugar deste programa. Seu cofre fica onde está."
 
 msgctxt "UpdateCard"
 msgid "Restart now"
@@ -5197,8 +4803,8 @@ msgid "Install updates by itself"
 msgstr "Instalar atualizações sozinho"
 
 msgctxt "SettingsPage"
-msgid "A newer version is downloaded, checked against the release's manifest (signed by the project's key, which the app carries) and put in this program's place. Vault then asks when to restart. Off, it is only told, and Install now does the same when you choose."
-msgstr "Uma versão mais nova é baixada, conferida com o manifesto da versão (assinado pela chave do projeto, que o app traz consigo) e colocada no lugar deste programa. Depois o Vault pergunta quando reiniciar. Desligado, ela só é avisada, e Instalar agora faz o mesmo quando você quiser."
+msgid "A newer version is downloaded, checked against the release's manifest (signed by the project's key, which the app carries) and put in this program's place. Entropy then asks when to restart. Off, it is only told, and Install now does the same when you choose."
+msgstr "Uma versão mais nova é baixada, conferida com o manifesto da versão (assinado pela chave do projeto, que o app traz consigo) e colocada no lugar deste programa. Depois o Entropy pergunta quando reiniciar. Desligado, ela só é avisada, e Instalar agora faz o mesmo quando você quiser."
 
 msgctxt "TitleBar"
 msgid "{n} alert"
@@ -5281,10 +4887,10 @@ msgid "Passwords found in a data breach"
 msgstr "Senhas encontradas em um vazamento de dados"
 
 msgctxt "AppWindow"
-msgid "One of your passwords turned up in a data breach. Open Vault: the bell in the title bar shows which, so you can change it."
-msgid_plural "{n} of your passwords turned up in a data breach. Open Vault: the bell in the title bar shows which, so you can change them."
-msgstr[0] "Uma das suas senhas apareceu em um vazamento de dados. Abra o Vault: o sino na barra de título mostra qual, para você trocá-la."
-msgstr[1] "{n} das suas senhas apareceram em um vazamento de dados. Abra o Vault: o sino na barra de título mostra quais, para você trocá-las."
+msgid "One of your passwords turned up in a data breach. Open Entropy: the bell in the title bar shows which, so you can change it."
+msgid_plural "{n} of your passwords turned up in a data breach. Open Entropy: the bell in the title bar shows which, so you can change them."
+msgstr[0] "Uma das suas senhas apareceu em um vazamento de dados. Abra o Entropy: o sino na barra de título mostra qual, para você trocá-la."
+msgstr[1] "{n} das suas senhas apareceram em um vazamento de dados. Abra o Entropy: o sino na barra de título mostra quais, para você trocá-las."
 
 msgctxt "AppWindow"
 msgid "Mark as read"
@@ -5307,20 +4913,12 @@ msgid "The browser extension"
 msgstr "A extensão do navegador"
 
 msgctxt "FolderDialog"
-msgid "Kept out, the extension never gets this folder's items: not listed, not filled, not compared. Only this browser: the extension connected now gets them, and no other, here or on another computer, even one connected again later."
-msgstr "Mantida de fora, a extensão nunca recebe os itens desta pasta: não lista, não preenche, não compara. Só este navegador: a extensão conectada agora os recebe, e nenhuma outra, aqui ou em outro computador, nem uma conectada de novo depois."
-
-msgctxt "FolderDialog"
 msgid "Reaches its items"
 msgstr "Alcança seus itens"
 
 msgctxt "FolderDialog"
 msgid "Kept out"
 msgstr "Mantida de fora"
-
-msgctxt "FolderDialog"
-msgid "Only this browser"
-msgstr "Só este navegador"
 
 msgctxt "Messages"
 msgid "SSH key"
@@ -5359,20 +4957,20 @@ msgid "The earlier version of “{}” is back; the one it replaced is kept amon
 msgstr "A versão anterior de “{}” voltou; a que ela substituiu fica entre as versões anteriores."
 
 msgctxt "Messages"
-msgid "{} syncs with a newer version of Vault, so its copy can't be used here. Update this app: Settings → About → Check for updates."
-msgstr "{} sincroniza com uma versão mais nova do Vault, então a cópia dele não pode ser usada aqui. Atualize este app: Configurações → Sobre → Procurar atualizações."
+msgid "{} syncs with a newer version of Entropy, so its copy can't be used here. Update this app: Settings → About → Check for updates."
+msgstr "{} sincroniza com uma versão mais nova do Entropy, então a cópia dele não pode ser usada aqui. Atualize este app: Configurações → Sobre → Procurar atualizações."
 
 msgctxt "Messages"
-msgid "A device syncs with a newer version of Vault, so its copy can't be used here. Update this app: Settings → About → Check for updates."
-msgstr "Um dispositivo sincroniza com uma versão mais nova do Vault, então a cópia dele não pode ser usada aqui. Atualize este app: Configurações → Sobre → Procurar atualizações."
+msgid "A device syncs with a newer version of Entropy, so its copy can't be used here. Update this app: Settings → About → Check for updates."
+msgstr "Um dispositivo sincroniza com uma versão mais nova do Entropy, então a cópia dele não pode ser usada aqui. Atualize este app: Configurações → Sobre → Procurar atualizações."
 
 msgctxt "Messages"
-msgid "{} still runs an older version of Vault, so its copy can't be used here. Update Vault on that device; it syncs again once it is updated."
-msgstr "{} ainda usa uma versão mais antiga do Vault, então a cópia dele não pode ser usada aqui. Atualize o Vault nesse dispositivo; ele volta a sincronizar quando estiver atualizado."
+msgid "{} still runs an older version of Entropy, so its copy can't be used here. Update Entropy on that device; it syncs again once it is updated."
+msgstr "{} ainda usa uma versão mais antiga do Entropy, então a cópia dele não pode ser usada aqui. Atualize o Entropy nesse dispositivo; ele volta a sincronizar quando estiver atualizado."
 
 msgctxt "Messages"
-msgid "A device still runs an older version of Vault, so its copy can't be used here. Update Vault on that device; it syncs again once it is updated."
-msgstr "Um dispositivo ainda usa uma versão mais antiga do Vault, então a cópia dele não pode ser usada aqui. Atualize o Vault nesse dispositivo; ele volta a sincronizar quando estiver atualizado."
+msgid "A device still runs an older version of Entropy, so its copy can't be used here. Update Entropy on that device; it syncs again once it is updated."
+msgstr "Um dispositivo ainda usa uma versão mais antiga do Entropy, então a cópia dele não pode ser usada aqui. Atualize o Entropy nesse dispositivo; ele volta a sincronizar quando estiver atualizado."
 
 msgctxt "DetailPage"
 msgid "In the trash: deleted for good 30 days after it was put there."
@@ -5385,26 +4983,6 @@ msgstr "Arquivado: guardado, mas fora da busca, do preenchimento e da saúde."
 msgctxt "DetailPage"
 msgid "A template: new items can start from it."
 msgstr "Um modelo: novos itens podem começar a partir dele."
-
-msgctxt "DetailPage"
-msgid "Kept out of the browser."
-msgstr "Mantido fora do navegador."
-
-msgctxt "DetailPage"
-msgid "Tags"
-msgstr "Etiquetas"
-
-msgctxt "DetailPage"
-msgid "Expires"
-msgstr "Validade"
-
-msgctxt "DetailPage"
-msgid "{} (expired)"
-msgstr "{} (vencido)"
-
-msgctxt "DetailPage"
-msgid "Earlier versions"
-msgstr "Versões anteriores"
 
 msgctxt "DetailPage"
 msgid "{n} earlier version"
@@ -5459,22 +5037,6 @@ msgstr "trabalho, banco"
 msgctxt "EditorPage"
 msgid "YYYY-MM-DD"
 msgstr "AAAA-MM-DD"
-
-msgctxt "EditorPage"
-msgid "Keep out of the browser"
-msgstr "Manter fora do navegador"
-
-msgctxt "EditorPage"
-msgid "The browser extension never gets this item: not listed, not filled, not compared, not in the file for filling while locked. A folder can be kept out of the browser too (its settings)."
-msgstr "A extensão do navegador nunca recebe este item: não lista, não preenche, não compara, nem o guarda no arquivo para preencher com o cofre trancado. Uma pasta também pode ficar fora do navegador (nas configurações dela)."
-
-msgctxt "EditorPage"
-msgid "Use as a template"
-msgstr "Usar como modelo"
-
-msgctxt "EditorPage"
-msgid "A template is a shape for new items: its websites, tags, folder and fields, without its secrets. Templates are listed apart and never filled."
-msgstr "Um modelo é uma forma para novos itens: seus sites, etiquetas, pasta e campos, sem os segredos. Os modelos ficam listados à parte e nunca são preenchidos."
 
 msgctxt "SettingsPage"
 msgid "List every login in the extension's window"
@@ -5553,8 +5115,8 @@ msgid "Master password"
 msgstr "Senha mestra"
 
 msgctxt "Messages"
-msgid "Vault switched to a desktop of its own, where other programs can't see the keys you type or the screen. Type your master password. Your desktop comes back right after."
-msgstr "O Vault mudou para uma área de trabalho só dele, onde outros programas não veem as teclas que você digita nem a tela. Digite sua senha mestra. Sua área de trabalho volta logo em seguida."
+msgid "Entropy switched to a desktop of its own, where other programs can't see the keys you type or the screen. Type your master password. Your desktop comes back right after."
+msgstr "O Entropy mudou para uma área de trabalho só dele, onde outros programas não veem as teclas que você digita nem a tela. Digite sua senha mestra. Sua área de trabalho volta logo em seguida."
 
 msgctxt "Messages"
 msgid "Enter unlocks · Esc or the Windows key goes back without unlocking · after 2 minutes it goes back by itself"
@@ -5569,8 +5131,8 @@ msgid "The screen left the secure desktop before you pressed Enter: Windows lock
 msgstr "A tela saiu da área de trabalho segura antes de você apertar Enter: o Windows bloqueou, Ctrl+Alt+Del foi apertado, ou outro programa a trocou. Nada do que foi digitado lá foi guardado. Se um aviso parecido com ela voltou sozinho, não confie nele."
 
 msgctxt "Messages"
-msgid "Unlock Vault"
-msgstr "Destrancar o Vault"
+msgid "Unlock Entropy"
+msgstr "Destrancar o Entropy"
 
 msgctxt "Messages"
 msgid "Type the master password of your vault. The name above isn't used."
@@ -5583,10 +5145,6 @@ msgstr "Digite a senha mestra de {}. O nome acima não é usado."
 msgctxt "Messages"
 msgid "An entry that couldn't be read: it was altered, or written with another key"
 msgstr "Um registro que não pôde ser lido: foi alterado, ou escrito com outra chave"
-
-msgctxt "Messages"
-msgid "Unlocked without the master password (Windows Hello or fingerprint)"
-msgstr "Destrancado sem a senha mestra (Windows Hello ou digital)"
 
 msgctxt "Messages"
 msgid "Unlocked with the emergency kit's recovery parts, and a new master password set"
@@ -5773,16 +5331,8 @@ msgid "What was done with this vault on this computer, newest first: unlocks and
 msgstr "O que foi feito com este cofre neste computador, do mais novo ao mais antigo: destrancamentos e senhas erradas, o que a extensão do navegador recebeu, exportações, o kit de emergência, aparelhos. Procure aqui algo que você não fez."
 
 msgctxt "SettingsPage"
-msgid "Kept on this computer only, encrypted so that only the open vault reads it, and never synced. It holds no password, only what happened, the site and the item's name. A program running as you could still delete it, so an empty log proves nothing."
-msgstr "Guardado só neste computador, criptografado para que só o cofre aberto o leia, e nunca sincronizado. Não guarda nenhuma senha, só o que aconteceu, o site e o nome do item. Um programa rodando como você ainda poderia apagá-lo, então um registro vazio não prova nada."
-
-msgctxt "SettingsPage"
 msgid "Nothing yet."
 msgstr "Nada ainda."
-
-msgctxt "SettingsPage"
-msgid "Show older ({})"
-msgstr "Mostrar mais antigos ({})"
 
 msgctxt "SettingsPage"
 msgid "Clear the log…"
@@ -6115,8 +5665,8 @@ msgid "Approve"
 msgstr "Aprovar"
 
 msgctxt "Messages"
-msgid "There's no window behind Vault to type into. Click into the program's field first, then come back here and choose Auto-type."
-msgstr "Não há uma janela atrás do Vault para digitar. Clique primeiro no campo do programa, depois volte aqui e escolha Digitar."
+msgid "There's no window behind Entropy to type into. Click into the program's field first, then come back here and choose Auto-type."
+msgstr "Não há uma janela atrás do Entropy para digitar. Clique primeiro no campo do programa, depois volte aqui e escolha Digitar."
 
 msgctxt "Messages"
 msgid "The SSH key “{}” signed for a program."
@@ -6194,61 +5744,9 @@ msgctxt "Messages"
 msgid "Type your master password: it's asked once each time the app starts. Windows Hello works after that."
 msgstr "Digite sua senha mestra: ela é pedida uma vez sempre que o app inicia. Depois disso, o Windows Hello funciona."
 
-msgctxt "Messages"
-msgid "Type a domain of yours, such as example.com, whose every address reaches you."
-msgstr "Digite um domínio seu, como example.com, em que todo endereço chega até você."
-
-msgctxt "Messages"
-msgid "Type your email address, such as you@example.com."
-msgstr "Digite seu endereço de e-mail, como you@example.com."
-
 msgctxt "UnlockScreen"
 msgid "Type your master password: it's asked once each time the app starts. Windows Hello works after that."
 msgstr "Digite sua senha mestra: ela é pedida uma vez sempre que o app inicia. Depois disso, o Windows Hello funciona."
-
-msgctxt "UsernameGenerator"
-msgid "Two words"
-msgstr "Duas palavras"
-
-msgctxt "UsernameGenerator"
-msgid "Your email, tagged"
-msgstr "Seu e-mail, com etiqueta"
-
-msgctxt "UsernameGenerator"
-msgid "At your domain"
-msgstr "No seu domínio"
-
-msgctxt "UsernameGenerator"
-msgid "Hide options"
-msgstr "Ocultar opções"
-
-msgctxt "UsernameGenerator"
-msgid "Four digits after the words"
-msgstr "Quatro algarismos depois das palavras"
-
-msgctxt "UsernameGenerator"
-msgid "Your email address"
-msgstr "Seu endereço de e-mail"
-
-msgctxt "UsernameGenerator"
-msgid "you@example.com"
-msgstr "you@example.com"
-
-msgctxt "UsernameGenerator"
-msgid "Your domain"
-msgstr "Seu domínio"
-
-msgctxt "UsernameGenerator"
-msgid "Mail to you+tag@ reaches you@ with most mail services, and each site gets an address of its own: mail from a leaked or sold address shows which site it came from."
-msgstr "Na maioria dos serviços de e-mail, o que vai para you+etiqueta@ chega em you@, e cada site recebe um endereço próprio: um e-mail para um endereço vazado ou vendido mostra de qual site ele veio."
-
-msgctxt "UsernameGenerator"
-msgid "For a domain of yours set to take mail to any name (a catch-all): each site gets an address of its own."
-msgstr "Para um domínio seu que recebe e-mail em qualquer nome (catch-all): cada site recebe um endereço próprio."
-
-msgctxt "UsernameGenerator"
-msgid "A name that says nothing about you, for sites where the username is public."
-msgstr "Um nome que não diz nada sobre você, para sites em que o nome de usuário é público."
 
 msgctxt "SettingsPage"
 msgid "Also lock when the window goes to the notification area"
@@ -6257,14 +5755,6 @@ msgstr "Trancar também quando a janela vai para a área de notificação"
 msgctxt "SettingsPage"
 msgid "Hide a shown password when you switch to another window"
 msgstr "Ocultar a senha mostrada quando você muda para outra janela"
-
-msgctxt "SettingsPage"
-msgid "Ask for the master password every"
-msgstr "Pedir a senha mestra a cada"
-
-msgctxt "SettingsPage"
-msgid "days"
-msgstr "dias"
 
 msgctxt "HealthPage"
 msgid "The vault locks only after {} minutes without use."
@@ -6295,20 +5785,8 @@ msgid "The extension's window lists every login of the vault."
 msgstr "A janela da extensão lista todos os logins do cofre."
 
 msgctxt "HealthPage"
-msgid "Windows Hello opens the vault for {} days before the master password is asked."
-msgstr "O Windows Hello abre o cofre por {} dias antes de a senha mestra ser pedida."
-
-msgctxt "HealthPage"
 msgid "Without HTTPS"
 msgstr "Sem HTTPS"
-
-msgctxt "HealthPage"
-msgid "One-time codes available"
-msgstr "Códigos de uso único disponíveis"
-
-msgctxt "HealthPage"
-msgid "Passkeys available"
-msgstr "Chaves de acesso disponíveis"
 
 msgctxt "HealthPage"
 msgid "Which sites offer them: data sourced from 2FA Directory and Passkeys Directory by 2factorauth, bundled with the app and compared here, offline. Turning one on makes a stolen password alone useless there."
@@ -6395,10 +5873,6 @@ msgid "Deny"
 msgstr "Negar"
 
 msgctxt "CliAskDialog"
-msgid "Allow for 10 minutes"
-msgstr "Permitir por 10 minutos"
-
-msgctxt "CliAskDialog"
 msgid "Allow once"
 msgstr "Permitir uma vez"
 
@@ -6417,10 +5891,6 @@ msgstr "vault run coloca segredos no ambiente de um programa (variáveis com o v
 msgctxt "SettingsPage"
 msgid "Let the vault command ask this app"
 msgstr "Deixar o comando vault pedir a este app"
-
-msgctxt "CliAskDialog"
-msgid "Allowing asks for Windows Hello first."
-msgstr "Permitir pede o Windows Hello antes."
 
 msgctxt "CliAskDialog"
 msgid "Item lock PIN"
@@ -6558,10 +6028,6 @@ msgctxt "OnboardingScreen"
 msgid "Another"
 msgstr "Outra"
 
-msgctxt "Messages"
-msgid "There's no picture in the clipboard. Take a screenshot of the QR code first (Win+Shift+S), then paste it."
-msgstr "Não há imagem na área de transferência. Tire primeiro um print do QR code (Win+Shift+S) e depois cole."
-
 msgctxt "AuthenticatorPage"
 msgid "Paste a QR picture"
 msgstr "Colar imagem do QR"
@@ -6601,10 +6067,6 @@ msgstr "Desfazer"
 msgctxt "AutoTypeDialog"
 msgid "The username, Tab and the password go to that window, as if typed; Enter is left for you to press. If that isn't where they belong, cancel. Typing stops if another window takes the keyboard."
 msgstr "O usuário, Tab e a senha vão para essa janela, como se fossem digitados; o Enter fica para você apertar. Se não é ali que eles vão, cancele. A digitação para se outra janela tomar o teclado."
-
-msgctxt "Messages"
-msgid "The item lock was opened with Windows Hello"
-msgstr "A trava de itens foi aberta com o Windows Hello"
 
 msgctxt "Messages"
 msgid "The item lock was opened in the browser extension"
@@ -6656,29 +6118,13 @@ msgctxt "DetailPage"
 msgid "The password, codes and hidden fields of this item open with your master password."
 msgstr "A senha, os códigos e os campos ocultos deste item abrem com a sua senha mestra."
 
-msgctxt "GeneratorPage"
-msgid "They may be passwords of locked items. Your PIN shows them."
-msgstr "Podem ser senhas de itens trancados. Seu PIN as mostra."
-
-msgctxt "GeneratorPage"
-msgid "They may be passwords of locked items. Your item password shows them."
-msgstr "Podem ser senhas de itens trancados. A senha da trava de itens as mostra."
-
-msgctxt "GeneratorPage"
-msgid "They may be passwords of locked items. Your master password shows them."
-msgstr "Podem ser senhas de itens trancados. Sua senha mestra as mostra."
-
 msgctxt "SettingsPage"
-msgid "With a PIN or another password, the locked secrets are also encrypted with a key that only that PIN or password opens: a program that reads the open vault from your computer's memory still can't read items that are locked. A 4-digit PIN has only 10,000 combinations, and such a program could try them all in a few hours, so use 6 to 8 digits or a password for real strength. With the master password as the check nothing extra is encrypted; it only stops someone at your unlocked computer. One right answer opens the locked items for one use, a minute or five minutes, as chosen below, or until you click Lock. After 2 wrong answers each next one waits, longer every time, and the wait stays after a restart; 5 wrong ones in a row lock the whole vault. A forgotten PIN is replaced here, with your master password."
-msgstr "Com um PIN ou outra senha, os segredos trancados também são criptografados com uma chave que só esse PIN ou essa senha abre: um programa que lê o cofre aberto da memória do seu computador ainda não consegue ler os itens trancados. Um PIN de 4 dígitos tem apenas 10.000 combinações, e um programa assim poderia testar todas em algumas horas; por isso use de 6 a 8 dígitos ou uma senha para ter força de verdade. Com a senha mestra como verificação, nada extra é criptografado; ela só impede alguém que esteja diante do seu computador desbloqueado. Uma resposta certa abre os itens trancados por um uso, um minuto ou cinco minutos, como escolhido abaixo, ou até você clicar em Trancar. Depois de 2 respostas erradas, cada próxima espera, mais a cada vez, e a espera continua depois de reiniciar; 5 erradas seguidas trancam o cofre inteiro. Um PIN esquecido é substituído aqui, com sua senha mestra."
+msgid "With a PIN or another password, the locked secrets are also encrypted with a key that only that PIN or password opens: a program that reads the open vault from your computer's memory still can't read items that are locked. A 4-digit PIN has only 10,000 combinations, and such a program could try them all in a few hours, so use 8 to 12 digits or a password for real strength. With the master password as the check nothing extra is encrypted; it only stops someone at your unlocked computer. One right answer opens the locked items for one use, a minute or five minutes, as chosen below, or until you click Lock. After 2 wrong answers each next one waits, longer every time, and the wait stays after a restart; 5 wrong ones in a row lock the whole vault. A forgotten PIN is replaced here, with your master password."
+msgstr "Com um PIN ou outra senha, os segredos trancados também são criptografados com uma chave que só esse PIN ou essa senha abre: um programa que lê o cofre aberto da memória do seu computador ainda não consegue ler os itens trancados. Um PIN de 4 dígitos tem apenas 10.000 combinações, e um programa assim poderia testar todas em algumas horas; por isso use de 8 a 12 dígitos ou uma senha para ter força de verdade. Com a senha mestra como verificação, nada extra é criptografado; ela só impede alguém que esteja diante do seu computador desbloqueado. Uma resposta certa abre os itens trancados por um uso, um minuto ou cinco minutos, como escolhido abaixo, ou até você clicar em Trancar. Depois de 2 respostas erradas, cada próxima espera, mais a cada vez, e a espera continua depois de reiniciar; 5 erradas seguidas trancam o cofre inteiro. Um PIN esquecido é substituído aqui, com sua senha mestra."
 
 msgctxt "SettingsPage"
 msgid "One right answer lasts"
 msgstr "Uma resposta certa vale"
-
-msgctxt "SettingsPage"
-msgid "One use: every look at a locked password, code, hidden field, card number or key, every copy of one and every auto-type asks first (Windows Hello where it is set up, or the item lock's PIN or password), so a vault left open on an unattended computer gives nothing away. The browser extension asks for every use on its own side. To have every item asked for, turn on “Lock every item” above and save. This choice is kept on this computer and applies right away."
-msgstr "Um uso: cada olhada numa senha, código, campo oculto, número de cartão ou chave trancados, cada cópia de um deles e cada digitação automática pergunta antes (o Windows Hello onde estiver configurado, ou o PIN ou a senha da trava de itens), para que um cofre aberto num computador sozinho não entregue nada. A extensão do navegador pergunta a cada uso por conta própria. Para que todo item pergunte, ative “Trancar todos os itens” acima e salve. Esta escolha fica guardada neste computador e vale na hora."
 
 msgctxt "SettingsPage"
 msgid "One use"
@@ -6691,31 +6137,6 @@ msgstr "1 minuto"
 msgctxt "SettingsPage"
 msgid "5 minutes"
 msgstr "5 minutos"
-
-msgctxt "AuthenticatorPage"
-msgid "The codes of locked items are hidden and can't be copied. Your PIN opens them."
-msgstr "Os códigos de itens trancados ficam ocultos e não podem ser copiados. O seu PIN os abre."
-
-msgctxt "AuthenticatorPage"
-msgid "The codes of locked items are hidden and can't be copied. Your item password opens them."
-msgstr "Os códigos de itens trancados ficam ocultos e não podem ser copiados. A senha da trava de itens os abre."
-
-msgctxt "AuthenticatorPage"
-msgid "The codes of locked items are hidden and can't be copied. Your master password opens them."
-msgstr "Os códigos de itens trancados ficam ocultos e não podem ser copiados. A sua senha mestra os abre."
-
-msgctxt "KitPage"
-msgid "The kit's keys and its PDF password are behind the item lock. Your PIN shows them."
-msgstr "As chaves do kit e a senha do PDF estão atrás da trava de itens. Seu PIN as mostra."
-
-msgctxt "KitPage"
-msgid "The kit's keys and its PDF password are behind the item lock. Your item password shows them."
-msgstr "As chaves do kit e a senha do PDF estão atrás da trava de itens. A senha da trava de itens as mostra."
-
-msgctxt "KitPage"
-msgid "The kit's keys and its PDF password are behind the item lock. Your master password shows them."
-msgstr "As chaves do kit e a senha do PDF estão atrás da trava de itens. Sua senha mestra as mostra."
-
 
 msgctxt "SettingsPage"
 msgid "Allow screenshots and screen sharing of this window"
@@ -6748,10 +6169,6 @@ msgstr "diferente do atual"
 msgctxt "AppWindow"
 msgid "Replace the setup key of “{}”?"
 msgstr "Substituir a chave de configuração de “{}”?"
-
-msgctxt "AppWindow"
-msgid "The login makes its one-time codes from this key from now on. Its old key is kept in its earlier versions."
-msgstr "O login passa a gerar os códigos únicos a partir desta chave. A chave antiga fica nas versões anteriores dele."
 
 msgctxt "Messages"
 msgid "CPF"
@@ -7033,14 +6450,6 @@ msgctxt "DetailPage"
 msgid "Copy the address"
 msgstr "Copiar o endereço"
 
-msgctxt "DetailPage"
-msgid "Note"
-msgstr "Nota"
-
-msgctxt "DetailPage"
-msgid "Hidden: the eye shows it"
-msgstr "Oculta: o olho mostra"
-
 msgctxt "TitleField"
 msgid "required"
 msgstr "obrigatório"
@@ -7080,18 +6489,6 @@ msgstr "Favorito"
 msgctxt "EditorChecks"
 msgid "Lock secrets"
 msgstr "Trancar segredos"
-
-msgctxt "EditorChecks"
-msgid "For the accounts that matter most (bank, main email). The item still shows its name, username and website, but its password, codes and hidden fields open only after a second check: your master password, or the PIN or password chosen in Settings → Item lock. Editing and deleting need it too. Settings can also lock every item at once."
-msgstr "Para as contas mais importantes (banco, e-mail principal). O item continua mostrando o nome, o usuário e o site, mas a senha, os códigos e os campos ocultos só se abrem depois de uma segunda verificação: sua senha mestra, ou o PIN ou a senha escolhidos em Configurações → Trava de itens. Editar e apagar também exigem isso. As Configurações também podem trancar todos os itens de uma vez."
-
-msgctxt "EditorChecks"
-msgid "Not in the browser"
-msgstr "Fora do navegador"
-
-msgctxt "EditorChecks"
-msgid "The browser extension never gets this item: not listed, not filled, not compared, not in the file for filling while locked. A folder can be kept out of the browser too (its settings)."
-msgstr "A extensão do navegador nunca recebe este item: não lista, não preenche, não compara, nem o guarda no arquivo para preencher com o cofre trancado. Uma pasta também pode ficar fora do navegador (nas configurações dela)."
 
 msgctxt "EditorChecks"
 msgid "Template"
@@ -7210,8 +6607,8 @@ msgid "CVV"
 msgstr "CVV"
 
 msgctxt "EditorPage"
-msgid "4–8 digits"
-msgstr "4 a 8 dígitos"
+msgid "4–12 digits"
+msgstr "4 a 12 dígitos"
 
 msgctxt "EditorPage"
 msgid "Person"
@@ -7342,8 +6739,8 @@ msgid "Copy"
 msgstr "Copiar"
 
 msgctxt "ExtensionStepsDialog"
-msgid "{} opened a new tab, and Vault types its extensions page's address into it. If the tab stays empty, paste the address (it is copied) into the tab's address bar (Ctrl+V) and press Enter."
-msgstr "O {} abriu uma nova aba, e o Vault digita nela o endereço da página de extensões. Se a aba continuar vazia, cole o endereço (ele foi copiado) na barra de endereço da aba (Ctrl+V) e aperte Enter."
+msgid "{} opened a new tab, and Entropy types its extensions page's address into it. If the tab stays empty, paste the address (it is copied) into the tab's address bar (Ctrl+V) and press Enter."
+msgstr "O {} abriu uma nova aba, e o Entropy digita nela o endereço da página de extensões. Se a aba continuar vazia, cole o endereço (ele foi copiado) na barra de endereço da aba (Ctrl+V) e aperte Enter."
 
 msgctxt "ExtensionStepsDialog"
 msgid "{} opened a new tab. Browsers don't let other programs open their extensions page: type its address below into the new tab's address bar and press Enter."
@@ -7418,10 +6815,6 @@ msgid "Password changed {}"
 msgstr "Senha trocada {}"
 
 msgctxt "DetailPage"
-msgid "Shown below, as the file holds it"
-msgstr "Mostrada abaixo, como o arquivo guarda"
-
-msgctxt "DetailPage"
 msgid "Expired {}"
 msgstr "Venceu em {}"
 
@@ -7484,22 +6877,6 @@ msgstr "Nada urgente: o resto pode esperar até você entrar de novo nesses site
 msgctxt "HealthPage"
 msgid "Keep it that way: a new password for each site, made by the generator."
 msgstr "Continue assim: uma senha nova para cada site, feita pelo gerador."
-
-msgctxt "HealthPage"
-msgid "Compared with 900+ million leaked passwords. Your passwords never left this computer."
-msgstr "Comparadas com mais de 900 milhões de senhas vazadas. Suas senhas nunca saíram deste computador."
-
-msgctxt "HealthPage"
-msgid "Not checked for leaks yet: this compares your passwords with 900+ million leaked ones without sending them."
-msgstr "Ainda não verificado contra vazamentos: isto compara suas senhas com mais de 900 milhões de senhas vazadas sem enviá-las."
-
-msgctxt "HealthPage"
-msgid "All problems"
-msgstr "Todos os problemas"
-
-msgctxt "HealthPage"
-msgid "Ignored"
-msgstr "Ignorados"
 
 msgctxt "HealthPage"
 msgid "Make them stronger"
@@ -7594,32 +6971,32 @@ msgid "Not checked for leaks yet. Your passwords never leave this computer."
 msgstr "Ainda não verificado contra vazamentos. Suas senhas nunca saem deste computador."
 
 msgctxt "AppWindow"
-msgid "Version {} is ready. Close Vault to install it?"
-msgstr "A versão {} está pronta. Fechar o Vault para instalá-la?"
+msgid "Version {} is ready. Close Entropy to install it?"
+msgstr "A versão {} está pronta. Fechar o Entropy para instalá-la?"
 
 msgctxt "AppWindow"
-msgid "Vault locks and closes, and the update service installs the new version for everyone on this computer. Open Vault again in a minute. Later, it installs the next time no copy of Vault runs."
-msgstr "O Vault tranca e fecha, e o serviço de atualização instala a nova versão para todos neste computador. Abra o Vault de novo em um minuto. Se for depois, ela é instalada na próxima vez em que nenhuma cópia do Vault estiver aberta."
+msgid "Entropy locks and closes, and the update service installs the new version for everyone on this computer. Open Entropy again in a minute. Later, it installs the next time no copy of Entropy runs."
+msgstr "O Entropy tranca e fecha, e o serviço de atualização instala a nova versão para todos neste computador. Abra o Entropy de novo em um minuto. Se for depois, ela é instalada na próxima vez em que nenhuma cópia do Entropy estiver aberta."
 
 msgctxt "AppWindow"
-msgid "Vault locks and closes, and the update service installs the new version for everyone on this computer. Open Vault again in a minute. Later, it waits until you choose Install now."
-msgstr "O Vault tranca e fecha, e o serviço de atualização instala a nova versão para todos neste computador. Abra o Vault de novo em um minuto. Se for depois, ela espera até você escolher Instalar agora."
+msgid "Entropy locks and closes, and the update service installs the new version for everyone on this computer. Open Entropy again in a minute. Later, it waits until you choose Install now."
+msgstr "O Entropy tranca e fecha, e o serviço de atualização instala a nova versão para todos neste computador. Abra o Entropy de novo em um minuto. Se for depois, ela espera até você escolher Instalar agora."
 
 msgctxt "AppWindow"
 msgid "Close and install"
 msgstr "Fechar e instalar"
 
 msgctxt "AppWindow"
-msgid "Vault updated to {}"
-msgstr "Vault atualizado para a versão {}"
+msgid "Entropy updated to {}"
+msgstr "Entropy atualizado para a versão {}"
 
 msgctxt "AppWindow"
 msgid "See what's new in this version."
 msgstr "Veja as novidades desta versão."
 
 msgctxt "Messages"
-msgid "The update service didn't take the update ({}). Vault stays open: try again, or download the installer from the release page."
-msgstr "O serviço de atualização não aceitou a atualização ({}). O Vault continua aberto: tente de novo, ou baixe o instalador na página da versão."
+msgid "The update service didn't take the update ({}). Entropy stays open: try again, or download the installer from the release page."
+msgstr "O serviço de atualização não aceitou a atualização ({}). O Entropy continua aberto: tente de novo, ou baixe o instalador na página da versão."
 
 msgctxt "UpdateCard"
 msgid "Version {} is downloaded and checked."
@@ -7630,20 +7007,20 @@ msgid "Downloading the installer"
 msgstr "Baixando o instalador"
 
 msgctxt "UpdateCard"
-msgid "Installing it, once Vault is closed"
-msgstr "Instalando, quando o Vault estiver fechado"
+msgid "Installing it, once Entropy is closed"
+msgstr "Instalando, quando o Entropy estiver fechado"
 
 msgctxt "UpdateCard"
 msgid "The update service couldn't install it ({}). This version was kept as it was."
 msgstr "O serviço de atualização não conseguiu instalá-la ({}). Esta versão foi mantida como estava."
 
 msgctxt "UpdateCard"
-msgid "The update service installs it for everyone on this computer once no copy of Vault runs. Close and install does it now: Vault closes, and you open it again in a minute."
-msgstr "O serviço de atualização a instala para todos neste computador quando nenhuma cópia do Vault estiver aberta. Fechar e instalar faz isso agora: o Vault fecha, e você o abre de novo em um minuto."
+msgid "The update service installs it for everyone on this computer once no copy of Entropy runs. Close and install does it now: Entropy closes, and you open it again in a minute."
+msgstr "O serviço de atualização a instala para todos neste computador quando nenhuma cópia do Entropy estiver aberta. Fechar e instalar faz isso agora: o Entropy fecha, e você o abre de novo em um minuto."
 
 msgctxt "UpdateCard"
-msgid "Install it now: the update service downloads it, checks it against the release's signed manifest and installs it once Vault is closed. Your vault stays where it is."
-msgstr "Instale agora: o serviço de atualização a baixa, confere com o manifesto assinado da versão e a instala quando o Vault estiver fechado. Seu cofre fica onde está."
+msgid "Install it now: the update service downloads it, checks it against the release's signed manifest and installs it once Entropy is closed. Your vault stays where it is."
+msgstr "Instale agora: o serviço de atualização a baixa, confere com o manifesto assinado da versão e a instala quando o Entropy estiver fechado. Seu cofre fica onde está."
 
 msgctxt "UpdateCard"
 msgid "Close and install"
@@ -7658,12 +7035,12 @@ msgid "Open .vault files with this copy on this computer"
 msgstr "Abrir arquivos .vault com esta cópia neste computador"
 
 msgctxt "SettingsPage"
-msgid "Vault's update service asks GitHub, where the project's releases are, every hour and when you press the button, for everyone on this computer. Nothing about your vault is sent."
-msgstr "O serviço de atualização do Vault pergunta ao GitHub, onde ficam as versões do projeto, a cada hora e quando você aperta o botão, para todos neste computador. Nada sobre seu cofre é enviado."
+msgid "Entropy's update service asks GitHub, where the project's releases are, every hour and when you press the button, for everyone on this computer. Nothing about your vault is sent."
+msgstr "O serviço de atualização do Entropy pergunta ao GitHub, onde ficam as versões do projeto, a cada hora e quando você aperta o botão, para todos neste computador. Nada sobre seu cofre é enviado."
 
 msgctxt "SettingsPage"
-msgid "For everyone on this computer. The update service downloads a newer version, checks it against the release's manifest (signed by the project's key) and installs it once no copy of Vault runs. Off, it only downloads and checks it, and Install now installs it when you choose."
-msgstr "Para todos neste computador. O serviço de atualização baixa uma versão mais nova, confere com o manifesto da versão (assinado pela chave do projeto) e a instala quando nenhuma cópia do Vault estiver aberta. Desligado, ele só baixa e confere, e Instalar agora a instala quando você escolher."
+msgid "For everyone on this computer. The update service downloads a newer version, checks it against the release's manifest (signed by the project's key) and installs it once no copy of Entropy runs. Off, it only downloads and checks it, and Install now installs it when you choose."
+msgstr "Para todos neste computador. O serviço de atualização baixa uma versão mais nova, confere com o manifesto da versão (assinado pela chave do projeto) e a instala quando nenhuma cópia do Entropy estiver aberta. Desligado, ele só baixa e confere, e Instalar agora a instala quando você escolher."
 
 msgctxt "SettingsPage"
 msgid "This copy is portable, so it doesn't install updates by itself: when a new version is out, Install now puts it in this folder."
@@ -7674,28 +7051,28 @@ msgid "What's new in this version"
 msgstr "Novidades desta versão"
 
 msgctxt "WhatsNew"
-msgid "Vault updated to {}"
-msgstr "Vault atualizado para a versão {}"
+msgid "Entropy updated to {}"
+msgstr "Entropy atualizado para a versão {}"
 
 msgctxt "WhatsNew"
-msgid "Open the bell in Vault's title bar, or Settings → About, to see what's new."
-msgstr "Abra o sino na barra de título do Vault, ou Configurações → Sobre, para ver as novidades."
+msgid "Open the bell in Entropy's title bar, or Settings → About, to see what's new."
+msgstr "Abra o sino na barra de título do Entropy, ou Configurações → Sobre, para ver as novidades."
 
 msgctxt "WhatsNew"
-msgid "Installing Vault {}"
-msgstr "Instalando o Vault {}"
+msgid "Installing Entropy {}"
+msgstr "Instalando o Entropy {}"
 
 msgctxt "WhatsNew"
-msgid "Vault closed so the update can be installed. Open it again in a minute."
-msgstr "O Vault fechou para que a atualização seja instalada. Abra-o de novo em um minuto."
+msgid "Entropy closed so the update can be installed. Open it again in a minute."
+msgstr "O Entropy fechou para que a atualização seja instalada. Abra-o de novo em um minuto."
 
 msgctxt "WhatsNew"
-msgid "Vault comes as an installer and as a portable copy, and tells you what each new version brings."
-msgstr "O Vault vem como instalador e como cópia portátil, e conta o que cada nova versão traz."
+msgid "Entropy comes as an installer and as a portable copy, and tells you what each new version brings."
+msgstr "O Entropy vem como instalador e como cópia portátil, e conta o que cada nova versão traz."
 
 msgctxt "WhatsNew"
-msgid "The installer puts Vault in Program Files, where only an administrator can change it, and a small update service keeps it up to date for everyone on the computer. It installs a new version once Vault is closed, or when you choose Install now (Settings → About)."
-msgstr "O instalador coloca o Vault em Arquivos de Programas, onde só um administrador pode alterá-lo, e um pequeno serviço de atualização o mantém em dia para todos no computador. Ele instala uma nova versão quando o Vault está fechado, ou quando você escolhe Instalar agora (Configurações → Sobre)."
+msgid "The installer puts Entropy in Program Files, where only an administrator can change it, and a small update service keeps it up to date for everyone on the computer. It installs a new version once Entropy is closed, or when you choose Install now (Settings → About)."
+msgstr "O instalador coloca o Entropy em Arquivos de Programas, onde só um administrador pode alterá-lo, e um pequeno serviço de atualização o mantém em dia para todos no computador. Ele instala uma nova versão quando o Entropy está fechado, ou quando você escolhe Instalar agora (Configurações → Sobre)."
 
 msgctxt "WhatsNew"
 msgid "The portable copy keeps everything in its own folder, for a USB stick. It looks for new versions too, and one click puts the new one in place. Your Secret Key stays on each computer you use it on."
@@ -7710,8 +7087,8 @@ msgid "The biggest release so far: the app updates itself, the master password c
 msgstr "A maior versão até agora: o app se atualiza sozinho, a senha mestra pode ser digitada numa área de trabalho segura, cada uso de um segredo pode pedir confirmação antes, e a extensão do navegador abre só para você."
 
 msgctxt "WhatsNew"
-msgid "Updates: Vault looks for a new release every hour, checks it against the release's signed manifest and puts it in place; you choose when it restarts."
-msgstr "Atualizações: o Vault procura uma nova versão a cada hora, confere com o manifesto assinado da versão e a coloca no lugar; você escolhe quando reiniciar."
+msgid "Updates: Entropy looks for a new release every hour, checks it against the release's signed manifest and puts it in place; you choose when it restarts."
+msgstr "Atualizações: o Entropy procura uma nova versão a cada hora, confere com o manifesto assinado da versão e a coloca no lugar; você escolhe quando reiniciar."
 
 msgctxt "WhatsNew"
 msgid "The master password can be typed on a secure desktop that other programs can't watch."
@@ -7738,12 +7115,12 @@ msgid "The browser extension redrawn, opened with Windows Hello or the item lock
 msgstr "A extensão do navegador redesenhada, aberta com o Windows Hello ou o PIN da trava de itens, preenchendo cartões e endereços, com regras para cada site."
 
 msgctxt "WhatsNewDialog"
-msgid "What's new in Vault {}"
-msgstr "Novidades do Vault {}"
+msgid "What's new in Entropy {}"
+msgstr "Novidades do Entropy {}"
 
 msgctxt "WhatsNewDialog"
-msgid "Vault was updated to version {}. Its notes are on its release page."
-msgstr "O Vault foi atualizado para a versão {}. As notas estão na página da versão."
+msgid "Entropy was updated to version {}. Its notes are on its release page."
+msgstr "O Entropy foi atualizado para a versão {}. As notas estão na página da versão."
 
 msgctxt "WhatsNewDialog"
 msgid "Earlier: {}"
@@ -7762,24 +7139,24 @@ msgid "Close"
 msgstr "Fechar"
 
 msgctxt "HowItRunsDialog"
-msgid "This copy of Vault is portable"
-msgstr "Esta cópia do Vault é portátil"
+msgid "This copy of Entropy is portable"
+msgstr "Esta cópia do Entropy é portátil"
 
 msgctxt "HowItRunsDialog"
-msgid "This copy of Vault isn't installed"
-msgstr "Esta cópia do Vault não está instalada"
+msgid "This copy of Entropy isn't installed"
+msgstr "Esta cópia do Entropy não está instalada"
 
 msgctxt "HowItRunsDialog"
 msgid "Everything it keeps is in the data folder next to it, so it goes with the folder or the stick. Your vault is as protected as in an installed copy: it opens only with your master password and your Secret Key, and the Secret Key stays on each computer (type it, or scan your kit, once on each one)."
 msgstr "Tudo o que ela guarda fica na pasta data ao lado dela, então vai junto com a pasta ou o pendrive. Seu cofre fica tão protegido quanto numa cópia instalada: só abre com sua senha mestra e sua Chave Secreta, e a Chave Secreta fica em cada computador (digite-a, ou leia seu kit, uma vez em cada um)."
 
 msgctxt "HowItRunsDialog"
-msgid "It replaces itself when a new version is out, which also means another program of yours could replace it. The installer puts Vault where only an administrator can change it and keeps it up to date for everyone on this computer; the portable zip keeps everything in one folder, for a USB stick."
-msgstr "Ela se substitui quando sai uma nova versão, o que também quer dizer que outro programa seu poderia substituí-la. O instalador coloca o Vault onde só um administrador pode alterá-lo e o mantém em dia para todos neste computador; o zip portátil guarda tudo numa pasta, para um pendrive."
+msgid "It replaces itself when a new version is out, which also means another program of yours could replace it. The installer puts Entropy where only an administrator can change it and keeps it up to date for everyone on this computer; the portable zip keeps everything in one folder, for a USB stick."
+msgstr "Ela se substitui quando sai uma nova versão, o que também quer dizer que outro programa seu poderia substituí-la. O instalador coloca o Entropy onde só um administrador pode alterá-lo e o mantém em dia para todos neste computador; o zip portátil guarda tudo numa pasta, para um pendrive."
 
 msgctxt "HowItRunsDialog"
-msgid "Two things differ from the installed version. Other programs on the computer can change a portable copy's files, which an installed one prevents, so don't type your master password on a computer you don't trust. And it doesn't update by itself: when a new version is out, Vault says so, and one click puts it in place. What changes Windows (starting at sign-in, opening .vault files, the browser extension's link) is off until you turn it on, and then only on that computer."
-msgstr "Duas coisas mudam em relação à versão instalada. Outros programas do computador podem alterar os arquivos de uma cópia portátil, o que a instalada impede, então não digite sua senha mestra num computador em que você não confia. E ela não se atualiza sozinha: quando sai uma nova versão, o Vault avisa, e um clique a coloca no lugar. O que muda o Windows (abrir ao entrar, abrir arquivos .vault, a ligação com a extensão do navegador) fica desligado até você ligar, e então só naquele computador."
+msgid "Two things differ from the installed version. Other programs on the computer can change a portable copy's files, which an installed one prevents, so don't type your master password on a computer you don't trust. And it doesn't update by itself: when a new version is out, Entropy says so, and one click puts it in place. What changes Windows (starting at sign-in, opening .vault files, the browser extension's link) is off until you turn it on, and then only on that computer."
+msgstr "Duas coisas mudam em relação à versão instalada. Outros programas do computador podem alterar os arquivos de uma cópia portátil, o que a instalada impede, então não digite sua senha mestra num computador em que você não confia. E ela não se atualiza sozinha: quando sai uma nova versão, o Entropy avisa, e um clique a coloca no lugar. O que muda o Windows (abrir ao entrar, abrir arquivos .vault, a ligação com a extensão do navegador) fica desligado até você ligar, e então só naquele computador."
 
 msgctxt "HowItRunsDialog"
 msgid "You can keep using this copy as it is: it keeps updating itself, as before."
@@ -7858,8 +7235,8 @@ msgid "AI agents can sign in for you without seeing a password, and the vault is
 msgstr "Agentes de IA podem entrar em sites por você sem ver a senha, e o cofre ficou mais difícil de abrir ou alterar sem você saber."
 
 msgctxt "WhatsNew"
-msgid "AI agents: an agent that drives your browser can ask Vault to sign in to a site. You pick the login and approve with Windows Hello, the extension fills the page, and the agent never sees the password. Off by default: Settings → Security → AI agents, with the MCP server chosen in the installer."
-msgstr "Agentes de IA: um agente que controla o seu navegador pode pedir ao Vault para entrar num site. Você escolhe o login e aprova com o Windows Hello, a extensão preenche a página, e o agente nunca vê a senha. Desligado por padrão: Configurações → Segurança → Agentes de IA, com o servidor MCP escolhido no instalador."
+msgid "AI agents: an agent that drives your browser can ask Entropy to sign in to a site. You pick the login and approve with Windows Hello, the extension fills the page, and the agent never sees the password. Off by default: Settings → Security → AI agents, with the MCP server chosen in the installer."
+msgstr "Agentes de IA: um agente que controla o seu navegador pode pedir ao Entropy para entrar num site. Você escolhe o login e aprova com o Windows Hello, a extensão preenche a página, e o agente nunca vê a senha. Desligado por padrão: Configurações → Segurança → Agentes de IA, com o servidor MCP escolhido no instalador."
 
 msgctxt "WhatsNew"
 msgid "Password health can let a connected agent change your leaked, weak and reused passwords for 1 to 8 hours. Each new password is saved in its login before it is typed, so none is lost."
@@ -7874,8 +7251,8 @@ msgid "Filling while the vault is locked keeps nothing on disk, and a login the 
 msgstr "Preencher com o cofre bloqueado não guarda nada no disco, e um login que o navegador salva enquanto ele está bloqueado só pode ser adicionado, nunca substituir um que você já tem."
 
 msgctxt "WhatsNew"
-msgid "The installer's Add-ons page chooses the extension's link, the vault command and the MCP server. Vault installs only in Program Files; a custom folder is refused."
-msgstr "A página Complementos do instalador escolhe a ligação da extensão, o comando vault e o servidor MCP. O Vault só se instala em Arquivos de Programas; uma pasta personalizada é recusada."
+msgid "The installer's Add-ons page chooses the extension's link, the vault command and the MCP server. Entropy installs only in Program Files; a custom folder is refused."
+msgstr "A página Complementos do instalador escolhe a ligação da extensão, o comando vault e o servidor MCP. O Entropy só se instala em Arquivos de Programas; uma pasta personalizada é recusada."
 
 msgctxt "WhatsNew"
 msgid "Deleting moves an item to the trash first, and a locked item's actions ask its check first."
@@ -7921,33 +7298,13 @@ msgctxt "WhatsNew"
 msgid "The sync server can sit behind Tailscale Funnel for devices without Tailscale, and holds up better behind a proxy."
 msgstr "O servidor de sincronização pode ficar atrás do Tailscale Funnel para aparelhos sem Tailscale, e aguenta melhor atrás de um proxy."
 
-msgctxt "DetailPage"
-msgid "Account holder"
-msgstr "Titular da conta"
-
-msgctxt "EditorPage"
-msgid "A CPF, an email, a phone or a random key"
-msgstr "Um CPF, um e-mail, um telefone ou uma chave aleatória"
-
-msgctxt "EditorPage"
-msgid "Account holder"
-msgstr "Titular da conta"
-
 msgctxt "EditorPage"
 msgid "Bank account"
 msgstr "Conta bancária"
 
 msgctxt "EditorPage"
-msgid "Checking, savings"
-msgstr "Corrente, poupança"
-
-msgctxt "EditorPage"
 msgid "Main account"
 msgstr "Conta principal"
-
-msgctxt "EditorPage"
-msgid "Test Bank"
-msgstr "Banco Teste"
 
 msgctxt "Messages"
 msgid "Account number"
@@ -7980,10 +7337,6 @@ msgstr "IBAN"
 msgctxt "Messages"
 msgid "Pix key"
 msgstr "Chave Pix"
-
-msgctxt "Messages"
-msgid "Routing number"
-msgstr "Código do banco"
 
 msgctxt "VaultIndex"
 msgid "Bank accounts"
@@ -8338,10 +7691,6 @@ msgid "The browser extension fills it into that site's tab and sends the form. T
 msgstr "A extensão do navegador preenche na aba desse site e envia o formulário. O agente nunca vê, mas depois de entrar ele pode fazer o que você pode fazer nesse site. Permita só se você pediu isso ao agente."
 
 msgctxt "AiAskDialog"
-msgid "Allowing asks for Windows Hello first."
-msgstr "Permitir pede o Windows Hello antes."
-
-msgctxt "AiAskDialog"
 msgid "To allow it, confirm it's you:"
 msgstr "Para permitir, confirme que é você:"
 
@@ -8388,10 +7737,6 @@ msgstr "Agentes de IA"
 msgctxt "SettingsPage"
 msgid "An agent that drives your browser (Claude Code, Codex…) can ask this app to sign in for it. It never gets a password or a code."
 msgstr "Um agente que controla seu navegador (Claude Code, Codex…) pode pedir a este app que entre nos sites por ele. Ele nunca recebe uma senha nem um código."
-
-msgctxt "SettingsPage"
-msgid "The agent asks through vault mcp. Connecting shows a code in the agent and here: compare them and type your master password. Then each sign-in is asked here first, with the site and its logins, and Windows Hello; the browser extension fills the page and sends the form, and the agent only hears how it went. Turn on “An AI agent or a program is using this browser” in the extension too. A connection ends after 15 minutes, when you disconnect it, after three refusals in a row, or when the app closes."
-msgstr "O agente pede pelo vault mcp. Ao conectar, aparece um código no agente e aqui: compare os dois e digite sua senha mestra. Depois, cada entrada é perguntada aqui antes, com o site e seus logins, e o Windows Hello; a extensão do navegador preenche a página e envia o formulário, e o agente só fica sabendo como foi. Ligue também “Um agente de IA ou um programa está usando este navegador” na extensão. A conexão termina depois de 15 minutos, quando você a desconecta, depois de três recusas seguidas ou quando o app fecha."
 
 msgctxt "SettingsPage"
 msgid "Let AI agents ask this app to sign in"
@@ -8494,10 +7839,6 @@ msgid "Enable AI agents?"
 msgstr "Ativar agentes de IA?"
 
 msgctxt "AppWindow"
-msgid "This lets local agents ask Vault to sign in through vault mcp. Each new connection needs your approval and master password, and lasts at most 15 minutes."
-msgstr "Isso permite que agentes locais peçam ao Vault para entrar em sites pelo vault mcp. Cada nova conexão exige sua aprovação e senha mestra e dura no máximo 15 minutos."
-
-msgctxt "AppWindow"
 msgid "Enable AI agents"
 msgstr "Ativar agentes de IA"
 
@@ -8506,10 +7847,6 @@ msgid "Let {} change {n} password?"
 msgid_plural "Let {} change {n} passwords?"
 msgstr[0] "Deixar {} trocar {n} senha?"
 msgstr[1] "Deixar {} trocar {n} senhas?"
-
-msgctxt "AiScopeDialog"
-msgid "For the time you choose, the agent signs in to these sites and changes their passwords without asking each time. Each new password is made by this app and saved in the login as pending before it is typed; the login keeps its password until the agent says the site took the new one, and the old one stays in its history. Logins behind the item lock are never on the list. Stop it any time on Password health."
-msgstr "Pelo tempo que você escolher, o agente entra nesses sites e troca as senhas deles sem perguntar a cada vez. Cada senha nova é criada por este app e salva no login como pendente antes de ser digitada; o login mantém a senha dele até o agente dizer que o site aceitou a nova, e a antiga fica no histórico. Logins atrás da trava de itens nunca entram na lista. Pare quando quiser em Saúde das senhas."
 
 msgctxt "AiScopeDialog"
 msgid "{n} hour"
@@ -8655,11 +7992,6 @@ msgctxt "Messages"
 msgid "Choose the browser that may access this folder."
 msgstr "Escolha o navegador que pode acessar esta pasta."
 
-msgctxt "SettingsPage"
-msgid "Each browser profile connects to this vault separately using its code and your master password. The extension asks the active vault for logins on the exact HTTPS site they were saved for. If you allow filling while locked, it asks for Windows Hello. A program running under your Windows account could copy the browser's connection data, so keep sensitive accounts behind the item lock."
-msgstr "Cada perfil de navegador se conecta a este cofre separadamente, usando seu código e a sua senha mestra. A extensão pede ao cofre ativo os logins salvos para o site HTTPS exato. Se você permitir o preenchimento com o cofre trancado, ela pedirá o Windows Hello. Um programa em execução na sua conta do Windows pode copiar os dados de conexão do navegador. Proteja contas sensíveis com a trava de item."
-
-
 msgctxt "PasswordCheck"
 msgid "Check a password"
 msgstr "Verificar uma senha"
@@ -8671,22 +8003,6 @@ msgstr "Avalie a força neste aparelho sem salvar a senha no cofre."
 msgctxt "PasswordCheck"
 msgid "Password to check"
 msgstr "Senha para verificar"
-
-msgctxt "PasswordCheck"
-msgid "Very weak"
-msgstr "Muito fraca"
-
-msgctxt "PasswordCheck"
-msgid "Weak"
-msgstr "Fraca"
-
-msgctxt "PasswordCheck"
-msgid "Good"
-msgstr "Boa"
-
-msgctxt "PasswordCheck"
-msgid "Strong"
-msgstr "Forte"
 
 msgctxt "PasswordCheck"
 msgid "{n} character"
@@ -8708,20 +8024,13 @@ msgstr "Limpar"
 
 msgctxt "PasswordCheck"
 msgid "No match in known breaches. New or unreported breaches may be missing."
-msgstr ""
-"Nenhuma ocorrência nos vazamentos conhecidos. Vazamentos recentes ou não "
-"divulgados podem ficar de fora."
+msgstr "Nenhuma ocorrência nos vazamentos conhecidos. Vazamentos recentes ou não divulgados podem ficar de fora."
 
 msgctxt "PasswordCheck"
 msgid "Found {n} time in known breaches. Change it wherever you use it."
-msgid_plural ""
-"Found {n} times in known breaches. Change it wherever you use it."
-msgstr[0] ""
-"Encontrada {n} vez em vazamentos conhecidos. Troque-a onde quer que você a "
-"use."
-msgstr[1] ""
-"Encontrada {n} vezes em vazamentos conhecidos. Troque-a onde quer que você a"
-" use."
+msgid_plural "Found {n} times in known breaches. Change it wherever you use it."
+msgstr[0] "Encontrada {n} vez em vazamentos conhecidos. Troque-a onde quer que você a use."
+msgstr[1] "Encontrada {n} vezes em vazamentos conhecidos. Troque-a onde quer que você a use."
 
 msgctxt "PasswordCheck"
 msgid "The leak check failed. Try again when you're online."
@@ -8732,16 +8041,12 @@ msgid "Enter a password that fits in one line and uses at most 1,024 bytes."
 msgstr "Digite uma senha em uma única linha, com até 1.024 bytes."
 
 msgctxt "PasswordCheck"
-msgid ""
-"The leak check sends the first five characters of the password's hash to "
-"Have I Been Pwned."
-msgstr ""
-"A consulta envia os cinco primeiros caracteres do hash da senha ao Have I "
-"Been Pwned."
+msgid "The leak check sends the first five characters of the password's hash to Have I Been Pwned."
+msgstr "A consulta envia os cinco primeiros caracteres do hash da senha ao Have I Been Pwned."
 
 msgctxt "AppWindow"
-msgid "This lets local agents ask Vault to sign in through vault-mcp. Each new connection needs your approval and master password, and lasts at most 15 minutes."
-msgstr "Isso permite que agentes locais peçam ao Vault para entrar em sites pelo vault-mcp. Cada nova conexão exige sua aprovação e senha mestra e dura no máximo 15 minutos."
+msgid "This lets local agents ask Entropy to sign in through vault-mcp. Each new connection needs your approval and master password, and lasts at most 15 minutes."
+msgstr "Isso permite que agentes locais peçam ao Entropy para entrar em sites pelo vault-mcp. Cada nova conexão exige sua aprovação e senha mestra e dura no máximo 15 minutos."
 
 msgctxt "DetailPage"
 msgid "A new password waits in this login's “Pending password” field: an AI agent changed it on the site, or tried to. Sign in on the site to see which one works, then keep that one."
@@ -8756,432 +8061,244 @@ msgid "Keep the current one"
 msgstr "Manter a atual"
 
 msgctxt "SettingsPage"
-msgid "The agent asks through the MCP server add-on, vault-mcp.exe in this app's folder. Connecting shows a code in the agent and here: compare them and type your master password. Then each sign-in is asked here first, with the site and its logins, and Windows Hello; the browser extension fills the page and sends the form, and the agent only hears how it went. On Password health you can also let it change the passwords you pick. Turn on “An AI agent or a program is using this browser” in the extension too. A connection ends after 15 minutes, when you disconnect it, after three refusals in a row, or when the app closes."
-msgstr "O agente pede pelo complemento servidor MCP, o vault-mcp.exe na pasta deste app. Ao conectar, aparece um código no agente e aqui: compare os dois e digite sua senha mestra. Depois, cada entrada é perguntada aqui antes, com o site e seus logins, e o Windows Hello; a extensão do navegador preenche a página e envia o formulário, e o agente só fica sabendo como foi. Em Saúde das senhas você também pode deixá-lo trocar as senhas que escolher. Ligue também “Um agente de IA ou um programa está usando este navegador” na extensão. A conexão termina depois de 15 minutos, quando você a desconecta, depois de três recusas seguidas ou quando o app fecha."
+msgid "The MCP server add-on isn't installed. To use AI agents, run Entropy's installer again and choose it under Add-ons (or take vault-mcp.exe from the portable zip into this app's folder)."
+msgstr "O complemento servidor MCP não está instalado. Para usar agentes de IA, rode o instalador do Entropy de novo e escolha-o em Complementos (ou copie o vault-mcp.exe do zip portátil para a pasta deste app)."
 
 msgctxt "SettingsPage"
-msgid "The MCP server add-on isn't installed. To use AI agents, run Vault's installer again and choose it under Add-ons (or take vault-mcp.exe from the portable zip into this app's folder)."
-msgstr "O complemento servidor MCP não está instalado. Para usar agentes de IA, rode o instalador do Vault de novo e escolha-o em Complementos (ou copie o vault-mcp.exe do zip portátil para a pasta deste app)."
+msgid "The browser extension add-on isn't installed. To fill from Chrome, Edge or Firefox, run Entropy's installer again and choose it under Add-ons."
+msgstr "O complemento da extensão do navegador não está instalado. Para preencher pelo Chrome, Edge ou Firefox, rode o instalador do Entropy de novo e escolha-o em Complementos."
 
-msgctxt "SettingsPage"
-msgid "The browser extension add-on isn't installed. To fill from Chrome, Edge or Firefox, run Vault's installer again and choose it under Add-ons."
-msgstr "O complemento da extensão do navegador não está instalado. Para preencher pelo Chrome, Edge ou Firefox, rode o instalador do Vault de novo e escolha-o em Complementos."
-
-#: ui/app.slint:1390
 msgctxt "AppWindow"
-msgid "Pending saves in Vault"
-msgstr "Salvamentos pendentes no Vault"
+msgid "Pending saves in Entropy"
+msgstr "Salvamentos pendentes no Entropy"
 
-
-#: ui/app.slint:1393
 msgctxt "AppWindow"
-msgid "Review {n} browser login from the bell in Vault."
-msgid_plural "Review {n} browser logins from the bell in Vault."
-msgstr[0] "Revise {n} login do navegador no sino do Vault."
-msgstr[1] "Revise {n} logins do navegador no sino do Vault."
+msgid "Review {n} browser login from the bell in Entropy."
+msgid_plural "Review {n} browser logins from the bell in Entropy."
+msgstr[0] "Revise {n} login do navegador no sino do Entropy."
+msgstr[1] "Revise {n} logins do navegador no sino do Entropy."
 
-
-#: ui/app.slint:3214
 msgctxt "AppWindow"
 msgid "{n} pending save"
 msgid_plural "{n} pending saves"
 msgstr[0] "{n} salvamento pendente"
 msgstr[1] "{n} salvamentos pendentes"
 
-
-#: ui/app.slint:3215
 msgctxt "AppWindow"
 msgid "Review browser logins before saving."
 msgstr "Revise os logins do navegador antes de salvar."
 
-
-#: ui/dialogs.slint:989
 msgctxt "AiScopeDialog"
-msgid ""
-"For the time you choose, the agent can sign in to the selected sites. Review"
-" each new password in Vault before it is saved as pending and sent to the "
-"site. Once the site accepts it, the old password stays in the login's "
-"history. Logins behind the item lock stay out of the list. Stop it any time "
-"on Password health."
-msgstr ""
-"Durante o período escolhido, o agente pode entrar nos sites selecionados. "
-"Revise cada senha nova no Vault antes de ela ser salva como pendente e "
-"enviada ao site. Quando o site aceitar a nova senha, a anterior fica no "
-"histórico do login. Logins protegidos pela trava de itens ficam fora da "
-"lista. Você pode interromper as trocas a qualquer momento em Saúde das "
-"senhas."
+msgid "For the time you choose, the agent can sign in to the selected sites. Review each new password in Entropy before it is saved as pending and sent to the site. Once the site accepts it, the old password stays in the login's history. Logins behind the item lock stay out of the list. Stop it any time on Password health."
+msgstr "Durante o período escolhido, o agente pode entrar nos sites selecionados. Revise cada senha nova no Entropy antes de ela ser salva como pendente e enviada ao site. Quando o site aceitar a nova senha, a anterior fica no histórico do login. Logins protegidos pela trava de itens ficam fora da lista. Você pode interromper as trocas a qualquer momento em Saúde das senhas."
 
-
-#: ui/dialogs.slint:1041
 msgctxt "PendingSavesDialog"
 msgid "Pending saves"
 msgstr "Salvamentos pendentes"
 
-
-#: ui/dialogs.slint:1054
 msgctxt "PendingSavesDialog"
 msgid "Review password change for {} on {}"
 msgstr "Revisar a troca de senha de {} em {}"
 
-
-#: ui/dialogs.slint:1055
 msgctxt "PendingSavesDialog"
 msgid "Update {} on {}"
 msgstr "Atualizar {} em {}"
 
-
-#: ui/dialogs.slint:1056
 msgctxt "PendingSavesDialog"
 msgid "Save {} on {}"
 msgstr "Salvar {} em {}"
 
-
-#: ui/dialogs.slint:1061
 msgctxt "PendingSavesDialog"
 msgid "Change"
 msgstr "Troca"
 
-
-#: ui/dialogs.slint:1061
 msgctxt "PendingSavesDialog"
 msgid "Update"
 msgstr "Atualizar"
 
-
-#: ui/dialogs.slint:1061
 msgctxt "PendingSavesDialog"
 msgid "Save"
 msgstr "Salvar"
 
-
-#: ui/dialogs.slint:1082
 msgctxt "PendingSavesDialog"
 msgid "Item lock PIN"
 msgstr "PIN da trava de itens"
 
-
-#: ui/dialogs.slint:1082
 msgctxt "PendingSavesDialog"
 msgid "Item lock password"
 msgstr "Senha da trava de itens"
 
-
-#: ui/dialogs.slint:1082
 msgctxt "PendingSavesDialog"
 msgid "Master password"
 msgstr "Senha mestra"
 
-
-#: ui/dialogs.slint:1087
 msgctxt "PendingSavesDialog"
 msgid "Unlock"
 msgstr "Desbloquear"
 
-
-#: ui/dialogs.slint:1088
 msgctxt "PendingSavesDialog"
 msgid "Use Windows Hello"
 msgstr "Usar Windows Hello"
 
-
-#: ui/dialogs.slint:1100
 msgctxt "PendingSavesDialog"
 msgid "Pending password"
 msgstr "Senha pendente"
 
-
-#: ui/dialogs.slint:1105
-msgctxt "PendingSavesDialog"
-msgid "Hide password"
-msgstr "Ocultar senha"
-
-
-#: ui/dialogs.slint:1105
-msgctxt "PendingSavesDialog"
-msgid "Show password"
-msgstr "Mostrar senha"
-
-
-#: ui/dialogs.slint:1113
 msgctxt "PendingSavesDialog"
 msgid "Close"
 msgstr "Fechar"
 
-
-#: ui/dialogs.slint:1115
 msgctxt "PendingSavesDialog"
 msgid "Discard"
 msgstr "Descartar"
 
-
-#: ui/dialogs.slint:1119
 msgctxt "PendingSavesDialog"
 msgid "Review in item"
 msgstr "Revisar no item"
 
-
-#: ui/dialogs.slint:1119
 msgctxt "PendingSavesDialog"
 msgid "Approve"
 msgstr "Aprovar"
 
-
-#: ui/dialogs.slint:1139
 msgctxt "AgentPasswordDialog"
 msgid "Review password change"
 msgstr "Revisar troca de senha"
 
-
-#: ui/dialogs.slint:1139
 msgctxt "AgentPasswordDialog"
 msgid "Generate a password"
 msgstr "Gerar uma senha"
 
-
-#: ui/dialogs.slint:1143
 msgctxt "AgentPasswordDialog"
 msgid "{} requested a password for {}."
 msgstr "{} solicitou uma senha para {}."
 
-
-#: ui/dialogs.slint:1148
-msgctxt "AgentPasswordDialog"
-msgid "Length"
-msgstr "Comprimento"
-
-
-#: ui/dialogs.slint:1152
-msgctxt "AgentPasswordDialog"
-msgid "Include symbols"
-msgstr "Incluir símbolos"
-
-
-#: ui/dialogs.slint:1156
 msgctxt "AgentPasswordDialog"
 msgid "New password"
 msgstr "Nova senha"
 
-
-#: ui/dialogs.slint:1157
 msgctxt "AgentPasswordDialog"
-msgid "Regenerate"
-msgstr "Gerar outra"
+msgid "Entropy saves the approved password as pending before the extension submits it."
+msgstr "O Entropy salva a senha aprovada como pendente antes de a extensão enviá-la."
 
-
-#: ui/dialogs.slint:1160
-msgctxt "AgentPasswordDialog"
-msgid ""
-"Vault saves the approved password as pending before the extension submits "
-"it."
-msgstr ""
-"O Vault salva a senha aprovada como pendente antes de a extensão enviá-la."
-
-
-#: ui/dialogs.slint:1161
 msgctxt "AgentPasswordDialog"
 msgid "The extension fills the approved password. You submit the page."
 msgstr "A extensão preenche a senha aprovada. Você envia o formulário."
 
-
-#: ui/dialogs.slint:1167
 msgctxt "AgentPasswordDialog"
 msgid "Deny"
 msgstr "Negar"
 
-
-#: ui/dialogs.slint:1169
 msgctxt "AgentPasswordDialog"
 msgid "Approve change"
 msgstr "Aprovar troca"
 
-
-#: ui/dialogs.slint:1169
 msgctxt "AgentPasswordDialog"
 msgid "Approve fill"
 msgstr "Aprovar preenchimento"
 
-
-#: ui/model.slint:713
 msgctxt "Messages"
-msgid ""
-"The pending login could not be applied. The saved login or the browser's "
-"permissions may have changed."
-msgstr ""
-"Não foi possível aplicar o login pendente. O login salvo ou as permissões do"
-" navegador podem ter mudado."
+msgid "The pending login could not be applied. The saved login or the browser's permissions may have changed."
+msgstr "Não foi possível aplicar o login pendente. O login salvo ou as permissões do navegador podem ter mudado."
 
-
-#: ui/model.slint:714
 msgctxt "Messages"
-msgid ""
-"Choose a valid password or change the generator settings and try again."
-msgstr ""
-"Escolha uma senha válida ou altere as opções do gerador e tente de novo."
+msgid "Choose a valid password or change the generator settings and try again."
+msgstr "Escolha uma senha válida ou altere as opções do gerador e tente de novo."
 
-
-#: ui/model.slint:902
 msgctxt "Messages"
 msgid "A browser login is ready for review in Pending saves."
 msgstr "Um login do navegador aguarda revisão em Salvamentos pendentes."
 
-#: ui/dialogs.slint:1056
 msgctxt "PendingSavesDialog"
 msgid "Website"
 msgstr "Site"
 
-#: ui/dialogs.slint:1056
 msgctxt "PendingSavesDialog"
 msgid "Username"
 msgstr "Usuário"
 
-#: ui/dialogs.slint:1056
 msgctxt "PendingSavesDialog"
 msgid "Password"
 msgstr "Senha"
 
-#: ui/dialogs.slint:1222
 msgctxt "AgentPasswordDialog"
 msgid "Generate another password"
 msgstr "Gerar outra senha"
 
-#: ui/dialogs.slint:1246
 msgctxt "AgentPasswordDialog"
 msgid "Generator options"
 msgstr "Opções do gerador"
 
-#: ui/pages.slint:6668
 msgctxt "SettingsPage"
 msgid "Add-ons"
 msgstr "Complementos"
 
-#: ui/pages.slint:6669
-msgctxt "SettingsPage"
-msgid ""
-"Run the Vault installer again. Under Add-ons, select the ones you want to "
-"install and clear the ones you want to remove."
-msgstr ""
-"Execute o instalador do Vault novamente. Em Complementos, marque os que "
-"deseja instalar e desmarque os que deseja remover."
-
-#: ui/pages.slint:6673
 msgctxt "SettingsPage"
 msgid "Browser extension link"
 msgstr "Conexão com a extensão do navegador"
 
-#: ui/pages.slint:6674 ui/pages.slint:6678 ui/pages.slint:6682
 msgctxt "SettingsPage"
 msgid "Installed"
 msgstr "Instalado"
 
-#: ui/pages.slint:6674 ui/pages.slint:6678 ui/pages.slint:6682
 msgctxt "SettingsPage"
 msgid "Not installed"
 msgstr "Não instalado"
 
-#: ui/pages.slint:6677
 msgctxt "SettingsPage"
-msgid "Vault command"
-msgstr "Comando vault"
+msgid "Entropy CLI"
+msgstr "Entropy CLI"
 
-#: ui/pages.slint:6681
 msgctxt "SettingsPage"
 msgid "MCP server"
 msgstr "Servidor MCP"
 
-#: ui/pages.slint:6688
-msgctxt "SettingsPage"
-msgid "Get the installer"
-msgstr "Baixar o instalador"
-
-#: ui/app.slint:2663
 msgctxt "AppWindow"
 msgid "Show the setup key of “{}”?"
 msgstr "Mostrar a chave de configuração de “{}”?"
 
-#: ui/app.slint:2674
 msgctxt "AppWindow"
-msgid ""
-"The login will use the new key to generate one-time codes. Verify it’s you "
-"to replace it."
-msgstr ""
-"O login usará a nova chave para gerar códigos de uso único. Confirme sua "
-"identidade para substituí-la."
+msgid "The login will use the new key to generate one-time codes. Verify it’s you to replace it."
+msgstr "O login usará a nova chave para gerar códigos de uso único. Confirme sua identidade para substituí-la."
 
-#: ui/app.slint:2677
 msgctxt "AppWindow"
-msgid ""
-"Anyone with this key can generate the same one-time codes. Verify it’s you "
-"to show it."
-msgstr ""
-"Quem tiver esta chave poderá gerar os mesmos códigos de uso único. Confirme "
-"sua identidade para mostrá-la."
+msgid "Anyone with this key can generate the same one-time codes. Verify it’s you to show it."
+msgstr "Quem tiver esta chave poderá gerar os mesmos códigos de uso único. Confirme sua identidade para mostrá-la."
 
-#: ui/pages.slint:923
-msgctxt "DetailPage"
-msgid "SSH command"
-msgstr "Comando SSH"
-
-#: ui/pages.slint:1070
 msgctxt "DetailPage"
 msgid "Verify it's you to open this item."
 msgstr "Confirme sua identidade para abrir este item."
 
-#: ui/pages.slint:3352
 msgctxt "EditorPage"
 msgid "View or replace setup key"
 msgstr "Ver ou substituir a chave de configuração"
 
-#: ui/strength.slint:22
 msgctxt "StrengthBars"
 msgid "Strong"
 msgstr "Forte"
 
-#: ui/strength.slint:22
 msgctxt "StrengthBars"
 msgid "Good"
 msgstr "Boa"
 
-#: ui/strength.slint:23
 msgctxt "StrengthBars"
 msgid "Weak"
 msgstr "Fraca"
 
-#: ui/strength.slint:23
 msgctxt "StrengthBars"
 msgid "Very weak"
 msgstr "Muito fraca"
 
-#: ui/widgets.slint:1980
 msgctxt "IdentityVisibility"
 msgid "Fields to hide on the item page"
 msgstr "Campos a ocultar na página do item"
 
-#: ui/strength.slint:141
 msgctxt "PasswordCheck"
 msgid "Hide"
 msgstr "Ocultar"
 
-#: ui/pages.slint:5713
 msgctxt "SettingsPage"
-msgid ""
-"The agent asks through the MCP server add-on, vault-mcp.exe in this app's "
-"folder. Connecting shows a code in the agent and here: compare them and type"
-" your master password. Then each sign-in is asked here first, with the site "
-"and its logins, and Windows Hello; the browser extension fills the page and "
-"sends the form, and the agent only hears how it went. On Password health you"
-" can also let it change the passwords you pick. The paired browser extension"
-" activates agent mode for the approved connection. A connection ends after "
-"15 minutes, when you disconnect it, after three refusals in a row, or when "
-"the app closes."
-msgstr ""
-"O agente conversa com o complemento MCP, vault-mcp.exe, na pasta deste app. "
-"A conexão mostra um código no agente e no Vault. Compare os códigos e digite"
-" sua senha mestra. O Vault pede autorização para cada login com o site, os "
-"logins disponíveis e o Windows Hello. A extensão preenche e envia o "
-"formulário, e o agente recebe o resultado. Em Saúde das senhas, você pode "
-"permitir que ele troque as senhas que escolher. A extensão pareada ativa o "
-"modo agente para a conexão aprovada. A conexão termina em 15 minutos, ao "
-"desconectar, após três recusas seguidas ou quando o Vault é fechado."
+msgid "The agent asks through the MCP server add-on, vault-mcp.exe in this app's folder. Connecting shows a code in the agent and here: compare them and type your master password. Then each sign-in is asked here first, with the site and its logins, and Windows Hello; the browser extension fills the page and sends the form, and the agent only hears how it went. On Password health you can also let it change the passwords you pick. The paired browser extension activates agent mode for the approved connection. A connection ends after 15 minutes, when you disconnect it, after three refusals in a row, or when the app closes."
+msgstr "O agente conversa com o complemento MCP, vault-mcp.exe, na pasta deste app. A conexão mostra um código no agente e no Entropy. Compare os códigos e digite sua senha mestra. O Entropy pede autorização para cada login com o site, os logins disponíveis e o Windows Hello. A extensão preenche e envia o formulário, e o agente recebe o resultado. Em Saúde das senhas, você pode permitir que ele troque as senhas que escolher. A extensão pareada ativa o modo agente para a conexão aprovada. A conexão termina em 15 minutos, ao desconectar, após três recusas seguidas ou quando o Entropy é fechado."
 
 msgctxt "LockedFillsCard"
 msgid "Browser connections removed"
@@ -9202,8 +8319,8 @@ msgid "And {} more: Settings → Security → Security log."
 msgstr "E mais {}: Configurações → Segurança → Registro de segurança."
 
 msgctxt "LockedFillsCard"
-msgid "If you didn't fill these, another program on this computer may have your browser's connection to Vault."
-msgstr "Se não foi você que preencheu, outro programa neste computador pode ter a conexão do seu navegador com o Vault."
+msgid "If you didn't fill these, another program on this computer may have your browser's connection to Entropy."
+msgstr "Se não foi você que preencheu, outro programa neste computador pode ter a conexão do seu navegador com o Entropy."
 
 msgctxt "LockedFillsCard"
 msgid "Wasn't me"
@@ -9214,8 +8331,8 @@ msgid "That was me"
 msgstr "Fui eu"
 
 msgctxt "LockedFillsCard"
-msgid "A copied connection key gets nothing from Vault now. Connect the extension again from its window, comparing the code. Then change these passwords on their sites: {}."
-msgstr "Uma chave de conexão copiada não recebe mais nada do Vault. Conecte a extensão de novo pela janela dela, comparando o código. Depois troque estas senhas nos sites delas: {}."
+msgid "A copied connection key gets nothing from Entropy now. Connect the extension again from its window, comparing the code. Then change these passwords on their sites: {}."
+msgstr "Uma chave de conexão copiada não recebe mais nada do Entropy. Conecte a extensão de novo pela janela dela, comparando o código. Depois troque estas senhas nos sites delas: {}."
 
 msgctxt "LockedFillsCard"
 msgid "Close"
@@ -9282,8 +8399,8 @@ msgid "Another program changed the file of logins saved while the vault was lock
 msgstr "Outro programa alterou o arquivo dos logins salvos com o cofre trancado, então ele foi refeito. Logins salvos nele desde o último desbloqueio podem ter se perdido. A linha está em Configurações → Segurança → Registro de segurança."
 
 msgctxt "Messages"
-msgid "Logins saved while the vault was locked included {} that Vault didn't write: another program on this computer added them. None of them changed a saved login; any one added stands on its own. Settings → Security → Security log has the line."
-msgstr "Os logins salvos com o cofre trancado incluíam {} que o Vault não gravou: outro programa neste computador os adicionou. Nenhum deles alterou um login salvo; o que foi adicionado ficou como um login à parte. A linha está em Configurações → Segurança → Registro de segurança."
+msgid "Logins saved while the vault was locked included {} that Entropy didn't write: another program on this computer added them. None of them changed a saved login; any one added stands on its own. Settings → Security → Security log has the line."
+msgstr "Os logins salvos com o cofre trancado incluíam {} que o Entropy não gravou: outro programa neste computador os adicionou. Nenhum deles alterou um login salvo; o que foi adicionado ficou como um login à parte. A linha está em Configurações → Segurança → Registro de segurança."
 
 msgctxt "SettingsPage"
 msgid "This computer has no security chip (TPM) the app can use. Without one, Windows Hello keeps its key in software, so a copy of this computer's disk lets someone try Windows PINs on it with no limit. That copy still doesn't open the vault: the key opens it only after your master password, in the same run of the app."
@@ -9337,10 +8454,6 @@ msgctxt "EditorChecks"
 msgid "The extension and AI agents cannot list or use this item, even when the vault is unlocked."
 msgstr "A extensão e os agentes de IA não podem listar nem usar este item, mesmo com o cofre aberto."
 
-msgctxt "GeneratorPage"
-msgid "Show"
-msgstr "Mostrar"
-
 msgctxt "SettingsPage"
 msgid "Lock every secret"
 msgstr "Bloquear todos os segredos"
@@ -9362,10 +8475,6 @@ msgid "{n} login can reset your other passwords. Consider excluding it from the 
 msgid_plural "{n} logins can reset your other passwords. Consider excluding them from the browser and AI agents."
 msgstr[0] "{n} login pode redefinir suas outras senhas. Considere excluí-lo do navegador e dos agentes de IA."
 msgstr[1] "{n} logins podem redefinir suas outras senhas. Considere excluí-los do navegador e dos agentes de IA."
-
-msgctxt "StrengthMeter"
-msgid "· at least {} bits"
-msgstr "· pelo menos {} bits"
 
 msgctxt "OnboardingScreen"
 msgid "Lock every secret"
@@ -9510,8 +8619,8 @@ msgid "A security update for the logins the browser saves while the vault is loc
 msgstr "Uma atualização de segurança para os logins que o navegador salva enquanto o cofre está bloqueado."
 
 msgctxt "WhatsNew"
-msgid "When you unlock, Vault tells you and writes in the security log if another program changed those saved logins, including by removing their key."
-msgstr "Ao desbloquear, o Vault avisa e anota no registro de segurança se outro programa alterou esses logins salvos, inclusive removendo a chave deles."
+msgid "When you unlock, Entropy tells you and writes in the security log if another program changed those saved logins, including by removing their key."
+msgstr "Ao desbloquear, o Entropy avisa e anota no registro de segurança se outro programa alterou esses logins salvos, inclusive removendo a chave deles."
 
 msgctxt "WhatsNew"
 msgid "Updated libraries, with their latest security fixes."
@@ -9520,3 +8629,627 @@ msgstr "Bibliotecas atualizadas, com as correções de segurança mais recentes.
 msgctxt "WhatsNew"
 msgid "When Windows Hello can't open the item lock, its PIN or password is asked in its place, with why. Before, passwords couldn't be shown, copied or edited."
 msgstr "Quando o Windows Hello não consegue abrir a trava de itens, o PIN ou a senha dela é pedido no lugar, com o motivo. Antes, as senhas não podiam ser vistas, copiadas nem editadas."
+
+msgctxt "OnboardingScreen"
+msgid "Linux preview. Screen sharing and screenshots can show your secrets."
+msgstr "Versão de teste para Linux. Capturas e compartilhamento de tela podem mostrar seus segredos."
+
+msgctxt "UnlockScreen"
+msgid "Screen capture is possible on Linux."
+msgstr "É possível capturar a tela no Linux."
+
+msgctxt "SettingsPage"
+msgid "Lock on session lock, user switch or sleep when logind reports it"
+msgstr "Bloquear quando o logind informar bloqueio de sessão, troca de usuário ou suspensão"
+
+msgctxt "SettingsPage"
+msgid "The TPM protects the Secret Key stored in your Linux keyring."
+msgstr "O TPM protege a Chave Secreta armazenada no chaveiro do Linux."
+
+msgctxt "SettingsPage"
+msgid "Your Linux keyring stores the Secret Key without TPM protection."
+msgstr "O chaveiro do Linux guarda a Chave Secreta sem proteção do TPM."
+
+msgctxt "SettingsPage"
+msgid "When this session ends, the vault locks and asks for the master password again."
+msgstr "Quando a sessão termina, o cofre é bloqueado e pede a senha mestra de novo."
+
+msgctxt "SettingsPage"
+msgid "Programs running as you may ask for the key. Keep your emergency kit in case the keyring or TPM is lost."
+msgstr "Programas em execução na sua conta podem solicitar a chave. Guarde o kit de emergência para o caso de perder o acesso ao chaveiro ou ao TPM."
+
+msgctxt "SettingsPage"
+msgid "The app checks the certificate against the system trust store once per site. It sends only the site address."
+msgstr "O aplicativo verifica o certificado de cada site uma vez usando as autoridades de confiança do sistema. Envia apenas o endereço do site."
+
+msgctxt "AppWindow"
+msgid "Set up TPM PIN unlock?"
+msgstr "Configurar desbloqueio com PIN do TPM?"
+
+msgctxt "AppWindow"
+msgid "Confirm your master password first. Anyone who knows the new PIN can reopen this vault on this computer during your session."
+msgstr "Confirme sua senha mestra primeiro. Quem souber o novo PIN poderá reabrir este cofre neste computador durante a sessão."
+
+msgctxt "DevicePinDialog"
+msgid "Create a TPM PIN for locked items"
+msgstr "Crie um PIN do TPM para itens trancados"
+
+msgctxt "DevicePinDialog"
+msgid "Create a TPM PIN for this vault"
+msgstr "Crie um PIN do TPM para este cofre"
+
+msgctxt "DevicePinDialog"
+msgid "Enter the TPM PIN for locked items"
+msgstr "Digite o PIN do TPM dos itens trancados"
+
+msgctxt "DevicePinDialog"
+msgid "Enter the TPM PIN for this vault"
+msgstr "Digite o PIN do TPM deste cofre"
+
+msgctxt "DevicePinDialog"
+msgid "Choose 4 to 12 digits. Use a different PIN from your other accounts. Too many wrong attempts can temporarily lock the TPM for other apps too."
+msgstr "Escolha de 4 a 12 dígitos. Use um PIN diferente dos usados em outras contas. Muitos erros podem bloquear temporariamente o TPM também para outros aplicativos."
+
+msgctxt "DevicePinDialog"
+msgid "Only approve a request you started. The TPM limits wrong attempts on this computer."
+msgstr "Aprove apenas solicitações que você iniciou. O TPM limita as tentativas incorretas neste computador."
+
+msgctxt "DevicePinDialog"
+msgid "TPM PIN"
+msgstr "PIN do TPM"
+
+msgctxt "DevicePinDialog"
+msgid "Repeat the TPM PIN"
+msgstr "Repita o PIN do TPM"
+
+msgctxt "DevicePinDialog"
+msgid "Enter the same 4 to 12 digits in both fields."
+msgstr "Digite os mesmos 4 a 12 dígitos nos dois campos."
+
+msgctxt "DevicePinDialog"
+msgid "Enter 4 to 12 digits."
+msgstr "Digite de 4 a 12 dígitos."
+
+msgctxt "DevicePinDialog"
+msgid "Create PIN"
+msgstr "Criar PIN"
+
+msgctxt "DevicePinDialog"
+msgid "Verify"
+msgstr "Verificar"
+
+msgctxt "PendingSavesDialog"
+msgid "Use TPM PIN"
+msgstr "Usar PIN do TPM"
+
+msgctxt "Messages"
+msgid "Open Entropy"
+msgstr "Abrir o Entropy"
+
+msgctxt "Messages"
+msgid "Lock now"
+msgstr "Trancar agora"
+
+msgctxt "Messages"
+msgid "Quit"
+msgstr "Sair"
+
+msgctxt "Messages"
+msgid "The TPM refused the PIN or is locked. Use your master password."
+msgstr "O TPM recusou o PIN ou está bloqueado. Use sua senha mestra."
+
+msgctxt "Messages"
+msgid "Type your master password to start a new session."
+msgstr "Digite sua senha mestra para iniciar uma nova sessão."
+
+msgctxt "Messages"
+msgid "The TPM key is unavailable. Unlock with your master password."
+msgstr "A chave do TPM está indisponível. Use sua senha mestra."
+
+msgctxt "Messages"
+msgid "You can now unlock this vault with its TPM PIN during this session."
+msgstr "Nesta sessão, você já pode abrir este cofre com o PIN do TPM."
+
+msgctxt "Messages"
+msgid "TPM PIN unlock is off for this vault."
+msgstr "O desbloqueio com PIN do TPM está desativado para este cofre."
+
+msgctxt "Messages"
+msgid "Could not set up TPM PIN unlock. Check access to the TPM."
+msgstr "Não foi possível configurar o PIN. Verifique o acesso ao TPM."
+
+msgctxt "LockBox"
+msgid "Use TPM PIN"
+msgstr "Usar PIN do TPM"
+
+msgctxt "SettingsPage"
+msgid "Unlock with TPM PIN"
+msgstr "Desbloquear com PIN do TPM"
+
+msgctxt "SettingsPage"
+msgid "A separate PIN authorizes a key in this computer’s TPM. It works only after your master password has opened the vault in this run and until the session expires."
+msgstr "Um PIN próprio autoriza uma chave no TPM deste computador. Ele funciona depois que você abre o cofre com a senha mestra nesta execução e até o fim da sessão."
+
+msgctxt "SettingsPage"
+msgid "Use a separate TPM PIN for locked items"
+msgstr "Usar outro PIN do TPM para itens trancados"
+
+msgctxt "SettingsPage"
+msgid "Create a separate TPM PIN on this computer. The item lock password or PIN still works on other devices."
+msgstr "Crie um PIN do TPM separado neste computador. O PIN ou a senha da trava de itens continua funcionando nos outros dispositivos."
+
+msgctxt "SettingsPage"
+msgid "Each use asks for the item lock or the TPM PIN. The browser checks its own requests separately."
+msgstr "Cada uso pede a trava de itens ou o PIN do TPM. O navegador verifica seus pedidos separadamente."
+
+msgctxt "SettingsPage"
+msgid "Any program running as you can request a signature. Approve only a request you just started. The private key stays in Entropy."
+msgstr "Qualquer programa da sua conta pode solicitar uma assinatura. Aprove apenas o que acabou de iniciar. A chave privada fica no Entropy."
+
+msgctxt "SettingsPage"
+msgid "Run this in the terminal where you want to use the agent."
+msgstr "Execute este comando no terminal em que deseja usar o agente."
+
+msgctxt "SettingsPage"
+msgid "The SSH agent could not open its private socket. Check your session and try again."
+msgstr "O agente SSH não conseguiu abrir o socket privado. Verifique a sessão e tente de novo."
+
+msgctxt "SettingsPage"
+msgid "Verify every password use in the browser"
+msgstr "Verificar cada uso de senha no navegador"
+
+msgctxt "SettingsPage"
+msgid "Each use requires a check in the app or the item lock PIN or password."
+msgstr "Cada uso exige verificação no aplicativo ou o PIN ou a senha da trava de itens."
+
+msgctxt "SettingsPage"
+msgid "First set an item lock or enable your TPM PIN."
+msgstr "Primeiro configure a trava de itens ou ative o PIN do TPM."
+
+msgctxt "SettingsPage"
+msgid "In your desktop keyboard settings, assign shortcuts to vault-desktop --search and vault-desktop --lock."
+msgstr "Nas configurações de teclado do sistema, atribua atalhos a vault-desktop --search e vault-desktop --lock."
+
+msgctxt "SettingsPage"
+msgid "Open when I sign in"
+msgstr "Abrir quando eu entrar na sessão"
+
+msgctxt "SettingsPage"
+msgid "Start locked when you sign in to this desktop."
+msgstr "Iniciar com o cofre trancado ao entrar nesta área de trabalho."
+
+msgctxt "SettingsPage"
+msgid "Offer Entropy in Open With for .vault files"
+msgstr "Oferecer o Entropy em Abrir com para arquivos .vault"
+
+msgctxt "SettingsPage"
+msgid "Your desktop can display and keep alerts about leaks and updates."
+msgstr "O sistema pode exibir e guardar avisos sobre vazamentos e atualizações."
+
+msgctxt "SettingsPage"
+msgid "Show desktop notifications"
+msgstr "Mostrar notificações do sistema"
+
+msgctxt "UnlockScreen"
+msgid "TPM PIN enabled"
+msgstr "PIN do TPM ativado"
+
+msgctxt "UnlockScreen"
+msgid "TPM PIN disabled"
+msgstr "PIN do TPM desativado"
+
+msgctxt "UnlockScreen"
+msgid "Use your TPM PIN or master password."
+msgstr "Use o PIN do TPM ou a senha mestra."
+
+msgctxt "UnlockScreen"
+msgid "Unlock with TPM PIN"
+msgstr "Desbloquear com PIN do TPM"
+
+msgctxt "UnlockScreen"
+msgid "Verifying PIN…"
+msgstr "Verificando PIN…"
+
+msgctxt "Messages"
+msgid "Could not change startup settings. Check your configuration folder."
+msgstr "Não foi possível mudar a inicialização. Verifique a pasta de configurações."
+
+msgctxt "Messages"
+msgid "TPM PIN setup did not finish. The item lock was not changed."
+msgstr "A configuração do PIN do TPM não foi concluída. A trava de itens não mudou."
+
+msgctxt "Messages"
+msgid "Unlock with your item PIN or password and set up the TPM PIN again."
+msgstr "Destranque com o PIN ou a senha do item e configure o PIN do TPM de novo."
+
+msgctxt "Messages"
+msgid "Your session ended. Type your master password to reopen the vault."
+msgstr "Sua sessão terminou. Digite a senha mestra para reabrir o cofre."
+
+msgctxt "EditorPage"
+msgid "Copy the QR image, then press Ctrl+V"
+msgstr "Copie a imagem do QR e pressione Ctrl+V"
+
+msgctxt "EditorPage"
+msgid "Or copy the QR image and click the QR button."
+msgstr "Ou copie a imagem do QR e clique no botão de QR."
+
+msgctxt "SettingsPage"
+msgid "System language"
+msgstr "Idioma do sistema"
+
+msgctxt "AuthenticatorPage"
+msgid "Click a code to copy it. To add one, copy the site's QR image and press Ctrl+V here."
+msgstr "Clique em um código para copiá-lo. Para adicionar outro, copie a imagem do QR do site e pressione Ctrl+V aqui."
+
+msgctxt "HealthPage"
+msgid "The vault stays open when the session locks or the computer sleeps."
+msgstr "O cofre continua aberto quando a sessão é bloqueada ou o computador entra em suspensão."
+
+msgctxt "HealthPage"
+msgid "The master password session lasts {} hours."
+msgstr "A sessão da senha mestra dura {} horas."
+
+msgctxt "AppWindow"
+msgid "Verified with TPM PIN"
+msgstr "Verificado com o PIN do TPM"
+
+msgctxt "AppWindow"
+msgid "The vault's password lock is written again with {}. Your items stay as they are; every device that opens the vault then needs that much memory and time per unlock. Set up quick unlock again after this change."
+msgstr "O cofre vai usar {} para proteger a senha mestra. Os itens continuam iguais. Cada dispositivo precisará dessa memória e desse tempo para abrir o cofre. Configure o desbloqueio rápido de novo após a mudança."
+
+msgctxt "AppWindow"
+msgid "A new file with a random key is written where you choose, and from then on the vault opens only with your master password and that file. Keep a second copy apart from it: losing it locks you out. Set up quick unlock again after this change."
+msgstr "Um arquivo com uma chave aleatória será criado onde você escolher. Para abrir o cofre, você precisará desse arquivo e da senha mestra. Guarde uma segunda cópia em outro lugar. Se perder o arquivo, você perderá o acesso. Configure o desbloqueio rápido de novo após a mudança."
+
+msgctxt "AppWindow"
+msgid "Any file that never changes, not even by one byte, can be the keyfile: from then on the vault opens only with your master password and that file. Keep a copy apart from it. Set up quick unlock again after this change."
+msgstr "Escolha um arquivo que nunca mude, nem um byte. Você precisará dele e da senha mestra para abrir o cofre. Guarde uma cópia separada. Configure o desbloqueio rápido de novo após a mudança."
+
+msgctxt "AppWindow"
+msgid "The vault opens with your master password alone again. The file itself is left where it is. Set up quick unlock again after this change."
+msgstr "O cofre voltará a abrir só com a senha mestra. O arquivo continuará onde está. Configure o desbloqueio rápido de novo após a mudança."
+
+msgctxt "CliAskDialog"
+msgid "Confirm your identity in the desktop app first."
+msgstr "Primeiro confirme sua identidade no aplicativo para computador."
+
+msgctxt "AiAskDialog"
+msgid "Confirm your identity in the desktop app first."
+msgstr "Primeiro confirme sua identidade no aplicativo para computador."
+
+msgctxt "TakeKeyDialog"
+msgid "Another device renewed the vault key and printed a new kit. Type the Secret Key from that kit, and your master password: this computer then keeps the new key and syncs again. Set up quick unlock again after this change."
+msgstr "Outro dispositivo renovou a chave do cofre e imprimiu um novo kit. Digite a chave secreta desse kit e a senha mestra para guardar a nova chave neste computador e voltar a sincronizar. Configure o desbloqueio rápido de novo após a mudança."
+
+msgctxt "MasterPasswordDialog"
+msgid "Your items, Secret Key and recovery parts stay the same. Your other devices ask for the new one at their next unlock, once they have synced. Set up quick unlock again after this change."
+msgstr "Os itens, a chave secreta e as partes de recuperação continuam iguais. Depois de sincronizar, os outros dispositivos vão pedir a nova senha ao abrir o cofre. Configure o desbloqueio rápido de novo após a mudança."
+
+msgctxt "WebDavDialog"
+msgid "Stored in this device’s credential store, outside the vault. An app password from your host is better than your account's own."
+msgstr "A senha fica no gerenciador de credenciais deste dispositivo, fora do cofre. Prefira uma senha de aplicativo fornecida pelo servidor à senha da sua conta."
+
+msgctxt "Messages"
+msgid "Unlocked with device verification"
+msgstr "Desbloqueado com a verificação do dispositivo"
+
+msgctxt "Messages"
+msgid "The item lock was opened with device verification"
+msgstr "Trava de itens aberta com a verificação do dispositivo"
+
+msgctxt "Messages"
+msgid "There's no picture in the clipboard. Copy a picture of the QR code, then paste it."
+msgstr "Não há imagem na área de transferência. Copie a imagem do código QR e cole aqui."
+
+msgctxt "Messages"
+msgid "Unlock protection changed (about {} s per unlock here). Set up quick unlock again in Settings."
+msgstr "A proteção foi alterada. O desbloqueio leva cerca de {} s neste dispositivo. Configure o desbloqueio rápido de novo nos ajustes."
+
+msgctxt "Messages"
+msgid "Keyfile set: the vault now needs {} together with your master password. Keep a copy somewhere safe. Set up quick unlock again if you were using it."
+msgstr "Agora o cofre exige {} e a senha mestra. Guarde uma cópia em segurança. Se usava o desbloqueio rápido, configure-o de novo."
+
+msgctxt "Messages"
+msgid "The vault no longer needs a keyfile. Set up quick unlock again if you were using it."
+msgstr "O cofre não exige mais o arquivo de chave. Se usava o desbloqueio rápido, configure-o de novo."
+
+msgctxt "Messages"
+msgid "The vault locked before the item lock was saved, so it was not changed. Set up device verification again if you were changing it."
+msgstr "O cofre foi trancado antes de salvar a alteração da trava de itens. Se estava configurando a verificação do dispositivo, configure-a de novo."
+
+msgctxt "Messages"
+msgid "The vault key was renewed: the old kit, the old Secret Key and older copies of the file no longer open it. Print the new kit now. Set up quick unlock again."
+msgstr "A chave do cofre foi renovada. O kit anterior, a chave secreta antiga e as cópias antigas do arquivo não abrem mais o cofre. Imprima o novo kit agora e configure o desbloqueio rápido de novo."
+
+msgctxt "Messages"
+msgid "This computer uses the renewed vault key now and syncs again. Set up quick unlock again."
+msgstr "Este computador já usa a nova chave do cofre e voltou a sincronizar. Configure o desbloqueio rápido de novo."
+
+msgctxt "SettingsPage"
+msgid "Keep the keyfile on a USB stick or another place apart from the vault. Someone who steals the vault file, your master password and even this computer's Secret Key still can't open it without the file. The file must never change, not even by one byte, and losing it (with no Recovery Key) locks you out for good: keep a second copy. Any file works, but one made here holds a full-strength random key. After adding or removing a keyfile, set up quick unlock again."
+msgstr "Mantenha o arquivo de chave separado do cofre, por exemplo em um pendrive. Mesmo com o arquivo do cofre, a senha mestra e a chave secreta, ninguém consegue abri-lo sem esse arquivo. Ele nunca deve mudar. Guarde uma segunda cópia. Sem uma chave de recuperação, perder o arquivo impede o acesso. O arquivo criado pelo aplicativo contém uma chave aleatória. Após adicionar ou remover o arquivo, configure o desbloqueio rápido de novo."
+
+msgctxt "SettingsPage"
+msgid "Each browser profile connects to this vault separately using its code and your master password. The extension asks the active vault for logins on the exact HTTPS site they were saved for. A program running under your user account could copy the browser's connection data, so keep sensitive accounts behind the item lock."
+msgstr "Cada perfil do navegador se conecta separadamente usando seu código e a senha mestra. A extensão pede logins ao cofre ativo apenas para o site HTTPS exato em que foram salvos. Um programa executado na sua conta pode copiar os dados da conexão. Proteja as contas sensíveis com a trava de itens."
+
+msgctxt "TransferPage"
+msgid "In Chrome open Google Password Manager (button below), then Settings → Export passwords → Download file. Confirm the export and save the .csv file."
+msgstr "No Chrome, abra o Gerenciador de senhas do Google pelo botão abaixo. Em Configurações, escolha Exportar senhas e Baixar arquivo. Confirme e salve o arquivo .csv."
+
+msgctxt "TransferPage"
+msgid "In Edge open Passwords (button below), click … (More actions) → Export passwords, confirm the export and save the .csv file."
+msgstr "No Edge, abra Senhas pelo botão abaixo. Em Mais ações, escolha Exportar senhas, confirme e salve o arquivo .csv."
+
+msgctxt "TransferPage"
+msgid "Reads the passwords {} saved for your user account, here on this computer. Nothing is sent anywhere, and you review them before anything is added. Close {} first."
+msgstr "Lê as senhas que o {} salvou na sua conta neste computador. Nada é enviado. Você revisa os dados antes de adicioná-los. Feche o {} primeiro."
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgctxt "SettingsPage"
+msgid "Unpredictable by design."
+msgstr "Unpredictable by design."
+
+msgctxt "SidePanel"
+msgid "Entropy"
+msgstr "Entropy"
+
+msgctxt "SidePanel"
+msgid "Unpredictable by design."
+msgstr "Unpredictable by design."
+
+msgctxt "Logo"
+msgid "Entropy"
+msgstr "Entropy"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgctxt "Messages"
+msgid "Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."
+msgstr "O Windows Hello não abre mais a trava de itens neste computador, então foi desligado para ela. Digite o PIN ou a senha da trava de itens e depois ligue o Windows Hello de novo em Configurações → Trava de itens."
+
+msgctxt "Messages"
+msgid "Windows Hello didn't answer ({}). Type the item lock's PIN or password instead."
+msgstr "O Windows Hello não respondeu ({}). Digite o PIN ou a senha da trava de itens."
+
+msgctxt "Messages"
+msgid "Entropy covered your desktop with a screen of its own and holds the keyboard, so no other program gets the keys you type. Type your master password. Your desktop comes back right after."
+msgstr "O Entropy cobriu sua área de trabalho com uma tela só dele e ficou com o teclado, então nenhum outro programa recebe as teclas que você digita. Digite sua senha mestra. Sua área de trabalho volta logo em seguida."
+
+msgctxt "Messages"
+msgid "Enter unlocks · Esc or the Super key goes back without unlocking · after 2 minutes it goes back by itself"
+msgstr "Enter destranca · Esc ou a tecla Super volta sem destrancar · depois de 2 minutos volta sozinho"
+
+msgctxt "Messages"
+msgid "The TPM PIN didn't open the item lock ({}). Type the item lock's PIN or password instead."
+msgstr "O PIN do TPM não abriu a trava de itens ({}). Digite o PIN ou a senha da trava de itens."
+
+msgctxt "Messages"
+msgid "The secure screen couldn't be shown ({}). Type the master password in the field instead."
+msgstr "A tela segura não pôde ser mostrada ({}). Digite a senha mestra no campo."
+
+msgctxt "Messages"
+msgid "The keyboard left the secure screen before you pressed Enter: the session locked, or another program took the keyboard. Nothing typed there was kept. If a prompt that looked like it came back on its own, don't trust it."
+msgstr "O teclado saiu da tela segura antes de você apertar Enter: a sessão bloqueou, ou outro programa tomou o teclado. Nada do que foi digitado lá foi guardado. Se um aviso parecido com ela voltou sozinho, não confie nele."
+
+msgctxt "Messages"
+msgid "Your desktop now starts this copy of Entropy when you sign in, instead of {}."
+msgstr "Agora sua área de trabalho abre esta cópia do Entropy quando você entra, em vez de {}."
+
+msgctxt "SettingsPage"
+msgid "Offer to type it on a secure screen"
+msgstr "Oferecer digitá-la numa tela segura"
+
+msgctxt "SettingsPage"
+msgid "The unlock screen gets a button that covers your whole desktop with a screen of Entropy's own, with only the master password to type. It holds the keyboard: no other program gets a key while it shows, and if one takes the keyboard away, the prompt ends and says so. Your compositor sees the keys, as it sees every key; whether other programs can capture that screen depends on it (niri can block it). It doesn't stop an administrator or anything deeper in the system. Screen readers and other input tools don't work there: the normal field stays. Esc, or two minutes, brings your desktop back."
+msgstr "A tela de destrancar ganha um botão que cobre toda a sua área de trabalho com uma tela só do Entropy, onde só se digita a senha mestra. Ela fica com o teclado: nenhum outro programa recebe uma tecla enquanto ela aparece e, se algum tomar o teclado, o pedido termina e avisa. O seu compositor vê as teclas, como vê todas; se outros programas podem capturar essa tela depende dele (o niri pode bloquear). Ela não detém um administrador nem algo mais fundo no sistema. Leitores de tela e outras ferramentas de entrada não funcionam lá: o campo normal continua. Esc, ou dois minutos, traz sua área de trabalho de volta."
+
+msgctxt "UnlockScreen"
+msgid "On a secure screen"
+msgstr "Na tela segura"
+
+msgctxt "Messages"
+msgid "Create a TPM PIN for locked items"
+msgstr "Crie um PIN do TPM para itens trancados"
+
+msgctxt "Messages"
+msgid "Create a TPM PIN for this vault"
+msgstr "Crie um PIN do TPM para este cofre"
+
+msgctxt "Messages"
+msgid "Enter the TPM PIN for locked items"
+msgstr "Digite o PIN do TPM dos itens trancados"
+
+msgctxt "Messages"
+msgid "Enter the TPM PIN for this vault"
+msgstr "Digite o PIN do TPM deste cofre"
+
+msgctxt "Messages"
+msgid "Choose 4 to 12 digits. Use a different PIN from your other accounts. Too many wrong attempts can temporarily lock the TPM for other apps too."
+msgstr "Escolha de 4 a 12 dígitos. Use um PIN diferente dos usados em outras contas. Muitos erros podem bloquear temporariamente o TPM também para outros aplicativos."
+
+msgctxt "Messages"
+msgid "Only approve a request you started. The TPM limits wrong attempts on this computer."
+msgstr "Aprove apenas solicitações que você iniciou. O TPM limita as tentativas incorretas neste computador."
+
+msgctxt "Messages"
+msgid "Enter confirms · Esc or the Super key goes back without confirming · after 2 minutes it goes back by itself"
+msgstr "Enter confirma · Esc ou a tecla Super volta sem confirmar · depois de 2 minutos volta sozinho"
+
+msgctxt "Messages"
+msgid "Repeat the TPM PIN"
+msgstr "Repita o PIN do TPM"
+
+msgctxt "Messages"
+msgid "Type the same 4 to 12 digits again."
+msgstr "Digite os mesmos 4 a 12 dígitos de novo."
+
+msgctxt "Messages"
+msgid "Enter 4 to 12 digits."
+msgstr "Digite de 4 a 12 dígitos."
+
+msgctxt "Messages"
+msgid "The two PINs were different. Choose 4 to 12 digits again."
+msgstr "Os dois PINs eram diferentes. Escolha de 4 a 12 dígitos de novo."
+
+msgctxt "Messages"
+msgid "On GNOME other programs capture the screen only through its sharing prompt, which asks you first and shows that sharing is on. Stop sharing before you open the vault. Clipboard history may keep copied passwords."
+msgstr "No GNOME, outros programas só capturam a tela pelo pedido de compartilhamento dele, que pergunta antes e mostra que o compartilhamento está ativo. Pare de compartilhar antes de abrir o cofre. O histórico da área de transferência pode guardar senhas copiadas."
+
+msgctxt "Messages"
+msgid "On KDE Plasma other programs capture the screen only through its sharing prompt, which asks you first. Since Plasma 6.6, “Hide from Screen Capture” in this window's menu keeps it out even then. Clipboard history may keep copied passwords."
+msgstr "No KDE Plasma, outros programas só capturam a tela pelo pedido de compartilhamento dele, que pergunta antes. Desde o Plasma 6.6, “Ocultar da captura de tela” no menu desta janela a deixa de fora mesmo assim. O histórico da área de transferência pode guardar senhas copiadas."
+
+msgctxt "Messages"
+msgid "On niri, the rules in Entropy's capture.kdl keep this window and the secure screen out of screenshots and screen sharing. Without them any program can capture the screen. Clipboard history may keep copied passwords."
+msgstr "No niri, as regras do capture.kdl do Entropy deixam esta janela e a tela segura fora de capturas e do compartilhamento de tela. Sem elas, qualquer programa pode capturar a tela. O histórico da área de transferência pode guardar senhas copiadas."
+
+msgctxt "Messages"
+msgid "On Hyprland, no_screen_share rules for this window and the secure screen keep them out of screen sharing (see the Linux guide). Without them any program can capture the screen. Clipboard history may keep copied passwords."
+msgstr "No Hyprland, regras no_screen_share para esta janela e a tela segura as deixam fora do compartilhamento de tela (veja o guia do Linux). Sem elas, qualquer programa pode capturar a tela. O histórico da área de transferência pode guardar senhas copiadas."
+
+msgctxt "Messages"
+msgid "On this desktop any program running as you can capture the screen without asking, and nothing keeps this window out. Don't open the vault while you share your screen. Clipboard history may keep copied passwords."
+msgstr "Neste ambiente, qualquer programa rodando como você pode capturar a tela sem perguntar, e nada deixa esta janela de fora. Não abra o cofre enquanto compartilha a tela. O histórico da área de transferência pode guardar senhas copiadas."
+
+msgctxt "Messages"
+msgid "In an X11 session any program running as you can capture the screen and read what you type. Use a Wayland session. Clipboard history may keep copied passwords."
+msgstr "Numa sessão X11, qualquer programa rodando como você pode capturar a tela e ler o que você digita. Use uma sessão Wayland. O histórico da área de transferência pode guardar senhas copiadas."
+
+msgctxt "Messages"
+msgid "Screen capture protection depends on your compositor. Clipboard history may keep copied passwords."
+msgstr "A proteção contra capturas de tela depende do ambiente gráfico. O histórico da área de transferência pode guardar senhas copiadas."
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgctxt "Messages"
+msgid "The compositor didn't take the typed keys for “{}”."
+msgstr "O compositor não aceitou as teclas digitadas em “{}”."
+

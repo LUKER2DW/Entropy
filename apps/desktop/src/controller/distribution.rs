@@ -75,7 +75,7 @@ impl Controller {
         app.set_install_mode(mode.code());
         let real = self.state.borrow().runner == Runner::Thread;
         if real
-            && mode == Mode::Portable
+            && (mode == Mode::Portable || cfg!(target_os = "linux"))
             && let Ok(exe) = std::env::current_exe()
         {
             app.set_vault_files_here(file_types::registered_to(&exe));
@@ -88,7 +88,10 @@ impl Controller {
             }
             _ => None,
         };
-        if real && let Some(which) = tell {
+        if real
+            && !cfg!(target_os = "linux")
+            && let Some(which) = tell
+        {
             self.tell_how_it_runs(which);
         }
         self.note_version();

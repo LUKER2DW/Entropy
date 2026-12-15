@@ -1,0 +1,12 @@
+// Include this rule in a niri configuration. It covers automatic screenshots
+// and portal screencasts. The interactive screenshot UI is still available.
+window-rule {
+    match app-id=r#"^vault-desktop$"#
+    block-out-from "screen-capture"
+}
+
+// The secure screen where the master password is typed (a layer surface).
+layer-rule {
+    match namespace=r#"^vault-secure-screen$"#
+    block-out-from "screen-capture"
+}

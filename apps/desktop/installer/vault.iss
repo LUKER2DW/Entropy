@@ -1,10 +1,10 @@
-; Vault's installer for Windows (Inno Setup 6: free, its licence has no fee; WiX 6+ binaries
+; Entropy's installer for Windows (Inno Setup 6: free, its licence has no fee; WiX 6+ binaries
 ; carry a paid maintenance fee). Built by .github/workflows/release.yml, or by hand:
 ;
 ;   iscc /DVersion=0.5.1 /DBin=..\..\..\target\release /DOut=..\..\..\target\installer vault.iss
 ;
 ; It installs for the whole computer into C:\Program Files\Vault (administrators only can change
-; it, so a program running as the user can't replace Vault), with:
+; it, so a program running as the user can't replace Entropy), with:
 ;   - vault-desktop.exe (the app, also the browser extension's native host) and
 ;     vault-updater.exe (the update service), always;
 ;   - the add-ons chosen on the Add-ons page (a later install without one removes it):
@@ -38,8 +38,8 @@
   #define Out "..\..\..\target\installer"
 #endif
 
-#define AppName "Vault"
-#define Repository "https://github.com/LUKER2DW/Password-manager"
+#define AppName "Entropy"
+#define Repository "https://github.com/LUKER2DW/Entropy"
 #define Service "VaultUpdater"
 
 [Setup]
@@ -52,14 +52,14 @@ AppId={{3194C592-B53E-4E41-A079-E020E2225604}
 AppName={#AppName}
 AppVersion={#Version}
 AppVerName={#AppName} {#Version}
-AppPublisher=The Vault project
+AppPublisher=The Entropy project
 AppPublisherURL={#Repository}
 AppSupportURL={#Repository}/issues
 AppUpdatesURL={#Repository}/releases
 AppCopyright=GPL-3.0-or-later
 VersionInfoVersion={#Version}.0
 VersionInfoProductName={#AppName}
-VersionInfoDescription=Vault password manager setup
+VersionInfoDescription=Entropy — Unpredictable by design.
 DefaultDirName={commonpf64}\Vault
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
@@ -76,12 +76,12 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
 OutputDir={#Out}
-OutputBaseFilename=Vault-Setup-{#Version}
+OutputBaseFilename=Entropy-Setup-{#Version}
 SetupIconFile=..\assets\app.ico
 UninstallDisplayIcon={app}\vault-desktop.exe
 UninstallDisplayName={#AppName}
 WizardStyle=modern
-; A copy of Vault still running is closed first (the update service installs only once none
+; A copy of Entropy still running is closed first (the update service installs only once none
 ; runs; /FORCECLOSEAPPLICATIONS covers a browser's native host started meanwhile).
 CloseApplications=yes
 RestartApplications=no
@@ -103,48 +103,48 @@ en.DesktopShortcut=Create a desktop shortcut
 ptbr.DesktopShortcut=Criar um atalho na área de trabalho
 en.AddonsTitle=Add-ons
 ptbr.AddonsTitle=Complementos
-en.AddonsDescription=Choose which tools to install with Vault.
-ptbr.AddonsDescription=Escolha as ferramentas que deseja instalar com o Vault.
+en.AddonsDescription=Choose which tools to install with Entropy.
+ptbr.AddonsDescription=Escolha as ferramentas que deseja instalar com o Entropy.
 en.AddonsHint=Run Setup again to add or remove these tools.
 ptbr.AddonsHint=Você pode adicionar ou remover essas ferramentas executando o instalador novamente.
 en.ShortcutTitle=Desktop shortcut
 ptbr.ShortcutTitle=Atalho na área de trabalho
-en.ShortcutDescription=Choose whether to add Vault to your desktop.
-ptbr.ShortcutDescription=Escolha se deseja adicionar o Vault à área de trabalho.
-en.UpdateTitle=Update Vault
-ptbr.UpdateTitle=Atualizar o Vault
-en.UpdateDescription=Vault %1 is installed in %2.
-ptbr.UpdateDescription=O Vault %1 está instalado em %2.
+en.ShortcutDescription=Choose whether to add Entropy to your desktop.
+ptbr.ShortcutDescription=Escolha se deseja adicionar o Entropy à área de trabalho.
+en.UpdateTitle=Update Entropy
+ptbr.UpdateTitle=Atualizar o Entropy
+en.UpdateDescription=Entropy %1 is installed in %2.
+ptbr.UpdateDescription=O Entropy %1 está instalado em %2.
 en.KeepOptions=Keep my installation settings
 ptbr.KeepOptions=Manter minhas configurações de instalação
 en.ChangeOptions=Change installation settings
 ptbr.ChangeOptions=Alterar as configurações de instalação
 en.NoShortcut=No desktop shortcut
 ptbr.NoShortcut=Sem atalho na área de trabalho
-en.Browser=Browser extension link: Chrome, Edge and Firefox fill and save logins through Vault
-ptbr.Browser=Ligação com a extensão do navegador: Chrome, Edge e Firefox preenchem e salvam logins pelo Vault
-en.Cli=The vault command (vault.exe), for terminals and scripts
-ptbr.Cli=O comando vault (vault.exe), para terminais e scripts
+en.Browser=Browser extension link: Chrome, Edge and Firefox fill and save logins through Entropy
+ptbr.Browser=Ligação com a extensão do navegador: Chrome, Edge e Firefox preenchem e salvam logins pelo Entropy
+en.Cli=Entropy CLI (entropy.exe and vault.exe), for terminals and scripts
+ptbr.Cli=Entropy CLI (entropy.exe e vault.exe), para terminais e scripts
 en.CliOnPath=Add it to PATH (for every user)
 ptbr.CliOnPath=Adicioná-lo ao PATH (para todos os usuários)
-en.Mcp=MCP server for AI agents (vault-mcp.exe): agents such as Claude Code sign in for you without seeing a password
-ptbr.Mcp=Servidor MCP para agentes de IA (vault-mcp.exe): agentes como o Claude Code entram por você sem ver nenhuma senha
-en.ServiceName=Vault update service
-ptbr.ServiceName=Serviço de atualização do Vault
-en.ServiceText=Looks for new releases of Vault on GitHub and installs them, signed by the project's key.
-ptbr.ServiceText=Procura novas versões do Vault no GitHub e as instala, assinadas pela chave do projeto.
-en.UpdatesNote=Vault's update service looks for a new release on GitHub every hour (one anonymous request, nothing about your vaults) and installs it once Vault is closed. Settings → About in Vault turns either off, for everyone on this computer.
-ptbr.UpdatesNote=O serviço de atualização do Vault procura uma nova versão no GitHub a cada hora (um pedido anônimo, nada sobre seus cofres) e a instala quando o Vault está fechado. Configurações → Sobre, no Vault, desliga qualquer um dos dois, para todos neste computador.
-en.ServiceFailed=The update service couldn't be set up (sc.exe answered %1). Vault works, but updates won't install by themselves; installing again may fix it.
-ptbr.ServiceFailed=Não foi possível configurar o serviço de atualização (sc.exe respondeu %1). O Vault funciona, mas as atualizações não serão instaladas sozinhas; instalar de novo pode resolver.
+en.Mcp=Entropy MCP — server for AI agents (vault-mcp.exe): agents such as Claude Code sign in for you without seeing a password
+ptbr.Mcp=Entropy MCP — servidor para agentes de IA (vault-mcp.exe): agentes como o Claude Code entram por você sem ver nenhuma senha
+en.ServiceName=Entropy update service
+ptbr.ServiceName=Serviço de atualização do Entropy
+en.ServiceText=Looks for new releases of Entropy on GitHub and installs them, signed by the project's key.
+ptbr.ServiceText=Procura novas versões do Entropy no GitHub e as instala, assinadas pela chave do projeto.
+en.UpdatesNote=Entropy's update service looks for a new release on GitHub every hour (one anonymous request, nothing about your vaults) and installs it once Entropy is closed. Settings → About in Entropy turns either off, for everyone on this computer.
+ptbr.UpdatesNote=O serviço de atualização do Entropy procura uma nova versão no GitHub a cada hora (um pedido anônimo, nada sobre seus cofres) e a instala quando o Entropy está fechado. Configurações → Sobre, no Entropy, desliga qualquer um dos dois, para todos neste computador.
+en.ServiceFailed=The update service couldn't be set up (sc.exe answered %1). Entropy works, but updates won't install by themselves; installing again may fix it.
+ptbr.ServiceFailed=Não foi possível configurar o serviço de atualização (sc.exe respondeu %1). O Entropy funciona, mas as atualizações não serão instaladas sozinhas; instalar de novo pode resolver.
 
-en.ProgramBusy=Setup could not replace %1. Quit Vault from the notification area, close any Vault command or MCP client still using this installation, and try again.
-ptbr.ProgramBusy=O instalador não conseguiu substituir %1. Encerre o Vault pela área de notificação, feche qualquer comando do Vault ou cliente MCP que ainda use esta instalação e tente novamente.
+en.ProgramBusy=Setup could not replace %1. Quit Entropy from the notification area, close any Entropy command or MCP client still using this installation, and try again.
+ptbr.ProgramBusy=O instalador não conseguiu substituir %1. Encerre o Entropy pela área de notificação, feche qualquer comando do Entropy ou cliente MCP que ainda use esta instalação e tente novamente.
 
 en.UpdaterBusy=The update service is still using %1. Stop VaultUpdater and retry.
 ptbr.UpdaterBusy=O serviço de atualização ainda está usando %1. Pare o VaultUpdater e tente novamente.
-en.UnsafeInstallPath=Setup needs the protected Vault folder under Program Files. It could not verify the folder's owner and permissions. Vault data was left in place.
-ptbr.UnsafeInstallPath=O instalador precisa da pasta protegida do Vault em Arquivos de Programas. Não foi possível verificar o proprietário e as permissões da pasta. Os dados do Vault foram mantidos.
+en.UnsafeInstallPath=Setup needs the protected installation folder under Program Files. It could not verify the folder's owner and permissions. Entropy data was left in place.
+ptbr.UnsafeInstallPath=O instalador precisa da pasta protegida do Entropy em Arquivos de Programas. Não foi possível verificar o proprietário e as permissões da pasta. Os dados do Entropy foram mantidos.
 
 en.VaultsTitle=Vault folder
 ptbr.VaultsTitle=Pasta dos cofres
@@ -154,8 +154,8 @@ en.VaultsOption=Use Documents\Vaults for new vaults
 ptbr.VaultsOption=Usar Documentos\Vaults para novos cofres
 en.VaultsHint=The folder grants access to your account, administrators and Windows. If Documents is synced, its provider may copy the encrypted vault files.
 ptbr.VaultsHint=A pasta permite acesso à sua conta, aos administradores e ao Windows. Se Documentos for sincronizada, o provedor poderá copiar os arquivos de cofre criptografados.
-en.VaultsFailed=Vault could not configure Documents\Vaults. Check the folder permissions and run Setup again to enable it.
-ptbr.VaultsFailed=O Vault não conseguiu configurar Documentos\Vaults. Verifique as permissões da pasta e execute o instalador novamente para ativá-la.
+en.VaultsFailed=Entropy could not configure Documents\Vaults. Check the folder permissions and run Setup again to enable it.
+ptbr.VaultsFailed=O Entropy não conseguiu configurar Documentos\Vaults. Verifique as permissões da pasta e execute o instalador novamente para ativá-la.
 
 [Tasks]
 ; The add-ons. Never rename these: an upgrade finds the earlier choices by their names, and one
@@ -173,6 +173,7 @@ Source: "..\assets\vaults.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "vaults-folder.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Bin}\vault-desktop.exe"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: CheckProgramReplacement('vault-desktop.exe')
 Source: "{#Bin}\vault.exe"; DestDir: "{app}"; Flags: ignoreversion; Tasks: cli; BeforeInstall: CheckProgramReplacement('vault.exe')
+Source: "{#Bin}\vault.exe"; DestDir: "{app}"; DestName: "entropy.exe"; Flags: ignoreversion; Tasks: cli; BeforeInstall: CheckProgramReplacement('entropy.exe')
 Source: "{#Bin}\vault-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion; Tasks: mcp; BeforeInstall: CheckProgramReplacement('vault-mcp.exe')
 Source: "{#Bin}\vault-updater.exe"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: CheckProgramReplacement('vault-updater.exe')
 Source: "..\..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
@@ -207,6 +208,7 @@ Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\Session Manager\Environmen
 [InstallDelete]
 ; An add-on left out of this install: an earlier install's copy goes.
 Type: files; Name: "{app}\vault.exe"; Tasks: not cli
+Type: files; Name: "{app}\entropy.exe"; Tasks: not cli
 Type: files; Name: "{app}\vault-mcp.exe"; Tasks: not mcp
 
 [Run]
@@ -273,7 +275,8 @@ begin
   ShortcutPage.Add(CustomMessage('DesktopShortcut'));
   ShortcutBefore := Existing and (GetPreviousData('DesktopShortcut', '') = '1');
   if Existing and (GetPreviousData('DesktopShortcut', '') = '') then
-    ShortcutBefore := (Pos(',desktopicon,', PreviousTasks) > 0) or FileExists(ExpandConstant('{autodesktop}\Vault.lnk'));
+    ShortcutBefore := (Pos(',desktopicon,', PreviousTasks) > 0) or FileExists(ExpandConstant('{autodesktop}\Vault.lnk'))
+      or FileExists(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
   ShortcutPage.Values[0] := ShortcutBefore;
   { Preserve the former desktopicon task for unattended installs. }
   Tasks := ExpandConstant('{param:TASKS|#default}');
@@ -463,7 +466,7 @@ begin
           EnumWindows(CreateCallback(@AskWindowToClose), Pids[I]);
           if WaitForSingleObject(H, 1500) = 0 then continue;
         end;
-        Log('Stopping installed Vault process ' + IntToStr(Pids[I]) + ': ' + Path);
+        Log('Stopping installed Entropy process ' + IntToStr(Pids[I]) + ': ' + Path);
         if TerminateProcess(H, 0) then WaitForSingleObject(H, 3000);
       end;
     finally
@@ -548,6 +551,7 @@ begin
   Result := PrepareProgramReplacement('vault-updater.exe');
   if Result = '' then Result := PrepareProgramReplacement('vault-desktop.exe');
   if Result = '' then Result := PrepareProgramReplacement('vault.exe');
+  if Result = '' then Result := PrepareProgramReplacement('entropy.exe');
   if Result = '' then Result := PrepareProgramReplacement('vault-mcp.exe');
 end;
 
@@ -582,13 +586,10 @@ end;
 procedure RemoveFromPath(); forward;
 
 { Remove a previously selected shortcut only if it still opens this installation. }
-procedure RemoveOldShortcut();
+procedure RemoveShortcutIfOurs(Path: string);
 var
-  Path: string;
   Shell, Shortcut: Variant;
 begin
-  if not ShortcutBefore or DesktopShortcutChosen() then exit;
-  Path := ExpandConstant('{autodesktop}\Vault.lnk');
   if not FileExists(Path) then exit;
   try
     Shell := CreateOleObject('WScript.Shell');
@@ -625,7 +626,13 @@ begin
     if not PathChosen() then
       RemoveFromPath();
     ConfigureVaultFolder();
-    RemoveOldShortcut();
+    if Existing then
+    begin
+      RemoveShortcutIfOurs(ExpandConstant('{autodesktop}\Vault.lnk'));
+      RemoveShortcutIfOurs(ExpandConstant('{autoprograms}\Vault.lnk'));
+      if not DesktopShortcutChosen() then
+        RemoveShortcutIfOurs(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
+    end;
     SetUpService();
   end;
 end;

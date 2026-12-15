@@ -1,12 +1,12 @@
-//! `vault-updater`: the update service of an installed Vault (Windows), installed by
-//! `Vault-Setup-<version>.exe` as the service `VaultUpdater`, running as LocalSystem
+//! `vault-updater`: the update service of an installed Entropy (Windows), installed by
+//! `Entropy-Setup-<version>.exe` as the service `VaultUpdater`, running as LocalSystem
 //! (docs/ARCHITECTURE.md, "Three ways to run it"; THREAT_MODEL.md §2.2).
 //!
 //! Every hour (unless the computer's choice says only when asked) it reads GitHub's newest
 //! release of the project, takes it only with its manifest signed by one of
 //! `releases::RELEASE_KEYS` and only when it is newer than itself, downloads that release's
-//! installer into `%ProgramData%\Vault\updates` (SYSTEM and Administrators only) at the size
-//! and SHA-256 the manifest lists, and runs it silently once no copy of Vault runs (by itself,
+//! installer into `%ProgramData%\Entropy\updates` (SYSTEM and Administrators only) at the size
+//! and SHA-256 the manifest lists, and runs it silently once no copy of Entropy runs (by itself,
 //! or after Install now). The app talks to it over `\\.\pipe\vault-updater` with a few fixed
 //! words (`vault_platform::update_service`); it never takes a path, link or argument.
 //!
@@ -43,7 +43,7 @@ fn main() -> std::process::ExitCode {
         ["service"] => service::run(),
         _ => {
             eprintln!(
-                "vault-updater is Vault's update service: Windows starts it (`vault-updater \
+                "vault-updater is Entropy's update service: Windows starts it (`vault-updater \
                  service`). Nothing else is done from here."
             );
             std::process::ExitCode::from(2)

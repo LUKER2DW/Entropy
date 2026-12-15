@@ -152,6 +152,7 @@ impl Controller {
             return;
         }
         let names = match ssh_agent::own_pipe_name() {
+            Ok(own) if cfg!(target_os = "linux") => vec![own],
             Ok(own) => vec![ssh_agent::OPENSSH_PIPE.to_owned(), own],
             Err(_) => {
                 self.app().set_ssh_agent_listening(listening::FAILED);
@@ -243,7 +244,12 @@ impl Controller {
         if pipe.is_empty() {
             return;
         }
-        if clipboard::copy_plain(&format!("SSH_AUTH_SOCK={pipe}")).is_err() {
+        let line = if cfg!(target_os = "linux") {
+            r#"export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/vault/ssh-agent.sock""#.to_owned()
+        } else {
+            format!("SSH_AUTH_SOCK={pipe}")
+        };
+        if clipboard::copy_plain(&line).is_err() {
             self.set_error(error::CLIPBOARD, "");
             return;
         }
@@ -377,6 +383,10 @@ impl Controller {
             });
             id
         };
+        #[cfg(target_os = "linux")]
+        if self.state.borrow().runner == Runner::Thread {
+            self.show_from_tray();
+        }
         self.show_agent_ask();
         self.bring_to_front();
         id

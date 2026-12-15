@@ -220,19 +220,20 @@ impl Controller {
 
     /// The unlock screen's "On a secure desktop": the master password typed on Windows' own
     /// secure screen where the policy puts its prompt there, else in a window on the app's own
-    /// desktop (`vault_platform::secure_desktop`), off the UI thread, then put in the master
+    /// desktop, and on Linux on the app's own screen over the whole desktop
+    /// (`vault_platform::secure_desktop`), off the UI thread, then put in the master
     /// password's field and the vault unlocked with it. Never in the headless tests: they
     /// don't switch the real desktop.
     pub(super) fn secure_unlock(&self) {
-        let app = self.app();
-        if app.get_busy() || self.state.borrow().runner == super::Runner::Inline {
-            return;
-        }
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             use slint::ComponentHandle;
             use vault_platform::secure_desktop::{self, PromptWords};
 
+            let app = self.app();
+            if app.get_busy() || self.state.borrow().runner == super::Runner::Inline {
+                return;
+            }
             let messages = app.global::<crate::ui::Messages>();
             // The vault as the title bar names it while locked: its file's name.
             let vault = app.get_vault_stem();
@@ -265,7 +266,7 @@ impl Controller {
         }
     }
 
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     fn secure_typed(&self, result: Result<vault_platform::secure_desktop::Prompted, String>) {
         use vault_platform::secure_desktop::Prompted;
         // Back on the normal desktop: no eye opens by itself, so what the next frame draws

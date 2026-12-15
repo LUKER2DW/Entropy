@@ -1,7 +1,7 @@
 [package]
 name = "vault-desktop"
 version = "0.7.4"
-description = "Desktop app (Windows first, Linux later) built with Slint"
+description = "Desktop app for Windows and experimental Linux builds, built with Slint"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -55,10 +55,15 @@ ureq = "3.5"
 # Sync: the invite another device joins with, and its QR code.
 vault-sync-wire = { path = "../../crates/sync-wire" }
 qrcode = { version = "0.15", default-features = false }
-# The icon in the notification area (tray mode).
-tray-icon = { version = "0.27", default-features = false }
 slint = { version = "1.18", features = ["raw-window-handle-06", "unstable-winit-030"] }
 zeroize = "1.9"
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+tray-icon = { version = "0.27", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+vault-platform = { path = "../../crates/platform", features = ["linux-tpm", "linux-prompt", "linux-autotype"] }
+ksni = { version = "0.3.7", default-features = false, features = ["blocking", "async-io"] }
 
 [build-dependencies]
 # The app's icon and version information in the .exe (Windows resource).
@@ -74,7 +79,7 @@ tempfile = "3.27"
 # in another process's memory.
 vault-core = { path = "../../crates/core", features = ["memory-test"] }
 # The headless tests and the screenshots keep Secret Keys under a stand-in for the TPM.
-vault-platform = { path = "../../crates/platform", features = ["test-chip", "test-clipboard"] }
+vault-platform = { path = "../../crates/platform", features = ["test-chip", "test-clipboard", "screen-picture"] }
 aho-corasick = "1.1"
 # Releases signed with test keys (Check for updates, in src/tests.rs).
 vault-sync-wire = { path = "../../crates/sync-wire", features = ["test-signing"] }

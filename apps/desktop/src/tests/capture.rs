@@ -16,6 +16,54 @@ use crate::{
 const MASTER: i32 = 0;
 const CURRENT: i32 = 5;
 
+#[cfg(target_os = "linux")]
+#[test]
+fn device_fields_cannot_be_revealed_or_pasted_and_are_wiped_on_cancel() {
+    use slint::Model;
+    i_slint_backend_testing::init_no_event_loop();
+    let dir = tempfile::tempdir().unwrap();
+    let _turn = app_home(&dir.path().join("home"));
+    let app = AppWindow::new().unwrap();
+    let controller =
+        Controller::install(&app, dir.path().join("test.vault"), Runner::Inline, None).unwrap();
+    let fields = app.global::<Secrets>();
+    vault_platform::clipboard::copy_plain("test clipboard").unwrap();
+    for index in [26, 27] {
+        fields.invoke_paste(index, false);
+        assert_eq!(fields.get_lengths().row_data(index as usize), Some(0));
+        type_into(&app, index, "12345678");
+        fields.invoke_toggle_shown(index);
+        assert_eq!(fields.get_showing().row_data(index as usize), Some(false));
+        assert!(
+            fields
+                .get_shown()
+                .row_data(index as usize)
+                .unwrap()
+                .is_empty()
+        );
+    }
+    app.set_pin_open(true);
+    app.set_pin_enrolling(true);
+    type_into(&app, 27, "12345679");
+    app.invoke_pin_decided(true);
+    assert!(app.get_pin_invalid() && app.get_pin_open());
+    controller.window_left();
+    assert!(!app.get_pin_open());
+    app.set_pin_open(true);
+    type_into(&app, 26, "12345678");
+    controller.session_event(vault_platform::session_watch::SessionEvent::Suspending);
+    assert!(!app.get_pin_open());
+    for index in [26, 27] {
+        assert_eq!(fields.get_lengths().row_data(index), Some(0));
+    }
+    // The secure screen takes the real keyboard: a headless test never shows it, and
+    // nothing stands in for it.
+    app.set_secure_desktop(true);
+    app.invoke_secure_unlock();
+    assert_eq!(fields.get_lengths().row_data(MASTER as usize), Some(0));
+    assert!(!app.get_busy() && app.get_error_code() == 0);
+}
+
 #[test]
 fn captures_show_the_window_only_while_no_secret_does() {
     i_slint_backend_testing::init_no_event_loop();

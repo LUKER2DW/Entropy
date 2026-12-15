@@ -24,6 +24,7 @@ use vault_platform::{
 };
 
 fn main() -> anyhow::Result<()> {
+    vault_platform::process::private_new_files();
     // Before anything loads a DLL by name: System32 only, never next to the exe.
     vault_platform::process::restrict_dll_search();
     // Other programs of this user can't read, write or steer the process (release builds: a
@@ -58,6 +59,12 @@ fn main() -> anyhow::Result<()> {
         }
         return Ok(());
     }
+    #[cfg(target_os = "linux")]
+    if first.first().is_some_and(|arg| arg == "--search")
+        && single_instance::ask_to_search(&vault_platform::paths::app_dir()?)
+    {
+        return Ok(());
+    }
     let opened = std::env::args_os()
         .nth(1)
         .map(PathBuf::from)
@@ -85,6 +92,9 @@ fn main() -> anyhow::Result<()> {
         _ => None,
     };
     let app = AppWindow::new()?;
+    // Stable identity for compositor window rules and desktop launchers.
+    #[cfg(target_os = "linux")]
+    slint::set_xdg_app_id("vault-desktop")?;
     apply_sketches(&app);
     // A file opened from Explorer wins, then VAULT_FILE, then the vault used last on this
     // computer, if it is still there.
@@ -101,14 +111,14 @@ fn main() -> anyhow::Result<()> {
             None => vault_platform::paths::default_vault_path()?,
         }
     };
-    let controller = Controller::install(
-        &app,
-        path,
-        Runner::Thread,
-        vault_platform::quick_unlock::system_verifier(),
-    )?;
+    let controller =
+        Controller::install(&app, path, Runner::Thread, Controller::desktop_verifier())?;
 
     if let Some(instance) = instance {
+        #[cfg(target_os = "linux")]
+        single_instance::on_search(&vault_platform::paths::app_dir()?, || {
+            let _ = slint::invoke_from_event_loop(Controller::search_from_desktop);
+        });
         instance.when_called(
             || {
                 let _ = slint::invoke_from_event_loop(|| Controller::tray_action(TrayAction::Open));
@@ -149,7 +159,9 @@ fn main() -> anyhow::Result<()> {
         let follow =
             std::env::var_os("VAULT_FILE").is_none() && std::env::var_os("VAULT_HOME").is_none();
         std::thread::spawn(move || {
-            let _ = file_types::register_vault_files(&exe, &type_name);
+            if !cfg!(target_os = "linux") {
+                let _ = file_types::register_vault_files(&exe, &type_name);
+            }
             if follow && let Ok(Some(before)) = autostart::follow(&exe) {
                 let _ = slint::invoke_from_event_loop(move || {
                     Controller::sign_in_start_moved(&before);
@@ -178,12 +190,14 @@ fn main() -> anyhow::Result<()> {
     // and the app keeps answering the browser extension; Quit in the icon's menu ends it.
     let tray = vault_desktop::tray::install(&app);
     let in_tray = tray.is_some();
+    app.global::<vault_desktop::ui::DesktopPlatform>()
+        .set_tray(in_tray);
     let weak_controller = std::rc::Rc::downgrade(&controller);
     let weak_app = app.as_weak();
     app.window().on_close_requested(move || {
-        let keep = weak_controller
-            .upgrade()
-            .is_some_and(|controller| controller.close_to_tray(in_tray));
+        let keep = weak_controller.upgrade().is_some_and(|controller| {
+            controller.close_to_tray(in_tray && controller.tray_available())
+        });
         if !keep {
             let _ = slint::quit_event_loop();
             return slint::CloseRequestResponse::HideWindow;
@@ -192,7 +206,11 @@ fn main() -> anyhow::Result<()> {
         // (close_to_tray hid them), so the frame Windows shows when it comes back has none.
         let weak_app = weak_app.clone();
         slint::Timer::single_shot(vault_desktop::controller::FRAME, move || {
-            if let Some(app) = weak_app.upgrade() {
+            if let Some(app) = weak_app.upgrade()
+                && app
+                    .global::<vault_desktop::ui::DesktopPlatform>()
+                    .get_tray()
+            {
                 let _ = app.hide();
             }
         });
@@ -207,6 +225,18 @@ fn main() -> anyhow::Result<()> {
         app.hide()?;
     } else {
         app.show()?;
+    }
+    // The secure screen for the master password (drawn in the app's own monospaced font), where
+    // the compositor can show one.
+    #[cfg(target_os = "linux")]
+    {
+        vault_platform::secure_desktop::use_font(include_bytes!(
+            "../ui/fonts/JetBrainsMono-Regular.ttf"
+        ));
+        let platform = app.global::<vault_desktop::ui::DesktopPlatform>();
+        platform.set_secure_screen(vault_platform::secure_desktop::available());
+        platform.set_desktop(vault_platform::linux_desktop::current() as i32);
+        platform.set_autotype(vault_platform::autotype::start_watching());
     }
     slint::run_event_loop_until_quit()?;
     drop(tray);

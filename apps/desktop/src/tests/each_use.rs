@@ -191,7 +191,7 @@ fn a_check_behind_a_master_password_lock_asks_windows_hello_first() {
         "{}",
         app.get_error_detail()
     );
-    app.invoke_quick_unlock_toggled(true);
+    super::enable_device_unlock(&app, PASSWORD);
     assert!(app.get_quick_unlock_on());
     assert!(!app.get_secrets_open());
     app.invoke_open_health();

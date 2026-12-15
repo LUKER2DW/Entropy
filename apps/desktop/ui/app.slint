@@ -1,9 +1,11 @@
 import { Theme, Sketch, Secrets, Clip, ShownChar } from "theme.slint";
+import { DesktopPlatform } from "model.slint"; export { DesktopPlatform }
 import { PasswordCheckResult, PasswordLeak } from "model.slint";
 import { StrengthScale } from "strength.slint";
 export { StrengthScale }
 import { PendingSaveRow, StrengthEstimate } from "model.slint";
 import { AgentPasswordDialog, PendingSavesDialog } from "dialogs.slint";
+import { DevicePinDialog } from "dialogs.slint";
 // The monospace font, built in (see Theme.mono-font).
 import "fonts/JetBrainsMono-Regular.ttf";
 import "fonts/JetBrainsMono-SemiBold.ttf";
@@ -314,7 +316,7 @@ component TitleBar inherits Rectangle {
                 }
             }
             if root.screen != Screen.unlock: Text {
-                text: @tr("Vault");
+                text: @tr("Entropy");
                 font-size: Theme.small;
                 color: Theme.graphite;
                 vertical-alignment: center;
@@ -652,7 +654,7 @@ component LockedFillsCard inherits Rectangle {
             wrap: word-wrap;
         }
         if root.state == 1: Text {
-            text: @tr("If you didn't fill these, another program on this computer may have your browser's connection to Vault.");
+            text: @tr("If you didn't fill these, another program on this computer may have your browser's connection to Entropy.");
             font-size: Theme.small;
             color: Theme.graphite;
             wrap: word-wrap;
@@ -671,7 +673,7 @@ component LockedFillsCard inherits Rectangle {
             }
         }
         if root.state == 2: Text {
-            text: @tr("A copied connection key gets nothing from Vault now. Connect the extension again from its window, comparing the code. Then change these passwords on their sites: {}.", root.logins);
+            text: @tr("A copied connection key gets nothing from Entropy now. Connect the extension again from its window, comparing the code. Then change these passwords on their sites: {}.", root.logins);
             font-size: Theme.body;
             color: Theme.ink;
             wrap: word-wrap;
@@ -687,7 +689,7 @@ component LockedFillsCard inherits Rectangle {
 }
 
 export component AppWindow inherits Window {
-    title: @tr("Vault");
+    title: @tr("Entropy");
     icon: @image-url("brand/icon-64.png");
     preferred-width: 1180px;
     preferred-height: 760px;
@@ -948,6 +950,11 @@ export component AppWindow inherits Window {
     in property <bool> quick-unlock-available;
     in-out property <bool> quick-unlock-on;
     in property <bool> quick-waiting;
+    in property <bool> pin-open;
+    in property <bool> pin-enrolling;
+    in property <bool> pin-items;
+    in property <bool> pin-invalid;
+    callback pin-decided(bool);
     callback unlock();
     callback quick-unlock();
     callback quick-unlock-toggled(bool);
@@ -1591,19 +1598,19 @@ export component AppWindow inherits Window {
             : @tr("Username access approved");
     }
     public pure function browser-notice-verified() -> string {
-        return @tr("Verified with Windows Hello");
+        return DesktopPlatform.linux ? @tr("Verified with TPM PIN") : @tr("Verified with Windows Hello");
     }
     public pure function leak-notice-title() -> string {
         @tr("Passwords found in a data breach")
     }
     public pure function leak-notice-text(n: int) -> string {
-        @tr("One of your passwords turned up in a data breach. Open Vault: the bell in the title bar shows which, so you can change it." | "{n} of your passwords turned up in a data breach. Open Vault: the bell in the title bar shows which, so you can change them." % n)
+        @tr("One of your passwords turned up in a data breach. Open Entropy: the bell in the title bar shows which, so you can change it." | "{n} of your passwords turned up in a data breach. Open Entropy: the bell in the title bar shows which, so you can change them." % n)
     }
     public pure function pending-notice-title() -> string {
-        @tr("Pending saves in Vault")
+        @tr("Pending saves in Entropy")
     }
     public pure function pending-notice-text(n: int) -> string {
-        @tr("Review {n} browser login from the bell in Vault." | "Review {n} browser logins from the bell in Vault." % n)
+        @tr("Review {n} browser login from the bell in Entropy." | "Review {n} browser logins from the bell in Entropy." % n)
     }
     in-out property <int> auto-lock-minutes: 5;
     in-out property <int> clipboard-seconds: 20;
@@ -1872,7 +1879,7 @@ export component AppWindow inherits Window {
         needs-keyfile: root.needs-keyfile;
         keyfile-path: root.keyfile-path;
         choose-keyfile => { root.choose-keyfile(); }
-        secure-desktop: root.secure-desktop;
+        secure-desktop: root.secure-desktop && (!DesktopPlatform.linux || DesktopPlatform.secure-screen);
         secure-unlock => { root.secure-unlock(); }
         vault-path: root.vault-path;
         quick-available: root.quick-unlock-available;
@@ -2762,7 +2769,7 @@ export component AppWindow inherits Window {
 
     if root.screen == Screen.vault && root.ai-enable-confirm: ConfirmDialog {
         title: @tr("Enable AI agents?");
-        text: @tr("This lets local agents ask Vault to sign in through vault-mcp. Each new connection needs your approval and master password, and lasts at most 15 minutes.");
+        text: @tr("This lets local agents ask Entropy to sign in through vault-mcp. Each new connection needs your approval and master password, and lasts at most 15 minutes.");
         action: @tr("Enable AI agents");
         asks-master: true;
         field: 23;
@@ -2904,11 +2911,11 @@ export component AppWindow inherits Window {
             : root.confirm-kind == 3 ? @tr("Every earlier password of this item is deleted. You can't get them back.")
             : root.confirm-kind == 4 ? @tr("The file is gone once you save the item.")
             : root.confirm-kind == 6 ? @tr("Its value is gone once you save the item.")
-            : root.confirm-kind == 8 ? (root.guard-hello-on ? @tr("Its value will show in the editor and on the item page for anyone who sees the screen, and it can be copied like any text. Windows Hello confirms it's you first.")
+            : root.confirm-kind == 8 ? (root.guard-hello-on && !DesktopPlatform.linux ? @tr("Its value will show in the editor and on the item page for anyone who sees the screen, and it can be copied like any text. Windows Hello confirms it's you first.")
                 : @tr("Its value will show in the editor and on the item page for anyone who sees the screen, and it can be copied like any text. Confirm it's you first."))
             : root.confirm-kind == 9 ? @tr("The item takes that version's title, username, password, websites, notes, codes and fields. What it holds now is kept as an earlier version, so you can go back.")
             : root.confirm-kind == 10 ? @tr("The login will use the new key to generate one-time codes. Verify it’s you to replace it.")
-            : root.confirm-kind == 11 ? (root.guard-hello-on ? @tr("Anyone with this key can sign in to its servers. Windows Hello confirms it's you each time before it is shown or copied.")
+            : root.confirm-kind == 11 ? (root.guard-hello-on && !DesktopPlatform.linux ? @tr("Anyone with this key can sign in to its servers. Windows Hello confirms it's you each time before it is shown or copied.")
                 : @tr("Anyone with this key can sign in to its servers. It is shown or copied only after you confirm it's you, each time."))
             : root.confirm-kind == 12 ? @tr("Anyone with this key can generate the same one-time codes. Verify it’s you to show it.")
             : root.confirm-kind == 13 ? @tr("A login with this username for the same site (or with this name) is already in the vault. Saving makes a second copy of it; you can cancel and change the one you have instead.")
@@ -2977,6 +2984,19 @@ export component AppWindow inherits Window {
         confirmed => { root.renew-key(); }
         cancelled => { root.kit-confirming-renew = false; }
     }
+    if root.in-settings && root.settings-dialog == 15: ConfirmDialog {
+        width: root.width;
+        height: root.height;
+        title: @tr("Set up TPM PIN unlock?");
+        text: @tr("Confirm your master password first. Anyone who knows the new PIN can reopen this vault on this computer during your session.");
+        asks-master: true;
+        action: @tr("Continue");
+        busy: root.busy;
+        error-code: root.error-code;
+        error-detail: root.error-detail;
+        confirmed => { root.confirm-settings(15); }
+        cancelled => { root.close-settings-dialog(); }
+    }
     if root.in-settings && root.settings-dialog == 1: MasterPasswordDialog {
         width: root.width;
         height: root.height;
@@ -2990,7 +3010,7 @@ export component AppWindow inherits Window {
         width: root.width;
         height: root.height;
         title: @tr("Change the unlock protection?");
-        text: @tr("The vault's password lock is written again with {}. Your items stay as they are; every device that opens the vault then needs that much memory and time per unlock. Windows Hello turns off until you turn it on again.", root.kdf-chosen);
+        text: @tr("The vault's password lock is written again with {}. Your items stay as they are; every device that opens the vault then needs that much memory and time per unlock. Set up quick unlock again after this change.", root.kdf-chosen);
         action: @tr("Apply");
         asks-master: true;
         field: 9;
@@ -3018,9 +3038,9 @@ export component AppWindow inherits Window {
         title: root.settings-dialog == 4 ? @tr("Make a keyfile?")
             : root.settings-dialog == 10 ? @tr("Use another file as the keyfile?")
             : @tr("Remove the keyfile?");
-        text: root.settings-dialog == 4 ? @tr("A new file with a random key is written where you choose, and from then on the vault opens only with your master password and that file. Keep a second copy apart from it: losing it locks you out. Windows Hello turns off until you turn it on again.")
-            : root.settings-dialog == 10 ? @tr("Any file that never changes, not even by one byte, can be the keyfile: from then on the vault opens only with your master password and that file. Keep a copy apart from it. Windows Hello turns off until you turn it on again.")
-            : @tr("The vault opens with your master password alone again. The file itself is left where it is. Windows Hello turns off until you turn it on again.");
+        text: root.settings-dialog == 4 ? @tr("A new file with a random key is written where you choose, and from then on the vault opens only with your master password and that file. Keep a second copy apart from it: losing it locks you out. Set up quick unlock again after this change.")
+            : root.settings-dialog == 10 ? @tr("Any file that never changes, not even by one byte, can be the keyfile: from then on the vault opens only with your master password and that file. Keep a copy apart from it. Set up quick unlock again after this change.")
+            : @tr("The vault opens with your master password alone again. The file itself is left where it is. Set up quick unlock again after this change.");
         action: root.settings-dialog == 4 ? @tr("Choose where to save it…")
             : root.settings-dialog == 10 ? @tr("Choose the file…")
             : @tr("Remove the keyfile");
@@ -3197,7 +3217,7 @@ export component AppWindow inherits Window {
                 enabled: root.detail-menu-password;
                 clicked => { root.copy-password(); }
             }
-            if root.detail-kind == 0: MenuEntry {
+            if (!DesktopPlatform.linux || DesktopPlatform.autotype) && root.detail-kind == 0: MenuEntry {
                 text: @tr("Auto-type into the window behind");
                 icon: "keyboard";
                 enabled: root.detail-menu-password;
@@ -3247,15 +3267,15 @@ export component AppWindow inherits Window {
     if root.restart-asking: ConfirmDialog {
         width: root.width;
         height: root.height;
-        title: root.install-mode == 1 ? @tr("Version {} is ready. Close Vault to install it?", root.install-version)
+        title: root.install-mode == 1 ? @tr("Version {} is ready. Close Entropy to install it?", root.install-version)
             : @tr("Version {} is installed. Restart now?", root.install-version);
         text: root.install-mode == 1
             ? (root.update-install
-                ? @tr("Vault locks and closes, and the update service installs the new version for everyone on this computer. Open Vault again in a minute. Later, it installs the next time no copy of Vault runs.")
-                : @tr("Vault locks and closes, and the update service installs the new version for everyone on this computer. Open Vault again in a minute. Later, it waits until you choose Install now."))
+                ? @tr("Entropy locks and closes, and the update service installs the new version for everyone on this computer. Open Entropy again in a minute. Later, it installs the next time no copy of Entropy runs.")
+                : @tr("Entropy locks and closes, and the update service installs the new version for everyone on this computer. Open Entropy again in a minute. Later, it waits until you choose Install now."))
             : root.screen == Screen.vault
-            ? @tr("Vault locks first, exactly as Lock now does, and opens again in the new version. Later, nothing changes until the next start.")
-            : @tr("Vault opens again in the new version. Later, nothing changes until the next start.");
+            ? @tr("Entropy locks first, exactly as Lock now does, and opens again in the new version. Later, nothing changes until the next start.")
+            : @tr("Entropy opens again in the new version. Later, nothing changes until the next start.");
         action: root.install-mode == 1 ? @tr("Close and install") : @tr("Restart");
         cancel-text: @tr("Later");
         confirmed => { root.restart-now(); }
@@ -3561,7 +3581,7 @@ export component AppWindow inherits Window {
             if root.whats-new-shows: AlertRow {
                 icon: "download";
                 tint: Theme.ink;
-                text: @tr("Vault updated to {}", root.whats-new-version);
+                text: @tr("Entropy updated to {}", root.whats-new-version);
                 hint: @tr("See what's new in this version.");
                 clicked => { root.alerts-panel = false; root.open-whats-new(); }
             }
@@ -3626,5 +3646,27 @@ export component AppWindow inherits Window {
         height: root.height;
         background: Theme.canvas;
         TouchArea { }
+    }
+    // The TPM PIN's prompt covers the vault, on the lock screen's own artwork.
+    if root.pin-open: Rectangle {
+        width: root.width;
+        height: root.height;
+        background: Theme.canvas;
+        if Theme.lock-backdrop != 0: Image {
+            width: parent.width;
+            height: parent.height;
+            source: Theme.dark ? @image-url("brand/lock-scene.svg") : @image-url("brand/lock-scene-light.svg");
+            image-fit: cover;
+            opacity: 0.75;
+        }
+        DevicePinDialog {
+            width: parent.width;
+            height: parent.height;
+            background: transparent;
+            enrolling: root.pin-enrolling;
+            items: root.pin-items;
+            invalid: root.pin-invalid;
+            decided(ok) => { root.pin-decided(ok); }
+        }
     }
 }

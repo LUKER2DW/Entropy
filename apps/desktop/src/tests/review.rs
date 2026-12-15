@@ -12,8 +12,9 @@ use std::{
 
 use slint::{ComponentHandle, Model};
 use vault_core::{GuardCheck, ItemData, KdfParams, SecretKey, Unlock, Vault, sync::DeviceId};
+#[cfg(windows)]
+use vault_platform::paths;
 use vault_platform::{
-    paths,
     quick_unlock::{self, DeviceVerifier},
     secret_store,
 };
@@ -27,6 +28,7 @@ use crate::{
 
 /// Field numbers (controller.rs `field`).
 const MASTER: i32 = 0;
+#[cfg(windows)]
 const ITEM_PASSWORD: i32 = 4;
 const REPROMPT: i32 = 11;
 const GUARD_NEW: i32 = 12;
@@ -181,12 +183,21 @@ fn a_backup_is_checked_before_the_target_is_touched() {
     controller.save_confirmed_backup(&path);
     assert_ne!(app.get_error_code(), 0);
     assert_eq!(std::fs::read(&path).unwrap(), vault_bytes);
+    #[cfg(target_os = "linux")]
+    {
+        let alias = dir.path().join("linked.vault");
+        std::fs::hard_link(&path, &alias).unwrap();
+        controller.save_confirmed_backup(&alias);
+        assert_ne!(app.get_error_code(), 0);
+        assert_eq!(std::fs::read(&path).unwrap(), vault_bytes);
+    }
     // A good backup, then a save that fails: the copy in memory is a revision ahead of the
     // file. A backup made now is refused before the good one is replaced.
     let backup = dir.path().join("backup.vault");
     controller.save_confirmed_backup(&backup);
     assert_eq!(app.get_error_code(), 0, "{}", app.get_error_detail());
     let good = std::fs::read(&backup).unwrap();
+    assert_eq!(good, vault_bytes);
     #[cfg(windows)]
     {
         let writable = std::fs::metadata(&path).unwrap().permissions();
@@ -547,7 +558,6 @@ impl<'a> Extension<'a> {
     }
 }
 
-#[cfg(windows)]
 #[test]
 fn a_personal_fill_verifies_even_with_every_use_switched_off() {
     use serde_json::{Value, json};
@@ -696,6 +706,7 @@ fn a_browser_change_that_also_seals_a_login_is_written_once() {
 // ---- U99: filling while locked, from memory only ----
 
 /// What earlier versions kept for filling while locked, on disk.
+#[cfg(windows)]
 fn old_fill_files(id: &str) -> [PathBuf; 2] {
     let dir = paths::app_dir().unwrap();
     [

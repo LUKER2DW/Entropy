@@ -625,10 +625,18 @@ impl Controller {
                     // the person); what it wraps is written only once the vault is saved
                     // (`apply_guard`), so nothing on this computer ever follows a lock that
                     // was not saved.
-                    let key_id = quick_unlock::item_lock_key_id(&session.vault.id_hex());
                     let hello = (want_hello && session.vault.item_guard().encrypts())
-                        .then(|| verifier.as_ref()?.enroll(&key_id).ok())
+                        .then(|| verifier.as_ref()?.enroll_for(&session.vault, true).ok())
                         .flatten();
+                    if cfg!(target_os = "linux")
+                        && want_hello
+                        && session.vault.item_guard().encrypts()
+                        && hello.is_none()
+                    {
+                        session.vault.roll_back(*before);
+                        session.vault.lock_secrets();
+                        return failed(error::DEVICE_SETUP, String::new(), session);
+                    }
                     JobResult::GuardVerified {
                         session,
                         hello,

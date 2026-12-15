@@ -50,7 +50,7 @@ fn fetched(version: &str, files: &[(&str, &[u8])], key: &TestKey) -> Fetched {
 const SETUP: &[u8] = b"MZ the 2.0.0 installer";
 
 fn release_2(key: &TestKey) -> Fetched {
-    fetched("2.0.0", &[("Vault-Setup-2.0.0.exe", SETUP)], key)
+    fetched("2.0.0", &[("Entropy-Setup-2.0.0.exe", SETUP)], key)
 }
 
 #[derive(Debug)]
@@ -220,7 +220,7 @@ fn a_newer_signed_release_is_downloaded_checked_and_installed_once_vault_is_clos
     let status = s.status();
     assert_eq!(status.phase, Phase::Ready);
     assert_eq!(status.newest.as_deref(), Some("2.0.0"));
-    let path = s.fake().folder.path().join("Vault-Setup-2.0.0.exe");
+    let path = s.fake().folder.path().join("Entropy-Setup-2.0.0.exe");
     assert_eq!(std::fs::read(&path).unwrap(), SETUP);
     // A copy of Vault runs: it waits.
     s.engine.tick(FIRST_LOOK.as_secs() + 60);
@@ -282,7 +282,7 @@ fn a_release_without_its_installer_in_the_manifest_is_refused() {
     let key = TestKey::new();
     // Only another version's installer, and only the program.
     for files in [
-        vec![("Vault-Setup-1.9.0.exe", SETUP)],
+        vec![("Entropy-Setup-1.9.0.exe", SETUP)],
         vec![("vault-desktop.exe", SETUP)],
     ] {
         let mut s = setup(Fake::new(fetched("2.0.0", &files, &key)), &key);

@@ -55,6 +55,7 @@ mod capture;
 mod change;
 mod cli_link;
 mod confirm;
+mod device_prompt;
 mod distribution;
 mod drop_box;
 mod each_use;
@@ -160,7 +161,9 @@ mod field {
     pub const AI_CONNECT: usize = 23;
     pub const PASSWORD_TO_CHECK: usize = 24;
     pub const AGENT_PASSWORD: usize = 25;
-    pub const COUNT: usize = 26;
+    pub const DEVICE_PIN: usize = 26;
+    pub const DEVICE_REPEAT: usize = 27;
+    pub const COUNT: usize = 28;
     /// Fields whose eye also lays the characters out in boxes, as the kit prints them.
     pub const IN_BOXES: [usize; 4] = [SECRET_KEY, PART_A, PART_B, PART_C];
 }
@@ -266,13 +269,17 @@ mod error {
     pub const SECRET_KEY_CHIP_LOST: i32 = 90;
     pub const SECRET_KEY_CONFLICT: i32 = 91;
     pub const SECRET_KEY_UNREADABLE: i32 = 92;
+    pub const DEVICE_SETUP: i32 = 264;
     /// The editor's tags or expiry date (format v11) can't be kept as typed.
     pub const BAD_TAGS: i32 = 93;
     pub const BAD_EXPIRY: i32 = 94;
-    /// The secure desktop couldn't be shown (detail: what Windows said).
+    /// The secure desktop (Linux: the secure screen) couldn't be shown (detail: what the
+    /// system said).
+    #[cfg(any(windows, target_os = "linux"))]
     pub const SECURE_DESKTOP: i32 = 95;
     /// The screen left the secure desktop before Enter (another program switched desktops,
-    /// or Ctrl+Alt+Del): nothing typed was kept.
+    /// or Ctrl+Alt+Del; Linux: the keyboard taken away): nothing typed was kept.
+    #[cfg(any(windows, target_os = "linux"))]
     pub const SECURE_DESKTOP_LEFT: i32 = 240;
     /// Authenticator → From a QR picture…: no QR code holding a key in the picture, or the
     /// picture couldn't be read (the detail says why).
@@ -550,6 +557,7 @@ mod dialog {
     pub const BACKUP_ADDRESS: i32 = 13;
     /// The new Secret Key of a vault key renewed on another device, and the master password.
     pub const TAKE_KEY: i32 = 14;
+    pub const DEVICE_PIN: i32 = 15;
 }
 
 /// Results of background work, sent back to the UI thread.
@@ -950,9 +958,9 @@ struct State {
     browser_guard_owner: Option<[u8; 8]>,
     /// An extension older than this app answers was told so in the app already (once a run).
     outdated_told: bool,
-    /// What Windows said of each site's certificate, by origin, for this run of the app
+    /// What the system said of each site's certificate, by origin, for this run of the app
     /// (`vault_platform::site_check`), filled by a thread of its own.
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     site_trust: browser::SiteCertificates,
     /// The history of generated passwords, once read; the entry shown.
     generated_history: Option<Vec<generated::GeneratedEntry>>,
@@ -1026,6 +1034,7 @@ struct Timers {
 }
 
 pub struct Controller {
+    device_prompt: device_prompt::Pending,
     app: slint::Weak<AppWindow>,
     state: RefCell<State>,
     timers: Timers,
@@ -1070,13 +1079,20 @@ impl Controller {
         verifier: Option<Arc<dyn DeviceVerifier>>,
     ) -> anyhow::Result<Rc<Self>> {
         let mut settings = DeviceState::load().map(|s| s.settings).unwrap_or_default();
+        app.global::<crate::ui::DesktopPlatform>()
+            .set_linux(cfg!(target_os = "linux"));
+        if cfg!(target_os = "linux") && runner == Runner::Thread {
+            settings.browser_locked_fill = false;
+            settings.cli_link = false;
+            settings.ai_agents = false;
+        }
         let install_mode = vault_platform::install_mode::mode();
         // A portable copy: the browser extension's link is on where this computer's browsers
         // were pointed at this copy (turned on here), whatever another computer did.
         if install_mode == vault_platform::install_mode::Mode::Portable && runner == Runner::Thread
         {
             settings.browser_extension = std::env::current_exe()
-                .is_ok_and(|exe| vault_platform::browser_link::registration_intact(&exe));
+                .is_ok_and(|exe| vault_platform::browser_link::native::registration_intact(&exe));
         }
         // The add-ons chosen at install (every one in headless tests): one left out stays off.
         let addons = if runner == Runner::Inline {
@@ -1238,7 +1254,7 @@ impl Controller {
                 browser_access: HashMap::new(),
                 browser_guard_owner: None,
                 outdated_told: false,
-                #[cfg(windows)]
+                #[cfg(any(windows, target_os = "linux"))]
                 site_trust: std::sync::Arc::default(),
                 generated_history: None,
                 generated_pending: Vec::new(),
@@ -1255,6 +1271,7 @@ impl Controller {
                 sign_in_start: false,
             }),
             timers: Timers::default(),
+            device_prompt: Default::default(),
             lengths: Rc::new(VecModel::from(vec![0; field::COUNT])),
             carets: Rc::new(VecModel::from(vec![0; field::COUNT])),
             showing: Rc::new(VecModel::from(vec![false; field::COUNT])),
@@ -1271,11 +1288,11 @@ impl Controller {
         } else if !addons.browser_extension
             && runner == Runner::Thread
             && std::env::current_exe()
-                .is_ok_and(|exe| vault_platform::browser_link::registration_intact(&exe))
+                .is_ok_and(|exe| vault_platform::browser_link::native::registration_intact(&exe))
         {
             // The browser extension add-on was left out of this install: the browsers are no
             // longer told where this app is.
-            vault_platform::browser_link::unregister_host();
+            vault_platform::browser_link::native::unregister_host();
         }
         if controller.state.borrow().settings.ssh_agent {
             controller.apply_ssh_agent(true);
@@ -1355,7 +1372,7 @@ impl Controller {
             secrets.on_toggle_shown(move |field| {
                 if let Some(c) = weak.upgrade()
                     && let Ok(index) = usize::try_from(field)
-                    && index < field::COUNT
+                    && index < field::DEVICE_PIN
                     && (index != field::PASSWORD_TO_CHECK
                         || c.app().get_password_check_active()
                             && c.lengths.row_data(index).unwrap_or(0) > 0)
@@ -1470,6 +1487,7 @@ impl Controller {
             let weak = Rc::downgrade(self);
             secrets.on_paste(move |field, replace| {
                 if let Some(c) = weak.upgrade()
+                    && field < field::DEVICE_PIN as i32
                     && let Some(text) = clipboard::paste_text()
                 {
                     c.insert_secret_text(field, &text, replace);
@@ -1509,7 +1527,15 @@ impl Controller {
         });
         on!(on_unlock, |c| c.unlock());
         on!(on_quick_unlock, |c| c.quick_unlock());
-        on!(on_quick_unlock_toggled, |c, on| c.set_quick_unlock(on));
+        on!(on_quick_unlock_toggled, |c, on| {
+            if cfg!(target_os = "linux") && on {
+                c.app().set_quick_unlock_on(false);
+                c.open_settings_dialog(dialog::DEVICE_PIN);
+            } else {
+                c.set_quick_unlock(on);
+            }
+        });
+        on!(on_pin_decided, |c, ok| c.finish_pin(ok));
         on!(on_show_recovery, |c| c.show_recovery());
         on!(on_check_parts, |c| c.check_parts());
         on!(on_ssh_generate, |c| c.ssh_generate());
@@ -2711,6 +2737,14 @@ impl Controller {
         {
             return self.key_renewed_unseen(session, former);
         }
+        #[cfg(target_os = "linux")]
+        if let JobResult::QuickUnlockEnabled { session } = &result {
+            let id = session.vault.id_hex();
+            quick_unlock::forget(&id);
+            if let Some(verifier) = &self.state.borrow().verifier {
+                verifier.remove(&id);
+            }
+        }
         if let JobResult::GuardVerified { session, hello, .. } = result {
             // The item lock was changed only in the memory that goes now: it stays as it is
             // on disk. Windows Hello's key for it was made anew by then, so the copy of the
@@ -2760,7 +2794,7 @@ impl Controller {
             self.set_error(error::NONE, "");
             self.clear_secret(field::GUARD_NEW);
             app.set_guard_all(true);
-            app.set_guard_hello(app.get_quick_unlock_available());
+            app.set_guard_hello(app.get_quick_unlock_available() && !cfg!(target_os = "linux"));
             app.set_onboarding_step(2);
             return;
         }
@@ -2819,11 +2853,9 @@ impl Controller {
                     if want_hello
                         && vault.item_guard().encrypts()
                         && let Some(verifier) = &verifier
+                        && let Ok(device) = verifier.enroll_for(&vault, true)
                     {
-                        let key_id = quick_unlock::item_lock_key_id(&vault.id_hex());
-                        if let Ok(device) = verifier.enroll(&key_id) {
-                            let _ = quick_unlock::item_lock_enroll(&vault, &device);
-                        }
+                        let _ = quick_unlock::item_lock_enroll(&vault, &device);
                     }
                     vault.lock_secrets();
                 }
@@ -3270,8 +3302,11 @@ impl Controller {
     // -----------------------------------------------------------------------------------------
 
     fn set_quick_available(&self, available: bool) {
-        self.state.borrow_mut().quick_available = available;
         let app = self.app();
+        #[cfg(target_os = "linux")]
+        let available =
+            available && (self.state.borrow().runner == Runner::Inline || self.wayland_window());
+        self.state.borrow_mut().quick_available = available;
         app.set_quick_unlock_available(available);
         app.set_quick_unlock_on(available && quick_unlock::is_enrolled(&app.get_vault_id()));
         // Hello's answer may come after the vault opened: the item lock's pages follow it.
@@ -3415,6 +3450,9 @@ impl Controller {
             let Some(session) = state.session.as_ref() else {
                 return;
             };
+            if let Some(verifier) = &state.verifier {
+                verifier.restore(&session.vault);
+            }
             (session.vault.id_hex(), quick_unlock::load(&session.vault))
         };
         let mut state = self.state.borrow_mut();
@@ -3457,10 +3495,12 @@ impl Controller {
             return;
         };
         self.run_job(move || {
-            let outcome = verifier.enroll(&id).and_then(|secret| {
-                quick_unlock::enroll(&session.vault, &secret)
-                    .map_err(|e| QuickUnlockError::Failed(e.to_string()))
-            });
+            let outcome = verifier
+                .enroll_for(&session.vault, false)
+                .and_then(|secret| {
+                    quick_unlock::enroll(&session.vault, &secret)
+                        .map_err(|e| QuickUnlockError::Failed(e.to_string()))
+                });
             match outcome {
                 // The wrapped key is read back from its file once the vault is handed back
                 // (`keep_quick_unlock`).
@@ -3745,6 +3785,13 @@ impl Controller {
 
     /// [`Controller::windows_session_ended`], on this window.
     pub(crate) fn session_event(&self, event: vault_platform::session_watch::SessionEvent) {
+        self.cancel_device_prompt();
+        #[cfg(target_os = "linux")]
+        if self.app().get_quick_waiting() {
+            // A successful TPM operation may already be on its way back.
+            let mut state = self.state.borrow_mut();
+            state.session_epoch = state.session_epoch.wrapping_add(1);
+        }
         use vault_platform::session_watch::SessionEvent;
         // Windows shows the window's last frame when the session comes back: none shows a
         // secret, whether the vault locks or not.
@@ -3782,6 +3829,7 @@ impl Controller {
         match action {
             TrayAction::Open => controller.show_from_tray(),
             TrayAction::Lock => {
+                controller.cancel_device_prompt();
                 // Also while a job holds the vault: its result is then dropped (`finish_job`).
                 if controller.state.borrow().vault_open {
                     controller.lock();
@@ -3796,6 +3844,7 @@ impl Controller {
     /// The window's close button. Returns whether the app keeps running in the notification
     /// area (the window is then hidden); otherwise it quits.
     pub fn close_to_tray(&self, tray: bool) -> bool {
+        self.cancel_device_prompt();
         if !(tray && self.state.borrow().settings.close_to_tray) {
             return false;
         }
@@ -3817,11 +3866,33 @@ impl Controller {
         true
     }
 
+    pub fn tray_available(&self) -> bool {
+        self.app().global::<crate::ui::DesktopPlatform>().get_tray()
+    }
+
+    #[cfg(target_os = "linux")]
+    pub(crate) fn tray_lost() {
+        if let Some(controller) = CURRENT.with(|c| c.borrow().upgrade()) {
+            let app = controller.app();
+            app.global::<crate::ui::DesktopPlatform>().set_tray(false);
+            if !app.window().is_visible() {
+                Self::tray_action(TrayAction::Lock);
+                controller.show_from_tray();
+            }
+        }
+    }
+
     /// Another window took the focus: a password or hidden field shown hides again, unless
     /// Settings → Security keeps it.
     pub(crate) fn window_left(&self) {
+        self.cancel_device_prompt();
         if self.state.borrow().settings.conceal_on_blur {
-            self.conceal();
+            if cfg!(target_os = "linux") && self.state.borrow().runner == Runner::Thread {
+                self.hide_shown_secrets();
+                self.app().set_covered(true);
+            } else {
+                self.conceal();
+            }
         }
     }
 
@@ -3874,6 +3945,7 @@ impl Controller {
     }
 
     fn lock(&self) {
+        self.cancel_device_prompt();
         self.app().set_guard_typed(false);
         // What is filled while locked comes from the vault as it is now: kept current after
         // each save, and taken again here when none is kept (dropped for a sleep while the
@@ -5620,6 +5692,7 @@ impl Controller {
     /// Whatever a background job still does for the vault shown before (an unlock, a
     /// Windows Hello prompt) is dropped when it comes back: it belongs to the other file.
     pub fn switch_vault(&self, path: PathBuf) {
+        self.cancel_device_prompt();
         let (open, changing_file) = {
             let state = self.state.borrow();
             (
@@ -5697,7 +5770,7 @@ impl Controller {
         }
         if let Some(path) = rfd::FileDialog::new()
             .set_title("Open a vault")
-            .add_filter("Vault", &["vault"])
+            .add_filter("Entropy", &["vault"])
             .add_filter("All files", &["*"])
             .pick_file()
         {
@@ -5716,7 +5789,7 @@ impl Controller {
         let Some(mut path) = dialog
             .set_title("Where to keep the new vault")
             .set_file_name("My vault.vault")
-            .add_filter("Vault", &["vault"])
+            .add_filter("Entropy", &["vault"])
             .save_file()
         else {
             return;
@@ -7028,6 +7101,11 @@ impl Controller {
     /// A Settings dialog's action (kinds 5 to 9). Removing the backup server only asks; the
     /// others go ahead once the master password typed in the dialog opens the vault file.
     fn confirm_settings(&self, kind: i32) {
+        if kind == dialog::DEVICE_PIN
+            && (self.app().get_settings_dialog() != kind || self.app().get_busy())
+        {
+            return;
+        }
         if kind == dialog::REMOVE_BACKUP {
             return self.settings_confirmed(kind);
         }
@@ -7063,6 +7141,7 @@ impl Controller {
             dialog::ADD_DEVICE => self.sync_add_device(),
             dialog::REMOVE_BACKUP => self.sync_remove_backup(),
             dialog::DISCONNECT => self.forget_pairing(),
+            dialog::DEVICE_PIN => self.set_quick_unlock(true),
             _ => {}
         }
     }
@@ -7333,7 +7412,7 @@ impl Controller {
         let Some(target) = rfd::FileDialog::new()
             .set_title("Save a backup copy of the vault")
             .set_file_name(&name)
-            .add_filter("Vault", &["vault"])
+            .add_filter("Entropy", &["vault"])
             .save_file()
         else {
             return;
@@ -7372,7 +7451,7 @@ impl Controller {
         // Everything knowable from the bytes is checked before the target is touched: a copy
         // refused after writing would be deleted, and with it a good backup it replaced, or
         // the vault file itself.
-        if same_path(target, &source) {
+        if same_path(target, &source) || same_file(target, &source) {
             self.set_error(error::FILE, "that is the vault file itself");
             return;
         }
@@ -8975,10 +9054,26 @@ struct PendingImport {
     report: Option<vault_import::ImportReport>,
 }
 
-/// Windows paths compare without regard to case.
+/// A path is part of a job's identity. Linux filenames are byte strings.
 fn same_path(a: &std::path::Path, b: &std::path::Path) -> bool {
+    if cfg!(target_os = "linux") {
+        return a == b;
+    }
     a.to_string_lossy()
         .eq_ignore_ascii_case(&b.to_string_lossy())
+}
+
+fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if let (Ok(a), Ok(b)) = (a.metadata(), b.metadata()) {
+            return a.dev() == b.dev() && a.ino() == b.ino();
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = (a, b);
+    false
 }
 
 /// An export's counts for the dialog (numbers only: no title goes to the window).

@@ -4,7 +4,7 @@
 // and the form centered in the space on the right.
 
 import { Theme, Sketch } from "theme.slint";
-import { Messages, RecentVault } from "model.slint";
+import { DesktopPlatform, Messages, RecentVault } from "model.slint";
 import { Button, QuietButton, SecretField, Check, Choice, MarkStroke, Hint, Rule, Logo } from "widgets.slint";
 import { KitSlip, PdfPassword } from "kit.slint";
 import { Glyph } from "icons.slint";
@@ -228,12 +228,10 @@ component SidePanel inherits Rectangle {
                 width: 28px;
                 height: 28px;
             }
-            Text {
-                text: "Vault";
-                font-size: Theme.lead;
-                font-weight: 600;
-                color: Theme.ink;
-                vertical-alignment: center;
+            VerticalLayout {
+                spacing: 2px;
+                Text { text: @tr("Entropy"); font-size: Theme.title; font-weight: 600; color: Theme.ink; }
+                Text { text: @tr("Unpredictable by design."); font-size: Theme.small; color: Theme.graphite; }
             }
         }
         @children
@@ -542,7 +540,8 @@ export component OnboardingScreen inherits Rectangle {
             VerticalLayout {
                 spacing: 12px;
                 vertical-stretch: 0;
-                Fact { text: @tr("Everything is encrypted on this computer before it is saved."); }
+                if !DesktopPlatform.linux: Fact { text: @tr("Everything is encrypted on this computer before it is saved."); }
+                if DesktopPlatform.linux: Fact { ok: false; icon: "shield"; text: @tr("Linux preview. Screen sharing and screenshots can show your secrets."); }
                 Fact { text: @tr("Opening it takes your master password plus a Secret Key the app creates."); }
                 Fact { text: @tr("The item lock asks again before a password shows, even with the vault open."); }
                 Fact { text: @tr("Your emergency kit is the way back in if you forget the password."); }
@@ -733,14 +732,14 @@ export component OnboardingScreen inherits Rectangle {
                 }
                 Prose {
                     font-size: Theme.small;
-                    text: root.guard == 0 ? @tr("Recommended. Locked secrets are encrypted with a key only the PIN opens, so a program that reads the open vault from memory still can't read them. Use 6 to 8 digits.")
+                    text: root.guard == 0 ? @tr("Recommended. Locked secrets are encrypted with a key only the PIN opens, so a program that reads the open vault from memory still can't read them. Use 8 to 12 digits.")
                         : root.guard == 1 ? @tr("Locked secrets are encrypted with a key only this password opens. At least 6 characters, different from your master password.")
                         : @tr("You type your master password again. A check only: nothing extra is encrypted.");
                 }
                 if root.guard < 2: SecretField {
                     field: 12;
                     eye: true;
-                    label: root.guard == 0 ? @tr("PIN: 4 to 8 digits") : @tr("Item password: at least 6 characters");
+                    label: root.guard == 0 ? @tr("PIN: 4 to 12 digits") : @tr("Item password: at least 6 characters");
                     required: true;
                     error: root.error-code == 36;
                     accepted => { root.create(); }
@@ -750,7 +749,7 @@ export component OnboardingScreen inherits Rectangle {
                     text: @tr("Lock every secret");
                     checked <=> root.guard-all;
                 }
-                if root.guard < 2 && root.quick-available: HorizontalLayout {
+                if !DesktopPlatform.linux && root.guard < 2 && root.quick-available: HorizontalLayout {
                     spacing: 8px;
                     alignment: start;
                     Check {
@@ -1082,9 +1081,14 @@ export component UnlockScreen inherits Rectangle {
                             : @tr("Secret Key saved on this computer");
                         ok: !root.needs-secret-key;
                     }
+                    if DesktopPlatform.linux: Fact {
+                        icon: "shield";
+                        ok: false;
+                        text: @tr("Screen capture is possible on Linux.");
+                    }
                     if root.quick-available: Fact {
                         icon: "shield";
-                        text: root.quick-unlock
+                        text: DesktopPlatform.linux ? (root.quick-unlock ? @tr("TPM PIN enabled") : @tr("TPM PIN disabled")) : root.quick-unlock
                             ? @tr("Windows Hello is set up")
                             : @tr("Windows Hello is off (Settings → Locking)");
                         ok: root.quick-unlock;
@@ -1117,7 +1121,9 @@ export component UnlockScreen inherits Rectangle {
                     spacing: 6px;
                     Heading { text: @tr("Unlock your vault"); }
                     if !root.needs-secret-key: Prose {
-                        text: root.hello-first
+                        text: DesktopPlatform.linux && root.hello-first ? @tr("Use your TPM PIN or master password.")
+                            : DesktopPlatform.linux ? @tr("Type your master password to open it.")
+                            : root.hello-first
                             ? @tr("Use Windows Hello, or your master password.")
                             : root.quick-unlock && root.hello-later
                             ? @tr("Type your master password: it's asked once each time the app starts. Windows Hello works after that.")
@@ -1128,8 +1134,8 @@ export component UnlockScreen inherits Rectangle {
                     spacing: 18px;
                     Button {
                         icon: "hello";
-                        text: @tr("Unlock with Windows Hello");
-                        busy-text: @tr("Waiting for Windows Hello…");
+                        text: DesktopPlatform.linux ? @tr("Unlock with TPM PIN") : @tr("Unlock with Windows Hello");
+                        busy-text: DesktopPlatform.linux ? @tr("Verifying PIN…") : @tr("Waiting for Windows Hello…");
                         busy: root.quick-waiting;
                         enabled: !root.busy && root.unlock-wait == 0;
                         clicked => { root.quick(); }
@@ -1317,7 +1323,7 @@ export component UnlockScreen inherits Rectangle {
                         width: parent.half;
                         height: parent.height;
                         icon: "shield";
-                        text: @tr("On a secure desktop");
+                        text: DesktopPlatform.linux ? @tr("On a secure screen") : @tr("On a secure desktop");
                         outlined: true;
                         enabled: !root.busy && root.unlock-wait == 0;
                         clicked => { root.secure-unlock(); }

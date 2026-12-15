@@ -7,7 +7,7 @@ include!("../windows-version-info.rs");
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     windows_version_info(
-        "Vault update service",
+        "Entropy update service",
         "vault-updater.exe",
         "GPL-3.0-or-later",
         "",

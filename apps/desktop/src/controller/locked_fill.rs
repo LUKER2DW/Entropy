@@ -511,7 +511,7 @@ impl Controller {
 
     /// Tests: the logins kept for filling while locked, by title, and whether each is
     /// fillable as listed.
-    #[cfg(test)]
+    #[cfg(all(test, windows))]
     pub(crate) fn locked_fill_listed(&self) -> Option<Vec<(String, bool)>> {
         self.state.borrow().locked_fill.as_ref().map(|fill| {
             fill.logins()

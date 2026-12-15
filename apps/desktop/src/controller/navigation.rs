@@ -192,6 +192,9 @@ impl Controller {
     /// the keys from the person's own desktop.
     pub(super) fn apply_hotkeys(&self) {
         use vault_platform::hotkeys::{self, Combo};
+        if cfg!(target_os = "linux") {
+            return;
+        }
         let app = self.app();
         let (quick, lock, inline) = {
             let mut state = self.state.borrow_mut();
@@ -237,6 +240,11 @@ impl Controller {
             HOTKEY_LOCK if controller.state.borrow().vault_open => controller.lock(),
             _ => {}
         }
+    }
+
+    /// Linux desktop shortcut or launcher action.
+    pub fn search_from_desktop() {
+        Self::hotkey_pressed(HOTKEY_QUICK);
     }
 
     fn run_command(&self, command: Command) {
@@ -341,6 +349,14 @@ impl Controller {
         let alt = Cell::new(false);
         let control = Cell::new(false);
         app.window().on_winit_window_event(move |_, event| {
+            if weak.upgrade().is_some_and(|c| c.app().get_pin_open())
+                && matches!(
+                    event,
+                    WindowEvent::KeyboardInput { .. } | WindowEvent::MouseInput { .. }
+                )
+            {
+                return EventResult::Propagate;
+            }
             // Maximized or restored another way (Win+Up, a snap): the title bar's button
             // follows.
             if matches!(event, WindowEvent::Resized(_)) {
@@ -363,11 +379,16 @@ impl Controller {
                 });
             }
             // Another window took the focus: what is shown hides (Settings → Security).
-            if matches!(event, WindowEvent::Focused(false)) {
+            if let WindowEvent::Focused(focused) = event {
+                let focused = *focused;
                 let weak = weak.clone();
                 slint::Timer::single_shot(Duration::ZERO, move || {
                     if let Some(controller) = weak.upgrade() {
-                        controller.window_left();
+                        if !focused {
+                            controller.window_left();
+                        } else if cfg!(target_os = "linux") {
+                            controller.app().set_covered(false);
+                        }
                     }
                 });
             }

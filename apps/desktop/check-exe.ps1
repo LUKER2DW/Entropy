@@ -5,7 +5,7 @@
 # it on every exe before publishing (.github/workflows/release.yml), so a build that lost one
 # (a RUSTFLAGS that replaced the config's flags, a changed linker) never ships.
 #
-# With -Version, each program's version information must name the product ("Vault"), the
+# With -Version, each program's version information must name the product ("Entropy"), the
 # project as its company and that version (apps/windows-version-info.rs). With -Authenticode,
 # each must carry a valid Authenticode signature whose signer is the SignPath Foundation
 # (docs/CODE_SIGNING.md): the release turns it on once its programs are signed there.
@@ -89,9 +89,9 @@ foreach ($path in $Exe) {
 
     if ($Version) {
         $info = (Get-Item (Resolve-Path $path)).VersionInfo
-        if ($info.ProductName -cne "Vault" -or $info.CompanyName -cne "Vault" -or
+        if ($info.ProductName -cne "Entropy" -or $info.CompanyName -cne "Entropy" -or
             $info.ProductVersion -cne $Version -or $info.FileVersion -cne $Version) {
-            $missing += "version information for Vault $Version (it says: $($info.ProductName) $($info.ProductVersion), $($info.CompanyName))"
+            $missing += "version information for Entropy $Version (it says: $($info.ProductName) $($info.ProductVersion), $($info.CompanyName))"
         }
     }
     if ($Authenticode) {

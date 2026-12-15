@@ -41,7 +41,7 @@ mod capture;
 mod distribution;
 /// Every use asks: one use per answer to the item lock, and the wait after wrong ones.
 mod each_use;
-/// Windows Hello that can't open the item lock leaves its PIN to type, never a dead end.
+/// Windows Hello that doesn't open the item lock leaves its PIN to type, never a dead end.
 mod hello_fallback;
 /// A new password's review: the warnings, the breach check, the protected export's floor.
 mod passwords;
@@ -92,6 +92,17 @@ fn length(app: &AppWindow, field: usize) -> i32 {
         .get_lengths()
         .row_data(field)
         .unwrap()
+}
+
+fn enable_device_unlock(app: &AppWindow, master: &str) {
+    app.invoke_quick_unlock_toggled(true);
+    if cfg!(target_os = "linux") {
+        assert_eq!(app.get_settings_dialog(), 15);
+        assert!(!app.get_quick_unlock_on());
+        type_into(app, 20, master);
+        app.invoke_confirm_settings(15);
+        assert_eq!(length(app, 20), 0);
+    }
 }
 
 /// Stands in for Windows Hello: "verifies" instantly and returns a fixed secret.
@@ -276,7 +287,8 @@ fn whole_app_flow_headless() {
     assert!(!path.exists(), "nothing written before the lock is chosen");
     // Suggested: a PIN on every item, with Windows Hello. A bad PIN is caught here.
     assert_eq!(app.get_onboarding_guard(), 0);
-    assert!(app.get_guard_all() && app.get_guard_hello());
+    assert!(app.get_guard_all());
+    assert_eq!(app.get_guard_hello(), !cfg!(target_os = "linux"));
     type_into(&app, 12, "12ab");
     app.invoke_create_vault();
     assert_eq!(app.get_error_code(), 36, "a PIN is digits");
@@ -1579,7 +1591,7 @@ fn whole_app_flow_headless() {
             answer.try_recv().unwrap()
         };
         let agent = connect();
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         controller.set_test_site_certificate(
             "https://github.com",
             Some(vault_platform::site_check::Trust::Trusted),
@@ -1822,7 +1834,7 @@ fn whole_app_flow_headless() {
             app.invoke_site_rule_removed("github.com".into());
         }
         // Windows Hello enrolled for the vault confirms each request without an item key.
-        app.invoke_quick_unlock_toggled(true);
+        enable_device_unlock(&app, PASSWORD);
         assert!(app.get_quick_unlock_on());
         let before = hello.prompts.load(Ordering::SeqCst);
         let approval = fill(What::Login);
@@ -2906,7 +2918,7 @@ fn whole_app_flow_headless() {
         ),
         (true, 1, 0)
     );
-    assert!(app.get_guard_hello());
+    assert_eq!(app.get_guard_hello(), !cfg!(target_os = "linux"));
     assert!(!app.get_guard_encrypts());
     app.set_guard_check(1);
     app.set_guard_all(true);
@@ -3429,7 +3441,7 @@ fn whole_app_flow_headless() {
     let home = dir.path().join("home");
     let enable = |app: &AppWindow| {
         app.set_quick_unlock_on(true);
-        app.invoke_quick_unlock_toggled(true);
+        enable_device_unlock(app, NEW_PASSWORD);
     };
     assert!(!app.get_quick_unlock_on());
     hello.cancel.store(true, Ordering::SeqCst);
@@ -3888,7 +3900,7 @@ fn whole_app_flow_headless() {
             .unwrap();
         assert_eq!(
             app.get_import_sources().row_data(source).unwrap().name,
-            "Vault (.vaultx)"
+            "Entropy (.vaultx)"
         );
         app.invoke_pick_source(i32::try_from(source).unwrap());
         let mislabeled = path.with_extension("plain.vaultx");
@@ -4085,7 +4097,11 @@ fn whole_app_flow_headless() {
     app.invoke_switch_vault();
     assert_eq!(app.get_screen(), Screen::Unlock);
     assert!(app.get_choosing_vault());
-    assert!(second_status().contains(r#""locked":true"#));
+    if cfg!(target_os = "linux") {
+        assert!(second_status().contains("not_paired"));
+    } else {
+        assert!(second_status().contains(r#""locked":true"#));
+    }
     assert!(ask(r#"{"type":"status"}"#).contains("not_paired"));
     let recent = app.get_recent_vaults();
     assert!(recent.row_data(0).unwrap().current, "most recent first");
@@ -4095,7 +4111,11 @@ fn whole_app_flow_headless() {
     app.invoke_pick_vault(first as i32);
     assert!(!app.get_choosing_vault());
     assert_eq!(app.get_vault_path(), path.display().to_string().as_str());
-    assert_eq!(field(&ask(r#"{"type":"status"}"#), "vault_id"), first_id);
+    if cfg!(target_os = "linux") {
+        assert!(ask(r#"{"type":"status"}"#).contains("not_paired"));
+    } else {
+        assert_eq!(field(&ask(r#"{"type":"status"}"#), "vault_id"), first_id);
+    }
     assert!(second_status().contains("not_paired"));
     type_into(&app, 0, NEW_PASSWORD);
     app.invoke_unlock();
@@ -4189,6 +4209,15 @@ fn check_browser_revocation(
         !paired(earlier),
         "the earlier key is refused while locked too"
     );
+    if cfg!(target_os = "linux") {
+        // Linux has no DPAPI copy. The surviving pairing is available only
+        // after the vault itself authenticates the connection list again.
+        assert!(!paired(current));
+        unlock();
+        assert!(!paired(earlier));
+        assert!(paired(current));
+        return;
+    }
     assert!(paired(current));
     let status = sealed(current, r#"{"type":"status"}"#);
     let status: serde_json::Value = serde_json::from_str(&status).unwrap();
@@ -4383,7 +4412,7 @@ fn mcp_automatic_saving_requires_consent_and_keeps_password_history() {
     secret_store::store(&vault.id_hex(), &key).unwrap();
     let app = AppWindow::new().unwrap();
     let controller = Controller::install(&app, path.clone(), Runner::Inline, None).unwrap();
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     controller.set_test_site_certificate(
         "https://login.example",
         Some(vault_platform::site_check::Trust::Trusted),
@@ -4481,10 +4510,10 @@ fn mcp_automatic_saving_requires_consent_and_keeps_password_history() {
     );
     type_into(&app, 25, "Edited-generator-fixture-7!");
     assert!(app.get_agent_password_strength().bits > 0);
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     controller.set_test_site_certificate("https://login.example", None);
     app.invoke_decide_agent_password(true);
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     {
         assert!(ask(json!({"type":"agent_job"}))["job"].is_null());
         assert!(
@@ -4526,7 +4555,7 @@ fn mcp_automatic_saving_requires_consent_and_keeps_password_history() {
     done(&job, "filled");
     let answered = serde_json::to_string(&generated.try_recv().unwrap()).unwrap();
     assert!(!answered.contains("Edited-generator-fixture-7!"));
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     {
         let (_, blocked) = start(What::Generate);
         controller.set_test_site_certificate(
@@ -4769,7 +4798,7 @@ fn an_agents_password_changes_are_saved_before_they_are_typed() {
     secret_store::store(&vault.id_hex(), &key).unwrap();
     let app = AppWindow::new().unwrap();
     let controller = Controller::install(&app, path.clone(), Runner::Inline, None).unwrap();
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     controller.set_test_site_certificate(
         "https://login.example",
         Some(vault_platform::site_check::Trust::Trusted),

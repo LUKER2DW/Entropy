@@ -78,11 +78,11 @@ fn the_ssh_agent_asks_before_every_signature() {
     crate::i18n::apply("en");
 
     let ssh_exe = Client {
-        program: Some(PathBuf::from(r"C:\Windows\System32\OpenSSH\ssh.exe")),
-        parent: Some(PathBuf::from(r"C:\Program Files\Git\cmd\git.exe")),
+        program: Some(PathBuf::from("C:/Windows/System32/OpenSSH/ssh.exe")),
+        parent: Some(PathBuf::from("C:/Program Files/Git/cmd/git.exe")),
     };
     let scp_exe = Client {
-        program: Some(PathBuf::from(r"C:\Windows\System32\OpenSSH\scp.exe")),
+        program: Some(PathBuf::from("C:/Windows/System32/OpenSSH/scp.exe")),
         parent: None,
     };
     let ask = |controller: &Controller, blob: &[u8], client: &Client| {

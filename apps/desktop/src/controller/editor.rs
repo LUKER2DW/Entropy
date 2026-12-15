@@ -852,7 +852,26 @@ fn start_ssh(args: &[String]) -> Result<(), String> {
         .map_err(|err| err.to_string())
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+fn start_ssh(args: &[String]) -> Result<(), String> {
+    let (terminal, flag) = [
+        ("/usr/bin/xdg-terminal-exec", "--"),
+        ("/usr/bin/gnome-terminal", "--"),
+        ("/usr/bin/konsole", "-e"),
+        ("/usr/bin/x-terminal-emulator", "-e"),
+    ]
+    .into_iter()
+    .find(|(program, _)| std::path::Path::new(program).is_file())
+    .ok_or_else(|| String::from("Terminal"))?;
+    std::process::Command::new(terminal)
+        .args([flag, "/usr/bin/ssh"])
+        .args(args)
+        .spawn()
+        .map(drop)
+        .map_err(|err| err.to_string())
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 fn start_ssh(_args: &[String]) -> Result<(), String> {
     Err(String::new())
 }

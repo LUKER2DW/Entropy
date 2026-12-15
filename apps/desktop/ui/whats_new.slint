@@ -23,23 +23,23 @@ export struct DesktopNotes {
 export global WhatsNew {
     // Windows' own notification when the app starts on a newer version.
     public pure function updated-title(version: string) -> string {
-        @tr("Vault updated to {}", version)
+        @tr("Entropy updated to {}", version)
     }
     public pure function updated-text() -> string {
-        @tr("Open the bell in Vault's title bar, or Settings → About, to see what's new.")
+        @tr("Open the bell in Entropy's title bar, or Settings → About, to see what's new.")
     }
     // An installed copy closing for the update service to install the new version.
     public pure function installing-title(version: string) -> string {
-        @tr("Installing Vault {}", version)
+        @tr("Installing Entropy {}", version)
     }
     public pure function installing-text() -> string {
-        @tr("Vault closed so the update can be installed. Open it again in a minute.")
+        @tr("Entropy closed so the update can be installed. Open it again in a minute.")
     }
     out property <[DesktopNotes]> releases: [
         {
             version: "0.7.4",
             summary: @tr("A security update for the logins the browser saves while the vault is locked."),
-            points: "• " + @tr("When you unlock, Vault tells you and writes in the security log if another program changed those saved logins, including by removing their key.")
+            points: "• " + @tr("When you unlock, Entropy tells you and writes in the security log if another program changed those saved logins, including by removing their key.")
                 + "\n• " + @tr("Updated libraries, with their latest security fixes.")
                 + "\n• " + @tr("When Windows Hello can't open the item lock, its PIN or password is asked in its place, with why. Before, passwords couldn't be shown, copied or edited."),
         },
@@ -53,7 +53,7 @@ export global WhatsNew {
         {
             version: "0.7.2",
             summary: @tr("The browser handles sign-ins and passkeys more reliably, and protected card details ask for their check when you show or copy them."),
-            points: "• " + @tr("Passkeys use Vault's card inside the page. Typed checks use the toolbar popup.")
+            points: "• " + @tr("Passkeys use Entropy's card inside the page. Typed checks use the toolbar popup.")
                 + "\n• " + @tr("Choose whether to show Windows alerts in Settings → Appearance → Notifications.")
                 + "\n• " + @tr("Password health restores the last breach check results when you reopen the vault.")
                 + "\n• " + @tr("This update is signed with the new keys. Update through 0.7.1 first if you are on 0.6.1 or earlier."),
@@ -68,11 +68,11 @@ export global WhatsNew {
         {
             version: "0.7.0",
             summary: @tr("AI agents can sign in for you without seeing a password, and the vault is harder to open or change behind your back."),
-            points: "• " + @tr("AI agents: an agent that drives your browser can ask Vault to sign in to a site. You pick the login and approve with Windows Hello, the extension fills the page, and the agent never sees the password. Off by default: Settings → Security → AI agents, with the MCP server chosen in the installer.")
+            points: "• " + @tr("AI agents: an agent that drives your browser can ask Entropy to sign in to a site. You pick the login and approve with Windows Hello, the extension fills the page, and the agent never sees the password. Off by default: Settings → Security → AI agents, with the MCP server chosen in the installer.")
                 + "\n• " + @tr("Password health can let a connected agent change your leaked, weak and reused passwords for 1 to 8 hours. Each new password is saved in its login before it is typed, so none is lost.")
                 + "\n• " + @tr("The master password session: Windows Hello stands in for your master password for a few hours (12 by default), and after the app starts the master password comes first.")
                 + "\n• " + @tr("Filling while the vault is locked keeps nothing on disk, and a login the browser saves while it is locked can only be added, never replace one you have.")
-                + "\n• " + @tr("The installer's Add-ons page chooses the extension's link, the vault command and the MCP server. Vault installs only in Program Files; a custom folder is refused.")
+                + "\n• " + @tr("The installer's Add-ons page chooses the extension's link, the vault command and the MCP server. Entropy installs only in Program Files; a custom folder is refused.")
                 + "\n• " + @tr("Deleting moves an item to the trash first, and a locked item's actions ask its check first.")
                 + "\n• " + @tr("Website icons for nearly every site. Remote sync now needs HTTPS; plain HTTP works only on this computer.")
                 + "\n• " + @tr("Update every device before saving a vault in the new format (v18), and install this version before the next one, which is signed with new keys."),
@@ -90,8 +90,8 @@ export global WhatsNew {
         },
         {
             version: "0.6.0",
-            summary: @tr("Vault comes as an installer and as a portable copy, and tells you what each new version brings."),
-            points: "• " + @tr("The installer puts Vault in Program Files, where only an administrator can change it, and a small update service keeps it up to date for everyone on the computer. It installs a new version once Vault is closed, or when you choose Install now (Settings → About).")
+            summary: @tr("Entropy comes as an installer and as a portable copy, and tells you what each new version brings."),
+            points: "• " + @tr("The installer puts Entropy in Program Files, where only an administrator can change it, and a small update service keeps it up to date for everyone on the computer. It installs a new version once Entropy is closed, or when you choose Install now (Settings → About).")
                 + "\n• " + @tr("The portable copy keeps everything in its own folder, for a USB stick. It looks for new versions too, and one click puts the new one in place. Your Secret Key stays on each computer you use it on.")
                 + "\n• " + @tr("After each update, the bell in the title bar and a notification of Windows say what changed, and this card shows it.")
                 + "\n• " + @tr("Password health redrawn: what to do first beside the score, a card for each problem and the logins in one table.")
@@ -103,7 +103,7 @@ export global WhatsNew {
         {
             version: "0.5.0",
             summary: @tr("The biggest release so far: the app updates itself, the master password can be typed on a secure desktop, every use of a secret can ask first, and the browser extension opens only for you."),
-            points: "• " + @tr("Updates: Vault looks for a new release every hour, checks it against the release's signed manifest and puts it in place; you choose when it restarts.")
+            points: "• " + @tr("Updates: Entropy looks for a new release every hour, checks it against the release's signed manifest and puts it in place; you choose when it restarts.")
                 + "\n• " + @tr("The master password can be typed on a secure desktop that other programs can't watch.")
                 + "\n• " + @tr("With the item lock on, showing or copying a password, a code, a card's number or a hidden field asks for Windows Hello or the item lock's PIN first.")
                 + "\n• " + @tr("A security log of what was done with the vault on each device, kept for two weeks.")
@@ -129,14 +129,14 @@ export component WhatsNewDialog inherits Modal {
     property <int> index: root.first + root.page;
     property <bool> known: root.first >= 0 && root.index < WhatsNew.releases.length;
     Text {
-        text: @tr("What's new in Vault {}", root.known ? WhatsNew.releases[root.index].version : root.version);
+        text: @tr("What's new in Entropy {}", root.known ? WhatsNew.releases[root.index].version : root.version);
         font-size: Theme.title;
         color: Theme.ink;
         wrap: word-wrap;
     }
     Text {
         text: root.known ? WhatsNew.releases[root.index].summary
-            : @tr("Vault was updated to version {}. Its notes are on its release page.", root.version);
+            : @tr("Entropy was updated to version {}. Its notes are on its release page.", root.version);
         font-size: Theme.body;
         color: Theme.ink;
         wrap: word-wrap;
@@ -186,7 +186,7 @@ export component HowItRunsDialog inherits Modal {
     card-width: 560px;
     dismissed => { root.closed(); }
     Text {
-        text: root.kind == 1 ? @tr("This copy of Vault is portable") : @tr("This copy of Vault isn't installed");
+        text: root.kind == 1 ? @tr("This copy of Entropy is portable") : @tr("This copy of Entropy isn't installed");
         font-size: Theme.title;
         color: Theme.ink;
         wrap: word-wrap;
@@ -194,14 +194,14 @@ export component HowItRunsDialog inherits Modal {
     Text {
         text: root.kind == 1
             ? @tr("Everything it keeps is in the data folder next to it, so it goes with the folder or the stick. Your vault is as protected as in an installed copy: it opens only with your master password and your Secret Key, and the Secret Key stays on each computer (type it, or scan your kit, once on each one).")
-            : @tr("It replaces itself when a new version is out, which also means another program of yours could replace it. The installer puts Vault where only an administrator can change it and keeps it up to date for everyone on this computer; the portable zip keeps everything in one folder, for a USB stick.");
+            : @tr("It replaces itself when a new version is out, which also means another program of yours could replace it. The installer puts Entropy where only an administrator can change it and keeps it up to date for everyone on this computer; the portable zip keeps everything in one folder, for a USB stick.");
         font-size: Theme.body;
         color: Theme.ink;
         wrap: word-wrap;
     }
     Text {
         text: root.kind == 1
-            ? @tr("Two things differ from the installed version. Other programs on the computer can change a portable copy's files, which an installed one prevents, so don't type your master password on a computer you don't trust. And it doesn't update by itself: when a new version is out, Vault says so, and one click puts it in place. What changes Windows (starting at sign-in, opening .vault files, the browser extension's link) is off until you turn it on, and then only on that computer.")
+            ? @tr("Two things differ from the installed version. Other programs on the computer can change a portable copy's files, which an installed one prevents, so don't type your master password on a computer you don't trust. And it doesn't update by itself: when a new version is out, Entropy says so, and one click puts it in place. What changes Windows (starting at sign-in, opening .vault files, the browser extension's link) is off until you turn it on, and then only on that computer.")
             : @tr("You can keep using this copy as it is: it keeps updating itself, as before.");
         font-size: Theme.body;
         color: Theme.graphite;

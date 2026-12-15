@@ -2,6 +2,16 @@
 // Rust only sends codes; the words live here so they can be translated (@tr).
 
 export enum Screen { onboarding, unlock, recover, vault }
+export global DesktopPlatform {
+    in property <bool> linux;
+    in property <bool> tray: true;
+    // Linux: the compositor can show the secure screen (vault_platform::secure_desktop).
+    in property <bool> secure-screen;
+    // Linux: the session's desktop (vault_platform::linux_desktop::LinuxDesktop as a number).
+    in property <int> desktop;
+    // Linux: the compositor lets auto-type list the windows and type (vault_platform::autotype).
+    in property <bool> autotype;
+}
 export enum Panel { detail, editor, generator, settings, kit, transfer, authenticator, health }
 
 export struct PendingSaveRow {
@@ -357,10 +367,41 @@ export global Messages {
     // Slint: 0 its title, 1 what it is, 2 its keys.
     public pure function secure-prompt(part: int) -> string {
         if (part == 0) { return @tr("Master password"); }
-        if (part == 1) { return @tr("Vault switched to a desktop of its own, where other programs can't see the keys you type or the screen. Type your master password. Your desktop comes back right after."); }
+        if (DesktopPlatform.linux && part == 1) { return @tr("Entropy covered your desktop with a screen of its own and holds the keyboard, so no other program gets the keys you type. Type your master password. Your desktop comes back right after."); }
+        if (DesktopPlatform.linux && part == 2) { return @tr("Enter unlocks · Esc or the Super key goes back without unlocking · after 2 minutes it goes back by itself"); }
+        if (part == 1) { return @tr("Entropy switched to a desktop of its own, where other programs can't see the keys you type or the screen. Type your master password. Your desktop comes back right after."); }
         if (part == 2) { return @tr("Enter unlocks · Esc or the Windows key goes back without unlocking · after 2 minutes it goes back by itself"); }
         if (part == 3) { return @tr("Caps Lock is on"); }
-        if (part == 4) { return @tr("Unlock Vault"); }
+        if (part == 4) { return @tr("Unlock Entropy"); }
+        return "";
+    }
+
+    // Settings → Security on Linux: who can capture the screen on this desktop
+    // (DesktopPlatform.desktop) and what keeps the window out there.
+    public pure function linux-capture(desktop: int) -> string {
+        if (desktop == 1) { return @tr("On GNOME other programs capture the screen only through its sharing prompt, which asks you first and shows that sharing is on. Stop sharing before you open the vault. Clipboard history may keep copied passwords."); }
+        if (desktop == 2) { return @tr("On KDE Plasma other programs capture the screen only through its sharing prompt, which asks you first. Since Plasma 6.6, “Hide from Screen Capture” in this window's menu keeps it out even then. Clipboard history may keep copied passwords."); }
+        if (desktop == 3) { return @tr("On niri, the rules in Entropy's capture.kdl keep this window and the secure screen out of screenshots and screen sharing. Without them any program can capture the screen. Clipboard history may keep copied passwords."); }
+        if (desktop == 4) { return @tr("On Hyprland, no_screen_share rules for this window and the secure screen keep them out of screen sharing (see the Linux guide). Without them any program can capture the screen. Clipboard history may keep copied passwords."); }
+        if (desktop == 5) { return @tr("On this desktop any program running as you can capture the screen without asking, and nothing keeps this window out. Don't open the vault while you share your screen. Clipboard history may keep copied passwords."); }
+        if (desktop == 6) { return @tr("In an X11 session any program running as you can capture the screen and read what you type. Use a Wayland session. Clipboard history may keep copied passwords."); }
+        return @tr("Screen capture protection depends on your compositor. Clipboard history may keep copied passwords.");
+    }
+
+    // The TPM PIN typed on the Linux secure screen (vault_platform::secure_desktop, where the
+    // compositor can show it): 0 its title, 1 what it is, 2 its keys, 3 and 4 the title and
+    // words of the second time while creating it, 5 after something that isn't 4 to 12
+    // digits, 6 after two PINs that differ.
+    public pure function secure-pin(part: int, enrolling: bool, items: bool) -> string {
+        if (part == 0 && enrolling) { return items ? @tr("Create a TPM PIN for locked items") : @tr("Create a TPM PIN for this vault"); }
+        if (part == 0) { return items ? @tr("Enter the TPM PIN for locked items") : @tr("Enter the TPM PIN for this vault"); }
+        if (part == 1 && enrolling) { return @tr("Choose 4 to 12 digits. Use a different PIN from your other accounts. Too many wrong attempts can temporarily lock the TPM for other apps too."); }
+        if (part == 1) { return @tr("Only approve a request you started. The TPM limits wrong attempts on this computer."); }
+        if (part == 2) { return @tr("Enter confirms · Esc or the Super key goes back without confirming · after 2 minutes it goes back by itself"); }
+        if (part == 3) { return @tr("Repeat the TPM PIN"); }
+        if (part == 4) { return @tr("Type the same 4 to 12 digits again."); }
+        if (part == 5) { return @tr("Enter 4 to 12 digits."); }
+        if (part == 6) { return @tr("The two PINs were different. Choose 4 to 12 digits again."); }
         return "";
     }
 
@@ -374,7 +415,7 @@ export global Messages {
     // What a security log entry says (SecurityLine): what happened, then where.
     public pure function security-event(kind: int, detail: string) -> string {
         if (kind == 0) { return @tr("An entry that couldn't be read: it was altered, or written with another key"); }
-        if (kind == 1 && detail == "device") { return @tr("Unlocked without the master password (Windows Hello or fingerprint)"); }
+        if (kind == 1 && detail == "device") { return @tr("Unlocked with device verification"); }
         if (kind == 1 && detail == "recovery") { return @tr("Unlocked with the emergency kit's recovery parts, and a new master password set"); }
         if (kind == 1) { return @tr("Unlocked with the master password"); }
         if (kind == 2 && detail == "device") { return @tr("An unlock without the master password failed"); }
@@ -415,7 +456,7 @@ export global Messages {
         if (kind == 18 && detail != "") { return @tr("An SSH key signed for {}", detail); }
         if (kind == 18) { return @tr("An SSH key signed for a program"); }
         if (kind == 19) { return @tr("Auto-type typed a login into “{}”", detail); }
-        if (kind == 20 && detail == "device") { return @tr("The item lock was opened with Windows Hello"); }
+        if (kind == 20 && detail == "device") { return @tr("The item lock was opened with device verification"); }
         if (kind == 20 && detail == "extension") { return @tr("The item lock was opened in the browser extension"); }
         if (kind == 20) { return @tr("The item lock was opened"); }
         if (kind == 21 && detail == "locked") { return @tr("A wrong answer to the item lock locked the vault"); }
@@ -485,7 +526,10 @@ export global Messages {
     }
 
     // The notification area icon and its menu.
-    out property <string> tray-tooltip: @tr("Vault");
+    out property <string> tray-tooltip: @tr("Entropy");
+    out property <string> tray-open: @tr("Open Entropy");
+    out property <string> tray-lock: @tr("Lock now");
+    out property <string> tray-quit: @tr("Quit");
     // What Explorer calls a .vault file (its "Type" column).
     out property <string> vault-file-type: @tr("Password vault");
 
@@ -672,7 +716,8 @@ export global Messages {
         if (code == 61) { return @tr("That Secret Key and master password open none of the renewed copies. Use the Secret Key of the kit made when the vault key was renewed."); }
         if (code == 62) { return @tr("This computer couldn't keep the new Secret Key ({}), so nothing was changed.", detail); }
         if (code == 63) { return @tr("This computer couldn't keep the new Secret Key ({}), and the vault file now opens only with it: keep the new emergency kit at hand, it is asked at the next unlock.", detail); }
-        if (code == 64) { return @tr("Windows didn't take the change to starting at sign-in ({}). The check shows what Windows will do.", detail); }
+        if (code == 64) { return DesktopPlatform.linux ? @tr("Could not change startup settings. Check your configuration folder.") : @tr("Windows didn't take the change to starting at sign-in ({}). The check shows what Windows will do.", detail); }
+        if (code == 264) { return @tr("TPM PIN setup did not finish. The item lock was not changed."); }
         if (code == 65) { return @tr("That folder is copied to the cloud by {}: the kit's keys would leave this computer. Choose a folder on this computer or a USB drive, or print the kit. Nothing was saved.", detail); }
         if (code == 66) { return @tr("That folder already holds part {}. Keep each recovery part in a different place: two of them bring back the Secret Key, three open the vault. Nothing was saved.", detail); }
         if (code == 67) { return @tr("Another request to connect came while this one waited, so this is a new code. Connect only if the extension shows this same code; if it doesn't, refuse."); }
@@ -684,15 +729,15 @@ export global Messages {
         if (code == 11) { return @tr("The current master password is wrong."); }
         if (code == 140) { return @tr("No QR code with a one-time code key was found in that picture. Use a sharp screenshot of the whole code, or paste the setup key instead."); }
         if (code == 141) { return @tr("That picture couldn't be read: {}", detail); }
-        if (code == 180) { return @tr("There's no picture in the clipboard. Take a screenshot of the QR code first (Win+Shift+S), then paste it."); }
+        if (code == 180) { return @tr("There's no picture in the clipboard. Copy a picture of the QR code, then paste it."); }
         if (code == 181) { return @tr("SSH_AUTH_SOCK couldn't be changed: {}", detail); }
         if (code == 200) { return @tr("Type the CEP's eight digits first."); }
         if (code == 201) { return @tr("No address has this CEP. Check it, or type the address yourself."); }
         if (code == 202) { return @tr("The address service couldn't be reached: {}", detail); }
         if (code == 12) { return @tr("The clipboard isn't available right now. Try again."); }
         if (code == 19) { return @tr("That file couldn't be imported: {}", detail); }
-        if (code == 256) { return @tr("Choose a protected Vault export (.vaultx)."); }
-        if (code == 257) { return @tr("Vault couldn't print the kit ({}).", detail); }
+        if (code == 256) { return @tr("Choose a protected Entropy export (.vaultx)."); }
+        if (code == 257) { return @tr("Entropy couldn't print the kit ({}).", detail); }
         if (code == 20) { return @tr("That card number has a typo: check the digits (12 to 19, as printed on the card)."); }
         if (code == 21) { return @tr("Write the expiry date as MM/YY, for example 08/29."); }
         if (code == 22) { return @tr("The security code is the 3 digits on the back (4 on the front for American Express)."); }
@@ -706,16 +751,19 @@ export global Messages {
         if (code == 33) { return @tr("That file can't be used as a keyfile: {}", detail); }
         if (code == 34) { return @tr("That master password and keyfile don't open this vault. Check Caps Lock, and that it is the right file."); }
         if (code == 35) { return detail == "1" ? @tr("That isn't it. One more wrong try locks the vault.") : @tr("That isn't it. {} tries left before the vault locks.", detail); }
-        if (code == 36) { return @tr("A PIN has 4 to 8 digits; an item password at least 6 characters."); }
+        if (code == 36) { return @tr("A PIN has 4 to 12 digits; an item password at least 6 characters."); }
         if (code == 41) { return @tr("Paste the setup key the site shows for its authenticator app (often under “Can't scan it?”), or an otpauth:// link."); }
         if (code == 40) { return @tr("Filling while the vault is locked uses Windows Hello: turn it on in Settings → Item lock first (with a PIN or another password)."); }
-        if (code == 39) { return @tr("Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."); }
-        if (code == 38) { return @tr("Vault couldn't find its own program file, which the browsers start for the extension, so the extension can't be connected."); }
+        if (code == 39) { return DesktopPlatform.linux ? @tr("Unlock with your item PIN or password and set up the TPM PIN again.") : @tr("Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."); }
+        if (code == 38) { return @tr("Entropy couldn't find its own program file, which the browsers start for the extension, so the extension can't be connected."); }
         if (code == 42) { return @tr("The browser extension can't reach this window: its channel is already in use, by another window of the app or by another program. Close the other window, then turn the extension setting off and on again."); }
-        if (code == 151) { return @tr("There's no window behind Vault to type into. Click into the program's field first, then come back here and choose Auto-type."); }
+        if (code == 151) { return @tr("There's no window behind Entropy to type into. Click into the program's field first, then come back here and choose Auto-type."); }
         if (code == 37) { return @tr("Locked secrets are in the way. Open the item lock first: type its PIN or password on a locked item or on the Authenticator page, then try again."); }
 
         if (code == 24) { return @tr("The vault file was changed outside this window (another window or program). Your last change was not saved: lock and unlock to load the newest version, then make it again."); }
+        if (DesktopPlatform.linux && code == 14) { return @tr("The TPM refused the PIN or is locked. Use your master password."); }
+        if (DesktopPlatform.linux && (code == 15 || code == 16 || code == 142)) { return @tr("Type your master password to start a new session."); }
+        if (DesktopPlatform.linux && (code == 17 || code == 18)) { return @tr("The TPM key is unavailable. Unlock with your master password."); }
         if (code == 14) { return @tr("Windows Hello couldn't open the vault ({}). Use your master password.", detail); }
         if (code == 15) { return @tr("The master password changed, so Windows Hello was turned off on this computer. Unlock with the master password, then turn it on again in Settings."); }
         if (code == 16) { return @tr("The master password session ({} hours) is over: type your master password this time. Windows Hello works again right after.", detail); }
@@ -734,12 +782,14 @@ export global Messages {
         if (code == 262) { return @tr("Choose a valid password or change the generator settings and try again."); }
         if (code == 263 && detail == "") { return @tr("This key's host, user or port can't make an ssh command. Edit the item: a host is a name or an IP address, a user has no spaces."); }
         if (code == 263 && detail == "OpenSSH") { return @tr("Windows' OpenSSH client isn't installed. Add it in Settings → System → Optional features → OpenSSH Client, or copy the command."); }
-        if (code == 265) { return @tr("Windows Hello didn't answer ({}). Type the item lock's PIN or password instead.", detail); }
+        if (code == 265) { return DesktopPlatform.linux ? @tr("The TPM PIN didn't open the item lock ({}). Type the item lock's PIN or password instead.", detail) : @tr("Windows Hello didn't answer ({}). Type the item lock's PIN or password instead.", detail); }
         if (code == 263) { return @tr("ssh didn't start: {}", detail); }
         if (code == 258) { return @tr("This vault has 16 browser connections. Disconnect one in Settings before adding another."); }
         if (code == 259) { return @tr("Choose the browser that may access this folder."); }
         if (code == 142) { return @tr("Type your master password: it's asked once each time the app starts. Windows Hello works after that."); }
         if (code == 94) { return @tr("Type the expiry date as year-month-day, for example 2027-03-31."); }
+        if (DesktopPlatform.linux && code == 95) { return @tr("The secure screen couldn't be shown ({}). Type the master password in the field instead.", detail); }
+        if (DesktopPlatform.linux && code == 240) { return @tr("The keyboard left the secure screen before you pressed Enter: the session locked, or another program took the keyboard. Nothing typed there was kept. If a prompt that looked like it came back on its own, don't trust it."); }
         if (code == 95) { return @tr("The secure desktop couldn't be shown ({}). Type the master password in the field instead.", detail); }
         if (code == 240) { return @tr("The screen left the secure desktop before you pressed Enter: Windows locked, Ctrl+Alt+Del was pressed, or another program switched it. Nothing typed there was kept. If a prompt that looked like it came back on its own, don't trust it."); }
         return @tr("Something went wrong: {}", detail);
@@ -824,6 +874,9 @@ export global Messages {
         if (code == 9) { return @tr("Settings saved."); }
         if (code == 10) { return @tr("Copied. The clipboard clears in {} seconds.", arg); }
         if (code == 11) { return @tr("Generated password copied. The clipboard clears in {} seconds.", arg); }
+        if (DesktopPlatform.linux && code == 12) { return @tr("You can now unlock this vault with its TPM PIN during this session."); }
+        if (DesktopPlatform.linux && (code == 13 || code == 15)) { return @tr("TPM PIN unlock is off for this vault."); }
+        if (DesktopPlatform.linux && code == 14) { return @tr("Could not set up TPM PIN unlock. Check access to the TPM."); }
         if (code == 12) { return @tr("Windows Hello is on. Next time, unlock with your face, fingerprint or PIN."); }
         if (code == 13) { return @tr("Windows Hello is off for this vault."); }
         if (code == 14) { return @tr("Windows Hello wasn't turned on: {}.", arg); }
@@ -846,12 +899,12 @@ export global Messages {
         if (code == 28) { return arg == "0" ? @tr("Leak check done: none of your passwords is in a known breach.") : @tr("Leak check done: {} found in known breaches. Change them first.", arg); }
         if (code == 29) { return @tr("Opened {}. Export the passwords as CSV there, then choose the file here.", arg); }
         if (code == 30) { return @tr("Unlock protection changed. Unlocking now takes about {} s on this computer.", arg); }
-        if (code == 31) { return @tr("Unlock protection changed (about {} s per unlock here). Windows Hello was turned off: turn it on again in Settings.", arg); }
+        if (code == 31) { return @tr("Unlock protection changed (about {} s per unlock here). Set up quick unlock again in Settings.", arg); }
         if (code == 32) { return @tr("Folder deleted. Its items are still in All items."); }
         if (code == 33) { return @tr("Website copied."); }
         if (code == 34) { return @tr("Couldn't open {} in a browser.", arg); }
-        if (code == 35) { return @tr("Keyfile set: the vault now needs {} together with your master password. Keep a copy somewhere safe. Windows Hello, if it was on, is off until you turn it on again.", arg); }
-        if (code == 36) { return @tr("The vault no longer needs a keyfile. Windows Hello, if it was on, is off until you turn it on again."); }
+        if (code == 35) { return @tr("Keyfile set: the vault now needs {} together with your master password. Keep a copy somewhere safe. Set up quick unlock again if you were using it.", arg); }
+        if (code == 36) { return @tr("The vault no longer needs a keyfile. Set up quick unlock again if you were using it."); }
         if (code == 37) { return @tr("Item lock saved."); }
         if (code == 38) { return @tr("Too many wrong tries: the vault locked itself. Unlock it with your master password."); }
         if (code == 39) { return @tr("Secrets locked again."); }
@@ -880,21 +933,21 @@ export global Messages {
         if (code == 48) { return @tr("This computer couldn't record the vault's newest version ({}), so an older copy put in its place may not be noticed.", arg); }
         if (code == 80) { return @tr("The item lock was changed on another device. A locked item, or Settings → Item lock, says what to type here: until then, this computer keeps its own lock, and some changes from that device wait."); }
         if (code == 81) { return @tr("The item lock changed on another device is in use here now. Locked items closed again: they open with its PIN or password."); }
-        if (code == 82) { return @tr("The vault locked before the item lock was saved, so it was not changed. Windows Hello for locked items, if it was being set up, is off until the item lock is saved again."); }
+        if (code == 82) { return @tr("The vault locked before the item lock was saved, so it was not changed. Set up device verification again if you were changing it."); }
         if (code == 83) { return @tr("Filling while the vault is locked needs setting up again after this update: open a locked item with Windows Hello once, or turn the option off and on in Settings → Browser extension."); }
         if (code == 84) { return arg == "1" ? @tr("A login saved from the browser while the vault was locked waits for the item lock: a locked login for that site has the same username. Open the item lock to add its new password.") : @tr("{} logins saved from the browser while the vault was locked wait for the item lock: locked logins for those sites have the same usernames. Open the item lock to add their new passwords.", arg); }
-        if (code == 85) { return arg == "1" ? @tr("The vault key was renewed: the old kit, the old Secret Key and older copies of the file no longer open it. Print the new kit now. Windows Hello is off until you turn it on again.") : @tr("The vault key was renewed: the old kit, the old Secret Key and older copies of the file no longer open it. Print the new kit now."); }
-        if (code == 86) { return arg == "1" ? @tr("This computer uses the renewed vault key now and syncs again. Windows Hello is off until you turn it on again.") : @tr("This computer uses the renewed vault key now and syncs again."); }
+        if (code == 85) { return arg == "1" ? @tr("The vault key was renewed: the old kit, the old Secret Key and older copies of the file no longer open it. Print the new kit now. Set up quick unlock again.") : @tr("The vault key was renewed: the old kit, the old Secret Key and older copies of the file no longer open it. Print the new kit now."); }
+        if (code == 86) { return arg == "1" ? @tr("This computer uses the renewed vault key now and syncs again. Set up quick unlock again.") : @tr("This computer uses the renewed vault key now and syncs again."); }
         if (code == 87) { return @tr("The vault key was renewed on another device. Settings → Sync asks once for the new Secret Key, from the new emergency kit."); }
-        if (code == 89) { return @tr("Version {} of Vault is out: the download button in the title bar, or Settings → About, installs it.", arg); }
-        if (code == 130) { return @tr("Vault can't replace itself in {}: that folder can't be written. Download the new version from its release page (the download button in the title bar has it).", arg); }
-        if (code == 131) { return @tr("The new version is in place but couldn't be started ({}). Start Vault again.", arg); }
-        if (code == 90) { return @tr("Windows now starts this copy of Vault when you sign in, instead of {}.", arg); }
+        if (code == 89) { return @tr("Version {} of Entropy is out: the download button in the title bar, or Settings → About, installs it.", arg); }
+        if (code == 130) { return @tr("Entropy can't replace itself in {}: that folder can't be written. Download the new version from its release page (the download button in the title bar has it).", arg); }
+        if (code == 131) { return @tr("The new version is in place but couldn't be started ({}). Start Entropy again.", arg); }
+        if (code == 90) { return DesktopPlatform.linux ? @tr("Your desktop now starts this copy of Entropy when you sign in, instead of {}.", arg) : @tr("Windows now starts this copy of Entropy when you sign in, instead of {}.", arg); }
         if (code == 91) { return @tr("{} recovery parts saved, each in a file of its own. Keep them in different places.", arg); }
-        if (code == 92) { return @tr("Another program changed how the browser reaches Vault. Vault put it back and ignored that request. If you didn't install something like that, check this computer."); }
-        if (code == 97) { return @tr("Another program changed the browser extension's files. Vault put them back: restart the browser so it runs them as Vault wrote them. If you didn't install something like that, check this computer."); }
-        if (code == 99) { return @tr("Vault didn't take the browser extension of GitHub's release {}. It keeps the one it has.", arg); }
-        if (code == 98) { return @tr("Vault couldn't check the browser extension's files ({}). It tries again in a few minutes; if this keeps coming back, restart the browser, then Vault.", arg); }
+        if (code == 92) { return @tr("Another program changed how the browser reaches Entropy. Entropy put it back and ignored that request. If you didn't install something like that, check this computer."); }
+        if (code == 97) { return @tr("Another program changed the browser extension's files. Entropy put them back: restart the browser so it runs them as Entropy wrote them. If you didn't install something like that, check this computer."); }
+        if (code == 99) { return @tr("Entropy didn't take the browser extension of GitHub's release {}. It keeps the one it has.", arg); }
+        if (code == 98) { return @tr("Entropy couldn't check the browser extension's files ({}). It tries again in a few minutes; if this keeps coming back, restart the browser, then Entropy.", arg); }
         if (code == 88) { return @tr("The vault key was renewed, but the vault locked before the new kit showed. Open Emergency kit and issue new recovery parts: the ones made then can't be shown again."); }
         if (code == 144) { return @tr("A strong password for “{}” is ready, and the site's page for changing it is open. On its new-password field the browser extension offers that password; after you send the form, it offers to update the login here.", arg); }
         if (code == 145) { return @tr("The site's page for changing the password of “{}” is open. Turn on the browser extension (Settings → Browser extension) and it offers a strong password there and updates the login; or edit the login here after you change it.", arg); }
@@ -908,8 +961,8 @@ export global Messages {
         if (code == 127) { return @tr("“{}” is archived: kept, out of search, filling and health. Archive lists it.", arg); }
         if (code == 128) { return @tr("“{}” is out of the archive.", arg); }
         if (code == 129) { return @tr("The earlier version of “{}” is back; the one it replaced is kept among its earlier versions.", arg); }
-        if (code == 132) { return arg != "" ? @tr("{} syncs with a newer version of Vault, so its copy can't be used here. Update this app: Settings → About → Check for updates.", arg) : @tr("A device syncs with a newer version of Vault, so its copy can't be used here. Update this app: Settings → About → Check for updates."); }
-        if (code == 133) { return arg != "" ? @tr("{} still runs an older version of Vault, so its copy can't be used here. Update Vault on that device; it syncs again once it is updated.", arg) : @tr("A device still runs an older version of Vault, so its copy can't be used here. Update Vault on that device; it syncs again once it is updated."); }
+        if (code == 132) { return arg != "" ? @tr("{} syncs with a newer version of Entropy, so its copy can't be used here. Update this app: Settings → About → Check for updates.", arg) : @tr("A device syncs with a newer version of Entropy, so its copy can't be used here. Update this app: Settings → About → Check for updates."); }
+        if (code == 133) { return arg != "" ? @tr("{} still runs an older version of Entropy, so its copy can't be used here. Update Entropy on that device; it syncs again once it is updated.", arg) : @tr("A device still runs an older version of Entropy, so its copy can't be used here. Update Entropy on that device; it syncs again once it is updated."); }
         if (code == 150) { return @tr("The SSH key “{}” signed for a program.", arg); }
         if (code == 181) { return @tr("Set up: ssh and Git opened from now on ask this app. Open a new terminal."); }
         if (code == 182) { return @tr("Undone: programs no longer look for this app's agent through SSH_AUTH_SOCK."); }
@@ -919,22 +972,22 @@ export global Messages {
         if (code == 201) { return @tr("The code now lives in “{}”.", arg); }
         if (code == 152) { return @tr("Typed into “{}”.", arg); }
         if (code == 160) { return @tr("Text copied. The clipboard clears in {} seconds.", arg); }
-        if (code == 300) { return @tr("The update service didn't take the update ({}). Vault stays open: try again, or download the installer from the release page.", arg); }
+        if (code == 300) { return @tr("The update service didn't take the update ({}). Entropy stays open: try again, or download the installer from the release page.", arg); }
         if (code == 310) { return @tr("{} is connected. Each sign-in it asks for is shown here first.", arg); }
         if (code == 311) { return @tr("The AI agent is disconnected."); }
-        if (code == 313) { return @tr("The master password session ({} hours) ended, so the vault locked. Type your master password to open it; Windows Hello works again after that.", arg); }
+        if (code == 313) { return DesktopPlatform.linux ? @tr("Your session ended. Type your master password to reopen the vault.") : @tr("The master password session ({} hours) ended, so the vault locked. Type your master password to open it; Windows Hello works again after that.", arg); }
         if (code == 314) { return @tr("A browser login is ready for review in Pending saves."); }
         if (code == 315 && arg == "0") { return @tr("Another program changed the file of logins saved while the vault was locked, so it was made anew. Logins saved in it since the last unlock may be lost. Settings → Security → Security log has the line."); }
-        if (code == 315) { return @tr("Logins saved while the vault was locked included {} that Vault didn't write: another program on this computer added them. None of them changed a saved login; any one added stands on its own. Settings → Security → Security log has the line.", arg); }
+        if (code == 315) { return @tr("Logins saved while the vault was locked included {} that Entropy didn't write: another program on this computer added them. None of them changed a saved login; any one added stands on its own. Settings → Security → Security log has the line.", arg); }
         if (code == 316) { return @tr("Vault saved. The automatic backup could not finish."); }
         if (code == 312) { return @tr("The AI agent signed in with {}.", arg); }
         if (code == 153) { return @tr("Auto-type stopped: “{}” changed or another window took the keyboard. Nothing more was typed.", arg); }
         if (code == 154) { return @tr("Auto-type stopped: Ctrl, Alt, Shift or the Windows key was held. Let go and try again."); }
-        if (code == 155) { return @tr("Windows refused the typed keys for “{}”.", arg); }
+        if (code == 155) { return DesktopPlatform.linux ? @tr("The compositor didn't take the typed keys for “{}”.", arg) : @tr("Windows refused the typed keys for “{}”.", arg); }
         if (code == 151) { return @tr("SSH_AUTH_SOCK copied: set it as an environment variable for your user, then open a new terminal."); }
         if (code == 120) { return @tr("The Secret Key couldn't be kept on this computer just now ({}). The vault is open; if the next unlock asks for the Secret Key, type it from your emergency kit.", arg); }
-        if (code == 121) { return @tr("Vault {} has already opened this vault on this computer, and this copy is older. If you didn't go back to an older version yourself, someone may have put back an old one with a known fault: get the newest in Settings → About → Check for updates.", arg); }
-        if (code == 122) { return @tr("The browser extension is older than this Vault accepts (it needs {} or later), so Vault doesn't answer it. Settings → Browser extension → Add to a browser writes the newest one into its folder; then reload it on the browser's extensions page.", arg); }
+        if (code == 121) { return @tr("Entropy {} has already opened this vault on this computer, and this copy is older. If you didn't go back to an older version yourself, someone may have put back an old one with a known fault: get the newest in Settings → About → Check for updates.", arg); }
+        if (code == 122) { return @tr("The browser extension is older than this Entropy accepts (it needs {} or later), so Entropy doesn't answer it. Settings → Browser extension → Add to a browser writes the newest one into its folder; then reload it on the browser's extensions page.", arg); }
         return "";
     }
 

@@ -94,6 +94,20 @@ impl Camera {
         self.shots.push((file, caption.to_owned()));
     }
 
+    /// A picture drawn outside Slint (RGBA from `draw`, given the window's size and scale as
+    /// DPI), saved and captioned as the shots are.
+    fn picture(&mut self, name: &str, caption: &str, draw: impl FnOnce(u32, u32, i32) -> Vec<u8>) {
+        let size = self.window.size();
+        let scale = (96.0 * size.height as f32 / HEIGHT as f32).round() as i32;
+        let pixels = draw(size.width, size.height, scale);
+        let image =
+            image::RgbaImage::from_raw(size.width, size.height, pixels).expect("picture's size");
+        let file = format!("{:02}-{name}.png", self.shots.len() + 1);
+        image.save(self.dir.join(&file)).expect("write PNG");
+        println!("  {file}");
+        self.shots.push((file, caption.to_owned()));
+    }
+
     /// A shot of a page taller than the window (a whole editor): the window grows for it.
     fn tall_shot(&mut self, name: &str, caption: &str, height: u32) {
         let size = self.window.size();
@@ -111,13 +125,13 @@ impl Camera {
         let mut html = String::from(
             "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
              <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-             <title>Vault screens</title><style>\
+             <title>Entropy screens</title><style>\
              body{margin:0;padding:24px 16px;background:#d9dee4;font:15px/1.5 Bahnschrift,'Segoe UI',sans-serif;color:#1f2a3d}\
              main{max-width:1240px;margin:0 auto}h1{font-weight:300;font-size:30px;margin:0 0 4px}\
              p.lead{color:#677385;margin:0 0 28px}figure{margin:0 0 40px}\
              img{width:100%;height:auto;display:block;border:1px solid #b9c2cc;background:#fff}\
              figcaption{padding:8px 2px;color:#40506a}</style></head><body><main>\
-             <h1>Vault — screen review</h1>\
+             <h1>Entropy — screen review</h1>\
              <p class=\"lead\">Rendered off-screen with Slint's software renderer. Fake data only.</p>",
         );
         for (file, caption) in &self.shots {
@@ -256,7 +270,7 @@ fn main() {
         &app,
         temp.path().join("demo.vault"),
         Runner::Inline,
-        Some(Arc::new(DemoHello)),
+        (!cfg!(target_os = "linux")).then(|| Arc::new(DemoHello) as Arc<dyn DeviceVerifier>),
     )
     .expect("controller");
     let mut camera = Camera {
@@ -1004,12 +1018,18 @@ fn main() {
     // ---- settings: a category at a time, and the dialogs that ask first ----
     app.invoke_open_settings();
     app.set_settings_section(0);
-    app.set_quick_unlock_on(true);
-    app.invoke_quick_unlock_toggled(true);
-    camera.shot(
-        "settings",
-        "Settings → Security, Windows Hello just turned on",
-    );
+    if app.get_quick_unlock_available() {
+        app.set_quick_unlock_on(true);
+        app.invoke_quick_unlock_toggled(true);
+    }
+    camera.shot("settings", "Settings → Security");
+    #[cfg(target_os = "linux")]
+    {
+        app.set_pin_enrolling(true);
+        app.set_pin_open(true);
+        camera.shot("settings-device-pin", "Settings → Security, TPM PIN setup");
+        app.invoke_pin_decided(false);
+    }
     // Each category whole, with a stronger unlock protection chosen.
     let normal = camera.window.size();
     camera
@@ -1350,7 +1370,7 @@ fn main() {
     app.set_pending_saves_open(true);
     camera.shot(
         "agent-pending-saves",
-        "Review queued browser logins in Vault",
+        "Review queued browser logins in Entropy",
     );
     app.set_pending_saves_open(false);
     app.set_pending_save_selected("".into());
@@ -1476,7 +1496,7 @@ fn main() {
     app.set_restart_asking(true);
     camera.shot(
         "installed-close-and-install",
-        "Installed: the update service holds it; close Vault to install it",
+        "Installed: the update service holds it; close Entropy to install it",
     );
     app.set_restart_asking(false);
     app.set_settings_section(5);
@@ -1507,7 +1527,7 @@ fn main() {
     app.set_alerts_panel(true);
     camera.shot(
         "whats-new-alert",
-        "Title bar: Vault updated, see what's new",
+        "Title bar: Entropy updated, see what's new",
     );
     app.set_alerts_panel(false);
     app.set_whats_new_open(true);
@@ -1976,7 +1996,7 @@ fn main() {
     click(&app, 900.0, 700.0);
     app.set_import_source(16);
     app.invoke_pick_source(16);
-    camera.shot("transfer-vaultx", "Import a protected Vault export");
+    camera.shot("transfer-vaultx", "Import a protected Entropy export");
     // The chosen file asks for its password (a long name, so the words wrap).
     let protected = temp
         .path()
@@ -2205,12 +2225,14 @@ fn main() {
         "vault-lock-box",
         "Item locked: a bank account asks again at each visit",
     );
-    app.set_guard_hello_on(true);
-    camera.shot(
-        "vault-lock-box-hello",
-        "Item locked with Windows Hello on: no PIN field, Windows Hello asked directly",
-    );
-    app.set_guard_hello_on(false);
+    if app.get_quick_unlock_available() {
+        app.set_guard_hello_on(true);
+        camera.shot(
+            "vault-lock-box-hello",
+            "Item locked with Windows Hello on: no PIN field, Windows Hello asked directly",
+        );
+        app.set_guard_hello_on(false);
+    }
     app.invoke_new_item();
     app.set_ed_title("New while locked".into());
     camera.shot(
@@ -2229,7 +2251,42 @@ fn main() {
 
     // ---- locked ----
     app.invoke_lock();
-    camera.shot("unlock", "Locked, with Windows Hello set up");
+    camera.shot("unlock", "Locked");
+    // The Linux secure screen (vault_platform::secure_desktop), drawn outside Slint as the
+    // Windows prompt is, in its Linux words.
+    {
+        use vault_platform::secure_desktop::{PromptWords, preview};
+        let platform = app.global::<vault_desktop::ui::DesktopPlatform>();
+        let was_linux = platform.get_linux();
+        platform.set_linux(true);
+        let messages = app.global::<vault_desktop::ui::Messages>();
+        let words = PromptWords {
+            title: messages.invoke_secure_prompt(0).into(),
+            lead: messages.invoke_secure_prompt(1).into(),
+            keys: messages.invoke_secure_prompt(2).into(),
+            caps: messages.invoke_secure_prompt(3).into(),
+            ..PromptWords::default()
+        };
+        platform.set_linux(was_linux);
+        let font = include_bytes!("../ui/fonts/JetBrainsMono-Regular.ttf");
+        for (name, caption, shown) in [
+            (
+                "secure-screen-linux",
+                "Linux: the master password on the secure screen over the whole desktop (Wayland), as on Windows' secure desktop",
+                false,
+            ),
+            (
+                "secure-screen-linux-shown",
+                "Linux secure screen: F8 or the eye shows what was typed; Caps Lock's line",
+                true,
+            ),
+        ] {
+            camera.picture(name, caption, |width, height, scale| {
+                preview(&words, font, width, height, scale, PASSWORD, shown, shown)
+                    .expect("secure screen picture")
+            });
+        }
+    }
     app.set_update_state(3);
     app.set_install_step(5);
     camera.shot(

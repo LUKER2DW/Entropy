@@ -1,7 +1,7 @@
 [package]
 name = "vault-updater"
 version = "0.7.4"
-description = "The update service of an installed Vault (Windows): looks for signed releases and runs their installer"
+description = "The update service of an installed Entropy (Windows): looks for signed releases and runs their installer"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

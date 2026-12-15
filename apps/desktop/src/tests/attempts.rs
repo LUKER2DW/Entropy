@@ -135,7 +135,7 @@ fn failed_unlocks_wait_survive_a_restart_and_are_told_once() {
     assert_eq!(app.get_notice_count(), 1);
 
     // Windows Hello failing (as when its chip is locked after wrong PINs) counts the same.
-    app.invoke_quick_unlock_toggled(true);
+    super::enable_device_unlock(&app, PASSWORD);
     assert!(app.get_quick_unlock_on());
     app.invoke_lock();
     hello.fail.store(true, Ordering::SeqCst);

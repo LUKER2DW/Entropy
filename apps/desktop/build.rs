@@ -21,7 +21,7 @@ fn main() {
     println!("cargo:rerun-if-changed=assets/app.ico");
     let manifest_dir = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
     windows_version_info(
-        "Vault password manager",
+        "Entropy password manager",
         "vault-desktop.exe",
         "GPL-3.0-or-later",
         &icon_line(&manifest_dir.join("assets").join("app.ico")),

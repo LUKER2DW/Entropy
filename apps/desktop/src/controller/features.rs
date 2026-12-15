@@ -1600,7 +1600,9 @@ impl Controller {
         app.set_guard_all(guard.all_items || unset);
         app.set_guard_whole(session.vault.settings().lock_every_item);
         app.set_guard_check(if unset { 1 } else { check });
-        app.set_guard_hello(hello_on || (unset && state.quick_available));
+        app.set_guard_hello(
+            hello_on || (unset && state.quick_available && !cfg!(target_os = "linux")),
+        );
         let keyfile_on = session.vault.needs_keyfile();
         app.set_keyfile_on(keyfile_on);
         app.set_keyfile_path(SharedString::from(

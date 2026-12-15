@@ -2,6 +2,7 @@
 
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Sketch } from "theme.slint";
+import { DesktopPlatform } from "model.slint";
 import { DetailField, LinkedApp, ItemRow, FolderRow, FileRow, PasskeyRow, CodeRow, AuthRow, EditField, HistoryRow, VersionRow, GeneratedRow, HealthRow, ImportRow, SourceRow, DeviceLine, ExtensionBrowser, BrowserConnection, SiteRuleRow, Messages, ItemLock, SecurityLine, ReviewRow } from "model.slint";
 import { FieldIcon, Glyph, BrandMark, FieldColors, SourceMark, SourcePicker, IconLook, FolderLook } from "icons.slint";
 import { Button, QuietButton, EyeButton, IconButton, LineField, NotesField, NoteText, PlainText, ShownText, SecretField, HiddenValue, Well, Check, Stepper, Choice, Rule, Hint, ItemIcon, Slider, Dropdown, Countdown, MenuCard, MenuEntry, MenuRule, MarkStroke, IdentityVisibility } from "widgets.slint";
@@ -443,7 +444,7 @@ component LockBox inherits Rectangle {
             HorizontalLayout {
                 spacing: 10px;
                 alignment: start;
-                if !root.hello || root.typed: SecretField {
+                if !root.hello || root.typed || DesktopPlatform.linux: SecretField {
                     max-width: root.check == 1 ? 180px : 320px;
                     min-width: 110px;
                     horizontal-stretch: 1;
@@ -457,13 +458,13 @@ component LockBox inherits Rectangle {
                 // With Windows Hello on for the item lock, it is the way in: no PIN to type.
                 if root.hello: Button {
                     icon: "fingerprint";
-                    text: @tr("Use Windows Hello");
+                    text: DesktopPlatform.linux ? @tr("Use TPM PIN") : @tr("Use Windows Hello");
                     busy-text: @tr("Checking…");
                     busy: root.busy;
                     enabled: !root.busy;
                     clicked => { root.unlock-hello(); }
                 }
-                if !root.hello || root.typed: Button {
+                if !root.hello || root.typed || DesktopPlatform.linux: Button {
                     text: @tr("Unlock");
                     busy-text: @tr("Checking…");
                     busy: root.busy;
@@ -2149,7 +2150,7 @@ export component DetailPage inherits Rectangle {
                     text: @tr("New item from it");
                     clicked => { root.new-from-template(); }
                 }
-                if root.kind == 0 && root.has-password && !root.locked: QuietButton {
+                if (!DesktopPlatform.linux || DesktopPlatform.autotype) && root.kind == 0 && root.has-password && !root.locked: QuietButton {
                     horizontal-stretch: 0;
                     outlined: true;
                     icon: "keyboard";
@@ -3588,7 +3589,7 @@ export component EditorPage inherits Rectangle {
                         }
                         Text {
                             horizontal-stretch: 1;
-                            text: @tr("Screenshot the QR (Win+Shift+S), then Ctrl+V");
+                            text: DesktopPlatform.linux ? @tr("Copy the QR image, then press Ctrl+V") : @tr("Screenshot the QR (Win+Shift+S), then Ctrl+V");
                             font-size: Theme.small;
                             color: Theme.ink;
                             vertical-alignment: center;
@@ -3599,7 +3600,7 @@ export component EditorPage inherits Rectangle {
                     }
                 }
                 if root.kind == 0: Text {
-                    text: @tr("Or paste a screenshot of the site's QR code: copy it (Win+Shift+S), then the QR button.");
+                    text: DesktopPlatform.linux ? @tr("Or copy the QR image and click the QR button.") : @tr("Or paste a screenshot of the site's QR code: copy it (Win+Shift+S), then the QR button.");
                     font-size: Theme.small;
                     color: Theme.graphite;
                     wrap: word-wrap;
@@ -3713,7 +3714,7 @@ export component EditorPage inherits Rectangle {
                         field: 4;
                         eye: true;
                         label: @tr("PIN");
-                        placeholder: @tr("4–8 digits");
+                        placeholder: @tr("4–12 digits");
                         error: root.error-code == 23;
                     }
                 }
@@ -5048,19 +5049,20 @@ export component UpdateCard inherits VerticalLayout {
             n: 4;
             step: root.step;
             failed-at: root.failed-at;
-            text: root.mode == 1 ? @tr("Installing it, once Vault is closed") : @tr("Putting it in this program's place");
+            text: root.mode == 1 ? @tr("Installing it, once Entropy is closed") : @tr("Putting it in this program's place");
         }
     }
     Text {
-        text: root.step == 6 && root.failure == 1 ? @tr("This program's folder ({}) can't be written, so Vault can't replace itself there. Download the new version from the release page and put it where you keep Vault.", root.detail)
+        text: root.step == 6 && root.failure == 1 ? @tr("This program's folder ({}) can't be written, so Entropy can't replace itself there. Download the new version from the release page and put it where you keep Entropy.", root.detail)
             : root.step == 6 && root.failure == 2 ? @tr("What came isn't what the release's signed manifest lists ({}), so it wasn't used. Nothing was changed.", root.detail)
-            : root.step == 6 && root.failure == 3 ? @tr("The download didn't finish ({}). Nothing was changed; try again, or Vault does at its next look.", root.detail)
+            : root.step == 6 && root.failure == 3 ? @tr("The download didn't finish ({}). Nothing was changed; try again, or Entropy does at its next look.", root.detail)
             : root.step == 6 && root.mode == 1 ? @tr("The update service couldn't install it ({}). This version was kept as it was.", root.detail)
             : root.step == 6 ? @tr("The new version couldn't be put in place ({}). This version was kept as it was.", root.detail)
-            : root.step == 5 && root.mode == 1 ? @tr("The update service installs it for everyone on this computer once no copy of Vault runs. Close and install does it now: Vault closes, and you open it again in a minute.")
-            : root.step == 5 ? @tr("Restart Vault to use it. Until then this version keeps running, and the next start runs the new one.")
-            : root.step == 0 && root.told && root.mode == 1 ? @tr("Install it now: the update service downloads it, checks it against the release's signed manifest and installs it once Vault is closed. Your vault stays where it is.")
-            : root.step == 0 && root.told ? @tr("Install it now: Vault downloads it, checks it against the release's signed manifest and puts it in this program's place. Your vault stays where it is.")
+            : root.step == 5 && root.mode == 1 ? @tr("The update service installs it for everyone on this computer once no copy of Entropy runs. Close and install does it now: Entropy closes, and you open it again in a minute.")
+            : root.step == 5 ? @tr("Restart Entropy to use it. Until then this version keeps running, and the next start runs the new one.")
+            : DesktopPlatform.linux ? ""
+            : root.step == 0 && root.told && root.mode == 1 ? @tr("Install it now: the update service downloads it, checks it against the release's signed manifest and installs it once Entropy is closed. Your vault stays where it is.")
+            : root.step == 0 && root.told ? @tr("Install it now: Entropy downloads it, checks it against the release's signed manifest and puts it in this program's place. Your vault stays where it is.")
             : "";
         height: self.text == "" ? 0px : self.preferred-height;
         font-size: Theme.small;
@@ -5077,7 +5079,7 @@ export component UpdateCard inherits VerticalLayout {
             outlined: true;
             clicked => { root.restart(); }
         }
-        if (root.step == 0 && root.told) || (root.step == 6 && root.failure != 1): QuietButton {
+        if !DesktopPlatform.linux && ((root.step == 0 && root.told) || (root.step == 6 && root.failure != 1)): QuietButton {
             text: root.step == 6 ? @tr("Try again") : @tr("Install now");
             icon: "download";
             outlined: true;
@@ -5379,11 +5381,11 @@ export component SettingsPage inherits Rectangle {
                             changed => { root.settings-changed(); }
                         }
                         Check {
-                            text: @tr("Also lock when Windows locks, sleeps or switches user");
+                            text: DesktopPlatform.linux ? @tr("Lock on session lock, user switch or sleep when logind reports it") : @tr("Also lock when Windows locks, sleeps or switches user");
                             checked <=> root.lock-with-windows;
                             toggled => { root.settings-changed(); }
                         }
-                        Check {
+                        if DesktopPlatform.tray: Check {
                             text: @tr("Also lock when the window goes to the notification area");
                             checked <=> root.lock-on-tray;
                             toggled => { root.settings-changed(); }
@@ -5393,7 +5395,13 @@ export component SettingsPage inherits Rectangle {
                             checked <=> root.conceal-on-blur;
                             toggled => { root.settings-changed(); }
                         }
-                        HorizontalLayout {
+                        if DesktopPlatform.linux: Text {
+                            text: Messages.linux-capture(DesktopPlatform.desktop);
+                            font-size: Theme.small;
+                            color: Theme.seal;
+                            wrap: word-wrap;
+                        }
+                        if !DesktopPlatform.linux: HorizontalLayout {
                             spacing: 8px;
                             alignment: start;
                             Check {
@@ -5420,19 +5428,19 @@ export component SettingsPage inherits Rectangle {
                             spacing: 8px;
                             alignment: start;
                             Check {
-                                text: @tr("Unlock with Windows Hello");
+                                text: DesktopPlatform.linux ? @tr("Unlock with TPM PIN") : @tr("Unlock with Windows Hello");
                                 checked <=> root.quick-unlock-on;
                                 toggled(on) => { root.quick-unlock-toggled(on); }
                             }
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: @tr("Open this vault with your face, fingerprint or Windows PIN instead of typing the master password. The key is made inside this computer's security chip and only works here, after Windows Hello checks it's you, and only once the master password has opened the vault since the app started: the copy of the key it opens is locked with the vault itself. It works for the hours of the master password session below; then the master password is asked again, and changing the master password turns this off. Anyone who knows your Windows PIN could open the vault on this computer during the session.");
+                                    text: DesktopPlatform.linux ? @tr("A separate PIN authorizes a key in this computer’s TPM. It works only after your master password has opened the vault in this run and until the session expires.") : @tr("Open this vault with your face, fingerprint or Windows PIN instead of typing the master password. The key is made inside this computer's security chip and only works here, after Windows Hello checks it's you, and only once the master password has opened the vault since the app started: the copy of the key it opens is locked with the vault itself. It works for the hours of the master password session below; then the master password is asked again, and changing the master password turns this off. Anyone who knows your Windows PIN could open the vault on this computer during the session.");
                                 }
                             }
                         }
                         // U93: without a chip, Windows Hello's keys are software keys.
-                        if root.quick-unlock-available && root.secret-key-kept == 2: Text {
+                        if !DesktopPlatform.linux && root.quick-unlock-available && root.secret-key-kept == 2: Text {
                             text: @tr("This computer has no security chip (TPM) the app can use. Without one, Windows Hello keeps its key in software, so a copy of this computer's disk lets someone try Windows PINs on it with no limit. That copy still doesn't open the vault: the key opens it only after your master password, in the same run of the app.");
                             font-size: Theme.small;
                             color: Theme.seal;
@@ -5452,13 +5460,13 @@ export component SettingsPage inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: @tr("For this many hours after you type the master password, Windows Hello opens the vault, fills from the browser while it is locked (10 passwords an hour at most) and approves requests. Then every one of them asks for the master password again, the vault locks and an AI agent is disconnected. After the app starts again the master password comes first, and after Windows sleeps nothing is filled while locked until the vault is opened once.");
+                                    text: DesktopPlatform.linux ? @tr("When this session ends, the vault locks and asks for the master password again.") : @tr("For this many hours after you type the master password, Windows Hello opens the vault, fills from the browser while it is locked (10 passwords an hour at most) and approves requests. Then every one of them asks for the master password again, the vault locks and an AI agent is disconnected. After the app starts again the master password comes first, and after Windows sleeps nothing is filled while locked until the vault is opened once.");
                                 }
                             }
                         }
                     }
 
-                    SettingsCard {
+                    if !DesktopPlatform.linux: SettingsCard {
                         icon: "terminal";
                         title: @tr("The vault command");
                         summary: @tr("Scripts get secrets through the open app: vault run, vault inject, and git's credential helper. Each use is asked here first.");
@@ -5483,18 +5491,18 @@ export component SettingsPage inherits Rectangle {
                                 clicked => { root.open-dialog(1); }
                             }
                         }
-                        HorizontalLayout {
+                        if !DesktopPlatform.linux || DesktopPlatform.secure-screen: HorizontalLayout {
                             spacing: 8px;
                             alignment: start;
                             Check {
-                                text: @tr("Offer to type it on a secure desktop");
+                                text: DesktopPlatform.linux ? @tr("Offer to type it on a secure screen") : @tr("Offer to type it on a secure desktop");
                                 checked <=> root.secure-desktop;
                                 toggled => { root.settings-changed(); }
                             }
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: @tr("The unlock screen gets a button that switches to a desktop of its own, with only a small window to type the master password in. Other programs can't open that desktop, hook it, record its keys or capture its screen, and if one switches away, the prompt ends and says so. Where Windows' policy \"Require trusted path for credential entry\" is on, Windows' own secure screen asks instead, after Ctrl+Alt+Del: the strongest, since no program of yours can reach it or imitate it. Neither stops an administrator or anything deeper in Windows. Screen readers, the on-screen keyboard and other input tools don't work there: the normal field stays. Esc, or two minutes, brings your desktop back.");
+                                    text: DesktopPlatform.linux ? @tr("The unlock screen gets a button that covers your whole desktop with a screen of Entropy's own, with only the master password to type. It holds the keyboard: no other program gets a key while it shows, and if one takes the keyboard away, the prompt ends and says so. Your compositor sees the keys, as it sees every key; whether other programs can capture that screen depends on it (niri can block it). It doesn't stop an administrator or anything deeper in the system. Screen readers and other input tools don't work there: the normal field stays. Esc, or two minutes, brings your desktop back.") :@tr("The unlock screen gets a button that switches to a desktop of its own, with only a small window to type the master password in. Other programs can't open that desktop, hook it, record its keys or capture its screen, and if one switches away, the prompt ends and says so. Where Windows' policy \"Require trusted path for credential entry\" is on, Windows' own secure screen asks instead, after Ctrl+Alt+Del: the strongest, since no program of yours can reach it or imitate it. Neither stops an administrator or anything deeper in Windows. Screen readers, the on-screen keyboard and other input tools don't work there: the normal field stays. Esc, or two minutes, brings your desktop back.");
                                 }
                             }
                         }
@@ -5504,7 +5512,7 @@ export component SettingsPage inherits Rectangle {
                         icon: "pin";
                         title: @tr("Item lock");
                         summary: @tr("A second check before an open vault shows passwords, codes and hidden fields. Names, usernames and websites stay visible so you can find the account.");
-                        hint: @tr("With a PIN or another password, the locked secrets are also encrypted with a key that only that PIN or password opens: a program that reads the open vault from your computer's memory still can't read items that are locked. A 4-digit PIN has only 10,000 combinations, and such a program could try them all in a few hours, so use 6 to 8 digits or a password for real strength. With the master password as the check nothing extra is encrypted; it only stops someone at your unlocked computer. One right answer opens the locked items for one use, a minute or five minutes, as chosen below, or until you click Lock. After 2 wrong answers each next one waits, longer every time, and the wait stays after a restart; 5 wrong ones in a row lock the whole vault. A forgotten PIN is replaced here, with your master password.");
+                        hint: @tr("With a PIN or another password, the locked secrets are also encrypted with a key that only that PIN or password opens: a program that reads the open vault from your computer's memory still can't read items that are locked. A 4-digit PIN has only 10,000 combinations, and such a program could try them all in a few hours, so use 8 to 12 digits or a password for real strength. With the master password as the check nothing extra is encrypted; it only stops someone at your unlocked computer. One right answer opens the locked items for one use, a minute or five minutes, as chosen below, or until you click Lock. After 2 wrong answers each next one waits, longer every time, and the wait stays after a restart; 5 wrong ones in a row lock the whole vault. A forgotten PIN is replaced here, with your master password.");
                         Choice {
                             options: [@tr("Master password"), @tr("PIN"), @tr("Another password")];
                             selected <=> root.guard-check;
@@ -5566,13 +5574,13 @@ export component SettingsPage inherits Rectangle {
                             spacing: 8px;
                             alignment: start;
                             Check {
-                                text: @tr("Open locked items with Windows Hello too");
+                                text: DesktopPlatform.linux ? @tr("Use a separate TPM PIN for locked items") : @tr("Open locked items with Windows Hello too");
                                 checked <=> root.guard-hello;
                             }
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: @tr("Your face, fingerprint or Windows PIN opens locked items on this computer, in the app and when the browser extension fills a login. The key that does it stays in this computer's security chip, which also slows down guessing, so this is stronger than a short PIN typed by hand. The item lock's PIN or password stays as the other way in, and is what you use on other devices. Saving asks Windows Hello once.");
+                                    text: DesktopPlatform.linux ? @tr("Create a separate TPM PIN on this computer. The item lock password or PIN still works on other devices.") : @tr("Your face, fingerprint or Windows PIN opens locked items on this computer, in the app and when the browser extension fills a login. The key that does it stays in this computer's security chip, which also slows down guessing, so this is stronger than a short PIN typed by hand. The item lock's PIN or password stays as the other way in, and is what you use on other devices. Saving asks Windows Hello once.");
                                 }
                             }
                         }
@@ -5598,7 +5606,7 @@ export component SettingsPage inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: @tr("One use: every look at a locked password, code, hidden field, card number or key, every copy of one and every auto-type asks first (Windows Hello where it is set up, or the item lock's PIN or password), so a vault left open on an unattended computer gives nothing away. The browser extension asks for every use on its own side. Turn on “Lock every secret” to require this check for secrets in every item. This choice is kept on this computer and applies right away.");
+                                    text: DesktopPlatform.linux ? @tr("Each use asks for the item lock or the TPM PIN. The browser checks its own requests separately.") : @tr("One use: every look at a locked password, code, hidden field, card number or key, every copy of one and every auto-type asks first (Windows Hello where it is set up, or the item lock's PIN or password), so a vault left open on an unattended computer gives nothing away. The browser extension asks for every use on its own side. Turn on “Lock every secret” to require this check for secrets in every item. This choice is kept on this computer and applies right away.");
                                 }
                             }
                         }
@@ -5615,7 +5623,7 @@ export component SettingsPage inherits Rectangle {
                         summary: root.keyfile-on
                             ? @tr("On: the vault opens only with your master password and this file.")
                             : @tr("Off. A keyfile is a file the vault needs together with your master password.");
-                        hint: @tr("Keep the keyfile on a USB stick or another place apart from the vault. Someone who steals the vault file, your master password and even this computer's Secret Key still can't open it without the file. The file must never change, not even by one byte, and losing it (with no Recovery Key) locks you out for good: keep a second copy. Any file works, but one made here holds a full-strength random key. Setting or removing it turns Windows Hello off until you turn it on again.");
+                        hint: @tr("Keep the keyfile on a USB stick or another place apart from the vault. Someone who steals the vault file, your master password and even this computer's Secret Key still can't open it without the file. The file must never change, not even by one byte, and losing it (with no Recovery Key) locks you out for good: keep a second copy. Any file works, but one made here holds a full-strength random key. After adding or removing a keyfile, set up quick unlock again.");
                         if root.keyfile-on: Fact {
                             label: @tr("File");
                             value: root.keyfile-path != "" ? root.keyfile-path : @tr("Not found on this computer");
@@ -5750,7 +5758,7 @@ export component SettingsPage inherits Rectangle {
                         icon: "terminal";
                         title: @tr("SSH agent");
                         summary: @tr("ssh, scp and git sign in with the vault's SSH keys, and this app asks you before each signature. Off, programs can't reach the keys.");
-                        hint: @tr("The keys never leave the app: a program gets one signature after you approve it here, only while the vault is open. A key behind the item lock needs the lock opened first. “Don't ask again” lasts 5 minutes, for that key and that program only, and ends when the vault locks. Git for Windows uses an ssh of its own: run git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe so it asks this app. Limit: any program running under your Windows account can ask, and it can give itself another program's name, so approve only what you just started.");
+                        hint: DesktopPlatform.linux ? @tr("Any program running as you can request a signature. Approve only a request you just started. The private key stays in Entropy.") : @tr("The keys never leave the app: a program gets one signature after you approve it here, only while the vault is open. A key behind the item lock needs the lock opened first. “Don't ask again” lasts 5 minutes, for that key and that program only, and ends when the vault locks. Git for Windows uses an ssh of its own: run git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe so it asks this app. Limit: any program running under your Windows account can ask, and it can give itself another program's name, so approve only what you just started.");
                         Check {
                             text: @tr("Answer as the SSH agent for programs on this computer");
                             checked <=> root.ssh-agent;
@@ -5765,7 +5773,7 @@ export component SettingsPage inherits Rectangle {
                         if root.ssh-agent && root.ssh-agent-listening == 2: VerticalLayout {
                             spacing: 8px;
                             Text {
-                                text: @tr("Windows' own SSH agent (the “OpenSSH Authentication Agent” service) or another program holds the usual pipe. Stop and disable that service, or point programs at this app's pipe with this environment variable:");
+                                text: DesktopPlatform.linux ? @tr("Run this in the terminal where you want to use the agent.") : @tr("Windows' own SSH agent (the “OpenSSH Authentication Agent” service) or another program holds the usual pipe. Stop and disable that service, or point programs at this app's pipe with this environment variable:");
                                 font-size: Theme.small;
                                 color: Theme.graphite;
                                 wrap: word-wrap;
@@ -5773,7 +5781,7 @@ export component SettingsPage inherits Rectangle {
                             HorizontalLayout {
                                 spacing: 12px;
                                 Text {
-                                    text: "SSH_AUTH_SOCK=" + root.ssh-agent-pipe;
+                                    text: DesktopPlatform.linux ? "export SSH_AUTH_SOCK=\"$XDG_RUNTIME_DIR/vault/ssh-agent.sock\"" : "SSH_AUTH_SOCK=" + root.ssh-agent-pipe;
                                     font-family: Theme.mono-font;
                                     font-size: Theme.small;
                                     color: Theme.ink;
@@ -5787,7 +5795,7 @@ export component SettingsPage inherits Rectangle {
                                     clicked => { root.copy-agent-pipe(); }
                                 }
                             }
-                            if !root.ssh-agent-set-up: HorizontalLayout {
+                            if !DesktopPlatform.linux && !root.ssh-agent-set-up: HorizontalLayout {
                                 spacing: 10px;
                                 alignment: start;
                                 Button {
@@ -5802,7 +5810,7 @@ export component SettingsPage inherits Rectangle {
                                     }
                                 }
                             }
-                            if root.ssh-agent-set-up: HorizontalLayout {
+                            if !DesktopPlatform.linux && root.ssh-agent-set-up: HorizontalLayout {
                                 spacing: 12px;
                                 Text {
                                     text: @tr("Set up: new terminals use this app's agent.");
@@ -5820,14 +5828,14 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
                         if root.ssh-agent && root.ssh-agent-listening == 3: Text {
-                            text: @tr("The SSH agent couldn't start: no pipe name was free. Turn it off and on again, or restart the app.");
+                            text: DesktopPlatform.linux ? @tr("The SSH agent could not open its private socket. Check your session and try again.") : @tr("The SSH agent couldn't start: no pipe name was free. Turn it off and on again, or restart the app.");
                             font-size: Theme.small;
                             color: Theme.seal;
                             wrap: word-wrap;
                         }
                     }
 
-                    SettingsCard {
+                    if !DesktopPlatform.linux: SettingsCard {
                         icon: "sparkle";
                         title: @tr("AI agents");
                         summary: @tr("An agent that drives your browser (Claude Code, Codex…) can ask this app to sign in for it. It never gets a password or a code.");
@@ -5838,7 +5846,7 @@ export component SettingsPage inherits Rectangle {
                             toggled(enabled) => { root.ai-setting-toggled(enabled); }
                         }
                         if !root.ai-addon: Text {
-                            text: @tr("The MCP server add-on isn't installed. To use AI agents, run Vault's installer again and choose it under Add-ons (or take vault-mcp.exe from the portable zip into this app's folder).");
+                            text: @tr("The MCP server add-on isn't installed. To use AI agents, run Entropy's installer again and choose it under Add-ons (or take vault-mcp.exe from the portable zip into this app's folder).");
                             font-size: Theme.body;
                             color: Theme.graphite;
                             wrap: word-wrap;
@@ -6005,11 +6013,13 @@ export component SettingsPage inherits Rectangle {
                     if root.secret-key-kept != 0: SettingsCard {
                         icon: "shield";
                         title: @tr("Secret Key on this computer");
-                        summary: root.secret-key-kept == 1
+                        summary: DesktopPlatform.linux
+                            ? (root.secret-key-kept == 1 ? @tr("The TPM protects the Secret Key stored in your Linux keyring.") : @tr("Your Linux keyring stores the Secret Key without TPM protection."))
+                            : root.secret-key-kept == 1
                             ? @tr("Kept under a key in this computer's security chip (TPM), which never leaves it. A copy of this computer's disk or of your Windows profile doesn't carry it.")
                             : @tr("Kept by Windows alone: this computer has no security chip (TPM) the app can use.");
-                        hint: @tr("Your Secret Key and your master password together open the vault, so this computer keeps the Secret Key for you. A program running as you can still ask for it while you're signed in, as it could ask Windows; the chip stops it from being copied away and opened on another computer. If the chip is ever cleared or replaced, the vault asks once for the Secret Key from your emergency kit.");
-                        if root.secret-key-kept == 2: Text {
+                        hint: DesktopPlatform.linux ? @tr("Programs running as you may ask for the key. Keep your emergency kit in case the keyring or TPM is lost.") : @tr("Your Secret Key and your master password together open the vault, so this computer keeps the Secret Key for you. A program running as you can still ask for it while you're signed in, as it could ask Windows; the chip stops it from being copied away and opened on another computer. If the chip is ever cleared or replaced, the vault asks once for the Secret Key from your emergency kit.");
+                        if !DesktopPlatform.linux && root.secret-key-kept == 2: Text {
                             text: @tr("Weaker than with a chip: a copy of your Windows profile, with your Windows password, opens it on another computer.");
                             font-size: Theme.small;
                             color: Theme.seal;
@@ -6362,14 +6372,14 @@ export component SettingsPage inherits Rectangle {
                         icon: "browser";
                         title: @tr("Connection with the browser");
                         summary: @tr("The extension fills and saves logins in Chrome, Edge, Firefox and the like by asking this app. Off, it can't reach the vault at all.");
-                        hint: @tr("Each browser profile connects to this vault separately using its code and your master password. The extension asks the active vault for logins on the exact HTTPS site they were saved for. If you allow filling while locked, it asks for Windows Hello. A program running under your Windows account could copy the browser's connection data, so keep sensitive accounts behind the item lock.");
+                        hint: @tr("Each browser profile connects to this vault separately using its code and your master password. The extension asks the active vault for logins on the exact HTTPS site they were saved for. A program running under your user account could copy the browser's connection data, so keep sensitive accounts behind the item lock.");
                         if root.browser-addon: Check {
                             text: @tr("Let the browser extension connect to this app");
                             checked <=> root.browser-extension;
                             toggled => { root.settings-changed(); }
                         }
                         if !root.browser-addon: Text {
-                            text: @tr("The browser extension add-on isn't installed. To fill from Chrome, Edge or Firefox, run Vault's installer again and choose it under Add-ons.");
+                            text: @tr("The browser extension add-on isn't installed. To fill from Chrome, Edge or Firefox, run Entropy's installer again and choose it under Add-ons.");
                             font-size: Theme.body;
                             color: Theme.graphite;
                             wrap: word-wrap;
@@ -6405,19 +6415,19 @@ export component SettingsPage inherits Rectangle {
                             spacing: 8px;
                             alignment: start;
                             Check {
-                                text: @tr("Ask for Windows Hello or the PIN every time the browser uses a password");
+                                text: DesktopPlatform.linux ? @tr("Verify every password use in the browser") : @tr("Ask for Windows Hello or the PIN every time the browser uses a password");
                                 checked <=> root.browser-always-asks;
                                 toggled => { root.settings-changed(); }
                             }
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: @tr("Each fill, show or copy of a password, each one-time code and each passkey asks first, in that request: picking another login asks again. Windows Hello when it unlocks this vault or the item lock here, else the item lock's PIN or password, typed in the extension's own window. Off, only the logins behind the item lock ask.");
+                                    text: DesktopPlatform.linux ? @tr("Each use requires a check in the app or the item lock PIN or password.") : @tr("Each fill, show or copy of a password, each one-time code and each passkey asks first, in that request: picking another login asks again. Windows Hello when it unlocks this vault or the item lock here, else the item lock's PIN or password, typed in the extension's own window. Off, only the logins behind the item lock ask.");
                                 }
                             }
                         }
                         if root.browser-always-asks && root.browser-ask-way == 0: Text {
-                            text: @tr("Nothing here can ask yet: turn on Windows Hello, or give the item lock a PIN.");
+                            text: DesktopPlatform.linux ? @tr("First set an item lock or enable your TPM PIN.") : @tr("Nothing here can ask yet: turn on Windows Hello, or give the item lock a PIN.");
                             font-size: Theme.small;
                             color: Theme.seal;
                             overflow: elide;
@@ -6482,7 +6492,7 @@ export component SettingsPage inherits Rectangle {
                                 }
                             }
                         }
-                        HorizontalLayout {
+                        if !DesktopPlatform.linux: HorizontalLayout {
                             spacing: 8px;
                             alignment: start;
                             Check {
@@ -6512,7 +6522,7 @@ export component SettingsPage inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: @tr("Browsers let you click past their warning about a certificate they don't trust (a self-signed one, or a network that reads your connection), and the extension can't see that you did. With this on, the app connects to the site once (its address only) and asks Windows whether it trusts the certificate. If not, the extension warns you and fills only when you confirm.");
+                                    text: DesktopPlatform.linux ? @tr("The app checks the certificate against the system trust store once per site. It sends only the site address.") : @tr("Browsers let you click past their warning about a certificate they don't trust (a self-signed one, or a network that reads your connection), and the extension can't see that you did. With this on, the app connects to the site once (its address only) and asks Windows whether it trusts the certificate. If not, the extension warns you and fills only when you confirm.");
                                 }
                             }
                         }
@@ -6607,7 +6617,7 @@ export component SettingsPage inherits Rectangle {
                     SettingsCard {
                         icon: "download";
                         title: @tr("Add to a browser");
-                        summary: @tr("Updated with the app: each new version of Vault brings the extension's, and the extension reloads itself. Choose a browser: it opens on its extensions page, and the steps show here.");
+                        summary: @tr("Updated with the app: each new version of Entropy brings the extension's, and the extension reloads itself. Choose a browser: it opens on its extensions page, and the steps show here.");
                         if root.extension-browsers.length > 0: HorizontalLayout {
                             spacing: 12px;
                             BrowserPicker {
@@ -6635,9 +6645,9 @@ export component SettingsPage inherits Rectangle {
                         }
                         // Where its files come from now (written out, so that it wraps in the card).
                         Text {
-                            text: root.extension-source == 2 ? @tr("In use: version {} from your folder {}. Vault copies it into a folder of its own and follows your changes.", root.extension-version, root.extension-local)
+                            text: root.extension-source == 2 ? @tr("In use: version {} from your folder {}. Entropy copies it into a folder of its own and follows your changes.", root.extension-version, root.extension-local)
                                 : root.extension-source == 1 ? @tr("In use: version {} from the project's releases on GitHub, checked against the SHA-256 that GitHub lists.", root.extension-version)
-                                : @tr("In use: version {}, built into this app. Newer ones come from the project's releases on GitHub when Vault looks for its own updates.", root.extension-version);
+                                : @tr("In use: version {}, built into this app. Newer ones come from the project's releases on GitHub when Entropy looks for its own updates.", root.extension-version);
                             font-size: Theme.small;
                             color: Theme.graphite;
                             wrap: word-wrap;
@@ -6689,7 +6699,7 @@ export component SettingsPage inherits Rectangle {
                                 width: 280px;
                                 label: @tr("Language");
                                 icon: "globe";
-                                options: [@tr("Same as Windows"), "English", "Português (Brasil)"];
+                                options: [@tr("System language"), "English", "Português (Brasil)"];
                                 marks: [@image-url("brand/flags/system.svg"), @image-url("brand/flags/us.svg"), @image-url("brand/flags/br.svg")];
                                 selected <=> root.language;
                                 changed(index) => { root.language-changed(index); }
@@ -6701,7 +6711,12 @@ export component SettingsPage inherits Rectangle {
                             toggled => { root.settings-changed(); }
                         }
                     }
-                    SettingsCard {
+                    if DesktopPlatform.linux: SettingsCard {
+                        icon: "sparkle";
+                        title: @tr("Keyboard shortcuts");
+                        summary: @tr("In your desktop keyboard settings, assign shortcuts to vault-desktop --search and vault-desktop --lock.");
+                    }
+                    if !DesktopPlatform.linux: SettingsCard {
                         icon: "sparkle";
                         title: @tr("Keyboard shortcuts");
                         summary: @tr("From any program: the vault's search, or its lock.");
@@ -6739,7 +6754,7 @@ export component SettingsPage inherits Rectangle {
                     SettingsCard {
                         icon: "gear";
                         title: @tr("Starting and closing");
-                        summary: root.install-mode == 2
+                        summary: !DesktopPlatform.linux && root.install-mode == 2
                             ? @tr("When the app starts, and what closing the window does. This copy is portable: what changes Windows is set on this computer only.")
                             : @tr("When the app starts, and what closing the window does.");
                         VerticalLayout {
@@ -6748,30 +6763,30 @@ export component SettingsPage inherits Rectangle {
                                 spacing: 8px;
                                 alignment: start;
                                 Check {
-                                    text: @tr("Open when I sign in to Windows");
+                                    text: DesktopPlatform.linux ? @tr("Open when I sign in") : @tr("Open when I sign in to Windows");
                                     checked <=> root.start-at-sign-in;
                                     toggled(on) => { root.start-at-sign-in-changed(on); }
                                 }
                                 VerticalLayout {
                                     alignment: center;
                                     Hint {
-                                        text: @tr("Windows starts the app when you sign in, locked: nothing opens by itself, and the browser extension can reach it from the start. It shows in Task Manager's Startup apps, where it can be turned off too.");
+                                        text: DesktopPlatform.linux ? @tr("Start locked when you sign in to this desktop.") : @tr("Windows starts the app when you sign in, locked: nothing opens by itself, and the browser extension can reach it from the start. It shows in Task Manager's Startup apps, where it can be turned off too.");
                                     }
                                 }
                             }
                             // A portable copy: .vault files open in it only once asked, here.
-                            if root.install-mode == 2: Check {
-                                text: @tr("Open .vault files with this copy on this computer");
+                            if DesktopPlatform.linux || root.install-mode == 2: Check {
+                                text: DesktopPlatform.linux ? @tr("Offer Entropy in Open With for .vault files") : @tr("Open .vault files with this copy on this computer");
                                 checked <=> root.vault-files-here;
                                 toggled(on) => { root.vault-files-changed(on); }
                             }
                             // Shown while the start at sign-in is on: it only matters then.
-                            if root.start-at-sign-in: Check {
+                            if root.start-at-sign-in && DesktopPlatform.tray: Check {
                                 text: @tr("Start in the notification area, without opening the window");
                                 checked <=> root.start-in-tray;
                                 toggled => { root.settings-changed(); }
                             }
-                            HorizontalLayout {
+                            if DesktopPlatform.tray: HorizontalLayout {
                                 spacing: 8px;
                                 alignment: start;
                                 Check {
@@ -6791,9 +6806,9 @@ export component SettingsPage inherits Rectangle {
                     SettingsCard {
                         icon: "bell";
                         title: @tr("Notifications");
-                        summary: @tr("Windows shows alerts for browser use, saved login requests, leaked passwords and updates.");
+                        summary: DesktopPlatform.linux ? @tr("Your desktop can display and keep alerts about leaks and updates.") : @tr("Windows shows alerts for browser use, saved login requests, leaked passwords and updates.");
                         Check {
-                            text: @tr("Show Windows notifications");
+                            text: DesktopPlatform.linux ? @tr("Show desktop notifications") : @tr("Show Windows notifications");
                             checked <=> root.windows-notifications;
                             toggled => { root.settings-changed(); }
                         }
@@ -6806,8 +6821,8 @@ export component SettingsPage inherits Rectangle {
                     PageTitle { text: @tr("About"); }
                     SettingsCard {
                         icon: "lifebuoy";
-                        title: @tr("Vault {}", root.app-version);
-                        summary: @tr("A password manager that keeps everything in one encrypted file on your devices. Free software under the GPL, version 3 or later.");
+                        title: @tr("Entropy {}", root.app-version);
+                        summary: @tr("Unpredictable by design.") + "\n" + @tr("A password manager that keeps everything in one encrypted file on your devices. Free software under the GPL, version 3 or later.");
                         VerticalLayout {
                             spacing: 6px;
                             Fact { label: @tr("Version"); value: root.app-version; }
@@ -6819,7 +6834,7 @@ export component SettingsPage inherits Rectangle {
                         icon: "download";
                         title: @tr("Updates");
                         summary: root.install-mode == 1
-                            ? @tr("Vault's update service asks GitHub, where the project's releases are, every hour and when you press the button, for everyone on this computer. Nothing about your vault is sent.")
+                            ? @tr("Entropy's update service asks GitHub, where the project's releases are, every hour and when you press the button, for everyone on this computer. Nothing about your vault is sent.")
                             : @tr("Asks GitHub, where the project's releases are, every hour while the app runs and when you press the button. Nothing about your vault is sent.");
                         VerticalLayout {
                             spacing: 10px;
@@ -6828,7 +6843,7 @@ export component SettingsPage inherits Rectangle {
                                 checked <=> root.update-checks;
                                 toggled => { root.settings-changed(); }
                             }
-                            if root.install-mode != 2: HorizontalLayout {
+                            if !DesktopPlatform.linux && root.install-mode != 2: HorizontalLayout {
                                 spacing: 8px;
                                 Check {
                                     text: @tr("Install updates by itself");
@@ -6839,8 +6854,8 @@ export component SettingsPage inherits Rectangle {
                                     alignment: center;
                                     Hint {
                                         text: root.install-mode == 1
-                                            ? @tr("For everyone on this computer. The update service downloads a newer version, checks it against the release's manifest (signed by the project's key) and installs it once no copy of Vault runs. Off, it only downloads and checks it, and Install now installs it when you choose.")
-                                            : @tr("A newer version is downloaded, checked against the release's manifest (signed by the project's key, which the app carries) and put in this program's place. Vault then asks when to restart. Off, it is only told, and Install now does the same when you choose.");
+                                            ? @tr("For everyone on this computer. The update service downloads a newer version, checks it against the release's manifest (signed by the project's key) and installs it once no copy of Entropy runs. Off, it only downloads and checks it, and Install now installs it when you choose.")
+                                            : @tr("A newer version is downloaded, checked against the release's manifest (signed by the project's key, which the app carries) and put in this program's place. Entropy then asks when to restart. Off, it is only told, and Install now does the same when you choose.");
                                     }
                                 }
                             }
@@ -6916,7 +6931,7 @@ export component SettingsPage inherits Rectangle {
                                 value: root.browser-addon ? @tr("Installed") : @tr("Not installed");
                             }
                             Fact {
-                                label: @tr("Vault command");
+                                label: @tr("Entropy CLI");
                                 value: root.command-addon ? @tr("Installed") : @tr("Not installed");
                             }
                             Fact {
@@ -7070,7 +7085,7 @@ export component AuthenticatorPage inherits Rectangle {
                 }
             }
             Prose {
-                text: @tr("Every two-step sign-in code in your vault, always current. Click a code to copy it, then paste it where the site asks. To add one, take a screenshot of the site's QR code (Win+Shift+S) and press Ctrl+V here.");
+                text: DesktopPlatform.linux ? @tr("Click a code to copy it. To add one, copy the site's QR image and press Ctrl+V here.") : @tr("Every two-step sign-in code in your vault, always current. Click a code to copy it, then paste it where the site asks. To add one, take a screenshot of the site's QR code (Win+Shift+S) and press Ctrl+V here.");
             }
             if root.guarded-open: HorizontalLayout {
                 alignment: start;
@@ -7349,8 +7364,8 @@ export component TransferPage inherits Rectangle {
 
     // How to make the export, for each place (same order as vault_import::Source::ALL).
     pure function steps(index: int) -> string {
-        if (index == 0) { return @tr("In Chrome open Google Password Manager (button below), then Settings → Export passwords → Download file. Chrome asks for your Windows PIN and saves a .csv file."); }
-        if (index == 1) { return @tr("In Edge open Passwords (button below), click … (More actions) → Export passwords, confirm with your Windows PIN and save the .csv file."); }
+        if (index == 0) { return @tr("In Chrome open Google Password Manager (button below), then Settings → Export passwords → Download file. Confirm the export and save the .csv file."); }
+        if (index == 1) { return @tr("In Edge open Passwords (button below), click … (More actions) → Export passwords, confirm the export and save the .csv file."); }
         if (index == 2) { return @tr("In Firefox open Passwords (button below), click … (menu) → Export passwords…, confirm, and save the .csv file."); }
         if (index == 3) { return @tr("In Brave open the Password Manager (button below), then Settings → Export passwords → Download file."); }
         if (index == 4 || index == 5) { return @tr("In Opera open the passwords settings (button below), click ⋮ next to “Saved passwords” → Export passwords, and save the .csv file."); }
@@ -7363,7 +7378,7 @@ export component TransferPage inherits Rectangle {
         if (index == 12) { return @tr("In Dashlane (web app): My account → Settings → Export data → CSV. Unzip it and choose credentials.csv."); }
         if (index == 13) { return @tr("In Proton Pass: Settings → Export → format CSV, confirm with your password."); }
         if (index == 14) { return @tr("In NordPass: Settings → Export items → confirm with your master password. A .csv file is saved."); }
-        if (index == 16) { return @tr("Choose the .vaultx file you exported from Vault. You'll be asked for the password you set for that file."); }
+        if (index == 16) { return @tr("Choose the .vaultx file you exported from Entropy. You'll be asked for the password you set for that file."); }
         return @tr("Any CSV with a header row (name, url, username, password…) or an unencrypted .json export from another manager.");
     }
 
@@ -7424,7 +7439,7 @@ export component TransferPage inherits Rectangle {
                     Prose {
                         text: root.browser-profiles.length == 0
                             ? @tr("No saved passwords found for {} on this computer.", root.sources[root.source].name)
-                            : @tr("Reads the passwords {} saved for your Windows account, here on this computer. Nothing is sent anywhere, and you review them before anything is added. Close {} first.", root.sources[root.source].name, root.sources[root.source].name);
+                            : @tr("Reads the passwords {} saved for your user account, here on this computer. Nothing is sent anywhere, and you review them before anything is added. Close {} first.", root.sources[root.source].name, root.sources[root.source].name);
                         color: Theme.ink;
                     }
                     HorizontalLayout {
@@ -7925,13 +7940,13 @@ export component HealthPage inherits Rectangle {
 
     pure function review-text(code: int, arg: string) -> string {
         if (code == 1) { return @tr("The vault locks only after {} minutes without use.", arg); }
-        if (code == 2) { return @tr("The vault stays open when Windows locks, sleeps or switches user."); }
+        if (code == 2) { return DesktopPlatform.linux ? @tr("The vault stays open when the session locks or the computer sleeps.") : @tr("The vault stays open when Windows locks, sleeps or switches user."); }
         if (code == 3) { return @tr("Copied secrets stay on the clipboard for {} seconds.", arg); }
         if (code == 4) { return @tr("No item lock: an open vault shows every password without a second check."); }
         if (code == 5) { return @tr("Updates aren't looked for: fixes don't reach this computer by themselves."); }
         if (code == 6) { return @tr("The browser extension fills without asking first."); }
         if (code == 7) { return @tr("The extension's window lists every login of the vault."); }
-        if (code == 8) { return @tr("The master password session lasts {} hours: Windows Hello opens the vault and fills while it is locked for that long.", arg); }
+        if (code == 8) { return DesktopPlatform.linux ? @tr("The master password session lasts {} hours.", arg) : @tr("The master password session lasts {} hours: Windows Hello opens the vault and fills while it is locked for that long.", arg); }
         return "";
     }
     in property <int> logins;
@@ -8115,11 +8130,15 @@ export component HealthPage inherits Rectangle {
                                 stroke: root.tone;
                                 stroke-width: 6px;
                                 fill: transparent;
-                                commands: root.share >= 0.995
-                                    ? "M 50 8 A 42 42 0 1 1 49.99 8"
-                                    : "M 50 8 A 42 42 0 " + (root.share > 0.5 ? "1" : "0") + " 1 "
-                                        + (50 + 42 * Math.sin(root.share * 360deg)) + " "
-                                        + (50 - 42 * Math.cos(root.share * 360deg));
+                                MoveTo { x: 50; y: 8; }
+                                ArcTo {
+                                    radius-x: 42;
+                                    radius-y: 42;
+                                    large-arc: root.share > 0.5;
+                                    sweep: true;
+                                    x: root.share >= 0.995 ? 49.99 : 50 + 42 * Math.sin(root.share * 360deg);
+                                    y: root.share >= 0.995 ? 8 : 50 - 42 * Math.cos(root.share * 360deg);
+                                }
                             }
                             VerticalLayout {
                                 alignment: center;

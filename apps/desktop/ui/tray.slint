@@ -57,7 +57,7 @@ export component TrayMenu inherits Window {
     callback quit();
     callback dismiss();
 
-    title: @tr("Vault");
+    title: @tr("Entropy");
     no-frame: true;
     always-on-top: true;
     // Only the card is drawn; the corners around it stay see-through.
@@ -96,7 +96,7 @@ export component TrayMenu inherits Window {
             padding: 5px;
             spacing: 0px;
             TrayItem {
-                text: @tr("Open Vault");
+                text: @tr("Open Entropy");
                 clicked => { root.open(); }
             }
             TrayRule { }

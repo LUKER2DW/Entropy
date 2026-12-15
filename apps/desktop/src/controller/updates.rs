@@ -191,7 +191,8 @@ impl Controller {
     /// not a release's).
     fn installs_by_itself(&self) -> bool {
         let state = self.state.borrow();
-        state.install_mode != Mode::Portable
+        (cfg!(windows) || state.runner == Runner::Inline)
+            && state.install_mode != Mode::Portable
             && state.settings.update_install
             && (state.runner == Runner::Inline || !cfg!(debug_assertions))
     }

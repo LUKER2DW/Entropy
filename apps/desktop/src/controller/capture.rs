@@ -58,6 +58,7 @@ impl Controller {
     }
 
     /// Covers the window (or uncovers it): a plain page over everything.
+    #[cfg(any(windows, target_os = "linux"))]
     pub(super) fn set_covered(&self, covered: bool) {
         self.app().set_covered(covered);
         self.refresh_capture();

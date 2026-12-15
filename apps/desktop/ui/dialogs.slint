@@ -1,7 +1,7 @@
 // Dialogs that open over the whole window.
 
 import { Theme, Secrets } from "theme.slint";
-import { ExportCounts, ItemRow, Messages, PendingSaveRow, StrengthEstimate } from "model.slint";
+import { DesktopPlatform, ExportCounts, ItemRow, Messages, PendingSaveRow, StrengthEstimate } from "model.slint";
 import { Button, QuietButton, LineField, Hint, SecretField, Choice, Check, Dropdown, ItemIcon, ShownText, EyeButton, IconButton } from "widgets.slint";
 import { ScrollView } from "std-widgets.slint";
 import { Glyph, FolderLook, FieldColors } from "icons.slint";
@@ -665,7 +665,7 @@ export component CliAskDialog inherits Modal {
         wrap: word-wrap;
     }
     Text {
-        text: root.hello ? @tr("Allowing asks for Windows Hello first.") : @tr("To allow it, confirm it's you:");
+        text: root.hello ? @tr("Confirm your identity in the desktop app first.") : @tr("To allow it, confirm it's you:");
         font-size: Theme.small;
         color: Theme.ink;
         wrap: word-wrap;
@@ -874,7 +874,7 @@ export component AiAskDialog inherits Modal {
         wrap: word-wrap;
     }
     Text {
-        text: root.hello ? @tr("Allowing asks for Windows Hello first.") : @tr("To allow it, confirm it's you:");
+        text: root.hello ? @tr("Confirm your identity in the desktop app first.") : @tr("To allow it, confirm it's you:");
         font-size: Theme.small;
         color: Theme.ink;
         wrap: word-wrap;
@@ -906,6 +906,53 @@ export component AiAskDialog inherits Modal {
             enabled: root.hello || root.typed;
             clicked => { root.decide(true); }
         }
+    }
+}
+
+export component DevicePinDialog inherits Modal {
+    in property <bool> enrolling;
+    in property <bool> items;
+    in property <bool> invalid;
+    callback decided(bool);
+    focus-on-open: false;
+    dismissed => { root.decided(false); }
+    Text {
+        text: root.enrolling ? (root.items ? @tr("Create a TPM PIN for locked items") : @tr("Create a TPM PIN for this vault"))
+            : (root.items ? @tr("Enter the TPM PIN for locked items") : @tr("Enter the TPM PIN for this vault"));
+        color: Theme.ink;
+        font-size: Theme.title;
+        wrap: word-wrap;
+    }
+    Text {
+        text: root.enrolling ? @tr("Choose 4 to 12 digits. Use a different PIN from your other accounts. Too many wrong attempts can temporarily lock the TPM for other apps too.")
+            : @tr("Only approve a request you started. The TPM limits wrong attempts on this computer.");
+        color: Theme.graphite;
+        font-size: Theme.body;
+        wrap: word-wrap;
+    }
+    SecretField {
+        field: 26;
+        label: @tr("TPM PIN");
+        icon: "key";
+        init => { self.focus(); }
+        accepted => { if !root.enrolling { root.decided(true); } }
+    }
+    if root.enrolling: SecretField {
+        field: 27;
+        label: @tr("Repeat the TPM PIN");
+        icon: "key";
+        accepted => { root.decided(true); }
+    }
+    if root.invalid: Text {
+        text: root.enrolling ? @tr("Enter the same 4 to 12 digits in both fields.") : @tr("Enter 4 to 12 digits.");
+        color: Theme.seal;
+        font-size: Theme.small;
+        wrap: word-wrap;
+    }
+    DialogButtons {
+        action: root.enrolling ? @tr("Create PIN") : @tr("Verify");
+        confirmed => { root.decided(true); }
+        cancelled => { root.decided(false); }
     }
 }
 
@@ -982,7 +1029,7 @@ export component AiScopeDialog inherits Modal {
         wrap: word-wrap;
     }
     Text {
-        text: @tr("For the time you choose, the agent can sign in to the selected sites. Review each new password in Vault before it is saved as pending and sent to the site. Once the site accepts it, the old password stays in the login's history. Logins behind the item lock stay out of the list. Stop it any time on Password health.");
+        text: @tr("For the time you choose, the agent can sign in to the selected sites. Review each new password in Entropy before it is saved as pending and sent to the site. Once the site accepts it, the old password stays in the login's history. Logins behind the item lock stay out of the list. Stop it any time on Password health.");
         font-size: Theme.body;
         color: Theme.graphite;
         wrap: word-wrap;
@@ -1157,7 +1204,7 @@ export component PendingSavesDialog inherits Modal {
         HorizontalLayout {
             alignment: start; spacing: 8px;
             QuietButton { text: @tr("Unlock"); outlined: true; clicked => { root.unlock(false); } }
-            if root.hello: QuietButton { text: @tr("Use Windows Hello"); outlined: true; clicked => { root.unlock(true); } }
+            if root.hello: QuietButton { text: DesktopPlatform.linux ? @tr("Use TPM PIN") : @tr("Use Windows Hello"); outlined: true; clicked => { root.unlock(true); } }
         }
     }
     DialogError { code: root.error-code; detail: root.error-detail; }
@@ -1258,7 +1305,7 @@ export component AgentPasswordDialog inherits Modal {
     }
     Text {
         text: root.change
-            ? @tr("Vault saves the approved password as pending before the extension submits it.")
+            ? @tr("Entropy saves the approved password as pending before the extension submits it.")
             : @tr("The extension fills the approved password. You submit the page.");
         color: Theme.graphite; font-size: Theme.small; wrap: word-wrap;
     }
@@ -1290,7 +1337,7 @@ export component TakeKeyDialog inherits Modal {
         color: Theme.ink;
     }
     Text {
-        text: @tr("Another device renewed the vault key and printed a new kit. Type the Secret Key from that kit, and your master password: this computer then keeps the new key and syncs again. Windows Hello turns off until you turn it on again.");
+        text: @tr("Another device renewed the vault key and printed a new kit. Type the Secret Key from that kit, and your master password: this computer then keeps the new key and syncs again. Set up quick unlock again after this change.");
         font-size: Theme.body;
         color: Theme.graphite;
         wrap: word-wrap;
@@ -1340,7 +1387,7 @@ export component MasterPasswordDialog inherits Modal {
         color: Theme.ink;
     }
     Text {
-        text: @tr("Your items, Secret Key and recovery parts stay the same. Your other devices ask for the new one at their next unlock, once they have synced. Windows Hello turns off until you turn it on again.");
+        text: @tr("Your items, Secret Key and recovery parts stay the same. Your other devices ask for the new one at their next unlock, once they have synced. Set up quick unlock again after this change.");
         font-size: Theme.body;
         color: Theme.graphite;
         wrap: word-wrap;
@@ -1414,7 +1461,7 @@ export component ItemLockDialog inherits Modal {
         field: 12;
         eye: true;
         label: root.check == 1
-            ? (root.current-check == 1 ? @tr("New PIN (leave empty to keep the current one)") : @tr("PIN: 4 to 8 digits"))
+            ? (root.current-check == 1 ? @tr("New PIN (leave empty to keep the current one)") : @tr("PIN: 4 to 12 digits"))
             : (root.current-check == 2 ? @tr("New item password (leave empty to keep the current one)") : @tr("Item password: at least 6 characters"));
         icon: "pin";
         required: root.check != root.current-check;
@@ -1716,7 +1763,7 @@ export component WebDavDialog inherits Modal {
         field: 15;
         eye: true;
         label: @tr("Password");
-        hint: @tr("Kept in Windows Credential Manager on this computer, never in the vault. An app password from your host is better than your account's own.");
+        hint: @tr("Stored in this device’s credential store, outside the vault. An app password from your host is better than your account's own.");
         accepted => { root.confirmed(); }
     }
     DialogError { words: root.problem; }
@@ -1883,7 +1930,7 @@ export component ExtensionStepsDialog inherits Modal {
     }
     Text {
         text: root.new-tab
-            ? (root.started && root.copied ? @tr("{} opened a new tab, and Vault types its extensions page's address into it. If the tab stays empty, paste the address (it is copied) into the tab's address bar (Ctrl+V) and press Enter.", root.browser)
+            ? (root.started && root.copied ? @tr("{} opened a new tab, and Entropy types its extensions page's address into it. If the tab stays empty, paste the address (it is copied) into the tab's address bar (Ctrl+V) and press Enter.", root.browser)
                 : root.started ? @tr("{} opened a new tab. Browsers don't let other programs open their extensions page: type its address below into the new tab's address bar and press Enter.", root.browser)
                 : @tr("Open a new tab in {} and go to the address below.", root.browser))
             : root.started && root.copied ? @tr("{} opened on its extensions page, {}, and the folder's path is copied.", root.browser, root.page)
@@ -1919,7 +1966,7 @@ export component ExtensionStepsDialog inherits Modal {
     }
     Text {
         text: root.firefox ? @tr("Firefox keeps an add-on loaded this way only until it closes: one that stays must be signed by Mozilla, which this one isn't yet. Add it again after Firefox restarts.")
-            : @tr("Leave the folder where it is: Vault writes each new version of the extension into it, and the extension reloads itself to take it.");
+            : @tr("Leave the folder where it is: Entropy writes each new version of the extension into it, and the extension reloads itself to take it.");
         font-size: Theme.small;
         color: Theme.graphite;
         wrap: word-wrap;

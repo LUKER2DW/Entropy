@@ -9,6 +9,7 @@ mod qr;
 mod sketch;
 #[cfg(test)]
 mod tests;
+#[cfg_attr(target_os = "linux", path = "tray_linux.rs")]
 pub mod tray;
 mod view;
 

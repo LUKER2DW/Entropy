@@ -40,7 +40,7 @@ use vault_browser::{
 };
 use vault_core::{GuardCheck, GuardOpened, ItemData, ItemGuard, ItemId, Vault, storage};
 use vault_platform::{
-    browser_link,
+    browser_link::native as browser_link,
     quick_unlock::{self, DeviceVerifier},
 };
 use zeroize::Zeroizing;
@@ -51,7 +51,7 @@ pub(super) mod hello_ask;
 mod pairings;
 pub(super) use pairings::Connection;
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub(super) type SiteCertificates = Arc<
     std::sync::Mutex<std::collections::HashMap<String, Option<vault_platform::site_check::Trust>>>,
 >;
@@ -1130,7 +1130,7 @@ impl Controller {
     /// answer to a page's first request doesn't wait for it; by the time the person picks a
     /// login, it is known). Nothing while Settings turned the check off.
     pub(super) fn untrusted_origin(&self, request: &[u8]) -> Option<String> {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             use vault_platform::site_check::Trust;
             if !self.state.borrow().settings.browser_check_certificates {
@@ -1152,7 +1152,7 @@ impl Controller {
             let origin = origin.as_str().to_owned();
             (self.check_site_certificate(&origin) == Some(Trust::Untrusted)).then_some(origin)
         }
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "linux")))]
         {
             let _ = request;
             None
@@ -1160,7 +1160,7 @@ impl Controller {
     }
 
     // `None` means the check is still in flight. An inconclusive result fails closed for agents.
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     fn check_site_certificate(&self, origin: &str) -> Option<vault_platform::site_check::Trust> {
         use vault_platform::site_check::{self, Trust};
         let cache = self.state.borrow().site_trust.clone();
@@ -1169,6 +1169,9 @@ impl Controller {
         };
         if let Some(status) = seen.get(origin) {
             return *status;
+        }
+        if self.state.borrow().runner == Runner::Inline {
+            return Some(Trust::Unknown);
         }
         seen.insert(origin.to_owned(), None);
         let site = origin.to_owned();
@@ -1192,7 +1195,7 @@ impl Controller {
     }
 
     pub(super) fn agent_certificate_verified(&self, origin: &str) -> Option<bool> {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             if self.state.borrow().settings.browser_check_certificates {
                 return self
@@ -1200,12 +1203,12 @@ impl Controller {
                     .map(|trust| trust == vault_platform::site_check::Trust::Trusted);
             }
         }
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "linux")))]
         let _ = origin;
         Some(true)
     }
 
-    #[cfg(all(test, windows))]
+    #[cfg(all(test, any(windows, target_os = "linux")))]
     pub(crate) fn set_test_site_certificate(
         &self,
         origin: &str,

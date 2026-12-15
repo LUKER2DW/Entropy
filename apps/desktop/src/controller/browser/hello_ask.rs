@@ -212,7 +212,7 @@ impl Controller {
     }
 
     /// Tests: each request the notification named, as (what, item, username, site).
-    #[cfg(test)]
+    #[cfg(all(test, windows))]
     pub(crate) fn hello_asked(&self) -> Vec<(i32, String, String, String)> {
         self.state
             .borrow()

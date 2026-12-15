@@ -16,6 +16,44 @@ const SECRET_KEY: i32 = 2;
 const SECRET_KEY_CHIP_LOST: i32 = 90;
 const SECRET_KEY_UNREADABLE: i32 = 92;
 
+#[cfg(target_os = "linux")]
+#[test]
+fn enrollment_requires_the_current_master_password_and_cancellation_keeps_the_guard() {
+    use std::sync::{Arc, atomic::Ordering};
+    i_slint_backend_testing::init_no_event_loop();
+    let dir = tempfile::tempdir().unwrap();
+    let _turn = app_home(&dir.path().join("home"));
+    let (path, _, _forget) = vault_file(
+        dir.path(),
+        "device.vault",
+        &[("Test", "test login")],
+        |_| {},
+    );
+    let verifier = Arc::new(super::FakeHello::default());
+    let (app, _controller) = open_app(&path, Some(verifier.clone()));
+    let original = std::fs::read(&path).unwrap();
+    app.invoke_open_settings();
+    app.invoke_quick_unlock_toggled(true);
+    assert_eq!(app.get_settings_dialog(), 15);
+    type_into(&app, 20, "not the password");
+    app.invoke_confirm_settings(15);
+    assert_eq!(app.get_error_code(), 11);
+    assert!(!app.get_quick_unlock_on());
+    assert!(!vault_platform::quick_unlock::is_enrolled(&vault_id(&path)));
+    app.invoke_close_settings_dialog();
+    assert_eq!(super::length(&app, 20), 0);
+    app.set_guard_check(1);
+    app.set_guard_all(true);
+    app.set_guard_hello(true);
+    type_into(&app, 12, "482193");
+    type_into(&app, 13, PASSWORD);
+    verifier.cancel.store(true, Ordering::SeqCst);
+    app.invoke_save_guard();
+    assert_eq!(app.get_error_code(), 264);
+    assert_eq!(original, std::fs::read(path).unwrap());
+    assert!(!app.get_guard_encrypts());
+}
+
 /// Makes the stand-in chip fail until dropped, so the next test finds it answering.
 struct Failing;
 

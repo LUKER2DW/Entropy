@@ -287,6 +287,8 @@ jobs:
         run: rustup show active-toolchain
       - name: Build
         run: cargo build --release --locked -p vault-desktop -p vault-cli -p vault-mcp -p vault-server -p vault-updater
+      - name: Prepare pinned optional backup engine
+        run: python tools/prepare-backup.py target/release
       - name: Verify existing v18 vaults
         run: cargo test --release --locked -p vault-core --test format_v18
       - name: Installer access policy
@@ -356,6 +358,8 @@ jobs:
           Copy-Item target/release/vault.exe $dir
           Copy-Item target/release/vault.exe (Join-Path $dir "entropy.exe")
           Copy-Item target/release/vault-mcp.exe $dir
+          Copy-Item target/release/vault-backup-engine.exe $dir
+          Copy-Item apps/desktop/installer/backup-LICENSE.txt $dir
           Copy-Item apps/desktop/portable/README.txt $dir
           New-Item -ItemType File -Force (Join-Path $dir "portable") | Out-Null
           New-Item -ItemType Directory -Force out | Out-Null
@@ -365,7 +369,7 @@ jobs:
           $names = $zip.Entries | ForEach-Object FullName | Sort-Object
           $zip.Dispose()
           $names
-          $want = @("Entropy/README.txt", "Entropy/entropy.exe", "Entropy/portable", "Entropy/vault-desktop.exe", "Entropy/vault-mcp.exe", "Entropy/vault.exe")
+          $want = @("Entropy/README.txt", "Entropy/entropy.exe", "Entropy/backup-LICENSE.txt", "Entropy/portable", "Entropy/vault-backup-engine.exe", "Entropy/vault-desktop.exe", "Entropy/vault-mcp.exe", "Entropy/vault.exe")
           if (Compare-Object ($names -replace '\\', '/') $want) {
             Write-Output "::error::The portable zip doesn't hold what it should"
             exit 1

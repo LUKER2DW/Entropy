@@ -8,7 +8,8 @@ never use the apps with real passwords yet.
 
 ## [0.7.4] - 2026-12-14
 
-A security update. It uses the same signing keys and the same vault format as 0.7.3.
+A security update, and a fix for the item lock. It uses the same signing keys and the same
+vault format as 0.7.3.
 
 ### Security
 - Logins the browser saves while the desktop vault is locked wait in a sealed file until the
@@ -23,6 +24,13 @@ A security update. It uses the same signing keys and the same vault format as 0.
   the flaw does not affect), `serde` 1.0.230 (1.0.229 was withdrawn), `serde_json` 1.0.157,
   `tray-icon` 0.27, `psl` 2.1.267, `clap` 4.6.10 and the Gradle wrapper 9.9.3. The test
   website's image takes Alpine's security updates.
+
+### Fixed
+- When Windows Hello can't open the item lock (its key was removed or Windows Hello was
+  reset, the security chip is locked for now, or it isn't available), the desktop app now
+  asks for the item lock's PIN or password in its place and says why. Before, nothing
+  happened: passwords couldn't be shown, copied or edited. A key that is gone turns Windows
+  Hello off for the item lock on that computer; turn it on again in **Settings → Item lock**.
 
 ## [0.7.3] - 2026-12-06
 

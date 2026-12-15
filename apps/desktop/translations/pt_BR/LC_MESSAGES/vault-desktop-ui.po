@@ -9516,3 +9516,7 @@ msgstr "Ao desbloquear, o Vault avisa e anota no registro de segurança se outro
 msgctxt "WhatsNew"
 msgid "Updated libraries, with their latest security fixes."
 msgstr "Bibliotecas atualizadas, com as correções de segurança mais recentes."
+
+msgctxt "WhatsNew"
+msgid "When Windows Hello can't open the item lock, its PIN or password is asked in its place, with why. Before, passwords couldn't be shown, copied or edited."
+msgstr "Quando o Windows Hello não consegue abrir a trava de itens, o PIN ou a senha dela é pedido no lugar, com o motivo. Antes, as senhas não podiam ser vistas, copiadas nem editadas."

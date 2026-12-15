@@ -28,7 +28,7 @@ pub enum GuardCheck {
     /// The master password, checked by the client against the vault file. No extra encryption.
     #[default]
     Master,
-    /// A PIN of 4 to 8 digits that unwraps the guard key.
+    /// A PIN of 4 to 12 digits that unwraps the guard key.
     Pin,
     /// A separate password that unwraps the guard key.
     Password,
@@ -172,12 +172,12 @@ fn guard_key_aad(vault_id: &[u8; 16], slot: GuardSlot) -> Vec<u8> {
 
 impl ItemGuard {
     pub const MIN_PIN_DIGITS: usize = 4;
-    pub const MAX_PIN_DIGITS: usize = 8;
+    pub const MAX_PIN_DIGITS: usize = 12;
     pub const MIN_PASSWORD_CHARS: usize = 6;
     /// Wrong tries a client allows before it locks the whole vault.
     pub const MAX_ATTEMPTS: u32 = 5;
 
-    /// Whether `secret` can be a PIN (4 to 8 digits) or a guard password (6+ characters).
+    /// Whether `secret` can be a PIN (4 to 12 digits) or a guard password (6+ characters).
     pub fn check_secret(check: GuardCheck, secret: &str) -> Result<()> {
         let chars = secret.chars().count();
         let valid = match check {
@@ -256,10 +256,12 @@ mod tests {
 
     #[test]
     fn pins_and_passwords_have_a_shape() {
-        for bad in ["123", "12a4", "123456789", ""] {
+        for bad in ["123", "12a4", "1234567890123", "１２３４", "12 34", ""] {
             assert!(ItemGuard::check_secret(GuardCheck::Pin, bad).is_err());
         }
-        assert!(ItemGuard::check_secret(GuardCheck::Pin, "4821").is_ok());
+        for digits in 4..=12 {
+            assert!(ItemGuard::check_secret(GuardCheck::Pin, &"0".repeat(digits)).is_ok());
+        }
         assert!(ItemGuard::check_secret(GuardCheck::Password, "short").is_err());
         assert!(ItemGuard::check_secret(GuardCheck::Password, "longer one").is_ok());
         let off = ItemGuard::default();

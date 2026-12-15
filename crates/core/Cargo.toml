@@ -34,7 +34,7 @@ ssh-encoding = { version = "0.4", default-features = false, features = ["alloc"]
 # `getrandom`: an SSH agent's RSA signature (ssh.rs `agent_sign`) is blinded with the OS randomness.
 rsa = { version = "0.10", default-features = false, features = ["std", "encoding", "getrandom", "pkcs1v15"] }
 p384 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdsa", "pkcs8", "pem"] }
-getrandom = "0.4"
+getrandom = { version = "0.4", features = ["sys_rng"] }
 hkdf = "0.13"
 hmac = { version = "0.13", features = ["zeroize"] }
 pbkdf2 = { version = "0.13", default-features = false }

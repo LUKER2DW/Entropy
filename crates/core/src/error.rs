@@ -27,7 +27,7 @@ pub enum Error {
     EmptyPassword,
     #[error("this password is too easy to guess to protect a file on its own")]
     WeakPassword,
-    #[error("a PIN has 4 to 8 digits; a password at least 6 characters")]
+    #[error("a PIN has 4 to 12 digits; a password at least 6 characters")]
     InvalidGuardSecret,
     #[error("the item's secrets are locked: its PIN or password is needed first")]
     SecretsLocked,

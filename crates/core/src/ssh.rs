@@ -226,6 +226,16 @@ fn random_scalar<const N: usize, K>(take: impl Fn(&[u8; N]) -> Option<K>) -> Res
     Err(crate::Error::InvalidKeyFormat)
 }
 
+/// Linux desktop RSA generation, in process with the OS CSPRNG. The same checked
+/// conversion used on import writes the result in OpenSSH format.
+#[cfg(target_os = "linux")]
+pub fn generate_rsa4096(comment: &str) -> Result<SshKeyPair> {
+    let key = rsa::PrivateKey::new(&mut getrandom::SysRng, 4096).map_err(|_| crate::Error::Rng)?;
+    let mut private = rsa_key(&key).map_err(|_| crate::Error::InvalidKeyFormat)?;
+    private.set_comment(comment.trim());
+    pair_of(&private).ok_or(crate::Error::InvalidKeyFormat)
+}
+
 /// An RSA key made elsewhere (the operating system), given as its numbers, big-endian:
 /// modulus `n`, public exponent `e`, private exponent `d`, primes `p` and `q`. The `rsa`
 /// crate checks them (`from_components`: the primes multiply to `n`, `d` inverts `e`) before

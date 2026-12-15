@@ -23,12 +23,9 @@ fn main() {
             continue;
         };
         println!("target {}", target.title);
-        match type_into(
-            &System,
-            0,
-            &target,
-            &login_steps("test-user", "test pass 42"),
-        ) {
+        // codeql[rust/hard-coded-cryptographic-value] A made-up test login, typed into the test's own window for tools/test-linux-autotype.py; it protects nothing.
+        let steps = login_steps("test-user", "test pass 42");
+        match type_into(&System, 0, &target, &steps) {
             Ok(()) => println!("typed"),
             Err(problem) => println!("stopped {problem:?}"),
         }

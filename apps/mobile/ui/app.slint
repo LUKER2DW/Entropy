@@ -279,6 +279,7 @@ export global Words {
         if (kind == 18) { return @tr("Version {} is ready", arg); }
         if (kind == 19) { return @tr("Use the renewed vault key"); }
         if (kind == 21) { return @tr("Remove this phone's copy after 10 failed tries?"); }
+        if (kind == 26) { return @tr("Watch for leaks while the app is closed?"); }
         if (kind == 24) { return @tr("Save the item lock?"); }
         if (kind == 23) { return @tr("Replace the code in “{}”?", arg); }
         if (kind == 25) { return @tr("“{}” is already saved", arg); }
@@ -311,6 +312,7 @@ export global Words {
         if (kind == 250) { return @tr("Its name and value leave this item when you save it."); }
         if (kind == 251) { return @tr("It stops being hidden: its value shows on the item's page for anyone who looks at the screen, and copies without a check. The phone asks it's you first."); }
         if (kind == 21) { return @tr("After 10 failed tries in a row to unlock this vault here, this phone deletes its copy of the vault file, its unlock with the phone and the key in the phone's secure hardware behind it, the Secret Key kept on this phone, and this phone's sync key for the vault. Nothing is sent to your sync server: its copies stay, and your other devices keep the vault. To use it here again, join it again with an invite from another device."); }
+        if (kind == 26) { return @tr("For each strong login password, this phone keeps 13 characters of its SHA-1 fingerprint and how often it was found in breaches, outside the vault, sealed by its secure hardware. Nothing says which login it belongs to. While the app is closed, Android checks them against new breaches and Entropy tells you if one turns up. Turning it off deletes that file, and so do 14 days without opening the app."); }
         if (kind == 24) { return @tr("Your master password confirms the change. Every device that syncs this vault takes the new item lock at its next sync."); }
         return "";
     }
@@ -336,6 +338,7 @@ export global Words {
         if (kind == 18) { return @tr("Install"); }
         if (kind == 19) { return @tr("Use the new key"); }
         if (kind == 21) { return @tr("Turn it on"); }
+        if (kind == 26) { return @tr("Turn it on"); }
         if (kind == 24) { return @tr("Save"); }
         if (kind == 23) { return @tr("Replace"); }
         if (kind == 25) { return @tr("Save anyway"); }
@@ -3136,10 +3139,11 @@ export component PhoneWindow inherits Window {
     callback check-master(int);
 
     // Settings: the list of groups (-1) or one group (0 security, 1 autofill, 2 vaults, 3 import
-    // and export, 4 sync, 5 appearance, 6 about and updates, 7 password health, 8 folders).
+    // and export, 4 sync, 5 appearance, 6 about and updates, 7 password health, 8 folders,
+    // 9 notifications).
     in-out property <int> settings-section: -1;
-    property <[string]> section-names: [@tr("Security"), @tr("Autofill"), @tr("Vaults"), @tr("Import and export"), @tr("Sync"), @tr("Appearance"), @tr("About and updates"), @tr("Password health"), @tr("Folders")];
-    property <[string]> section-icons: ["shield", "key", "vault", "swap", "refresh", "sliders", "lifebuoy", "heart", "folder"];
+    property <[string]> section-names: [@tr("Security"), @tr("Autofill"), @tr("Vaults"), @tr("Import and export"), @tr("Sync"), @tr("Appearance"), @tr("About and updates"), @tr("Password health"), @tr("Folders"), @tr("Notifications")];
+    property <[string]> section-icons: ["shield", "key", "vault", "swap", "refresh", "sliders", "lifebuoy", "heart", "folder", "bell"];
     // Password health: the logins that need a look, and how many for each reason.
     in property <[HealthRow]> health-rows;
     in property <int> health-logins;
@@ -3347,6 +3351,21 @@ export component PhoneWindow inherits Window {
     out property <string> use-cancel: @tr("Cancel");
     in-out property <bool> leak-watch;
     callback leak-watch-changed(bool);
+    // Settings → Notifications: whether the system runs the app's checks while it is closed
+    // (Android), whether it lets the app notify, the switches (a new version; new leaks, with
+    // how often and how many strong passwords are watched, -1 unknown, -2 this phone can't keep
+    // them sealed), and the system's pages.
+    in property <bool> notify-available;
+    in property <bool> notify-allowed;
+    in-out property <bool> notify-updates;
+    callback notify-updates-changed(bool);
+    in-out property <bool> notify-leaks;
+    callback notify-leaks-changed(bool);
+    in-out property <int> leak-every: 1;
+    callback leak-every-changed(int);
+    in property <int> closed-watched: -1;
+    callback ask-notifications();
+    callback open-app-settings();
     // Autofill: whether this system has it, and whether this app is the service it uses.
     in property <bool> autofill-available;
     in property <bool> autofill-on;
@@ -3504,7 +3523,7 @@ export component PhoneWindow inherits Window {
             root.confirming = 0;
         }
         // Checked against the master password first, then made by the app.
-        if ((kind >= 1 && kind <= 4) || kind == 16 || kind == 21) { root.check-master(kind); }
+        if ((kind >= 1 && kind <= 4) || kind == 16 || kind == 21 || kind == 26) { root.check-master(kind); }
         if (kind == 5) { root.delete-item(); }
         if (kind == 14) { root.gen-history-clear(); }
         if (kind == 22) { root.security-log-clear(); }
@@ -3539,7 +3558,7 @@ export component PhoneWindow inherits Window {
         if (kind != 0) { root.sheet-closed(kind); }
     }
     pure function asks-password(kind: int) -> bool {
-        return (kind >= 1 && kind <= 4) || (kind >= 6 && kind <= 8) || (kind >= 11 && kind <= 13) || kind == 16 || kind == 17 || kind == 19 || kind == 20 || kind == 21 || kind == 24;
+        return (kind >= 1 && kind <= 4) || (kind >= 6 && kind <= 8) || (kind >= 11 && kind <= 13) || kind == 16 || kind == 17 || kind == 19 || kind == 20 || kind == 21 || kind == 24 || kind == 26;
     }
     // The secure fields of each sheet that asks for a password.
     property <SheetField> master-field: { field: 10, label: @tr("Your master password"), icon: "lock", error: root.error-code == 13 };
@@ -3549,7 +3568,7 @@ export component PhoneWindow inherits Window {
     property <SheetField> guard-current-field: { field: 2, label: root.guard-current-check == 1 ? @tr("Current PIN") : @tr("Current item password"), icon: "lock", error: root.error-code == 7 || root.error-code == 49 };
     property <SheetField> guard-new-field: { field: 18, label: root.guard-check == 1 ? (root.guard-current-check == 1 ? @tr("New PIN, or empty to keep it") : @tr("New PIN, 4 to 12 digits")) : (root.guard-current-check == 2 ? @tr("New item password, or empty to keep it") : @tr("New item password")), icon: "pin", error: root.error-code == 14 || root.error-code == 48 };
     property <SheetField> guard-again-field: { field: 19, label: @tr("Type it again"), icon: "pin", error: root.error-code == 14 };
-    property <[SheetField]> sheet-fields: root.confirming == 6 || root.confirming == 8 || (root.confirming >= 1 && root.confirming <= 4) || root.confirming == 16 || root.confirming == 21 ? [root.master-field]
+    property <[SheetField]> sheet-fields: root.confirming == 6 || root.confirming == 8 || (root.confirming >= 1 && root.confirming <= 4) || root.confirming == 16 || root.confirming == 21 || root.confirming == 26 ? [root.master-field]
         : root.confirming == 7 ? [root.master-field, { field: 9, label: @tr("A password for the export"), icon: "key", error: root.error-code == 30 || root.error-code == 46 }]
         : root.confirming == 11 ? [{ field: 8, label: @tr("The file's password"), icon: "key", error: root.error-code == 26 }]
         : root.confirming == 12 ? [
@@ -5208,6 +5227,16 @@ export component PhoneWindow inherits Window {
                                             }
                                         }
                                         Section {
+                                            if root.notify-available: SetRow {
+                                                icon: "bell";
+                                                text: root.section-names[9];
+                                                detail: root.notify-updates || root.notify-leaks
+                                                    ? (root.notify-allowed ? @tr("On while the app is closed") : @tr("Not allowed by Android"))
+                                                    : @tr("Off: nothing is checked while the app is closed");
+                                                chevron: true;
+                                                clicked => { root.settings-section = 9; }
+                                            }
+                                            if root.notify-available: RowRule { }
                                             SetRow {
                                                 icon: "sliders";
                                                 text: root.section-names[5];
@@ -6901,6 +6930,105 @@ export component PhoneWindow inherits Window {
                                             font-size: Theme.small;
                                             color: Theme.graphite;
                                             wrap: word-wrap;
+                                        }
+                                }
+                            }
+
+                            // ---- notifications (only where the system runs the app's checks
+                            // while it is closed: Android)
+                            if root.settings-section == 9: Scroller {
+                                swipes: false;
+                                swiped-side(step) => { root.next-place(step); }
+                                content-height: page-10.preferred-height;
+                                page-10 := VerticalLayout {
+                                    padding: root.gutter;
+                                    padding-top: 4px;
+                                    padding-bottom: 28px;
+                                    alignment: start;
+                                        spacing: 22px;
+                                        Text {
+                                            text: @tr("With the app closed and the vault locked, Android lets Entropy look about once an hour, when the phone has a network and the battery isn't low. Notifications say what happened, never which login or site.");
+                                            font-size: Theme.small;
+                                            color: Theme.graphite;
+                                            wrap: word-wrap;
+                                        }
+                                        if !root.notify-allowed && (root.notify-updates || root.notify-leaks): Section {
+                                            title: @tr("Notifications are off for Entropy");
+                                            note: @tr("Android doesn't let Entropy show them. Allow them in the app's settings, under Notifications.");
+                                            SetRow {
+                                                icon: "bell";
+                                                text: @tr("Allow notifications");
+                                                chevron: true;
+                                                clicked => { root.ask-notifications(); }
+                                            }
+                                            RowRule { }
+                                            SetRow {
+                                                icon: "gear";
+                                                text: @tr("Open the app's settings");
+                                                chevron: true;
+                                                clicked => { root.open-app-settings(); }
+                                            }
+                                        }
+                                        Section {
+                                            title: @tr("New version");
+                                            note: root.update-source == 1
+                                                ? @tr("Only for updates from GitHub: your vault server is asked only while the app is open. Settings, About and updates.")
+                                                : @tr("GitHub is asked twice a day, with nothing about you or your vault in the request. Installing stays in the app, where Android asks you.");
+                                            SetRow {
+                                                icon: "lifebuoy";
+                                                text: @tr("A new version is out");
+                                                switch: true;
+                                                enabled: root.update-source == 0;
+                                                checked <=> root.notify-updates;
+                                                toggled(on) => { root.notify-updates-changed(on); }
+                                            }
+                                        }
+                                        Section {
+                                            title: @tr("Leaks");
+                                            note: !root.leak-watch
+                                                ? @tr("Turn on the daily leak watch first, in Password health.")
+                                                : @tr("Only strong passwords are watched. The phone keeps 13 characters of each one's SHA-1 fingerprint, nothing of its login, sealed by its secure hardware and readable only while the phone is unlocked. Weaker ones are checked while the app is open. Turning it off deletes that file; so do 14 days without opening the app.");
+                                            SetRow {
+                                                icon: "leaked";
+                                                text: @tr("A saved password is in a new leak");
+                                                detail: !root.leak-watch ? @tr("Needs the daily leak watch")
+                                                    : !root.notify-leaks ? @tr("Asks for the master password")
+                                                    : root.closed-watched == -2 ? @tr("This phone can't keep it sealed: nothing is watched")
+                                                    : root.closed-watched < 0 ? @tr("On")
+                                                    : @tr("{n} strong password watched" | "{n} strong passwords watched" % root.closed-watched);
+                                                switch: true;
+                                                enabled: root.leak-watch;
+                                                checked <=> root.notify-leaks;
+                                                toggled(on) => {
+                                                    if (on) {
+                                                        // Turned on once the master password is checked.
+                                                        root.notify-leaks = false;
+                                                        root.ask(26);
+                                                    } else {
+                                                        root.notify-leaks-changed(false);
+                                                    }
+                                                }
+                                            }
+                                            if root.notify-leaks: VerticalLayout {
+                                                padding-top: 12px;
+                                                padding-bottom: 12px;
+                                                spacing: 8px;
+                                                Text { text: @tr("Check every password"); font-size: Theme.body; color: Theme.ink; }
+                                                Choice {
+                                                    options: [@tr("Twice a day"), @tr("Daily"), @tr("Weekly")];
+                                                    selected <=> root.leak-every;
+                                                    changed(index) => { root.leak-every-changed(index); }
+                                                }
+                                            }
+                                        }
+                                        Section {
+                                            note: @tr("Some phones stop apps in the background to save battery. If notifications come late or not at all, let Entropy run in the background in the app's settings.");
+                                            SetRow {
+                                                icon: "gear";
+                                                text: @tr("Battery and background");
+                                                chevron: true;
+                                                clicked => { root.open-app-settings(); }
+                                            }
                                         }
                                 }
                             }

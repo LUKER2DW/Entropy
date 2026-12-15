@@ -272,6 +272,12 @@ impl Watch {
             .filter_map(|(id, e)| Some((ItemId::from_hex(id)?, e.count)))
     }
 
+    /// Only a result for the current revision can seed the phone's background checks.
+    pub(crate) fn current_count(&self, vault: &Vault, id: &ItemId) -> Option<u64> {
+        let entry = self.entries.get(&id.to_hex())?;
+        (vault.item_stamp(id)? == entry.stamp).then_some(entry.count)
+    }
+
     pub fn last_update(&self) -> Option<i64> {
         self.entries.values().map(|e| e.checked_at).max()
     }

@@ -28,7 +28,7 @@ code linked to a login), `extra_fields.rs` (the editor's extra fields: added, re
 hidden, removed; a hidden one typed in the secure field), `folders.rs`, `health.rs`
 (the session’s password health report and the unsaved-password check), `strength_cache.rs`
 (last measured protected password strength, sealed per vault and bound to the item version),
-`watch.rs` (manual and daily leak checks and their sealed per-vault results), `notifications.rs`
+`watch.rs` (manual and daily leak checks and their sealed per-vault results), `notify.rs` (the optional checks while the app is closed), `notifications.rs`
 (opt-in category-only Android alerts), `generated.rs` (the generator's sealed history) and `passkeys.rs` (passkeys
 for other apps from the open vault), `security.rs` (the security log on the phone). `prefs.rs` is the
 phone's own settings file, `bio.rs` a vault's fingerprint unlock file and the item lock's fingerprint copy (`item-lock-<vault id>.json`, its own hardware key; Settings → Security → Item lock, saved by `settings.rs`), `autofill.rs` which
@@ -37,6 +37,8 @@ from password exports.
 It also handles logins saved while locked and the one-time code offered to a code's field.
 The drop box removes only entries committed to stable item IDs, so a retry preserves both
 committed entries and later submissions.
+`background.rs` is what Android's job asks while the app is closed (a new version on GitHub,
+a run of the closed-app leak watch, `vault_platform::closed_watch`), answering with codes only.
 `asset_links.rs` checks whether a site lists an app for
 its sign-ins (Digital Asset Links, kept a day or an hour),
 `passkeys.rs` which passkeys answer a browser's page or an app through Android's Credential
@@ -49,7 +51,7 @@ code also runs as the web preview in `apps/mobile-web` (build: `apps/mobile-web/
 screens, `src/shell.rs` talks to the activity over JNI, `src/system.rs` is the `System` the
 controller asks, `src/autofill.rs` answers autofill and `src/passkeys.rs` the passkey
 provider. Its locked-vault cache binds a held key to the signed caller, challenge and
-client-data hash and actively expires it. The Java side is in
+client-data hash and actively expires it. The background job calls `src/background.rs`. The Java side is in
 `java/org/passwordvault/phone/`: `VaultActivity` (Android's `NativeActivity` plus the file
 picker, "save as", Back, screenshots, updates), `AppIcons` (drawing a verified installed app's icon), `Biometrics` (the Keystore key behind the
 fingerprint), `VaultAutofillService`, `AutofillActivity`, `Autofill`, `Fields` and `Place`
@@ -59,7 +61,9 @@ fingerprint), `VaultAutofillService`, `AutofillActivity`, `Autofill`, `Fields` a
 Keystore-encrypted account labels), `VaultCredentialService`,
 `PasskeyActivity` and
 `Passkeys` (passkeys through the Credential Manager, Android 14+), `PdfPreview` and `Wipe`
-(previews of attached PDFs), `Updates` and `InstallReceiver` (updates), `Shield` (what every
+(previews of attached PDFs), `Updates` and `InstallReceiver` (updates), `Background` (the job scheduler's job, the closed-app
+leak watch sealed under a Keystore key that needs an unlocked phone) and `Notices` (its
+channels and notifications), `Shield` (what every
 window of the app gets: other apps' overlays hidden, accessibility tools only). `res/` holds
 the launcher icon and the words and layouts of autofill and the passkey provider. Build:
 `apps/mobile-android/build.ps1` (docs/MOBILE.md §7.2), which runs `check-library.ps1` (the

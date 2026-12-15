@@ -1,4 +1,4 @@
-//! The leak watch on the phone (Settings → Security, off until turned on): once a day while the
+//! The leak watch on the phone (Settings â†’ Security, off until turned on): once a day while the
 //! vault is open, every login's password is checked against the breach service's newest data
 //! (k-anonymous: 5 hex characters of its SHA-1 leave the phone, `vault_platform::leak_check`),
 //! and the person is told as soon as one turns up in more breaches than before. What was found
@@ -10,6 +10,7 @@ impl super::Controller {
     pub(super) fn watch_leaks(&self) {}
     pub(super) fn check_leaks_now(&self) {}
     pub(super) fn run_leak_check(&self, _unlocked: bool) {}
+    pub(super) fn refresh_closed_watch(&self) {}
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -17,10 +18,24 @@ mod native {
     use super::super::{Controller, each_use::Use, notice};
     use crate::view;
     use slint::ComponentHandle;
+    use vault_platform::closed_watch::ClosedWatch;
     use vault_platform::leak_check::{Answers, Watch};
     use web_time::Instant;
+    use zeroize::Zeroizing;
 
     const LOOK_EVERY: std::time::Duration = std::time::Duration::from_secs(60 * 60);
+
+    /// After a save, the closed-app leak watch is written again at most this often while the
+    /// vault stays open (and always when it locks).
+    const CLOSED_EVERY: std::time::Duration = std::time::Duration::from_secs(60);
+
+    /// A closed-app leak watch made off the UI thread: its vault, how many passwords, its bytes.
+    pub(in crate::controller) struct Made {
+        vault_id: String,
+        request: std::sync::Arc<()>,
+        watched: usize,
+        bytes: Zeroizing<Vec<u8>>,
+    }
 
     impl Controller {
         pub(in crate::controller) fn restore_leaks(&self) {
@@ -57,6 +72,91 @@ mod native {
             self.state.borrow_mut().watch_looked = Some(Instant::now());
             if self.state.borrow().prefs.leak_watch {
                 self.scan_leaks(false, false);
+            }
+        }
+
+        /// Writes the open vault's closed-app leak watch (Settings â†’ Notifications): its strong
+        /// passwords' 52-bit hashes with the open watch's counts, sealed by the phone
+        /// (`System::keep_closed_watch`). At unlock (a fresh 14 days, nothing told yet), when
+        /// the switch is turned on, and after changes (a save, the open watch's findings) at
+        /// most every [`CLOSED_EVERY`] and at lock. The strength estimates run off the UI
+        /// thread.
+        pub(in crate::controller) fn refresh_closed_watch(&self) {
+            if !self.system().notifies() || !self.state.borrow().prefs.leaks_notified() {
+                return;
+            }
+            let (vault_id, logins, checked_at) = {
+                let state = self.state.borrow();
+                let Some(vault) = state.vault.as_ref() else {
+                    return;
+                };
+                let vault_id = vault.id_hex();
+                let known = &state.leak_cache;
+                let logins = ClosedWatch::logins(vault, known);
+                (vault_id, logins, known.last_update().unwrap_or_default())
+            };
+            let request = std::sync::Arc::new(());
+            {
+                let mut state = self.state.borrow_mut();
+                state
+                    .pending_watches
+                    .insert(vault_id.clone(), request.clone());
+                state.closed_dirty = false;
+                state.closed_written = Some(Instant::now());
+            }
+            let now = view::now_unix();
+            let boot = crate::platform::uptime_seconds();
+            self.run_quietly(
+                move || {
+                    let watch = ClosedWatch::from_logins(logins, checked_at, now, boot);
+                    Made {
+                        vault_id,
+                        request,
+                        watched: watch.len(),
+                        bytes: watch.to_bytes(),
+                    }
+                },
+                |c, made| c.closed_watch_made(made),
+            );
+        }
+
+        fn closed_watch_made(&self, made: Made) {
+            {
+                let mut state = self.state.borrow_mut();
+                if !state.prefs.leaks_notified()
+                    || state
+                        .pending_watches
+                        .get(&made.vault_id)
+                        .is_none_or(|latest| !std::sync::Arc::ptr_eq(latest, &made.request))
+                {
+                    return;
+                }
+                state.pending_watches.remove(&made.vault_id);
+            }
+            let kept = self
+                .system()
+                .keep_closed_watch(&made.vault_id, Some(&made.bytes));
+            if self
+                .state
+                .borrow()
+                .vault
+                .as_ref()
+                .is_none_or(|v| v.id_hex() != made.vault_id)
+            {
+                return;
+            }
+            // -2: this phone can't keep it sealed as it should, so it keeps nothing.
+            self.app().set_closed_watched(if kept {
+                i32::try_from(made.watched).unwrap_or(i32::MAX)
+            } else {
+                -2
+            });
+        }
+
+        /// The vault is about to lock: what changed since the last write goes in now.
+        pub(in crate::controller) fn closed_watch_on_lock(&self) {
+            if self.state.borrow().closed_dirty {
+                self.refresh_closed_watch();
             }
         }
 
@@ -174,6 +274,7 @@ mod native {
                         &folder.join(format!("leak-watch-{}.bin", vault.id_hex())),
                     )
                     .is_ok();
+                state.closed_dirty = true;
                 (newly, saved)
             };
             self.show_cached_leaks();
@@ -211,6 +312,18 @@ mod native {
             if due {
                 self.watch_leaks();
             }
+            let closed_due = {
+                let state = self.state.borrow();
+                state.closed_dirty
+                    && state.prefs.leaks_notified()
+                    && state.vault.is_some()
+                    && state
+                        .closed_written
+                        .is_none_or(|at| at.elapsed() >= CLOSED_EVERY)
+            };
+            if closed_due {
+                self.refresh_closed_watch();
+            }
         }
     }
 }
@@ -220,4 +333,5 @@ impl super::Controller {
     pub(super) fn watch_tick(&self) {}
     pub(super) fn restore_leaks(&self) {}
     pub(super) fn show_cached_leaks(&self) {}
+    pub(super) fn closed_watch_on_lock(&self) {}
 }

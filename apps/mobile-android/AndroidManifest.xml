@@ -14,6 +14,10 @@
     <!-- Other apps' overlays hidden while a window of the app shows (Shield.java). Android
          grants it without asking. -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <!-- Settings, Notifications (off until turned on): what the checks while the app is closed
+         found (Background.java), asked of the person only when a switch is turned on; and the
+         job of those checks kept across a restart of the phone. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Browser detection and signer checks for apps with a launcher, plus the installer
          that asks before an update goes in. Other packages remain subject to Android's
@@ -151,6 +155,13 @@
         <receiver
             android:name="org.passwordvault.phone.ClipboardClear"
             android:exported="false" />
+
+        <!-- The checks while the app is closed (Background.java): Android's job scheduler alone
+             starts it (a permission only the system holds), and it is not exported. -->
+        <service
+            android:name="org.passwordvault.phone.Background"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <service
             android:name="org.passwordvault.phone.VaultAutofillService"

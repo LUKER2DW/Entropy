@@ -8435,6 +8435,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
+ "sha1",
  "sha2 0.11.3",
  "smithay-client-toolkit 0.21.1",
  "ssh-encoding",

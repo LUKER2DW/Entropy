@@ -596,6 +596,14 @@ Plan, screens and security decisions: [MOBILE.md](MOBILE.md).
   the release, installed by Android only when signed like the app; looked for every hour
   while a vault is open (a switch turns it off)
 - ✅ M7.6 Sync (M6.4)
+- ✅ Notifications while the app is closed (Settings → Notifications, each off until turned
+  on): a new version on GitHub, and strong saved passwords found in new leaks, from one
+  periodic job of Android's job scheduler (no foreground service, no push, no new library);
+  the leak check reads a file of 52-bit hashes the app writes while the vault is open, sealed
+  under a Keystore key that needs an unlocked phone, gone after 14 days without the app
+  (`vault_platform::closed_watch`, `vault_mobile::background`, `Background.java`). Sync stays
+  with the open app: its key is read only there. ⬜ tried on a device (each kind once, the
+  locked-phone retry, the 14 days, battery limits, a restart)
 - ✅ Brazilian Portuguese: every text of the phone (647, `apps/mobile/translations/`, with the
   desktop's shared widgets), the language from Settings → Appearance or the phone's (the browser's
   in the web preview); `cargo test -p vault-mobile i18n` checks that none is missing

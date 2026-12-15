@@ -31,6 +31,10 @@ and in docs/PRIVACY.md (what each app sends).
    the releases (`--app-updates`, its owner's choice; `apps/server/src/updates.rs`).
    The optional Docker host timer reads the public release manifest and image attestations
    from GitHub and pulls the verified image from GHCR (`apps/server/update-release.py`).
+   On Android, Settings → Notifications has two separate switches, both off by default.
+   With the app closed, the phone can check GitHub for a signed update twice a day or
+   use the same padded range requests to check strong saved passwords on the selected
+   schedule. The latter requires the leak watch and master password confirmation.
    Nothing is sent to a
    third-party service for icons. Links handed to the OS to open are `http(s)` only
    (`vault_platform::browsers::web_link`). The browser extension's link is local only (a

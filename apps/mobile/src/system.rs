@@ -335,6 +335,32 @@ pub trait System {
     /// in the background, and a frozen app's own timer doesn't fire; an alarm left with the
     /// system does. Elsewhere the app's own timer is enough.
     fn clear_clipboard_later(&self, _seconds: Option<u32>) {}
+
+    /// Whether the system runs the app's checks while it is closed and shows their
+    /// notifications (Android's job scheduler, `crate::background`).
+    fn notifies(&self) -> bool {
+        false
+    }
+
+    /// Asks the person to let the app show notifications; the answer comes back to
+    /// `Controller::notifications_answered`.
+    fn ask_notifications(&self) {}
+
+    /// Starts (or keeps) the job that runs the checks while the app is closed, or stops it.
+    fn run_in_background(&self, _on: bool) {}
+
+    /// Keeps a vault's closed-app leak watch (`vault_platform::closed_watch`), sealed with a key
+    /// of the phone's secure hardware that works only while the phone is unlocked; `None`
+    /// deletes the file and its key. `false` when the phone can't keep it so (nothing is kept).
+    fn keep_closed_watch(&self, _vault_id: &str, _plain: Option<&[u8]>) -> bool {
+        false
+    }
+
+    /// Deletes every vault's closed-app leak watch and its key.
+    fn forget_closed_watches(&self) {}
+
+    /// Opens the system's page for this app: notifications, battery and background limits.
+    fn open_app_settings(&self) {}
 }
 
 /// No system services: a computer's window, the web preview, most tests.

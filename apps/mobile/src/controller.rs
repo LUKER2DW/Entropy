@@ -216,6 +216,9 @@ mod sheet {
     /// Settings, Security: remove this phone's copy after failed unlocks (what goes, and the
     /// master password).
     pub const REMOVE_AFTER_FAILURES: i32 = 21;
+    /// Settings, Notifications: new leaks told while the app is closed (what the phone keeps,
+    /// and the master password).
+    pub const NOTIFY_LEAKS: i32 = 26;
     /// Settings, Security: the item lock chosen there, saved after the master password.
     pub const ITEM_LOCK: i32 = 24;
     /// Linking a code to a login that has one already: replace it?
@@ -270,6 +273,7 @@ mod generated;
 mod health;
 mod icons;
 mod notifications;
+mod notify;
 #[cfg(not(target_arch = "wasm32"))]
 mod passkeys;
 mod passwords;
@@ -711,6 +715,14 @@ struct State {
     leak_counts: std::collections::HashMap<ItemId, u64>,
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     watch_looked: Option<Instant>,
+    /// The closed-app leak watch (Settings → Notifications): the vault changed since it was
+    /// last written, and when that was.
+    closed_dirty: bool,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    closed_written: Option<Instant>,
+    // A late worker must never recreate a removed vault's background file or
+    // overwrite a more recent snapshot. Locking alone keeps the write valid.
+    pending_watches: std::collections::HashMap<String, std::sync::Arc<()>>,
     /// The logins on the health page, in order.
     health_ids: Vec<ItemId>,
     /// Every login the health page lists, before its filter.
@@ -929,6 +941,9 @@ impl Controller {
                 person_prompt_open: false,
                 leak_counts: std::collections::HashMap::new(),
                 watch_looked: None,
+                closed_dirty: false,
+                closed_written: None,
+                pending_watches: Default::default(),
                 health_ids: Vec::new(),
                 health_all: Vec::new(),
                 folder_ids: Vec::new(),
@@ -998,6 +1013,7 @@ impl Controller {
             prefs.update_source.min(prefs::UPDATES_FROM_SERVER),
         ));
         app.set_update_checks(prefs.update_checks);
+        app.set_leak_every(i32::from(prefs.leak_every.min(2)));
         controller.show_generator(&prefs.generator);
         controller.wire(app);
         controller.apply_language(&prefs.language);
@@ -1146,7 +1162,22 @@ impl Controller {
             c.change_prefs(|prefs| prefs.leak_watch = on);
             c.watch_leaks();
             c.refresh_list();
+            // The closed-app leak watch works with it, and goes without it.
+            c.background_changed();
+            c.refresh_closed_watch();
         });
+        on!(on_notify_updates_changed, |c, on| c
+            .notify_updates_changed(on));
+        on!(on_notify_leaks_changed, |c, on| {
+            // Turned on only through the master password's sheet (`check_master_then`).
+            if !on {
+                c.notify_leaks_off();
+            }
+        });
+        on!(on_leak_every_changed, |c, index| c
+            .leak_every_changed(index));
+        on!(on_ask_notifications, |c| c.system().ask_notifications());
+        on!(on_open_app_settings, |c| c.system().open_app_settings());
         on!(on_open_autofill_settings, |c| c
             .system()
             .open_autofill_settings());
@@ -2544,6 +2575,8 @@ impl Controller {
         self.publish_generated();
         self.start_sync();
         self.watch_leaks();
+        // A fresh closed-app leak watch: 14 days again, nothing told yet.
+        self.refresh_closed_watch();
     }
 
     /// A sync round took another device's item lock (`MergeReport::guard_changed`): what the
@@ -2606,6 +2639,7 @@ impl Controller {
     /// Items came from another device: the list, and the open item if it is still there.
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     fn after_sync_changes(&self) {
+        self.state.borrow_mut().closed_dirty = true;
         // The vault's name and icon, which another device may have changed.
         let name = self
             .state
@@ -2650,6 +2684,7 @@ impl Controller {
         self.app().set_lock_in(0);
         self.stop_sync();
         self.new_session();
+        self.closed_watch_on_lock();
         let autofill_locked = self.capture_locked_logins();
         {
             let mut state = self.state.borrow_mut();
@@ -2769,6 +2804,7 @@ impl Controller {
             state.file_hash = Some(fingerprint(&bytes));
             let id = vault.id_hex();
             let _ = crate::platform::device::record_revision(&id, vault.revision());
+            state.closed_dirty = true;
             Ok((id, bytes))
         })();
         match outcome {
@@ -2813,9 +2849,9 @@ impl Controller {
             sheet::EXPORT_JSON..=sheet::EXPORT_CSV => {
                 &[field::EXPORT_MASTER, field::EXPORT_PASSWORD]
             }
-            sheet::REMOVE_VAULT..=sheet::REMOVE_BACKUP | sheet::ADD_DEVICE => {
-                &[field::EXPORT_MASTER]
-            }
+            sheet::REMOVE_VAULT..=sheet::REMOVE_BACKUP
+            | sheet::ADD_DEVICE
+            | sheet::NOTIFY_LEAKS => &[field::EXPORT_MASTER],
             sheet::TAKE_KEY => &[field::SECRET_KEY, field::EXPORT_MASTER],
             sheet::IMPORT => &[field::IMPORT_PASSWORD],
             sheet::MASTER_PASSWORD => &[field::CURRENT, field::NEW, field::NEW_AGAIN],

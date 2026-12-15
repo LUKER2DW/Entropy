@@ -4,6 +4,15 @@ What each release brought, newest first. A version's section is the text of its 
 release (`.github/workflows/release.yml`), so write it for the people who install it. Alpha:
 never use the apps with real passwords yet.
 
+## Unreleased
+
+### Added
+- Android can check for updates and new password leaks while Entropy is closed.
+  Both options start off. Choose them separately in Settings → Notifications.
+  Leak checks require master password confirmation. The phone keeps a hardware-sealed
+  file of partial fingerprints for strong passwords and removes it when you turn off
+  the feature or after 14 days without opening the app. Alerts omit login and site names.
+
 ## [0.8.0] - 2026-12-15
 
 Vault is now Entropy. This release brings Entropy Rewind, a preview of the desktop app for

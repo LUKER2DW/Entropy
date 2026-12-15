@@ -85,6 +85,17 @@ pub struct Prefs {
     /// Vault IDs and file names whose pre-upgrade copies still need removal.
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub pending_upgrade_copy_removal: std::collections::BTreeMap<String, String>,
+    /// Settings → Notifications: a new version found on GitHub while the app is closed
+    /// (`crate::background`). Off until turned on.
+    pub notify_updates: bool,
+    /// Settings → Notifications: saved passwords found in new leaks while the app is closed.
+    /// Works with the leak watch on; turning it on asks the master password, since the phone
+    /// then keeps part of each strong password's SHA-1 outside the vault
+    /// (`vault_platform::closed_watch`). Off until turned on.
+    pub notify_leaks: bool,
+    /// How often that check goes over every watched password: 0 twice a day, 1 daily (the
+    /// default), 2 weekly (`closed_watch::CHECK_EVERY`).
+    pub leak_every: u8,
 }
 
 /// Settings → Security → "One right answer lasts": one use, a minute, five minutes (seconds).
@@ -156,6 +167,9 @@ impl Default for Prefs {
             leak_watch: false,
             android_notifications: false,
             notified_update_version: String::new(),
+            notify_updates: false,
+            notify_leaks: false,
+            leak_every: 1,
             code_order: std::collections::BTreeMap::new(),
             password_typed_at: std::collections::BTreeMap::new(),
             update_source: UPDATES_FROM_GITHUB,
@@ -225,6 +239,17 @@ pub fn path_for(vault: &Path) -> PathBuf {
 }
 
 impl Prefs {
+    /// Whether the job of `crate::background` has anything to do: a notification turned on
+    /// that works while the app is closed.
+    pub fn updates_notified(&self) -> bool {
+        self.notify_updates && self.update_source != UPDATES_FROM_SERVER
+    }
+
+    /// Saved passwords' new leaks are told while the app is closed (the leak watch is on too).
+    pub fn leaks_notified(&self) -> bool {
+        self.leak_watch && self.notify_leaks
+    }
+
     /// Notes that the vault in `file` is called `name` and has the id `id`, adding it to the
     /// list if it is new.
     pub fn remember_vault(&mut self, file: &str, id: &str, name: &str) {

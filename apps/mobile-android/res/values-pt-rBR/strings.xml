@@ -57,4 +57,20 @@
     <string name="autofill_confirm_website">Usar a senha salva de %1$s em %2$s?</string>
     <string name="autofill_remember_app">Salvar este app junto ao login</string>
     <string name="autofill_use">Usar</string>
+
+    <!-- As verificações com o app fechado (Background.java, Notices.java). Nunca dizem o nome
+         de um login, site ou cofre. -->
+    <string name="notify_channel_leaks">Senhas vazadas</string>
+    <string name="notify_channel_leaks_detail">Uma senha salva apareceu em um novo vazamento de dados.</string>
+    <string name="notify_channel_updates">Nova versão</string>
+    <string name="notify_channel_updates_detail">Saiu uma nova versão do Entropy.</string>
+    <plurals name="notify_leaks_title">
+        <item quantity="one">Uma senha salva está em um novo vazamento</item>
+        <item quantity="many">%d senhas salvas estão em novos vazamentos</item>
+        <item quantity="other">%d senhas salvas estão em novos vazamentos</item>
+    </plurals>
+    <string name="notify_leaks_text">Abra o Entropy para ver quais e troque-as onde você as usa.</string>
+    <string name="notify_update_title">Saiu o Entropy %1$s</string>
+    <string name="notify_update_text">Abra o Entropy para instalar: o Android pergunta antes.</string>
+    <string name="notify_public">O Entropy tem algo para avisar</string>
 </resources>

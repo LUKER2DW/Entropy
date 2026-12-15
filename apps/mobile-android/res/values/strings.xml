@@ -60,4 +60,19 @@
     <string name="autofill_confirm_website">Use the saved password for %1$s in %2$s?</string>
     <string name="autofill_remember_app">Also save this app with the login</string>
     <string name="autofill_use">Use</string>
+
+    <!-- The checks while the app is closed (Background.java, Notices.java). They never name a
+         login, a site or a vault. -->
+    <string name="notify_channel_leaks">Leaked passwords</string>
+    <string name="notify_channel_leaks_detail">A saved password turned up in a new data breach.</string>
+    <string name="notify_channel_updates">New version</string>
+    <string name="notify_channel_updates_detail">A new version of Entropy is out.</string>
+    <plurals name="notify_leaks_title">
+        <item quantity="one">A saved password is in a new leak</item>
+        <item quantity="other">%d saved passwords are in new leaks</item>
+    </plurals>
+    <string name="notify_leaks_text">Open Entropy to see which, and change them where you use them.</string>
+    <string name="notify_update_title">Entropy %1$s is out</string>
+    <string name="notify_update_text">Open Entropy to install it: Android asks you first.</string>
+    <string name="notify_public">Entropy has something to tell you</string>
 </resources>

@@ -231,6 +231,54 @@ public class VaultActivity extends NativeActivity {
         ClipboardClear.schedule(this, seconds);
     }
 
+    // ---- notifications (the checks while the app is closed, Background.java) ----
+
+    private static final int ASK_NOTIFICATIONS = 7;
+
+    /**
+     * Asks the person (Android 13 and later), only once a switch that needs it is on; the answer
+     * comes to {@link #notificationsAnswered}. Before Android 13 there is nothing to ask.
+     */
+    public void askNotifications() {
+        runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= 33) {
+                requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS},
+                        ASK_NOTIFICATIONS);
+            } else {
+                notificationsAnswered();
+            }
+        });
+    }
+
+    /** Starts or stops the job of the checks while the app is closed. */
+    public void runInBackground(boolean on) {
+        Background.schedule(getApplicationContext(), on);
+    }
+
+    /** Keeps a vault's closed-app leak watch sealed ({@code plain} is wiped), or deletes it (null). */
+    public boolean keepClosedWatch(String vaultId, byte[] plain) {
+        return Background.keep(getApplicationContext(), vaultId, plain);
+    }
+
+    /** Deletes every vault's closed-app leak watch and its key. */
+    public void forgetClosedWatches() {
+        Background.forgetAll(getApplicationContext());
+    }
+
+    /** Android's page for this app: notifications, battery and background limits. */
+    public void openAppSettings() {
+        runOnUiThread(() -> {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", getPackageName(), null));
+            away = true;
+            try {
+                startActivity(intent);
+            } catch (Exception e) {
+                away = false;
+            }
+        });
+    }
+
     /** Back at the app's first screen: to the background, as Home does, instead of closing. */
     public void leave() {
         runOnUiThread(() -> moveTaskToBack(true));
@@ -491,7 +539,10 @@ public class VaultActivity extends NativeActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == NOTIFICATIONS) notificationPermissionChanged();
+        if (requestCode == NOTIFICATIONS || requestCode == ASK_NOTIFICATIONS) {
+            notificationPermissionChanged();
+            notificationsAnswered();
+        }
     }
 
     /** Keeps the app out of screenshots, recordings and the recent apps view, or not. */
@@ -657,6 +708,8 @@ public class VaultActivity extends NativeActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        // What the checks while the app was closed told is seen now.
+        Notices.clear(this);
         boolean own = away;
         away = false;
         appBack(own);
@@ -771,4 +824,7 @@ public class VaultActivity extends NativeActivity {
 
     /** The installer's answer: "" when Android asks the person, else why it can't. */
     private static native void installStatus(String error);
+
+    /** The person answered Android's question about notifications. */
+    private static native void notificationsAnswered();
 }

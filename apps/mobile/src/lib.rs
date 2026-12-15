@@ -16,6 +16,9 @@ pub mod ui {
 // Whether a website lists an app for its sign-ins (Digital Asset Links).
 pub mod asset_links;
 pub mod autofill;
+// The checks Android runs while the app is closed, and what they notify.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod background;
 mod bio;
 mod controller;
 pub mod i18n;

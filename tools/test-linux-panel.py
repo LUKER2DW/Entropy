@@ -62,11 +62,11 @@ def main():
             menu = dbus.Interface(bus.get_object(panel.registered, "/MenuBar"), "com.canonical.dbusmenu")
             _, layout = menu.GetLayout(0, -1, ["label"])
             actions = {str(child[1]["label"]): child[0] for child in layout[2]}
-            if set(actions) != {"Open Vault", "Lock now", "Quit"}:
+            if set(actions) != {"Open Entropy", "Lock now", "Quit"}:
                 raise RuntimeError("Unexpected tray actions")
             for command in ["--search", "--lock"]:
                 subprocess.run([program, command], check=True, timeout=4, env=env)
-            for label in ["Open Vault", "Lock now", "Quit"]:
+            for label in ["Open Entropy", "Lock now", "Quit"]:
                 menu.Event(actions[label], "clicked", dbus.Int32(0, variant_level=1), dbus.UInt32(0))
             if app.wait(timeout=6) != 0:
                 raise RuntimeError("Tray quit failed")

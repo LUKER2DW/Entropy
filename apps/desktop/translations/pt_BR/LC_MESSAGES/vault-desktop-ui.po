@@ -9285,35 +9285,9 @@ msgctxt "SettingsPage"
 msgid "This computer has no security chip (TPM) the app can use. Without one, Windows Hello keeps its key in software, so a copy of this computer's disk lets someone try Windows PINs on it with no limit. That copy still doesn't open the vault: the key opens it only after your master password, in the same run of the app."
 msgstr "Este computador não tem um chip de segurança (TPM) que o app possa usar. Sem ele, o Windows Hello guarda a chave em software, então uma cópia do disco deste computador permite tentar PINs do Windows nela sem limite. Mesmo assim, essa cópia não abre o cofre: a chave só o abre depois da sua senha mestra, na mesma execução do app."
 
-msgctxt "DetailPage"
-msgid "Critical: never filled while the vault is locked nor given to an AI agent, and every use from the browser asks first."
-msgstr "Crítico: nunca preenchido com o cofre trancado nem entregue a um agente de IA, e cada uso pelo navegador pede verificação antes."
-
-msgctxt "EditorChecks"
-msgid "Critical"
-msgstr "Crítico"
-
-msgctxt "EditorChecks"
-msgid "Critical (a bank's)"
-msgstr "Crítico (de banco)"
-
-msgctxt "EditorChecks"
-msgid "Never filled while the vault is locked, never given to an AI agent, and every use from the browser asks for Windows Hello or the item lock, whatever Settings say. A bank's login and a bank account always are. For your main email and the accounts that reset others."
-msgstr "Nunca é preenchido com o cofre trancado, nunca é entregue a um agente de IA, e cada uso pelo navegador pede o Windows Hello ou a trava de itens, seja qual for a configuração. Logins de banco e contas bancárias sempre são. Use no seu e-mail principal e nas contas que redefinem as outras."
-
 msgctxt "HealthPage"
-msgid "Logins that could be critical"
-msgstr "Logins que poderiam ser críticos"
-
-msgctxt "HealthPage"
-msgid "Its account can reset your other passwords: open it and mark it Critical"
-msgstr "Essa conta pode redefinir suas outras senhas: abra o login e marque Crítico"
-
-msgctxt "HealthPage"
-msgid "{n} email or account login can reset your other passwords: mark it Critical, so it's never filled while the vault is locked."
-msgid_plural "{n} email or account logins can reset your other passwords: mark them Critical, so they're never filled while the vault is locked."
-msgstr[0] "{n} login de e-mail ou de conta pode redefinir suas outras senhas: marque-o como Crítico, para que nunca seja preenchido com o cofre trancado."
-msgstr[1] "{n} logins de e-mail ou de conta podem redefinir suas outras senhas: marque-os como Crítico, para que nunca sejam preenchidos com o cofre trancado."
+msgid "Logins that can reset other passwords"
+msgstr "Logins que podem redefinir outras senhas"
 
 msgctxt "AppWindow"
 msgid "Verify to use this secret"

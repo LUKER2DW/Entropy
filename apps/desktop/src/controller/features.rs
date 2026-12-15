@@ -833,7 +833,7 @@ impl Controller {
                     health::Advice::NoHttps(url) => (5, url.clone()),
                     health::Advice::OneTimeCodes(page) => (6, (*page).to_owned()),
                     health::Advice::Passkeys(page) => (7, (*page).to_owned()),
-                    // An email or account login that could be critical (U100).
+                    // An email or account login that can reset other passwords, not kept out of the browser (U100).
                     health::Advice::Critical => (8, String::new()),
                 };
                 entries.push((group, *id, detail, 0, (-1, 0)));

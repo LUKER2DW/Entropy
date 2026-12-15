@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: vault-desktop-ui VERSION\n"
-"POT-Creation-Date: 2026-12-14 21:15+0000\n"
+"POT-Creation-Date: 2026-12-15 01:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10124,7 +10124,7 @@ msgstr ""
 
 #: ui/pages.slint:8266
 msgctxt "HealthPage"
-msgid "Logins that could be critical"
+msgid "Logins that can reset other passwords"
 msgstr ""
 
 #: ui/pages.slint:8267

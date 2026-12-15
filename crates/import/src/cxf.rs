@@ -27,7 +27,7 @@ use crate::{ImportError, ImportReport, counted, host_of, left_out_list, non_empt
 /// The exporter's relying party id, which the format asks for. This app has no domain of
 /// its own: a name under `.invalid` (RFC 6761), reserved so that it names no one.
 pub(crate) const EXPORTER_RP_ID: &str = "vault.invalid";
-const EXPORTER_NAME: &str = "Vault";
+const EXPORTER_NAME: &str = "Entropy";
 /// The custom fields an item's recovery codes go out in (one hidden field per code, "(used)"
 /// after a spent one), read back as codes from this app's own documents.
 const CODES_LABEL: &str = crate::export::RECOVERY_CODES_FIELD;

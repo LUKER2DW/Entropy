@@ -345,7 +345,7 @@ impl Source {
             Source::ProtonPass => "Proton Pass",
             Source::NordPass => "NordPass",
             Source::OtherCsv => "Other (CSV)",
-            Source::ProtectedExport => "Vault (.vaultx)",
+            Source::ProtectedExport => "Entropy (.vaultx)",
         }
     }
 

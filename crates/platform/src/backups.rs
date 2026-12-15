@@ -5,7 +5,7 @@ use std::{
     fs::{self, File, OpenOptions},
     io,
     path::{Path, PathBuf},
-    time::{SystemTime, UNIX_EPOCH},
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 use anyhow::{Context, Result, ensure};
@@ -169,8 +169,22 @@ fn lock(dir: &Path) -> Result<File> {
         .create(true)
         .truncate(false)
         .open(path)?;
-    file.try_lock().context("locking the backup directory")?;
-    Ok(file)
+    // Another save holds it only for a moment, and so can a program this process is starting
+    // on another thread: until it runs, it holds a copy of every open file, this lock's too
+    // (Linux). Waited for a little, never for ever.
+    let mut waited = 0;
+    loop {
+        match file.try_lock() {
+            Err(fs::TryLockError::WouldBlock) if waited < 40 => {
+                waited += 1;
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            result => {
+                result.context("locking the backup directory")?;
+                return Ok(file);
+            }
+        }
+    }
 }
 
 struct Generation {
@@ -345,5 +359,30 @@ mod tests {
         let bytes = one.to_bytes().unwrap();
         assert!(record_at(dir.path(), &other.id_hex(), &bytes, 0).is_err());
         assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
+
+    /// A save waits for the lock a moment instead of failing at once: another save, or a
+    /// program this process is starting, may hold it briefly.
+    #[test]
+    fn a_save_waits_for_a_lock_held_a_moment() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut vault = Vault::create(
+            "test password",
+            &SecretKey::generate().unwrap(),
+            None,
+            KdfParams::minimum().unwrap(),
+        )
+        .unwrap();
+        let root = dir.path().join("backups");
+        fs::create_dir_all(&root).unwrap();
+        let held = lock(&root).unwrap();
+        let releasing = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(300));
+            drop(held);
+        });
+        let bytes = vault.to_bytes().unwrap();
+        record_at(dir.path(), &vault.id_hex(), &bytes, 0).unwrap();
+        releasing.join().unwrap();
+        assert_eq!(generations(&root.join(vault.id_hex())).unwrap().len(), 1);
     }
 }

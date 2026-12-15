@@ -1,5 +1,5 @@
 //! The SSH agent the desktop app answers as (M10 F9): OpenSSH's agent protocol
-//! (draft-miller-ssh-agent) on a named pipe, so `ssh`, `git` and `scp` sign in with the
+//! (draft-miller-ssh-agent) on a Windows pipe or private Linux socket, so SSH clients sign in with the
 //! vault's SSH key items.
 //!
 //! This module is the protocol and the pipe; what is answered (which keys, whether a
@@ -239,7 +239,10 @@ impl Listener {
 /// One client's connection.
 #[derive(Debug)]
 pub struct Connection {
+    #[cfg(not(target_os = "linux"))]
     file: std::fs::File,
+    #[cfg(target_os = "linux")]
+    file: std::os::unix::net::UnixStream,
     #[cfg(windows)]
     _release: std::sync::mpsc::Sender<()>,
 }
@@ -281,6 +284,9 @@ pub fn own_pipe_name() -> Result<String> {
 
 /// Makes a [`Listener::accept`] that is waiting return, so its thread can stop.
 pub fn wake(name: &str) {
+    #[cfg(target_os = "linux")]
+    crate::browser_link::native::wake(name);
+    #[cfg(not(target_os = "linux"))]
     crate::browser_link::wake(name);
 }
 
@@ -640,7 +646,56 @@ pub mod openssh_setup {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod imp {
+    use super::{Client, Connection};
+    use crate::local_socket::{Endpoint, desktop_runtime};
+    use anyhow::{Context, Result, ensure};
+    use std::{path::Path, time::Duration};
+
+    pub(super) fn own_pipe_name() -> Result<String> {
+        desktop_runtime()?
+            .join("ssh-agent.sock")
+            .into_os_string()
+            .into_string()
+            .ok()
+            .context("invalid runtime directory")
+    }
+
+    #[derive(Debug)]
+    pub(super) struct Listener {
+        name: String,
+        socket: Endpoint,
+    }
+
+    impl Listener {
+        pub(super) fn bind(names: &[String]) -> Result<Self> {
+            let name = own_pipe_name()?;
+            ensure!(names.contains(&name), "unexpected SSH agent socket");
+            Self::at(name)
+        }
+
+        pub(super) fn at(name: String) -> Result<Self> {
+            let socket = Endpoint::bind(Path::new(&name))?;
+            Ok(Self { name, socket })
+        }
+
+        pub(super) fn name(&self) -> &str {
+            &self.name
+        }
+
+        pub(super) fn accept(&mut self) -> Result<(Connection, Client)> {
+            let file = self.socket.accept()?;
+            file.set_read_timeout(Some(Duration::from_secs(30)))?;
+            file.set_write_timeout(Some(Duration::from_secs(5)))?;
+            // UID is verified by Endpoint. A local process can pass its socket
+            // to another one. Never infer program identity or remember consent.
+            Ok((Connection { file }, Client::default()))
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     use anyhow::{Result, bail};
 
@@ -896,26 +951,56 @@ mod tests {
         server.join().unwrap();
     }
 
-    /// Windows' own OpenSSH tools against the agent's protocol on a test pipe, with a key
+    /// System OpenSSH tools against the agent's protocol on a test endpoint, with a key
     /// made here: `ssh-add -L` lists it, `ssh-keygen -Y sign` has the agent sign a file and
     /// `ssh-keygen -Y verify` checks that signature. Never the person's agent or keys.
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     #[test]
-    #[ignore = "runs Windows' own OpenSSH tools against a test pipe"]
-    fn windows_openssh_signs_through_the_agent() {
+    #[cfg_attr(
+        windows,
+        ignore = "runs Windows' own OpenSSH tools against a test pipe"
+    )]
+    fn openssh_signs_through_the_agent() {
         use std::process::Command;
-        let tools = std::path::Path::new(r"C:\Windows\System32\OpenSSH");
-        if !tools.join("ssh-keygen.exe").exists() {
+        let tools = std::path::Path::new(if cfg!(windows) {
+            r"C:\Windows\System32\OpenSSH"
+        } else {
+            "/usr/bin"
+        });
+        let keygen = tools.join(if cfg!(windows) {
+            "ssh-keygen.exe"
+        } else {
+            "ssh-keygen"
+        });
+        let add = tools.join(if cfg!(windows) {
+            "ssh-add.exe"
+        } else {
+            "ssh-add"
+        });
+        if !keygen.exists() || !add.exists() {
             return;
         }
         let dir = tempfile::tempdir().unwrap();
         let pair = vault_core::ssh::generate_ed25519("agent-test@example.invalid").unwrap();
         let blob = vault_core::ssh::public_key_blob(&pair.public_key).unwrap();
+        #[cfg(windows)]
         let name = format!(
             r"\\.\pipe\vault-ssh-agent-test-openssh-{}",
             std::process::id()
         );
+        #[cfg(windows)]
         let mut listener = Listener::bind(std::slice::from_ref(&name)).unwrap();
+        #[cfg(target_os = "linux")]
+        let name = dir
+            .path()
+            .join("private/agent.sock")
+            .to_str()
+            .unwrap()
+            .to_owned();
+        #[cfg(target_os = "linux")]
+        let mut listener = Listener {
+            inner: imp::Listener::at(name.clone()).unwrap(),
+        };
         let private = pair.private_key.clone();
         let listed_blob = blob.clone();
         std::thread::spawn(move || {
@@ -937,7 +1022,7 @@ mod tests {
                 });
             }
         });
-        let listed = Command::new(tools.join("ssh-add.exe"))
+        let listed = Command::new(add)
             .arg("-L")
             .env("SSH_AUTH_SOCK", &name)
             .output()
@@ -952,7 +1037,7 @@ mod tests {
         std::fs::write(&public, format!("{}\n", pair.public_key)).unwrap();
         let data = dir.path().join("data.txt");
         std::fs::write(&data, b"a file signed through the agent\n").unwrap();
-        let signed = Command::new(tools.join("ssh-keygen.exe"))
+        let signed = Command::new(&keygen)
             .args(["-Y", "sign", "-n", "file", "-f"])
             .arg(&public)
             .arg(&data)
@@ -966,7 +1051,7 @@ mod tests {
             format!("agent-test@example.invalid {}\n", pair.public_key),
         )
         .unwrap();
-        let verified = Command::new(tools.join("ssh-keygen.exe"))
+        let verified = Command::new(keygen)
             .args([
                 "-Y",
                 "verify",

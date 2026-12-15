@@ -487,9 +487,9 @@ impl Page {
             8.0,
             0.5,
             if protected {
-                "Made offline by Vault. This file opens only with the kit's PDF password."
+                "Made offline by Entropy. This file opens only with the kit's PDF password."
             } else {
-                "Made offline by Vault. If this page was saved as a file, delete the file after printing."
+                "Made offline by Entropy. If this page was saved as a file, delete the file after printing."
             },
         );
         let id = format!("Vault {vault_id}");

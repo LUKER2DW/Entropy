@@ -112,7 +112,10 @@ mod imp {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+use crate::desktop_entry::autostart as imp;
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     use std::path::Path;
 

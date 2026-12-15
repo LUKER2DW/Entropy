@@ -35,6 +35,9 @@ use zeroize::Zeroizing;
 
 use crate::paths;
 
+#[cfg(all(target_os = "linux", feature = "linux-tpm"))]
+pub mod linux;
+
 /// How often the master password is asked even when quick unlock is on, unless the person
 /// chose another interval.
 pub const PASSWORD_INTERVAL_DAYS: u64 = 14;
@@ -87,6 +90,17 @@ pub trait DeviceVerifier: Send + Sync + std::fmt::Debug {
     fn is_available(&self) -> bool;
     /// Creates (or replaces) this vault's device key after verifying the user; returns the secret.
     fn enroll(&self, vault_id: &str) -> Result<Zeroizing<Vec<u8>>, QuickUnlockError>;
+    /// Devices which keep an opaque credential outside an OS-managed namespace
+    /// authenticate it with the open vault before trusting it for presence checks.
+    fn enroll_for(
+        &self,
+        vault: &Vault,
+        items: bool,
+    ) -> Result<Zeroizing<Vec<u8>>, QuickUnlockError> {
+        let id = vault.id_hex();
+        self.enroll(&if items { item_lock_key_id(&id) } else { id })
+    }
+    fn restore(&self, _vault: &Vault) {}
     /// Verifies the user and returns the same secret `enroll` returned.
     fn secret(&self, vault_id: &str) -> Result<Zeroizing<Vec<u8>>, QuickUnlockError>;
     /// Verifies the user only: the person is there and passed. Opens nothing, and makes no
@@ -141,9 +155,13 @@ fn write_alone(path: &std::path::Path, bytes: &[u8]) -> Result<()> {
 /// `purpose`. A file of an earlier version (the wrapped key alone) is sealed now, in place.
 /// `None` when there is none, or it can't be kept sealed.
 fn load_sealed(vault: &Vault, path: &std::path::Path, purpose: &str) -> Option<Vec<u8>> {
-    let bytes = std::fs::read(path).ok()?;
+    let bytes = crate::files::read_limited(path, 8192).ok()?;
     if let Ok(wrapped) = vault.open_local(purpose, &bytes) {
         return Some(wrapped.to_vec());
+    }
+    // Legacy unsealed device files predate Linux desktop support.
+    if cfg!(target_os = "linux") {
+        return None;
     }
     // Written by an earlier version: what Windows Hello's fixed signature alone opened. The
     // vault is open, so it is sealed now; one that isn't this vault's simply fails at its use
@@ -188,6 +206,8 @@ pub fn forget(vault_id: &str) {
 pub fn renewed(vault: &Vault, former: &vault_core::FormerKey) -> bool {
     let id = vault.id_hex();
     let _ = record_password_unlock(vault);
+    #[cfg(all(target_os = "linux", feature = "linux-tpm"))]
+    linux::renewed(vault, former);
     if let Ok(path) = item_lock_path(&id) {
         crate::files::reseal(&path, vault, former, ITEM_LOCK_PURPOSE);
     }
@@ -643,10 +663,16 @@ mod tests {
         let kept = load(&vault).unwrap();
         assert!(Vault::open_with_device(&file, &secret, &kept).is_ok());
         // Another vault's key reads nothing of it.
-        assert!(
-            load_sealed(&new_vault(), &path, QUICK_UNLOCK_PURPOSE)
-                .is_some_and(|bytes| { Vault::open_with_device(&file, &secret, &bytes).is_err() })
-        );
+        let foreign = load_sealed(&new_vault(), &path, QUICK_UNLOCK_PURPOSE);
+        if cfg!(target_os = "linux") {
+            assert!(foreign.is_none());
+            assert_eq!(std::fs::read(&path).unwrap(), on_disk);
+        } else {
+            assert!(
+                foreign
+                    .is_some_and(|bytes| Vault::open_with_device(&file, &secret, &bytes).is_err())
+            );
+        }
         enroll(&vault, &secret).unwrap();
 
         // The item lock's file, the same way.
@@ -685,6 +711,11 @@ mod tests {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, &legacy).unwrap();
         std::fs::write(storage::backup_path(&path), &legacy).unwrap();
+        if cfg!(target_os = "linux") {
+            assert!(load(&vault).is_none());
+            assert_eq!(std::fs::read(&path).unwrap(), legacy);
+            return;
+        }
         assert_eq!(load(&vault).as_deref(), Some(legacy.as_slice()));
         let now = std::fs::read(&path).unwrap();
         assert_ne!(now, legacy);

@@ -33,18 +33,22 @@ fn test_copy(value: &str) -> bool {
 static CLIPBOARD_WRITER: std::sync::Mutex<Option<arboard::Clipboard>> = std::sync::Mutex::new(None);
 
 #[cfg(target_os = "linux")]
-fn copy_on_linux(text: &str) -> Result<()> {
+fn copy_on_linux(text: &str, secret: bool) -> Result<()> {
+    use arboard::SetExtLinux;
     let mut writer = CLIPBOARD_WRITER
         .lock()
         .map_err(|_| anyhow::anyhow!("clipboard unavailable"))?;
     if writer.is_none() {
         *writer = Some(arboard::Clipboard::new().context("opening the clipboard")?);
     }
-    writer
-        .as_mut()
-        .expect("clipboard writer initialized")
-        .set_text(text)
-        .context("copying to the clipboard")
+    let set = writer.as_mut().expect("clipboard writer initialized").set();
+    // A request to cooperating clipboard managers. Other readers can still copy it.
+    let set = if secret {
+        set.exclude_from_history()
+    } else {
+        set
+    };
+    set.text(text).context("copying to the clipboard")
 }
 
 /// Copies a secret. On Windows it is excluded from clipboard history, cloud clipboard and
@@ -56,7 +60,7 @@ pub fn copy_secret(text: &str) -> Result<()> {
     }
     #[cfg(target_os = "linux")]
     {
-        copy_on_linux(text)
+        copy_on_linux(text, true)
     }
     #[cfg(windows)]
     {
@@ -85,7 +89,7 @@ pub fn copy_plain(text: &str) -> Result<()> {
         return Ok(());
     }
     #[cfg(target_os = "linux")]
-    return copy_on_linux(text);
+    return copy_on_linux(text, false);
     #[cfg(not(target_os = "linux"))]
     arboard::Clipboard::new()
         .and_then(|mut clipboard| clipboard.set_text(text))
@@ -171,4 +175,21 @@ pub fn clear_if(expected: &str) -> bool {
         .map(Zeroizing::new)
         .is_ok_and(|current| current.as_str() == expected);
     still_ours && clipboard.clear().is_ok()
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+#[ignore = "only run in a disposable Xvfb display"]
+fn isolated_clipboard_preserves_a_later_copy() {
+    assert_eq!(std::env::var("VAULT_TEST_XVFB").as_deref(), Ok("1"));
+    copy_secret("disposable clipboard fixture").unwrap();
+    assert_eq!(
+        paste_text().unwrap().as_str(),
+        "disposable clipboard fixture"
+    );
+    copy_plain("another copy").unwrap();
+    assert!(!clear_if("disposable clipboard fixture"));
+    assert_eq!(paste_text().unwrap().as_str(), "another copy");
+    assert!(clear_if("another copy"));
+    assert!(paste_text().is_none_or(|value| value.is_empty()));
 }

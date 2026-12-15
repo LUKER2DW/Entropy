@@ -186,7 +186,10 @@ mod imp {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+use crate::desktop_entry::file_types as imp;
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     use std::path::Path;
 
@@ -228,18 +231,18 @@ mod tests {
 
     #[test]
     fn the_entries_point_at_the_app() {
-        let exe = Path::new(r"C:\Program Files\Vault\vault-desktop.exe");
-        let all = entries(exe, "Password vault");
+        let exe = Path::new(r"C:\Program Files\Vault").join("vault-desktop.exe");
+        let all = entries(&exe, "Password vault");
         let find = |key: &str| all.iter().find(|e| e.key == key).unwrap();
         assert_eq!(find(PROG_ID).data, "Password vault");
         assert_eq!(
             find(r"PasswordVault.Vault\shell\open\command").data,
-            r#""C:\Program Files\Vault\vault-desktop.exe" "%1""#,
+            format!(r#""{}" "%1""#, exe.display()),
             "the path and the file both quoted (spaces)"
         );
         assert_eq!(
             find(r"PasswordVault.Vault\DefaultIcon").data,
-            r#""C:\Program Files\Vault\vault-desktop.exe",0"#
+            format!(r#""{}",0"#, exe.display())
         );
         assert_eq!(
             find(r".vault\OpenWithProgids").name.as_deref(),

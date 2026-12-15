@@ -2,7 +2,7 @@
 //! decides where it keeps its files and how it is updated (docs/ARCHITECTURE.md, "Three ways to
 //! run it"):
 //!
-//! - **Installed**: `Vault-Setup-<version>.exe` put it in `C:\Program Files\Vault` for every
+//! - **Installed**: `Entropy-Setup-<version>.exe` put it in `C:\Program Files\Vault` for every
 //!   user of the computer and recorded that folder under
 //!   `HKEY_LOCAL_MACHINE\Software\Vault` (`InstallDir`). Only an administrator writes there, so
 //!   malware running as the user can't replace the program. Its files are kept for each user as
@@ -327,23 +327,23 @@ mod tests {
 
     #[test]
     fn a_marker_makes_a_copy_portable_and_installed_needs_the_recorded_folder() {
-        let exe = Path::new(r"C:\Program Files\Vault\vault-desktop.exe");
-        let installed = Path::new(r"c:\program files\vault\");
+        let exe = Path::new("C:/Program Files/Vault/vault-desktop.exe");
+        let installed = Path::new("c:/program files/vault/");
         assert_eq!(mode_of(exe, false, Some(installed)), Mode::Installed);
         assert_eq!(mode_of(exe, true, Some(installed)), Mode::Portable);
         assert_eq!(mode_of(exe, false, None), Mode::Loose);
         // Another folder than the one recorded: a loose copy, even with Vault installed.
-        let elsewhere = Path::new(r"C:\Users\someone\Downloads\vault-desktop.exe");
+        let elsewhere = Path::new("C:/Users/test/Downloads/vault-desktop.exe");
         assert_eq!(mode_of(elsewhere, false, Some(installed)), Mode::Loose);
         // A folder whose name only starts like the installed one.
-        let longer = Path::new(r"C:\Program Files\Vault2\vault-desktop.exe");
+        let longer = Path::new("C:/Program Files/Vault2/vault-desktop.exe");
         assert_eq!(mode_of(longer, false, Some(installed)), Mode::Loose);
     }
 
     #[test]
     fn the_add_ons_are_what_the_installer_chose_and_what_lies_next_to_the_app() {
-        let exe = Path::new(r"C:\Program Files\Vault\vault-desktop.exe");
-        let only_mcp = |path: &Path| path == Path::new(r"C:\Program Files\Vault\vault-mcp.exe");
+        let exe = Path::new("C:/Program Files/Vault/vault-desktop.exe");
+        let only_mcp = |path: &Path| path == Path::new("C:/Program Files/Vault/vault-mcp.exe");
         let installed = addons_of(exe, Mode::Installed, Some(0), only_mcp);
         assert_eq!(
             installed,

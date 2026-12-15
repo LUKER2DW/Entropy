@@ -1,9 +1,9 @@
 //! A site's certificate, checked before the browser extension fills a login or a card there:
 //! one HTTPS request to the page's own origin (its address only, no path, no cookies, nothing
-//! of the vault), verified against Windows' own trust store, as the browser does. A browser lets
+//! of the vault), verified against the system trust store, as the browser does. A browser lets
 //! a person click past its warning about a certificate it doesn't trust (a self-signed one, a
 //! network that intercepts the connection); the extension can't see that the person did, so the
-//! app looks itself. A certificate Windows refuses makes the extension warn, and fill only once
+//! app looks itself. A certificate the system refuses makes the extension warn, and fill only once
 //! the person says so again.
 //!
 //! Network: only to the site the person is on, once per site and run of the app, and only while
@@ -12,12 +12,12 @@
 
 use std::time::Duration;
 
-/// What Windows said of a site's certificate.
+/// What the system said of a site's certificate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Trust {
-    /// Windows trusts it (or the site answered over a connection Windows trusts).
+    /// The system trusts it (or the site answered over a connection the system trusts).
     Trusted,
-    /// Windows refused it: self-signed, expired, for another name, an unknown authority.
+    /// The system refused it: self-signed, expired, for another name, an unknown authority.
     Untrusted,
     /// Not known: the site couldn't be reached, or the address isn't an `https` origin.
     Unknown,
@@ -33,7 +33,7 @@ fn checked_origin(origin: &str) -> Option<&str> {
     fine.then_some(origin)
 }
 
-/// Connects to `origin` (`https://host[:port]`) and says whether Windows trusts its
+/// Connects to `origin` (`https://host[:port]`) and says whether the system trusts its
 /// certificate. Blocks for at most a few seconds: call it off the UI thread.
 pub fn check(origin: &str) -> Trust {
     let Some(origin) = checked_origin(origin) else {

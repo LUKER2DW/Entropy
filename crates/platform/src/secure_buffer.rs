@@ -264,7 +264,11 @@ mod tests {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut a = SecretBuffer::new();
         let mut b = SecretBuffer::new();
-        assert_eq!(a.is_locked(), cfg!(windows));
+        // Linux may have a zero RLIMIT_MEMLOCK. secure_memory checks the
+        // actual mapping flags against what the buffer reports.
+        let locked = a.is_locked();
+        #[cfg(not(target_os = "linux"))]
+        assert_eq!(locked, cfg!(windows));
         a.push_str("first");
         b.push_str("second");
         drop(a);
@@ -273,7 +277,11 @@ mod tests {
             "second",
             "dropping one leaves the other as it was"
         );
-        assert_eq!(b.is_locked(), cfg!(windows), "and still locked");
+        assert_eq!(
+            b.is_locked(),
+            locked,
+            "dropping one does not unlock another"
+        );
     }
 
     #[test]

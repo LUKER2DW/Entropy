@@ -93,6 +93,11 @@ pub fn install(
     let package = release
         .desktop_exe()
         .map_err(|err: ManifestError| UpdateError::Refused(err.to_string()))?;
+    if !cfg!(windows) {
+        return Err(UpdateError::Refused(
+            "no signed desktop package for this platform".into(),
+        ));
+    }
     let temp = download_path(exe);
     let file = create(&temp, exe)?;
     let downloaded = download(&package, file, &temp, progress);

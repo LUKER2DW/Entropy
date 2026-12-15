@@ -25,6 +25,9 @@ use zeroize::Zeroizing;
 
 const SERVICE: &str = "vault-cli";
 
+#[cfg(all(target_os = "linux", feature = "linux-tpm"))]
+mod linux_tpm;
+
 /// How this device keeps a vault's Secret Key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kept {
@@ -54,6 +57,10 @@ pub enum Loaded {
 /// A key that never leaves a chip, used by name: what wraps the key that seals the Secret
 /// Key on this device (the TPM on Windows, [`crate::tpm::Tpm`]).
 pub trait KeyWrapper: Send + Sync + std::fmt::Debug {
+    /// Whether a failed write may use the credential store alone.
+    fn allows_system_fallback(&self) -> bool {
+        true
+    }
     /// Makes the key `name` anew, replacing one of that name.
     fn create(&self, name: &str) -> Result<(), ChipError>;
     /// Encrypts `data` to the key `name`, bound to `label`.
@@ -118,7 +125,11 @@ fn system_wrapper() -> Option<Arc<dyn KeyWrapper>> {
     {
         crate::tpm::Tpm::open().map(|tpm| Arc::new(tpm) as Arc<dyn KeyWrapper>)
     }
-    #[cfg(not(windows))]
+    #[cfg(all(target_os = "linux", feature = "linux-tpm"))]
+    {
+        linux_tpm::system()
+    }
+    #[cfg(not(any(windows, all(target_os = "linux", feature = "linux-tpm"))))]
     {
         None
     }
@@ -292,15 +303,25 @@ impl Keeper<'_> {
     }
 
     fn store(&self, key: &SecretKey) -> Result<Kept> {
+        // The Linux CLI may be built without the TPM libraries. It must not
+        // replace a desktop's chip-bound key with an unwrapped copy.
+        #[cfg(target_os = "linux")]
+        if self.chip.is_none() && self.entries.get(&self.chip_account())?.is_some() {
+            anyhow::bail!("the security chip is required to replace this Secret Key");
+        }
         if let Some(chip) = self.chip {
             // A plain key that isn't this one is wrong from now on: it goes first, so no
             // moment leaves two different keys kept.
             if matches!(self.plain(), Ok(Some(old)) if old != *key) {
                 self.entries.delete(&self.plain_account())?;
             }
-            if self.store_wrapped(chip, key).is_ok() {
-                self.entries.delete(&self.plain_account())?;
-                return Ok(Kept::Chip);
+            match self.store_wrapped(chip, key) {
+                Ok(()) => {
+                    self.entries.delete(&self.plain_account())?;
+                    return Ok(Kept::Chip);
+                }
+                Err(err) if !chip.allows_system_fallback() => return Err(anyhow!(err)),
+                Err(_) => {}
             }
         }
         self.entries
@@ -391,6 +412,12 @@ impl Keeper<'_> {
         let plain = self.entries.delete(&self.plain_account())?;
         if let Some(chip) = self.chip {
             let _ = chip.delete(&self.key_name());
+        }
+        // The encrypted TPM blob is a separate Secret Service record. Even
+        // a Linux CLI built without TSS can remove it on an explicit forget.
+        #[cfg(target_os = "linux")]
+        if self.chip.is_none() && wrapped {
+            self.entries.delete(&self.key_name())?;
         }
         Ok(wrapped || plain)
     }
@@ -802,6 +829,17 @@ mod tests {
         assert!(entries.wrapped() && !entries.plain());
         chip.set_failing(false);
         assert_eq!(key_of(keeper.load().unwrap()), key);
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn a_build_without_tpm_support_cannot_downgrade_a_kept_key() {
+        let (entries, chip) = (MemoryEntries::default(), MemoryChip::default());
+        let key = SecretKey::generate().unwrap();
+        keeper(&entries, Some(&chip)).store(&key).unwrap();
+        assert!(keeper(&entries, None).settle(&key).is_err());
+        assert!(entries.wrapped() && !entries.plain());
+        assert_eq!(key_of(keeper(&entries, Some(&chip)).load().unwrap()), key);
     }
 
     #[test]

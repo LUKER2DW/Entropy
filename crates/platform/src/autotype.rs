@@ -122,6 +122,9 @@ pub trait Desktop {
     fn modifiers_held(&self) -> bool;
     /// Hands one step's keys to Windows.
     fn send(&self, events: &[KeyEvent]) -> bool;
+    /// The typing ended (typed, or stopped): what was made for it goes (Linux: the virtual
+    /// keyboard).
+    fn done(&self) {}
 }
 
 /// Types `steps` into `target`, looking before each step that `target` has the keyboard and
@@ -139,8 +142,15 @@ pub fn type_into(
         return Err(Problem::WindowChanged);
     }
     if !desktop.activate(target) {
+        desktop.done();
         return Err(Problem::WindowChanged);
     }
+    let typed = type_steps(desktop, target, steps);
+    desktop.done();
+    typed
+}
+
+fn type_steps(desktop: &dyn Desktop, target: &Target, steps: &[Step<'_>]) -> Result<(), Problem> {
     for step in steps {
         if desktop.foreground() != Some(target.window) || !desktop.still_there(target) {
             return Err(Problem::WindowChanged);
@@ -176,6 +186,52 @@ pub enum Problem {
 #[derive(Debug, Default)]
 pub struct System;
 
+/// Linux (Wayland): where the compositor lets a program list the windows and type (niri,
+/// Sway, Hyprland), the app follows the windows from its start (`wayland.rs`).
+#[cfg(all(target_os = "linux", feature = "linux-autotype"))]
+mod wayland;
+
+/// Starts what auto-type needs where it needs starting (Linux: following the windows), and
+/// whether auto-type can be offered on this computer.
+pub fn start_watching() -> bool {
+    #[cfg(all(target_os = "linux", feature = "linux-autotype"))]
+    {
+        wayland::start()
+    }
+    #[cfg(not(all(target_os = "linux", feature = "linux-autotype")))]
+    {
+        cfg!(windows)
+    }
+}
+
+#[cfg(all(target_os = "linux", feature = "linux-autotype"))]
+impl Desktop for System {
+    /// The last window active before the app's (its own windows are told by their app ID).
+    fn window_behind(&self, _own: isize) -> Option<Target> {
+        wayland::window_behind()
+    }
+    fn still_there(&self, target: &Target) -> bool {
+        wayland::still_there(target)
+    }
+    fn activate(&self, target: &Target) -> bool {
+        wayland::activate(target)
+    }
+    fn foreground(&self) -> Option<isize> {
+        wayland::foreground()
+    }
+    /// Wayland tells no program the keyboard's state; the virtual keyboard's keys carry no
+    /// modifier of the physical one.
+    fn modifiers_held(&self) -> bool {
+        false
+    }
+    fn send(&self, events: &[KeyEvent]) -> bool {
+        wayland::foreground().is_some_and(|target| wayland::send(target, events))
+    }
+    fn done(&self) {
+        wayland::done();
+    }
+}
+
 #[cfg(windows)]
 impl Desktop for System {
     fn window_behind(&self, own: isize) -> Option<Target> {
@@ -199,7 +255,7 @@ impl Desktop for System {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, all(target_os = "linux", feature = "linux-autotype"))))]
 impl Desktop for System {
     fn window_behind(&self, _own: isize) -> Option<Target> {
         None

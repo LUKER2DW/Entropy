@@ -16,6 +16,8 @@ pub mod clipboard;
 #[cfg(target_os = "android")]
 #[path = "clipboard_android.rs"]
 pub mod clipboard;
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 pub mod device;
 pub mod dpapi;
 pub mod extension_folder;
@@ -30,6 +32,7 @@ pub mod kit_pdf;
 #[cfg(windows)]
 pub mod kit_print;
 pub mod leak_check;
+pub mod linux_desktop;
 #[cfg(unix)]
 pub mod local_socket;
 pub mod locale;
@@ -51,7 +54,7 @@ pub mod self_update;
 pub mod session_watch;
 pub mod signature;
 pub mod single_instance;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub mod site_check;
 pub mod ssh_agent;
 pub mod ssh_keys;

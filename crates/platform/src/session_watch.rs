@@ -1,4 +1,5 @@
-//! Locking with Windows: the session locked (Win+L, a screen saver or a closed lid set to
+//! Linux listens to logind session and power events (session_watch/linux.rs).
+//! On Windows: the session locked (Win+L, a screen saver or a closed lid set to
 //! lock), another user taking the console or a remote session disconnected, signing out, and
 //! the computer going to sleep or hibernating.
 //!
@@ -204,7 +205,11 @@ mod imp {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+#[path = "session_watch/linux.rs"]
+mod imp;
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     use super::SessionEvent;
 

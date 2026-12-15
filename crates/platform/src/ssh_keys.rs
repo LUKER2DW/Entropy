@@ -19,10 +19,15 @@ pub fn generate(kind: NewKey, comment: &str) -> Result<SshKeyPair> {
 
 /// Whether this system makes RSA keys ([`generate`] with [`NewKey::Rsa4096`]).
 pub fn makes_rsa() -> bool {
-    cfg!(windows)
+    cfg!(any(windows, target_os = "linux"))
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+fn rsa_4096(comment: &str) -> Result<SshKeyPair> {
+    ssh::generate_rsa4096(comment).map_err(|err| anyhow!("{err}"))
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 fn rsa_4096(_comment: &str) -> Result<SshKeyPair> {
     anyhow::bail!("RSA keys are made on Windows only: import one made elsewhere")
 }

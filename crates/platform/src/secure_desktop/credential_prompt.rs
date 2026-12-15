@@ -38,7 +38,7 @@ const POLICY_KEY: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Cr
 const POLICY_VALUE: &str = "EnableSecureCredentialPrompting";
 
 /// The user name the prompt shows: the app's, never the person's.
-const USER_NAME: &str = "Vault";
+const USER_NAME: &str = "Entropy";
 
 /// Windows' credential prompt as a [`Prompter`]: available only where it is on the secure
 /// desktop.

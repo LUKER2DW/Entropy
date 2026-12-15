@@ -106,6 +106,7 @@ impl Browser {
     }
 
     /// Program file locations, relative to an environment folder.
+    #[cfg(any(test, not(target_os = "linux")))]
     fn candidates(self) -> &'static [(&'static str, &'static str)] {
         const PF: &str = "ProgramFiles";
         const PF86: &str = "ProgramFiles(x86)";
@@ -144,14 +145,42 @@ impl Browser {
 
     /// The browser's program, when it is installed in a usual place.
     pub fn program(self) -> Option<PathBuf> {
-        if !cfg!(windows) {
-            return None;
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let names: &[&str] = match self {
+                Self::Chrome => &[
+                    "google-chrome-stable",
+                    "google-chrome",
+                    "chromium",
+                    "chromium-browser",
+                ],
+                Self::Edge => &["microsoft-edge-stable", "microsoft-edge"],
+                Self::Firefox => &["firefox", "firefox-esr"],
+                Self::Brave => &["brave-browser", "brave"],
+                Self::Vivaldi => &["vivaldi-stable", "vivaldi"],
+                Self::Opera => &["opera"],
+                Self::OperaGx => &[],
+            };
+            names
+                .iter()
+                .map(|name| Path::new("/usr/bin").join(name))
+                .find(|path| {
+                    path.metadata()
+                        .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+                })
         }
-        self.candidates().iter().find_map(|(var, relative)| {
-            let base = std::env::var_os(var)?;
-            let path = Path::new(&base).join(relative);
-            path.is_file().then_some(path)
-        })
+        #[cfg(not(target_os = "linux"))]
+        {
+            if !cfg!(windows) {
+                return None;
+            }
+            self.candidates().iter().find_map(|(var, relative)| {
+                let base = std::env::var_os(var)?;
+                let path = Path::new(&base).join(relative);
+                path.is_file().then_some(path)
+            })
+        }
     }
 
     /// Starts the browser on its passwords page.

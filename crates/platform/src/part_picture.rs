@@ -469,7 +469,7 @@ mod tests {
             file_name(1_794_441_600 + 14 * 3600 + 5 * 60 + 9),
             "IMG_20261112_140509.png"
         );
-        assert_eq!(suggested_name(Some("C:\\fotos\\praia.jpg"), 0), "praia.png");
+        assert_eq!(suggested_name(Some("photos/beach.jpg"), 0), "beach.png");
         assert_eq!(suggested_name(None, 0), "IMG_19700101_000000.png");
     }
 }

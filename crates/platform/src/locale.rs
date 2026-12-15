@@ -58,6 +58,22 @@ mod imp {
 
 #[cfg(not(windows))]
 mod imp {
+    #[cfg(target_os = "linux")]
+    pub(super) fn utc_offset_minutes() -> i32 {
+        let mut local = std::mem::MaybeUninit::<libc::tm>::uninit();
+        // SAFETY: time accepts a null output pointer. localtime_r receives a
+        // valid timestamp and writes one tm, inspected only on success.
+        #[allow(unsafe_code)]
+        unsafe {
+            let now = libc::time(std::ptr::null_mut());
+            if now == -1 || libc::localtime_r(&now, local.as_mut_ptr()).is_null() {
+                return 0;
+            }
+            i32::try_from(local.assume_init().tm_gmtoff / 60).unwrap_or(0)
+        }
+    }
+
+    #[cfg(not(target_os = "linux"))]
     pub(super) fn utc_offset_minutes() -> i32 {
         0
     }

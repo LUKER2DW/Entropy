@@ -3,7 +3,8 @@
 //! copy with its own icon by the clock, its own extension channel and its own timers. That
 //! matters most once the app starts at sign-in and waits in the notification area.
 //!
-//! A named event in this sign-in session (`Local\`) marks the running copy and carries the
+//! On Linux, two private Unix sockets carry show and lock requests, with no vault data.
+//! On Windows a named event in this sign-in session (`Local\`) marks the running copy and carries the
 //! call to show itself. Its name holds a digest of the app's folder, so a test run with a
 //! `VAULT_HOME` of its own is a copy of its own. Malware running as the same user could make
 //! that event first and so keep the app from opening; it could as well end the app, so this
@@ -30,16 +31,18 @@ pub enum Claim {
 /// The running copy's mark; [`Instance::when_called`] answers the next copies.
 #[allow(missing_debug_implementations)]
 pub struct Instance {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     event: Option<imp::Event>,
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     lock: Option<imp::Event>,
 }
 
 /// The event's name for the app folder `app_dir`.
 pub fn event_name(app_dir: &Path) -> String {
-    let folder = app_dir.to_string_lossy().to_lowercase();
-    let digest = Sha256::digest(folder.as_bytes());
+    #[cfg(target_os = "linux")]
+    let digest = Sha256::digest(app_dir.as_os_str().as_encoded_bytes());
+    #[cfg(not(target_os = "linux"))]
+    let digest = Sha256::digest(app_dir.to_string_lossy().to_lowercase().as_bytes());
     let short: String = digest[..8].iter().map(|b| format!("{b:02x}")).collect();
     format!(r"Local\PasswordVault.Running.{short}")
 }
@@ -61,6 +64,21 @@ pub fn ask_to_lock(app_dir: &Path) -> bool {
     imp::signal(&lock_event_name(app_dir))
 }
 
+#[cfg(target_os = "linux")]
+pub fn ask_to_search(app_dir: &Path) -> bool {
+    imp::signal(&event_name(app_dir).replace(".Running.", ".Search."))
+}
+
+#[cfg(target_os = "linux")]
+pub fn on_search(app_dir: &Path, show: impl Fn() + Send + 'static) {
+    let name = event_name(app_dir).replace(".Running.", ".Search.");
+    if let Some(path) = imp::path(&name)
+        && let Ok(socket) = crate::local_socket::Endpoint::bind(&path)
+    {
+        imp::listen(socket, show);
+    }
+}
+
 impl Instance {
     /// Calls `on_show` (on a thread of its own) each time another copy asks this one to show
     /// itself, and `on_lock` each time a copy started with `--lock` asks it to lock.
@@ -69,7 +87,7 @@ impl Instance {
         on_show: impl Fn() + Send + 'static,
         on_lock: impl Fn() + Send + 'static,
     ) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             if let Some(event) = self.event {
                 imp::listen(event, on_show);
@@ -78,7 +96,7 @@ impl Instance {
                 imp::listen(event, on_lock);
             }
         }
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "linux")))]
         let _ = (on_show, on_lock);
     }
 }
@@ -195,7 +213,57 @@ mod imp {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod imp {
+    use super::{Claim, Instance};
+    use crate::local_socket::{Endpoint, desktop_runtime, peer_uid, uid};
+    use std::{os::unix::net::UnixStream, path::PathBuf};
+    pub(super) type Event = Endpoint;
+
+    pub(super) fn path(name: &str) -> Option<PathBuf> {
+        // Only the hash and the action are used. No user path enters the name.
+        let action = if name.contains(".Lock.") {
+            "lock"
+        } else if name.contains(".Search.") {
+            "search"
+        } else {
+            "show"
+        };
+        Some(
+            desktop_runtime()
+                .ok()?
+                .join(format!("{action}-{}.sock", name.rsplit('.').next()?)),
+        )
+    }
+
+    pub(super) fn claim(name: &str, lock_name: &str) -> Claim {
+        let event = path(name).and_then(|path| Endpoint::bind(&path).ok());
+        if event.is_none() && signal(name) {
+            return Claim::Running;
+        }
+        let lock = path(lock_name).and_then(|path| Endpoint::bind(&path).ok());
+        Claim::First(Instance { event, lock })
+    }
+
+    pub(super) fn signal(name: &str) -> bool {
+        path(name)
+            .and_then(|p| UnixStream::connect(p).ok())
+            .is_some_and(|s| peer_uid(&s).ok() == Some(uid()))
+    }
+
+    pub(super) fn listen(event: Event, on_call: impl Fn() + Send + 'static) {
+        std::thread::spawn(move || {
+            loop {
+                match event.accept() {
+                    Ok(_) => on_call(),
+                    Err(_) => std::thread::sleep(std::time::Duration::from_millis(100)),
+                }
+            }
+        });
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     use super::{Claim, Instance};
 
@@ -217,10 +285,26 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg(target_os = "linux")]
+    fn search_is_scoped_to_the_correct_app_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let (send, receive) = std::sync::mpsc::channel();
+        on_search(dir.path(), move || {
+            let _ = send.send(());
+        });
+        assert!(!ask_to_search(&dir.path().join("other")));
+        assert!(ask_to_search(dir.path()));
+        receive
+            .recv_timeout(std::time::Duration::from_secs(3))
+            .unwrap();
+    }
+
+    #[test]
     fn one_name_per_app_folder() {
         let home = event_name(Path::new(r"C:\Users\Test\AppData\Local\vault"));
         assert!(home.starts_with(r"Local\PasswordVault.Running."));
         assert_eq!(home.len(), r"Local\PasswordVault.Running.".len() + 16);
+        #[cfg(not(target_os = "linux"))]
         assert_eq!(
             home,
             event_name(Path::new(r"c:\users\test\appdata\local\VAULT")),
@@ -234,7 +318,7 @@ mod tests {
     }
 
     /// The second copy finds the first and asks it to show itself; the first hears it.
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     #[test]
     fn the_second_copy_calls_the_first() {
         let folder = std::env::temp_dir().join(format!(
@@ -264,7 +348,7 @@ mod tests {
 
     /// A copy started with `--lock` asks the running one to lock, and starts nothing when none
     /// runs.
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     #[test]
     fn a_copy_started_with_lock_asks_the_first_to_lock() {
         let folder = std::env::temp_dir().join(format!(

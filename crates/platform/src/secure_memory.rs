@@ -4,6 +4,7 @@
 //! [`SecretSlot`]: 1 KiB in one area of memory the process sets aside the first time one is
 //! asked for. On Windows the area is locked into RAM once (`VirtualLock`: its pages are never
 //! written to the pagefile) and kept out of crash reports (`WerRegisterExcludedMemoryBlock`).
+//! On Linux a private anonymous mapping uses mlock, MADV_DONTDUMP and MADV_WIPEONFORK.
 //! It is never unlocked: Windows keeps no count of locks, so unlocking one buffer's page
 //! would unlock it for every other secret on that page too. [`SecretBuffer`] keeps typed
 //! secrets there. When the area is full or Windows refused it, a slot is on the heap instead
@@ -105,10 +106,11 @@ impl fmt::Debug for SecretSlot {
     }
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod area {
     use std::sync::{Mutex, OnceLock, PoisonError};
 
+    #[cfg(windows)]
     use windows_sys::Win32::System::{
         ErrorReporting::WerRegisterExcludedMemoryBlock,
         Memory::{MEM_COMMIT, MEM_RESERVE, PAGE_READWRITE, VirtualAlloc, VirtualLock},
@@ -136,6 +138,7 @@ mod area {
 
     /// Sets the area aside, locks it into RAM and keeps it out of crash reports. The area is
     /// never freed: slots of it live as long as the process.
+    #[cfg(windows)]
     fn set_aside() -> Option<Area> {
         // SAFETY: plain calls on memory this function allocates itself; `min` and `max` are
         // written by GetProcessWorkingSetSize before they are used.
@@ -166,6 +169,33 @@ mod area {
             Some(Area {
                 base: base as usize,
                 locked,
+                taken: Mutex::new(0),
+            })
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    fn set_aside() -> Option<Area> {
+        // SAFETY: mmap returns a new, page-aligned, zero-filled private mapping or
+        // MAP_FAILED. All three operations cover just that mapping, kept for process life.
+        #[allow(unsafe_code)]
+        unsafe {
+            let base = libc::mmap(
+                std::ptr::null_mut(),
+                LENGTH,
+                libc::PROT_READ | libc::PROT_WRITE,
+                libc::MAP_PRIVATE | libc::MAP_ANONYMOUS,
+                -1,
+                0,
+            );
+            if base == libc::MAP_FAILED {
+                return None;
+            }
+            libc::madvise(base, LENGTH, libc::MADV_DONTDUMP);
+            libc::madvise(base, LENGTH, libc::MADV_WIPEONFORK);
+            Some(Area {
+                base: base as usize,
+                locked: libc::mlock(base, LENGTH) == 0,
                 taken: Mutex::new(0),
             })
         }
@@ -208,7 +238,7 @@ mod area {
 }
 
 /// Elsewhere secrets stay on the heap (the phone has no pagefile).
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 mod area {
     use super::SLOT_BYTES;
 
@@ -344,6 +374,23 @@ mod tests {
         drop(many);
         // A slot taken again starts as zeros.
         assert!(SecretSlot::new().iter().all(|&b| b == 0));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_mapping_keeps_typed_secrets_out_of_dumps_and_children() {
+        let _turn = area_turn();
+        let slot = SecretSlot::new();
+        let base = area::base().unwrap();
+        let maps = std::fs::read_to_string("/proc/self/smaps").unwrap();
+        let region = maps.split_once(&format!("{base:x}-")).unwrap().1;
+        let flags = region
+            .lines()
+            .find_map(|line| line.strip_prefix("VmFlags:"))
+            .unwrap();
+        let has = |flag| flags.split_whitespace().any(|word| word == flag);
+        assert!(has("dd") && has("wf"));
+        assert_eq!(slot.is_locked(), has("lo"));
     }
 
     /// The area is locked into RAM: Windows says each page of it is resident and locked.

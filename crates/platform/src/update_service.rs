@@ -738,7 +738,7 @@ mod imp {
         if started {
             Ok(())
         } else {
-            Err(error).context("opening Vault for the console user")
+            Err(error).context("opening Entropy for the console user")
         }
     }
 
@@ -936,12 +936,12 @@ mod tests {
         assert!(download_folder().starts_with(service_folder()));
         assert!(service_folder().ends_with("Vault"));
         assert!(is_inside(
-            Path::new(r"C:\Program Files\Vault\vault.exe"),
-            Path::new(r"c:\program files\vault")
+            Path::new("C:/Program Files/Vault/vault.exe"),
+            Path::new("c:/program files/vault")
         ));
         assert!(!is_inside(
-            Path::new(r"C:\Users\x\vault.exe"),
-            Path::new(r"C:\Program Files\Vault")
+            Path::new("C:/Users/x/vault.exe"),
+            Path::new("C:/Program Files/Vault")
         ));
     }
 }

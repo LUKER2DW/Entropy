@@ -57,6 +57,14 @@ pub const ITEM_LOCK_OPEN_CHOICES: [u32; 3] = [ITEM_LOCK_EACH_USE, 60, ITEM_LOCK_
 /// How many vault files the device remembers.
 pub const MAX_RECENT_VAULTS: usize = 8;
 
+fn recent_key(path: &str) -> String {
+    if cfg!(target_os = "linux") {
+        path.to_owned()
+    } else {
+        path.to_lowercase()
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct VaultState {
     highest_revision: u64,
@@ -561,22 +569,23 @@ impl DeviceState {
 
     /// Puts path first in the recent list (moving it if it was already there).
     pub fn remember_vault(&mut self, path: &std::path::Path) {
-        let path = path.to_string_lossy().into_owned();
-        self.recent_vaults
-            .retain(|p| !p.eq_ignore_ascii_case(&path));
-        self.recent_vaults.insert(0, path);
+        // A lossy replacement would reopen a different file.
+        let Some(path) = path.to_str() else { return };
+        let key = recent_key(path);
+        self.recent_vaults.retain(|p| recent_key(p) != key);
+        self.recent_vaults.insert(0, path.to_owned());
         self.recent_vaults.truncate(MAX_RECENT_VAULTS);
         let recent = &self.recent_vaults;
         self.seen_icons
-            .retain(|seen, _| recent.iter().any(|p| p.eq_ignore_ascii_case(seen)));
+            .retain(|seen, _| recent.iter().any(|p| recent_key(p) == *seen));
     }
 
     /// Removes path from the recent list (the file itself is untouched).
     pub fn forget_vault(&mut self, path: &std::path::Path) {
-        let path = path.to_string_lossy();
-        self.recent_vaults
-            .retain(|p| !p.eq_ignore_ascii_case(&path));
-        self.seen_icons.remove(&path.to_lowercase());
+        let Some(path) = path.to_str() else { return };
+        let key = recent_key(path);
+        self.recent_vaults.retain(|p| recent_key(p) != key);
+        self.seen_icons.remove(&key);
     }
 
     pub fn load() -> Result<Self> {
@@ -852,7 +861,7 @@ impl DeviceState {
     /// `name:colour:tile`, "" for its initial). Only a cache: see `seen_icons`.
     pub fn seen_vault_icon(&self, path: &std::path::Path) -> String {
         self.seen_icons
-            .get(&path.to_string_lossy().to_lowercase())
+            .get(&recent_key(&path.to_string_lossy()))
             .cloned()
             .unwrap_or_default()
     }
@@ -860,7 +869,8 @@ impl DeviceState {
     /// Notes the icon vault file `path` has now that it is open ("" for its initial). Only an
     /// icon's look is kept: lowercase letters, digits, dashes and colons, short.
     pub fn set_seen_vault_icon(&mut self, path: &std::path::Path, look: &str) {
-        let key = path.to_string_lossy().to_lowercase();
+        let Some(path) = path.to_str() else { return };
+        let key = recent_key(path);
         let fits = look.len() <= 48
             && look
                 .bytes()
@@ -1404,8 +1414,12 @@ mod tests {
         state.set_seen_vault_icon(work, "../no");
         assert_eq!(
             state.seen_vault_icon(std::path::Path::new("c:/vaults/home.vault")),
-            "briefcase:2:9",
-            "the same file in another case"
+            if cfg!(target_os = "linux") {
+                ""
+            } else {
+                "briefcase:2:9"
+            },
+            "Linux names differing in case can identify different vaults"
         );
         assert_eq!(state.seen_vault_icon(work), "", "only an icon's look");
         let back: DeviceState =
@@ -1429,7 +1443,7 @@ mod tests {
         for i in 0..10 {
             state.remember_vault(std::path::Path::new(&format!("C:/v{i}.vault")));
         }
-        state.remember_vault(std::path::Path::new("C:/V5.vault")); // same file, other case
+        state.remember_vault(std::path::Path::new("C:/V5.vault"));
         let recent = state.recent_vaults();
         assert_eq!(recent.len(), MAX_RECENT_VAULTS);
         assert_eq!(recent[0], std::path::PathBuf::from("C:/V5.vault"));
@@ -1438,9 +1452,19 @@ mod tests {
                 .iter()
                 .filter(|p| p.to_string_lossy().to_lowercase() == "c:/v5.vault")
                 .count(),
-            1
+            if cfg!(target_os = "linux") { 2 } else { 1 }
         );
         state.forget_vault(std::path::Path::new("c:/v5.vault"));
+        if cfg!(target_os = "linux") {
+            assert_eq!(state.recent_vaults(), recent);
+            state.forget_vault(std::path::Path::new("C:/V5.vault"));
+            assert!(
+                state
+                    .recent_vaults()
+                    .iter()
+                    .any(|p| p.ends_with("v5.vault"))
+            );
+        }
         assert!(
             !state
                 .recent_vaults()

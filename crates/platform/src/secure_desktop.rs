@@ -18,6 +18,12 @@
 //! came from when the prompt ends, on Enter, Escape, the time limit ([`TIME_LIMIT`]) or a
 //! panic (the guard's `Drop`); if the process dies, its desktop goes with its last handle and
 //! Windows shows the default desktop again; and Ctrl+Alt+Del works on every desktop.
+//!
+//! On Linux (Wayland, feature `linux-prompt`) the same prompt is drawn on **a screen of the
+//! app's own** (`wayland_screen.rs`): a layer surface over every output on the compositor's
+//! overlay layer, holding the keyboard exclusively, through a Wayland connection of its own
+//! that the app's window and its toolkit never see. It looks the same as the Windows one
+//! (`picture.rs` draws both pictures' layout from [`layout`], [`field`] and [`TextGrid`]).
 
 // The desktop's access list and name, and the prompt's layout and typing, are plain code
 // tested on every platform but used only by the Windows prompt.
@@ -67,6 +73,8 @@ pub enum Layer {
     WindowsPrompt,
     /// The app's own desktop.
     OwnDesktop,
+    /// The app's own screen over the desktop (Linux, Wayland).
+    WaylandScreen,
 }
 
 /// One way of asking for the master password.
@@ -119,6 +127,36 @@ pub fn first_layer() -> Layer {
 mod credential_prompt;
 #[cfg(windows)]
 mod own_desktop;
+#[cfg(feature = "screen-picture")]
+mod picture;
+#[cfg(all(target_os = "linux", feature = "linux-prompt"))]
+mod wayland_screen;
+
+#[cfg(feature = "screen-picture")]
+pub use picture::preview;
+
+/// The monospaced font the Linux screen draws with (the app's own: the platform crate ships
+/// none). Set once, before [`available`] or [`ask`].
+#[cfg(all(target_os = "linux", feature = "linux-prompt"))]
+static FONT: std::sync::OnceLock<&'static [u8]> = std::sync::OnceLock::new();
+
+#[cfg(all(target_os = "linux", feature = "linux-prompt"))]
+pub fn use_font(font: &'static [u8]) {
+    let _ = FONT.set(font);
+}
+
+/// Asks for the master password on the app's own screen over the desktop (Linux, Wayland).
+#[cfg(all(target_os = "linux", feature = "linux-prompt"))]
+pub fn ask(words: &PromptWords) -> Result<Prompted> {
+    ask_in_order(&[&wayland_screen::WaylandScreen], words).map(|(_, prompted)| prompted)
+}
+
+/// Whether this session can show that screen: a Wayland compositor with the layer shell, a
+/// seat and shared memory (GNOME's has no layer shell; an X11 session no Wayland at all).
+#[cfg(all(target_os = "linux", feature = "linux-prompt"))]
+pub fn available() -> bool {
+    Prompter::available(&wayland_screen::WaylandScreen)
+}
 
 /// The rights this logon session gets on the app's own desktop: reading its access list,
 /// nothing more. The prompt's thread works through the handle `CreateDesktopW` gave it, which
@@ -435,14 +473,22 @@ impl Typing {
             self.high = None;
             char::from_u32(u32::from(unit))
         };
-        if let Some(c) = c.filter(|c| SecretBuffer::takes(*c)) {
-            let mut bytes = [0u8; 4];
-            let text = c.encode_utf8(&mut bytes);
-            self.cursor = self.cursor.min(self.buffer.char_count());
-            self.cursor += self.buffer.insert_str(self.cursor, text);
-            zeroize::Zeroize::zeroize(&mut bytes);
+        if let Some(c) = c {
+            self.char(c);
         }
         Step::Go
+    }
+
+    /// One character typed where the cursor is (a control character is left out).
+    fn char(&mut self, c: char) {
+        if !SecretBuffer::takes(c) {
+            return;
+        }
+        let mut bytes = [0u8; 4];
+        let text = c.encode_utf8(&mut bytes);
+        self.cursor = self.cursor.min(self.buffer.char_count());
+        self.cursor += self.buffer.insert_str(self.cursor, text);
+        zeroize::Zeroize::zeroize(&mut bytes);
     }
 
     /// The cursor moved (or the character after it deleted) by `key`.

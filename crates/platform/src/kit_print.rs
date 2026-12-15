@@ -36,7 +36,7 @@ impl Printer {
     #[allow(unsafe_code)]
     pub fn choose(owner: RawWindowHandle) -> Result<Option<Self>> {
         let RawWindowHandle::Win32(owner) = owner else {
-            return Err(anyhow!("the Vault window is unavailable"));
+            return Err(anyhow!("the Entropy window is unavailable"));
         };
         let mut dialog = PRINTDLGW {
             lStructSize: std::mem::size_of::<PRINTDLGW>() as u32,
@@ -164,7 +164,7 @@ struct PrintJob<'a> {
 impl<'a> PrintJob<'a> {
     #[allow(unsafe_code)]
     fn start(printer: &'a Printer) -> Result<Self> {
-        let title: Vec<u16> = "Vault emergency kit\0".encode_utf16().collect();
+        let title: Vec<u16> = "Entropy emergency kit\0".encode_utf16().collect();
         let info = DOCINFOW {
             cbSize: std::mem::size_of::<DOCINFOW>() as i32,
             lpszDocName: title.as_ptr(),

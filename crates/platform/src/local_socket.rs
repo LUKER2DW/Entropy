@@ -24,6 +24,50 @@ pub fn runtime_dir() -> Option<PathBuf> {
     base.is_absolute().then(|| base.join("vault"))
 }
 
+#[cfg(target_os = "linux")]
+pub(crate) fn desktop_runtime() -> io::Result<PathBuf> {
+    let dir = runtime_dir().ok_or(io::ErrorKind::NotFound)?;
+    private_dir(dir.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
+    private_dir(&dir)?;
+    Ok(dir)
+}
+
+/// Keep the name reserved across stale socket recovery and until the listener closes.
+#[cfg(target_os = "linux")]
+#[derive(Debug)]
+pub(crate) struct Endpoint {
+    listener: UnixListener,
+    _lock: std::fs::File,
+}
+
+#[cfg(target_os = "linux")]
+impl Endpoint {
+    pub(crate) fn bind(path: &Path) -> io::Result<Self> {
+        use std::os::unix::fs::OpenOptionsExt;
+        private_dir(path.parent().ok_or(io::ErrorKind::InvalidInput)?)?;
+        let lock = std::fs::File::options()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW)
+            .open(path.with_extension("lock"))?;
+        lock.try_lock()?;
+        Ok(Self {
+            listener: listen(path)?,
+            _lock: lock,
+        })
+    }
+
+    pub(crate) fn accept(&self) -> io::Result<UnixStream> {
+        let (stream, _) = self.listener.accept()?;
+        if peer_uid(&stream)? != uid() {
+            return Err(io::ErrorKind::PermissionDenied.into());
+        }
+        Ok(stream)
+    }
+}
+
 /// This process's user id.
 pub fn uid() -> u32 {
     // SAFETY: getuid takes nothing and always succeeds.

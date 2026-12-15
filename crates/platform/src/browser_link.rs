@@ -4,8 +4,9 @@
 //! stdin/stdout. The host is the desktop app's own executable, started with the extension's
 //! origin as its first argument (Chrome, Edge) or with the path of the host's manifest and the
 //! extension's id (Firefox) (`vault_browser::host::run`): it relays each message to the running
-//! desktop app through a named pipe, and the app's answer back. Nothing here touches the
-//! network.
+//! desktop app and the app's answer back. Nothing here touches the network.
+//! Linux uses [`native`], a private Unix socket with UID checks and browser-specific
+//! manifests. The named pipe, registry and executable checks below describe Windows.
 //!
 //! Each browser finds the host through one registry value of the signed-in user, which names
 //! the host's manifest: Chrome and Edge read one that allows the extension's origin
@@ -26,6 +27,17 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
+
+// Keep Linux's user-scoped transport separate from the executable-authenticated
+// Windows pipes used by the CLI, the updater and MCP.
+#[cfg(target_os = "linux")]
+pub mod native;
+#[cfg(not(target_os = "linux"))]
+pub mod native {
+    pub use super::{
+        Server, pipe_name, register_host, registration_intact, request, unregister_host, wake,
+    };
+}
 
 /// Name the extension uses for the native host (`chrome.runtime.sendNativeMessage`).
 pub const HOST_NAME: &str = "vault.desktop.browser_host";
@@ -146,7 +158,7 @@ fn same_json(path: &Path, expected: &str) -> bool {
     let Ok(meta) = std::fs::symlink_metadata(path) else {
         return false;
     };
-    if crate::files::is_link(&meta) || !meta.is_file() {
+    if crate::files::is_link(&meta) || !meta.is_file() || meta.len() > 64 * 1024 {
         return false;
     }
     let (Ok(found), Ok(wanted)) = (

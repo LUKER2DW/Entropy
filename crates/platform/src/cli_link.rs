@@ -161,11 +161,13 @@ pub fn is_desktop_app(program: &Path) -> bool {
 pub fn is_command(program: &Path) -> bool {
     use crate::install_mode::{COMMAND_PROGRAM, is_program_in};
 
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join(COMMAND_PROGRAM)))
-        .is_some_and(|expected| is_program_in(program, &expected))
-        && crate::signature::same_signer_as_me(program)
+    std::env::current_exe().ok().is_some_and(|exe| {
+        exe.parent().is_some_and(|dir| {
+            [COMMAND_PROGRAM, "entropy.exe"]
+                .iter()
+                .any(|name| is_program_in(program, &dir.join(name)))
+        })
+    }) && crate::signature::same_signer_as_me(program)
 }
 
 /// Sends `request` to the desktop app and waits for its answer (the person may take up to

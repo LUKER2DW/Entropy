@@ -21,6 +21,14 @@ undocumented_unsafe_blocks = "warn"
 [features]
 test-chip = []
 test-clipboard = []
+linux-tpm = ["dep:tss-esapi"]
+# `screen-picture`: the secure prompt's picture drawn into pixels (secure_desktop/picture.rs), for the
+# Linux screen and the screenshots' preview of it.
+screen-picture = ["dep:ab_glyph", "dep:ab_glyph_rasterizer"]
+linux-prompt = ["screen-picture", "dep:smithay-client-toolkit"]
+# `linux-autotype`: auto-type on Wayland compositors that list windows and take a virtual
+# keyboard (autotype/wayland.rs).
+linux-autotype = ["dep:smithay-client-toolkit"]
 
 [dependencies]
 vault-core = { path = "../core" }
@@ -71,6 +79,9 @@ zeroize = "1.9"
 # The OS credential store's entries (each OS's store under it: `keyring` below on computers,
 # the Android Keystore's on a phone).
 keyring-core = "1"
+# The secure prompt's picture (feature `screen-picture`): its lines in a font, its shapes.
+ab_glyph = { version = "0.2", optional = true }
+ab_glyph_rasterizer = { version = "0.1", optional = true }
 
 # The clipboard: arboard on computers; on Android the system's ClipboardManager over JNI.
 [target.'cfg(not(target_os = "android"))'.dependencies]
@@ -91,11 +102,20 @@ ndk-context = "0.1"
 libc = "0.2"
 rustix = { version = "1.1", features = ["fs"] }
 
-[target.'cfg(windows)'.dependencies]
-# A site's certificate checked against Windows' own trust store before the browser fills it
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5.19"
+tss-esapi = { version = "7.6", optional = true }
+# The secure screen (secure_desktop/wayland_screen.rs): a layer surface of its own over every
+# output, through a Wayland connection of its own (the release Slint's winit uses).
+smithay-client-toolkit = { version = "0.20", optional = true }
+
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
+# A site's certificate checked against the system's trust store before the browser fills it
 # (site_check.rs): ureq's verifier of the platform, and rustls' error to tell its refusal.
 ureq = { version = "3.5", default-features = false, features = ["rustls", "platform-verifier"] }
 rustls = { version = "0.23", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Globalization",
@@ -144,6 +164,10 @@ windows = { version = "0.62", features = [
     "Security_Cryptography",
     "Storage_Streams",
     "Win32_System_WinRT",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_Common",
 ] }
 
 [dev-dependencies]

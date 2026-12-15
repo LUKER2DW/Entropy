@@ -1,4 +1,5 @@
-//! A notification from Windows itself (a balloon, which Windows 10 and 11 show as a toast and
+//! Desktop alerts. On Linux the session notification daemon receives plain text
+//! over D-Bus. On Windows a balloon (which Windows 10 and 11 show as a toast and
 //! keep in the notification centre): for what can't wait for the person to look at the app,
 //! such as new leaks. Browser verification banners also name the site and account; Windows
 //! may keep this display metadata in its notification history.
@@ -19,6 +20,10 @@ use raw_window_handle::RawWindowHandle;
 pub fn show(handle: RawWindowHandle, title: &str, text: &str) -> bool {
     match handle {
         RawWindowHandle::Win32(win32) => imp::show(win32.hwnd.get(), title, text, true),
+        #[cfg(target_os = "linux")]
+        RawWindowHandle::Wayland(_) | RawWindowHandle::Xlib(_) | RawWindowHandle::Xcb(_) => {
+            linux::show(title, text, true)
+        }
         _ => false,
     }
 }
@@ -27,6 +32,10 @@ pub fn show(handle: RawWindowHandle, title: &str, text: &str) -> bool {
 pub fn show_news(handle: RawWindowHandle, title: &str, text: &str) -> bool {
     match handle {
         RawWindowHandle::Win32(win32) => imp::show(win32.hwnd.get(), title, text, false),
+        #[cfg(target_os = "linux")]
+        RawWindowHandle::Wayland(_) | RawWindowHandle::Xlib(_) | RawWindowHandle::Xcb(_) => {
+            linux::show(title, text, false)
+        }
         _ => false,
     }
 }
@@ -112,6 +121,73 @@ mod imp {
             });
         }
         added
+    }
+}
+
+#[cfg(target_os = "linux")]
+mod linux {
+    use std::{
+        collections::HashMap,
+        sync::{OnceLock, mpsc},
+    };
+    use zbus::{
+        blocking::{Connection, Proxy},
+        zvariant::Value,
+    };
+
+    type Notice = (String, String, bool);
+    static QUEUE: OnceLock<mpsc::SyncSender<Notice>> = OnceLock::new();
+
+    pub(super) fn show(title: &str, text: &str, warning: bool) -> bool {
+        let queue = QUEUE.get_or_init(|| {
+            let (send, receive) = mpsc::sync_channel::<Notice>(8);
+            let _ = std::thread::Builder::new()
+                .name("desktop-alert".into())
+                .spawn(move || {
+                    for (title, body, warning) in receive {
+                        let _ = notify(&title, &body, warning);
+                    }
+                });
+            send
+        });
+        queue
+            .try_send((title.to_owned(), escape(text), warning))
+            .is_ok()
+    }
+
+    fn escape(body: &str) -> String {
+        body.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+    }
+
+    fn notify(title: &str, body: &str, warning: bool) -> zbus::Result<u32> {
+        let bus = Connection::session()?;
+        let proxy = Proxy::new(
+            &bus,
+            "org.freedesktop.Notifications",
+            "/org/freedesktop/Notifications",
+            "org.freedesktop.Notifications",
+        )?;
+        let hints = HashMap::from([("urgency", Value::from(if warning { 2u8 } else { 1u8 }))]);
+        proxy.call(
+            "Notify",
+            &(
+                "Entropy",
+                0u32,
+                "dialog-password",
+                title,
+                body,
+                Vec::<&str>::new(),
+                hints,
+                -1i32,
+            ),
+        )
+    }
+
+    #[test]
+    fn notification_body_cannot_add_markup() {
+        assert_eq!(escape("<b>A & B</b>"), "&lt;b&gt;A &amp; B&lt;/b&gt;");
     }
 }
 

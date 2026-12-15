@@ -2600,7 +2600,7 @@ fn the_vault_icon_is_kept_in_the_vault_and_seen_while_locked() {
 #[test]
 fn locked_secrets_ask_on_their_eye_and_the_fingerprint_opens_them() {
     const PIN: &str = "4821";
-    const NEW_PIN: &str = "135790";
+    const NEW_PIN: &str = "013579024681";
     let phone = Phone::open(|vault, _| {
         vault
             .set_item_guard(true, GuardCheck::Pin, Some(PIN), None)

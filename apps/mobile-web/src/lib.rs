@@ -103,6 +103,7 @@ pub fn start() -> Result<(), JsValue> {
     let fail = |e: &dyn std::fmt::Display| JsValue::from_str(&e.to_string());
     demo_vault().map_err(|e| fail(&e))?;
     let app = PhoneWindow::new().map_err(|e| fail(&e))?;
+    app.set_web_preview(true);
     // Inline: a browser page has no threads; slow work (unlock) runs in place.
     let controller = Controller::start(&app, vault_path(), true);
     // The page lives as long as the app: keep the controller for good.

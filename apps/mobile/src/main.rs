@@ -38,7 +38,7 @@ fn main() -> Result<(), slint::PlatformError> {
             return;
         };
         if let Some(file) = rfd::FileDialog::new()
-            .add_filter("Vault", &["vault"])
+            .add_filter("Entropy", &["vault"])
             .pick_file()
         {
             controller.bring_vault_file(&file);
@@ -55,7 +55,7 @@ fn main() -> Result<(), slint::PlatformError> {
         };
         let Some(target) = rfd::FileDialog::new()
             .set_file_name(&name)
-            .add_filter("Vault", &["vault"])
+            .add_filter("Entropy", &["vault"])
             .save_file()
         else {
             return;

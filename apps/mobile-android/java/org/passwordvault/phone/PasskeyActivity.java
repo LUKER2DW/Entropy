@@ -293,7 +293,7 @@ public class PasskeyActivity extends Activity {
             case "unsupported":
                 PendingIntentHandler.setCreateCredentialException(result,
                         new CreatePublicKeyCredentialDomException(new NotSupportedError(),
-                                "The site accepts no kind of passkey Vault makes"));
+                                "The site accepts no kind of passkey Entropy makes"));
                 break;
             case "wrong_site":
                 PendingIntentHandler.setCreateCredentialException(result,

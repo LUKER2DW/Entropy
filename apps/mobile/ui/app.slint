@@ -221,7 +221,7 @@ export global Words {
         if (code == 23) { return @tr("That file is too large: an item keeps files of up to 5 MB, and up to 10 of them."); }
         if (code == 24) { return @tr("Unlock with the phone didn't work ({}).", detail); }
         if (code == 25) { return @tr("That file can't be imported ({}).", detail); }
-        if (code == 234) { return @tr("Choose a protected Vault export (.vaultx)."); }
+        if (code == 234) { return @tr("Choose a protected Entropy export (.vaultx)."); }
         if (code == 26) { return @tr("That isn't the file's password. Try again."); }
         if (code == 27 && detail == "signature") { return @tr("The update wasn't installed: it isn't signed like the app you have, so it may not be from the same maker."); }
         if (code == 27 && detail == "package") { return @tr("The update wasn't installed: the file isn't this app."); }
@@ -237,7 +237,7 @@ export global Words {
         if (code == 32) { return @tr("Some items are behind the item lock, and the export would leave their secrets out. Open one of them first (one right answer opens them all for a while), then export."); }
         if (code == 46) { return @tr("That password is too easy to guess to guard the file on its own: whoever gets the file can try guesses for as long as they like. Use a generated passphrase, or a longer password that isn't made of common words."); }
         if (code == 47) { return @tr("Too many failed tries in a row: wait until the countdown ends, then try again."); }
-        if (code == 48) { return @tr("A PIN is 4 to 8 digits, an item password at least 6 characters."); }
+        if (code == 48) { return @tr("A PIN is 4 to 12 digits, an item password at least 6 characters."); }
         if (code == 49) { return @tr("The item lock is closed: type its current PIN or password too."); }
         if (code == 227) { return @tr("That isn't an Android app's package name. Type it as the app's page in the store shows it after id=, for example com.example.app."); }
         if (code == 235) { return @tr("Couldn't open the Android app. Check that it is installed and matches the saved app."); }
@@ -1462,8 +1462,8 @@ component LinkSheet inherits Rectangle {
                 }
                 Text {
                     text: root.choices.length > 1
-                        ? @tr("{0} saved a login while the vault was locked, and {1} lists it as its own app. Vault has several logins for {1} with this username: choose the one the app signs in to. Linked, the app uses that login, its password and its one-time code, and the login it saved goes to the trash.", root.app, root.site)
-                        : @tr("{0} saved a login while the vault was locked, and {1} lists it as its own app. Vault has a login for {1} with this username. Linked, the app uses that login, its password and its one-time code, and the login it saved goes to the trash.", root.app, root.site);
+                        ? @tr("{0} saved a login while the vault was locked, and {1} lists it as its own app. Entropy has several logins for {1} with this username: choose the one the app signs in to. Linked, the app uses that login, its password and its one-time code, and the login it saved goes to the trash.", root.app, root.site)
+                        : @tr("{0} saved a login while the vault was locked, and {1} lists it as its own app. Entropy has a login for {1} with this username. Linked, the app uses that login, its password and its one-time code, and the login it saved goes to the trash.", root.app, root.site);
                     font-size: Theme.body;
                     color: Theme.graphite;
                     wrap: word-wrap;
@@ -2663,7 +2663,7 @@ component LiveCode inherits HorizontalLayout {
 }
 
 export component PhoneWindow inherits Window {
-    title: "Vault";
+    title: @tr("Entropy");
     preferred-width: 390px;
     preferred-height: 844px;
     min-width: 320px;
@@ -2726,6 +2726,7 @@ export component PhoneWindow inherits Window {
     in property <bool> incoming;        // a chosen file waits to open
     in property <bool> has-copy;        // the phone already keeps a vault
     callback pick-vault();              // the shell shows the system's file picker
+    in property <bool> web-preview;
     in property <bool> can-pick-file: true;  // false where there is no file picker (a browser)
     callback save-copy();               // the shell asks where to save a copy of the vault
     in property <string> backup-confirmed;  // the last copy saved and checked: where, size, when
@@ -3205,14 +3206,14 @@ export component PhoneWindow inherits Window {
     // About: the versions and what each brought (the newest first).
     property <[Release]> releases: [
         { version: "0.7.4", notes: @tr("Wrong passwords typed into a vault file opened from another app no longer remove this phone's copy. Updated libraries, with their latest security fixes.") },
-        { version: "0.7.3", notes: @tr("Autofill recognizes Android apps from Google imports and offers matching accounts in the keyboard. Turn on system notifications in Settings → Appearance. Vault blocks screenshots while secrets are visible and keeps the last measured password strength for protected logins.") },
+        { version: "0.7.3", notes: @tr("Autofill recognizes Android apps from Google imports and offers matching accounts in the keyboard. Turn on system notifications in Settings → Appearance. Entropy blocks screenshots while secrets are visible and keeps the last measured password strength for protected logins.") },
         { version: "0.7.2", notes: @tr("Android autofill separates sign-in forms and can save logins entered across two screens. Choose how long the master password session lasts in Security. In Authenticator, tap an eye or copy a protected code to confirm it there. Password health remembers the last check results. This update is signed with the new keys. Update through 0.7.1 first if you are on 0.6.1 or earlier.") },
-        { version: "0.7.1", notes: @tr("Autofill offers “Fill from Vault” again while the vault is locked, in apps and in browsers. Password health's Check shows its progress and asks the item lock first, your fingerprint before the PIN, as does showing a locked item's secrets. Saving a login you already have asks first, and Android's “Save to Vault?” updates the login you have instead of adding a copy.") },
+        { version: "0.7.1", notes: @tr("Autofill offers “Fill from Entropy” again while the vault is locked, in apps and in browsers. Password health's Check shows its progress and asks the item lock first, your fingerprint before the PIN, as does showing a locked item's secrets. Saving a login you already have asks first, and Android's “Save to Entropy?” updates the login you have instead of adding a copy.") },
         { version: "0.7.0", notes: @tr("The item lock works as on the computer: a locked login shows with its secrets masked and asks for your fingerprint or PIN before one is shown or copied. Password health's Check looks every password up, and the vault counts down before it locks itself. Autofill fills a login only in its own app or site, and deleting moves an item to the trash first. Remote sync now needs HTTPS. Update every device before saving a vault in the new format (v18), and install this version before the next one, which is signed with new keys.") },
         { version: "0.6.1", notes: @tr("Save bank accounts, copy a Pix key or IBAN, and link cards to their account. Update every device before saving a vault in the new format (v14). Confirm on your phone to fill an address or payment card, or a document or bank field on a supported HTTPS page.") },
         { version: "0.6.0", notes: @tr("Logins appear in the keyboard's bar, an app a site lists can use that site's login and be linked to it, and a site's two-step code is offered in its field. Password health redrawn with a card for each problem and each login's problems in their colours. Codes show a line that runs out, act when the finger lets go and keep the order you give them on every device. Folders always within reach, and the vault's filters with their whole names.") },
-        { version: "0.5.0", notes: @tr("Cards show their number, CVV and PIN one at a time, each after your fingerprint, and “One right answer lasts” asks less often. One-time codes stay shown until you hide them, always with their seconds, and run on time. Vault opens .vault files from your file manager, makes RSA keys, keeps notes with authenticator codes and clears a copied secret even from the background.") },
-        { version: "0.4.7", notes: @tr("Your vault's passkeys in the phone's browsers and apps (Android 14 and later: turn Vault on in the phone's settings, under passwords and accounts), a filter for every item with a passkey, and the protected export now keeps attached files and passkeys.") },
+        { version: "0.5.0", notes: @tr("Cards show their number, CVV and PIN one at a time, each after your fingerprint, and “One right answer lasts” asks less often. One-time codes stay shown until you hide them, always with their seconds, and run on time. Entropy opens .vault files from your file manager, makes RSA keys, keeps notes with authenticator codes and clears a copied secret even from the background.") },
+        { version: "0.4.7", notes: @tr("Your vault's passkeys in the phone's browsers and apps (Android 14 and later: turn Entropy on in the phone's settings, under passwords and accounts), a filter for every item with a passkey, and the protected export now keeps attached files and passkeys.") },
         { version: "0.4.6", notes: @tr("Nothing changes on the phone: this version makes the Windows apps harder to take over through a bug.") },
         { version: "0.4.5", notes: @tr("Updates hold up on a phone whose network stumbles: a request GitHub didn't get is made again after a moment, and a look on its own that failed is made again in a few minutes.") },
         { version: "0.4.4", notes: @tr("Opens again: 0.4.2 and 0.4.3 closed as soon as they started. Updates come from the project's releases on GitHub, or from your server if you choose it, and are looked for every hour while a vault is open, so a fix reaches you the same day.") },
@@ -3545,7 +3546,7 @@ export component PhoneWindow inherits Window {
     // master password can't reset it, then the new one twice.
     in property <bool> guard-needs-current;
     property <SheetField> guard-current-field: { field: 2, label: root.guard-current-check == 1 ? @tr("Current PIN") : @tr("Current item password"), icon: "lock", error: root.error-code == 7 || root.error-code == 49 };
-    property <SheetField> guard-new-field: { field: 18, label: root.guard-check == 1 ? (root.guard-current-check == 1 ? @tr("New PIN, or empty to keep it") : @tr("New PIN, 4 to 8 digits")) : (root.guard-current-check == 2 ? @tr("New item password, or empty to keep it") : @tr("New item password")), icon: "pin", error: root.error-code == 14 || root.error-code == 48 };
+    property <SheetField> guard-new-field: { field: 18, label: root.guard-check == 1 ? (root.guard-current-check == 1 ? @tr("New PIN, or empty to keep it") : @tr("New PIN, 4 to 12 digits")) : (root.guard-current-check == 2 ? @tr("New item password, or empty to keep it") : @tr("New item password")), icon: "pin", error: root.error-code == 14 || root.error-code == 48 };
     property <SheetField> guard-again-field: { field: 19, label: @tr("Type it again"), icon: "pin", error: root.error-code == 14 };
     property <[SheetField]> sheet-fields: root.confirming == 6 || root.confirming == 8 || (root.confirming >= 1 && root.confirming <= 4) || root.confirming == 16 || root.confirming == 21 ? [root.master-field]
         : root.confirming == 7 ? [root.master-field, { field: 9, label: @tr("A password for the export"), icon: "key", error: root.error-code == 30 || root.error-code == 46 }]
@@ -5237,7 +5238,7 @@ export component PhoneWindow inherits Window {
                                     padding-bottom: 28px;
                                     alignment: start;
                                         spacing: 22px;
-                                        Section {
+                                        if !root.web-preview: Section {
                                             title: @tr("Unlock with the phone");
                                             note: root.bio-available
                                                 ? @tr("After you type the master password, your fingerprint, face or screen lock can unlock the vault and confirm autofill until this session ends.")
@@ -5505,7 +5506,7 @@ export component PhoneWindow inherits Window {
                                             SetRow {
                                                 icon: "key";
                                                 text: @tr("Autofill service");
-                                                value: root.autofill-on ? @tr("Vault") : @tr("Another app");
+                                                value: root.autofill-on ? @tr("Entropy") : @tr("Another app");
                                             }
                                             RowRule { }
                                             SetRow {
@@ -5516,7 +5517,7 @@ export component PhoneWindow inherits Window {
                                             }
                                         }
                                         Text {
-                                            text: @tr("With Vault as Android's autofill service, a sign-in form in another app or in your browser offers the logins saved for it. Every fill asks for your fingerprint, face or screen lock first. Some browsers ask for one more step: turn on “Autofill using another service” in the browser's own settings.");
+                                            text: @tr("With Entropy as Android's autofill service, a sign-in form in another app or in your browser offers the logins saved for it. Every fill asks for your fingerprint, face or screen lock first. Some browsers ask for one more step: turn on “Autofill using another service” in the browser's own settings.");
                                             font-size: Theme.small;
                                             color: Theme.graphite;
                                             wrap: word-wrap;
@@ -5719,8 +5720,8 @@ export component PhoneWindow inherits Window {
                                             note: @tr("A protected file asks for its own password. Logins already in the vault are skipped. Delete a plain export once it is imported.");
                                             if root.can-pick-file: SetRow {
                                                 icon: "lock";
-                                                text: @tr("Vault (.vaultx)");
-                                                detail: @tr("Open a protected Vault export");
+                                                text: @tr("Entropy (.vaultx)");
+                                                detail: @tr("Open a protected Entropy export");
                                                 chevron: true;
                                                 enabled: !root.busy;
                                                 clicked => { root.pick-file(5); }
@@ -6286,7 +6287,7 @@ export component PhoneWindow inherits Window {
                                         if root.native-notifications-available: Section {
                                             title: @tr("Notifications");
                                             note: root.android-notifications && !root.android-notifications-allowed
-                                                ? @tr("Allow Vault notifications in Android settings.")
+                                                ? @tr("Allow Entropy notifications in Android settings.")
                                                 : @tr("Show sync, app updates and new breach alerts in Android's notification panel.");
                                             SetRow {
                                                 icon: "bell";
@@ -6321,7 +6322,7 @@ export component PhoneWindow inherits Window {
                                                 padding-top: 4px;
                                                 padding-bottom: 4px;
                                                 for option[index] in [
-                                                    { name: @tr("The phone's"), flag: @image-url("../../desktop/ui/brand/flags/system.svg") },
+                                                    { name: root.web-preview ? @tr("Browser language") : @tr("The phone's"), flag: @image-url("../../desktop/ui/brand/flags/system.svg") },
                                                     { name: "English", flag: @image-url("../../desktop/ui/brand/flags/us.svg") },
                                                     { name: "Português", flag: @image-url("../../desktop/ui/brand/flags/br.svg") },
                                                 ]: Rectangle {
@@ -6408,7 +6409,8 @@ export component PhoneWindow inherits Window {
                                             VerticalLayout {
                                                 alignment: center;
                                                 spacing: 2px;
-                                                Text { text: "Vault"; font-size: Theme.title; font-weight: 300; color: Theme.ink; }
+                                                Text { text: @tr("Entropy"); font-size: Theme.title; font-weight: 300; color: Theme.ink; }
+                                                Text { text: @tr("Unpredictable by design."); font-size: Theme.body; color: Theme.ink; }
                                                 Text {
                                                     text: @tr("Version {}. Free software under the GPL, version 3 or later.", root.app-version);
                                                     font-size: Theme.small;

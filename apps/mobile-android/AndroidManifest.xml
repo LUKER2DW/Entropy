@@ -42,7 +42,7 @@
          screens, when the person opens it from the launcher (task hijacking); every activity of
          the app (and of the libraries in it) takes this. -->
     <application
-        android:label="Vault"
+        android:label="Entropy"
         android:icon="@mipmap/ic_launcher"
         android:hasCode="true"
         android:allowBackup="false"
@@ -123,7 +123,7 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Passkeys for the phone's browsers and apps (Android 14 on): Android binds to it only
-             with its own permission, once the person turns Vault on in the phone's settings
+             with its own permission, once the person turns Entropy on in the phone's settings
              (passwords, passkeys and accounts). -->
         <service
             android:name="org.passwordvault.phone.VaultCredentialService"

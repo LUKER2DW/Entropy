@@ -693,3 +693,65 @@ fn a_place_reached_through_a_junction_is_never_written_through() {
             .exists()
     );
 }
+
+/// A portable Rewind writes nothing but the pinned engine.
+#[test]
+fn a_carried_engine_that_isnt_the_pinned_one_is_never_written() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("rewind");
+    assert!(!is_pinned(b"not the engine"));
+    assert_eq!(
+        Engine::unpacked(b"not the engine", &dir).unwrap_err(),
+        Error::Engine
+    );
+    assert!(!dir.exists());
+}
+
+/// The engine a portable Rewind carries: written once, checked before each run, written
+/// again when the copy was changed, older copies removed, and while a run starts the copy
+/// can't be changed under it (Windows).
+#[test]
+#[ignore = "requires the pinned engine prepared beside the test build"]
+fn the_carried_engine_is_written_once_and_mended_when_changed() {
+    let bytes = fs::read(test_engine().path()).unwrap();
+    assert!(is_pinned(&bytes));
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("rewind");
+    let older = dir.join("0123456789abcdef");
+    fs::create_dir_all(&older).unwrap();
+    fs::write(older.join(engine::PROGRAM), b"an older copy").unwrap();
+
+    let engine = Engine::unpacked(&bytes, &dir).unwrap();
+    assert!(engine.path().starts_with(&dir));
+    assert!(!older.exists());
+    let written = fs::metadata(engine.path()).unwrap().modified().unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(30));
+    let again = Engine::unpacked(&bytes, &dir).unwrap();
+    assert_eq!(again.path(), engine.path());
+    assert_eq!(
+        fs::metadata(engine.path()).unwrap().modified().unwrap(),
+        written
+    );
+
+    #[cfg(windows)]
+    {
+        let held = engine.checked().unwrap();
+        assert!(
+            fs::OpenOptions::new()
+                .write(true)
+                .open(engine.path())
+                .is_err()
+        );
+        assert!(fs::rename(engine.path(), dir.join("moved")).is_err());
+        assert!(fs::remove_file(engine.path()).is_err());
+        drop(held);
+    }
+
+    fs::write(engine.path(), b"changed by someone else").unwrap();
+    assert_eq!(engine.verify(), Err(Error::Engine));
+    let mended = Engine::unpacked(&bytes, &dir).unwrap();
+    mended.verify().unwrap();
+    let work = tempfile::tempdir().unwrap();
+    let (_, opened) = one_folder_backup(&mended, work.path(), Category::Documents);
+    assert_eq!(opened.groups().len(), 1);
+}

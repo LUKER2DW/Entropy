@@ -1,7 +1,8 @@
-use crate::{Error, Result, fingerprint, local};
+use crate::{Error, Result, digest_of, local, plain};
 use serde::Deserialize;
 use std::{
     ffi::OsStr,
+    fs,
     io::{BufRead, BufReader, Read, Write},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
@@ -103,6 +104,27 @@ fn read_problems(
     })
 }
 
+/// Whether `bytes` are the pinned engine (what a portable Rewind carries).
+pub fn is_pinned(bytes: &[u8]) -> bool {
+    digest_of(bytes).is_ok_and(|hash| hex(&hash) == DIGEST)
+}
+
+fn hex(hash: &[u8]) -> String {
+    hash.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+/// A folder for the engine's copy, this user's alone on Unix (the umask may be wider when
+/// the folder is made by a test).
+fn private_folder(path: &Path) -> Result<()> {
+    fs::create_dir_all(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
 /// Only the pinned, packaged engine. Never search PATH for it.
 #[derive(Debug, Clone)]
 pub struct Engine(PathBuf);
@@ -114,17 +136,78 @@ impl Engine {
         let path = app.parent()?.join(PROGRAM);
         crate::plain(&path).ok()?.is_file().then_some(Self(path))
     }
-    pub fn verify(&self) -> Result<()> {
-        local(&self.0).map_err(|_| Error::Engine)?;
-        let hash = fingerprint(&self.0).map_err(|_| Error::Engine)?;
-        if hash.iter().map(|x| format!("{x:02x}")).collect::<String>() != DIGEST {
+    /// The engine a portable Rewind carries inside itself, written into `dir` (a folder of
+    /// this user's own) the first time, and again whenever the copy there isn't the pinned one.
+    /// Only the pinned engine is ever written, and each run checks the copy as it checks an
+    /// installed one. Copies left by other versions are removed.
+    pub fn unpacked(bytes: &[u8], dir: &Path) -> Result<Self> {
+        if !is_pinned(bytes) {
             return Err(Error::Engine);
         }
-        Ok(())
+        let name = &DIGEST[..16];
+        let folder = dir.join(name);
+        let engine = Self(folder.join(PROGRAM));
+        if engine.verify().is_err() {
+            private_folder(dir)?;
+            private_folder(&folder)?;
+            let mut staged = tempfile::Builder::new()
+                .prefix(".engine-")
+                .tempfile_in(&folder)?;
+            staged.write_all(bytes)?;
+            staged.as_file().sync_all()?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                staged
+                    .as_file()
+                    .set_permissions(fs::Permissions::from_mode(0o700))?;
+            }
+            staged.persist(&engine.0).map_err(|_| Error::Engine)?;
+            engine.verify()?;
+        }
+        for entry in fs::read_dir(dir)?.flatten() {
+            if entry.file_name() != name && plain(&entry.path()).is_ok_and(|m| m.is_dir()) {
+                let _ = fs::remove_dir_all(entry.path());
+            }
+        }
+        Ok(engine)
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+
+    pub fn verify(&self) -> Result<()> {
+        self.checked().map(drop)
+    }
+
+    /// Opens the engine and checks that it is the pinned one. On Windows the handle lets
+    /// others read the file but not change, replace or delete it: while it is held, the copy
+    /// that starts is the copy that was checked.
+    pub(crate) fn checked(&self) -> Result<fs::File> {
+        local(&self.0).map_err(|_| Error::Engine)?;
+        let mut options = fs::OpenOptions::new();
+        options.read(true);
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            // FILE_SHARE_READ alone.
+            options.share_mode(0x1);
+        }
+        let mut file = options.open(&self.0).map_err(|_| Error::Engine)?;
+        if !file.metadata().is_ok_and(|m| m.is_file()) {
+            return Err(Error::Engine);
+        }
+        let hash = digest_of(&mut file).map_err(|_| Error::Engine)?;
+        if hex(&hash) != DIGEST {
+            return Err(Error::Engine);
+        }
+        Ok(file)
     }
 
     fn spawn(&self, repo: &Path, password: &str, cwd: &Path, args: &[&OsStr]) -> Result<Child> {
-        self.verify()?;
+        // Held until the engine has started.
+        let _checked = self.checked()?;
         // No inherited backend, password command, debug log or remote destination.
         let mut cmd = Command::new(&self.0);
         cmd.env_clear();

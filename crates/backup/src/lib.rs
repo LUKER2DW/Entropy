@@ -7,7 +7,7 @@ mod restore;
 
 pub use archive::{Backup, Opened, RestorePlan, Restored, Saved, Summary};
 pub use catalog::{Category, Source, discover, inventory};
-pub use engine::{Engine, take_detail};
+pub use engine::{Engine, is_pinned, take_detail};
 pub use restore::{Places, Tally};
 use sha2::{Digest, Sha256};
 use std::{fs, io, path::Path};
@@ -74,11 +74,15 @@ fn fingerprint(path: &Path) -> Result<[u8; 32]> {
     if !plain(path)?.is_file() {
         return Err(Error::Invalid);
     }
-    let mut file = fs::File::open(path)?;
+    Ok(digest_of(fs::File::open(path)?)?)
+}
+
+/// The SHA-256 of everything `reader` gives.
+fn digest_of(mut reader: impl io::Read) -> io::Result<[u8; 32]> {
     let mut hash = Sha256::new();
     let mut chunk = Zeroizing::new(vec![0; 128 * 1024]);
     loop {
-        let n = io::Read::read(&mut file, &mut chunk)?;
+        let n = reader.read(&mut chunk)?;
         if n == 0 {
             break;
         }

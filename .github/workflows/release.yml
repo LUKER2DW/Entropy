@@ -4,12 +4,16 @@
 #    the release key by "Sign and publish" when the run publishes;
 #  - the desktop app for Windows three ways: its installer Entropy-Setup-<version>.exe (Inno
 #    Setup: the app, the `vault` command and the update service vault-updater.exe, for the
-#    whole computer), the portable zip Entropy-portable-<version>.zip, and vault-desktop.exe on
-#    its own (one file: it is also the browser extension's native host; what a portable or
-#    loose copy updates itself with), with the `vault` command;
+#    whole computer), the portable zip Entropy-portable-<version>.zip, and Entropy-desktop.exe
+#    on its own (one file: it is also the browser extension's native host; what a portable or
+#    loose copy updates itself with), with the command line, entropy.exe;
 #  - the sync server for Linux (x64, arm64) and Windows;
-#  - the `vault` command for Linux (x64, arm64), beside the Windows one in the desktop's job;
+#  - the command line for Linux (x64, arm64), beside the Windows one in the desktop's job;
 #  - the browser extension, as a zip to load unpacked.
+# From 0.8.0 the files carry Entropy's name. A file the copies before 0.8.0 fetch by themselves
+# is published under its old name too (vault-desktop.exe, vault-mobile-android-<version>.apk,
+# vault-extension-<version>.zip, vault-server-*, Vault-Setup-<version>.exe), the same bytes,
+# until those copies have had their time to update (vault_sync_wire::releases).
 # Each run keeps them as artifacts for a week. When the version they carry has no release yet,
 # the run signs and publishes the GitHub release v<version> (marked the latest; its notes are
 # that version's section of CHANGELOG.md), with a provenance attestation for every file, and
@@ -385,10 +389,12 @@ jobs:
           Copy-Item "target/installer/Entropy-Setup-$env:VERSION.exe" out/
           # Already deployed updaters request this exact signed filename.
           Copy-Item "target/installer/Entropy-Setup-$env:VERSION.exe" "out/Vault-Setup-$env:VERSION.exe"
-          Copy-Item target/release/vault-desktop.exe out/vault-desktop.exe
-          Copy-Item target/release/vault.exe out/vault.exe
+          Copy-Item target/release/vault-desktop.exe out/Entropy-desktop.exe
           Copy-Item target/release/vault.exe out/entropy.exe
           Copy-Item target/release/vault-mcp.exe out/vault-mcp.exe
+          Copy-Item target/release/vault-server.exe out/entropy-server-windows-x64.exe
+          # What the copies before 0.8.0 update themselves from, by the names they know.
+          Copy-Item target/release/vault-desktop.exe out/vault-desktop.exe
           Copy-Item target/release/vault-server.exe out/vault-server-windows-x64.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -428,8 +434,10 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           mkdir out
+          cp target/release/vault-server "out/entropy-server-linux-$ARCH"
+          # What servers before 0.8.0, and their hosts' update script, take.
           cp target/release/vault-server "out/vault-server-linux-$ARCH"
-          "out/vault-server-linux-$ARCH" --version
+          "out/entropy-server-linux-$ARCH" --version
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-server-${{ matrix.arch }}
@@ -466,9 +474,8 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           mkdir out
-          cp target/release/vault "out/vault-cli-linux-$ARCH"
           cp target/release/vault "out/entropy-cli-linux-$ARCH"
-          "out/vault-cli-linux-$ARCH" --version
+          "out/entropy-cli-linux-$ARCH" --version
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-cli-linux-${{ matrix.arch }}
@@ -495,8 +502,11 @@ jobs:
           mkdir out
           cd apps/extension
           git ls-files | grep -v -e '^test/' -e '^package\.json$' -e '^README\.md$' \
-            | zip -X -q "$GITHUB_WORKSPACE/out/vault-extension-$VERSION.zip" -@
-          unzip -l "$GITHUB_WORKSPACE/out/vault-extension-$VERSION.zip"
+            | zip -X -q "$GITHUB_WORKSPACE/out/Entropy-extension-$VERSION.zip" -@
+          unzip -l "$GITHUB_WORKSPACE/out/Entropy-extension-$VERSION.zip"
+          # What the desktop apps before 0.8.0 take.
+          cp "$GITHUB_WORKSPACE/out/Entropy-extension-$VERSION.zip" \
+            "$GITHUB_WORKSPACE/out/vault-extension-$VERSION.zip"
           # Firefox's, to load by hand: the same files with its own manifest as manifest.json
           # (the desktop app makes the same split itself from the zip above, which it takes).
           firefox="$RUNNER_TEMP/firefox"
@@ -509,8 +519,8 @@ jobs:
               done
           cp manifest.firefox.json "$firefox/manifest.json"
           (cd "$firefox" && find . -type f | sed 's|^\./||' | LC_ALL=C sort \
-            | zip -X -q "$GITHUB_WORKSPACE/out/vault-extension-firefox-$VERSION.zip" -@)
-          unzip -l "$GITHUB_WORKSPACE/out/vault-extension-firefox-$VERSION.zip"
+            | zip -X -q "$GITHUB_WORKSPACE/out/Entropy-extension-firefox-$VERSION.zip" -@)
+          unzip -l "$GITHUB_WORKSPACE/out/Entropy-extension-firefox-$VERSION.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-extension
@@ -630,8 +640,8 @@ jobs:
             [IO.File]::WriteAllBytes($store, [Convert]::FromBase64String($env:SIGNING_STORE.Trim()))
             $sign = @{
               Apk = "apk/vault-mobile-android-unsigned.apk"
-              # Named as the sync servers look for it (vault_sync_wire::releases).
-              Out = "dist/vault-mobile-android-$env:VERSION.apk"
+              # Named as the phones and sync servers look for it (vault_sync_wire::releases).
+              Out = "dist/Entropy-Android-$env:VERSION.apk"
               Store = $store
               Certificate = $env:RELEASE_CERTIFICATE
               BuildTools = "$env:ANDROID_SDK_ROOT/build-tools/$env:BUILD_TOOLS"
@@ -639,6 +649,8 @@ jobs:
             if (Test-Path $env:LINEAGE) { $sign.Lineage = $env:LINEAGE }
             if ($env:PREVIOUS) { $sign.Previous = $env:PREVIOUS }
             apps/mobile-android/sign-apk.ps1 @sign
+            # The name the phones and sync servers before 0.8.0 look for.
+            Copy-Item "dist/Entropy-Android-$env:VERSION.apk" "dist/vault-mobile-android-$env:VERSION.apk"
           } finally {
             Remove-Item -Force $store -ErrorAction SilentlyContinue
           }
@@ -649,7 +661,7 @@ jobs:
         run: |
           export JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME_17_X64}"
           pwsh apps/mobile-android/check-manifest.ps1 -Sdk "$ANDROID_SDK_ROOT" \
-            -Apk "dist/vault-mobile-android-$VERSION.apk"
+            -Apk "dist/Entropy-Android-$VERSION.apk"
 
       - name: Manifest
         env:
@@ -741,7 +753,8 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
-          for file in manifest.json manifest.json.minisig "vault-mobile-android-$VERSION.apk"; do
+          for file in manifest.json manifest.json.minisig "Entropy-Android-$VERSION.apk" \
+              "vault-mobile-android-$VERSION.apk" "Entropy-desktop.exe" "vault-desktop.exe"; do
             if [ ! -s "dist/$file" ]; then
               echo "::error::No $file: nothing is published"
               exit 1
@@ -766,13 +779,14 @@ jobs:
           ### Downloads
           - **Desktop (Windows x64), installed:** \`Entropy-Setup-$VERSION.exe\` puts Entropy in Program Files for everyone on the computer, where only an administrator can change it, with a small update service that installs new versions once Entropy is closed. The safest choice.
           - **Desktop, portable:** \`Entropy-portable-$VERSION.zip\`: unzip it anywhere (a USB stick); everything it keeps stays in its folder, and it updates on a click. See its README.txt.
-          - **Desktop, one file:** \`vault-desktop.exe\`: run it from where you saved it; it replaces itself on updates. It is also what the browser extension talks to.
+          - **Desktop, one file:** \`Entropy-desktop.exe\`: run it from where you saved it; it replaces itself on updates. It is also what the browser extension talks to.
           - The desktop programs need the Microsoft Visual C++ runtime (\`vc_redist.x64.exe\`), which most computers already have; a copy of its DLL beside the exe is ignored, on purpose. Not signed for Windows yet, so SmartScreen may ask first (More info → Run anyway).
-          - **Phone (Android, 64-bit ARM):** \`vault-mobile-android-$VERSION.apk\`, signed with the release certificate (SHA-256 \`$RELEASE_CERTIFICATE\`). Phones find it by themselves within the hour (Settings → About and updates), from GitHub or from a sync server that follows the releases.
-          - **Browser extension (Chrome, Edge, Firefox):** \`vault-extension-$VERSION.zip\` (Chrome, Edge and the other Chromium browsers). Turn the link on in the desktop app first (Settings → Browser extension). Chrome and Edge: unzip it, open \`chrome://extensions\`, turn on Developer mode, choose *Load unpacked*. Firefox 153+: \`vault-extension-firefox-$VERSION.zip\`: open \`about:debugging#/runtime/this-firefox\`, choose *Load Temporary Add-on…* and pick that zip (it stays until Firefox closes; not signed by Mozilla yet).
-          - **Sync server:** the image \`$image:$VERSION\` (amd64, arm64), or the program \`vault-server-linux-x64\`, \`vault-server-linux-arm64\`, \`vault-server-windows-x64.exe\`. With \`--app-updates $GITHUB_REPOSITORY\` (as in \`apps/server/compose.yaml\`) it hands each new phone app to your phones by itself.
+          - **Phone (Android, 64-bit ARM):** \`Entropy-Android-$VERSION.apk\`, signed with the release certificate (SHA-256 \`$RELEASE_CERTIFICATE\`). Phones find it by themselves within the hour (Settings → About and updates), from GitHub or from a sync server that follows the releases.
+          - **Browser extension (Chrome, Edge, Firefox):** \`Entropy-extension-$VERSION.zip\` (Chrome, Edge and the other Chromium browsers). Turn the link on in the desktop app first (Settings → Browser extension). Chrome and Edge: unzip it, open \`chrome://extensions\`, turn on Developer mode, choose *Load unpacked*. Firefox 153+: \`Entropy-extension-firefox-$VERSION.zip\`: open \`about:debugging#/runtime/this-firefox\`, choose *Load Temporary Add-on…* and pick that zip (it stays until Firefox closes; not signed by Mozilla yet).
+          - **Sync server:** the image \`$image:$VERSION\` (amd64, arm64), or the program \`entropy-server-linux-x64\`, \`entropy-server-linux-arm64\`, \`entropy-server-windows-x64.exe\`. With \`--app-updates $GITHUB_REPOSITORY\` (as in \`apps/server/compose.yaml\`) it hands each new phone app to your phones by itself.
           - **Entropy CLI:** \`entropy.exe\` (Windows x64; the installer offers it and PATH), \`entropy-cli-linux-x64\`, \`entropy-cli-linux-arm64\` (glibc 2.35+; \`chmod +x\`, then put it on PATH as \`vault\`). Run \`vault\` alone for its full-screen interface; docs/CLI.md says the rest.
           - **Entropy MCP:** \`vault-mcp.exe\` (Windows x64; an add-on of the installer, off by default, and in the portable zip). The app answers it only from its own folder; docs/CLI.md says how to connect an agent.
+          - The files named \`vault-*\` and \`Vault-Setup-$VERSION.exe\` are the same files under the names Entropy's copies before 0.8.0 update from; take the ones above.
 
           Each file's SHA-256 is listed next to it below, and in \`manifest.json\`, signed with the project's manifest key (\`manifest.json.minisig\`): the apps take an update only with that signature. \`minisign -Vm manifest.json -P <key>\` checks it, with a key from docs/CODE_SIGNING.md. \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\` checks a file was built here, from commit $GITHUB_SHA.
           EOF
@@ -808,8 +822,9 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          mv context/vault-server-linux-x64 context/vault-server-amd64
-          mv context/vault-server-linux-arm64 context/vault-server-arm64
+          mv context/entropy-server-linux-x64 context/vault-server-amd64
+          mv context/entropy-server-linux-arm64 context/vault-server-arm64
+          rm context/vault-server-linux-x64 context/vault-server-linux-arm64
           mkdir context/data
           name="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/vault-server"
           {

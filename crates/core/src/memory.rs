@@ -10,7 +10,8 @@
 //! is used. On Windows the desktop app and the CLI install one that
 //! encrypts with a key the system holds for this process (`CryptProtectMemory`), so a dump of
 //! the process's memory, the pagefile or a crash report holds only the encrypted form.
-//! Without one (the phone, the browser build, most tests) the keys are kept as they are, and
+//! Linux can instead provide a locked per-process key for authenticated sealing with
+//! the existing vault AEAD. Without a shield (the phone, the browser build, most tests) the keys are kept as they are, and
 //! wiped when dropped as before.
 //!
 //! The core holds no OS code: the shield is the program's. Nothing here changes what is
@@ -35,13 +36,30 @@ pub trait KeyShield: Send + Sync {
     fn unshield(&self, key: &mut [u8]) -> bool;
 }
 
-static SHIELD: OnceLock<&'static dyn KeyShield> = OnceLock::new();
+enum Shield {
+    InPlace(&'static dyn KeyShield),
+    Sealed(&'static [u8; 32]),
+}
+
+static SHIELD: OnceLock<Shield> = OnceLock::new();
+const MEMORY_AAD: &[u8] = b"vault-v0/memory/key";
+
+/// Install a fresh key kept in locked, non-dumpable memory by the platform.
+/// Test both operations before enabling it. Never store this key on disk.
+pub fn install_sealing_key(key: &'static [u8; 32]) -> bool {
+    let probe = [0u8; 32];
+    let Ok(sealed) = aead::seal(key, &probe, MEMORY_AAD) else {
+        return false;
+    };
+    aead::open(key, &sealed, MEMORY_AAD).is_ok_and(|opened| opened.as_slice() == probe)
+        && SHIELD.set(Shield::Sealed(key)).is_ok()
+}
 
 /// Hands the core the program's [`KeyShield`], once, before a vault is opened or created (a
 /// key made before stays unshielded until it is dropped). Answers whether it was taken:
 /// `false` when one was installed already.
 pub fn install_key_shield(shield: &'static dyn KeyShield) -> bool {
-    SHIELD.set(shield).is_ok()
+    SHIELD.set(Shield::InPlace(shield)).is_ok()
 }
 
 /// Whether a [`KeyShield`] was installed.
@@ -68,11 +86,10 @@ pub fn clear_stack() {
 
 /// An `N`-byte key kept encrypted by the installed [`KeyShield`], if there is one. `N` is a
 /// whole number of 16-byte blocks (checked when the type is used).
-pub(crate) struct Shielded<const N: usize> {
-    bytes: Zeroizing<[u8; N]>,
-    /// The shield that encrypted `bytes`, kept so the same one always opens it; none when
-    /// `bytes` is the key itself.
-    shield: Option<&'static dyn KeyShield>,
+#[derive(Clone)]
+pub(crate) enum Shielded<const N: usize> {
+    InPlace(Zeroizing<[u8; N]>, Option<&'static dyn KeyShield>),
+    Sealed(Zeroizing<Vec<u8>>, &'static [u8; 32]),
 }
 
 /// A 32-byte key: the vault key, the guard key, a keyfile's digest.
@@ -87,36 +104,40 @@ impl<const N: usize> Shielded<N> {
     /// Takes `key` in and encrypts it there (the caller's own copy is wiped with it).
     pub(crate) fn new(mut key: Zeroizing<[u8; N]>) -> Self {
         let () = Self::WHOLE_BLOCKS;
-        let shield = SHIELD
-            .get()
-            .copied()
-            .filter(|shield| shield.shield(key.as_mut_slice()));
-        Self { bytes: key, shield }
-    }
-
-    /// The key itself, in a copy wiped when dropped: keep it no longer than its use.
-    ///
-    /// # Panics
-    /// When the shield can't decrypt what it encrypted, which it never should: going on with
-    /// a wrong key could seal the vault under it.
-    pub(crate) fn open(&self) -> Zeroizing<[u8; N]> {
-        let mut key = self.bytes.clone();
-        if let Some(shield) = self.shield {
-            assert!(
-                shield.unshield(key.as_mut_slice()),
-                "the key shield could not decrypt a key"
-            );
+        match SHIELD.get() {
+            Some(Shield::Sealed(wrapping)) => {
+                let sealed = aead::seal(wrapping, key.as_slice(), MEMORY_AAD)
+                    .expect("could not protect a key in memory");
+                Self::Sealed(Zeroizing::new(sealed), wrapping)
+            }
+            Some(Shield::InPlace(shield)) => {
+                let protected = shield.shield(key.as_mut_slice());
+                Self::InPlace(key, protected.then_some(*shield))
+            }
+            None => Self::InPlace(key, None),
         }
-        key
     }
-}
 
-impl<const N: usize> Clone for Shielded<N> {
-    /// A copy of the encrypted form: the key itself never leaves its shield for it.
-    fn clone(&self) -> Self {
-        Self {
-            bytes: self.bytes.clone(),
-            shield: self.shield,
+    /// Open into a short-lived, wiped copy. Never use a wrong key to reseal the vault.
+    pub(crate) fn open(&self) -> Zeroizing<[u8; N]> {
+        match self {
+            Self::Sealed(bytes, wrapping) => {
+                let opened = aead::open(wrapping, bytes, MEMORY_AAD)
+                    .expect("the key shield could not authenticate a key");
+                let mut key = Zeroizing::new([0; N]);
+                key.copy_from_slice(&opened);
+                key
+            }
+            Self::InPlace(bytes, shield) => {
+                let mut key = bytes.clone();
+                if let Some(shield) = shield {
+                    assert!(
+                        shield.unshield(key.as_mut_slice()),
+                        "the key shield could not decrypt a key"
+                    );
+                }
+                key
+            }
         }
     }
 }
@@ -131,11 +152,26 @@ impl<const N: usize> fmt::Debug for Shielded<N> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn sealed_key_authenticates_every_copy() {
+        static WRAPPING: [u8; 32] = [0x61; 32];
+        let original = [0x52; 32];
+        let sealed = aead::seal(&WRAPPING, &original, MEMORY_AAD).unwrap();
+        assert!(!sealed.windows(original.len()).any(|w| w == original));
+        let protected = ShieldedKey::Sealed(Zeroizing::new(sealed), &WRAPPING);
+        assert!(protected.clone().open().as_slice() == original);
+        let Shielded::Sealed(mut bytes, key) = protected else {
+            unreachable!()
+        };
+        bytes[8] ^= 1;
+        assert!(aead::open(key, &bytes, MEMORY_AAD).is_err());
+    }
+
     /// No shield in this test binary: the key is kept as it is and opens as it was.
     #[test]
     fn without_a_shield_the_key_is_kept_as_it_is() {
         let key = ShieldedKey::new(Zeroizing::new([5u8; 32]));
-        assert!(key.shield.is_none() && !key_shield_installed());
+        assert!(matches!(key, Shielded::InPlace(_, None)) && !key_shield_installed());
         assert_eq!(*key.open(), [5u8; 32]);
         assert_eq!(*key.clone().open(), [5u8; 32]);
         assert_eq!(format!("{key:?}"), "Shielded(<redacted>)");

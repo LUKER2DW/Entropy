@@ -5,7 +5,7 @@
 
 use std::{
     fs,
-    os::unix::{fs::MetadataExt, net::UnixStream},
+    os::unix::net::UnixStream,
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -53,12 +53,7 @@ fn paths(host: &Path) -> Result<Vec<(PathBuf, String)>> {
 
 fn publish(path: &Path, json: &str) -> Result<()> {
     let parent = path.parent().context("missing manifest directory")?;
-    fs::create_dir_all(parent)?;
-    let meta = fs::symlink_metadata(parent)?;
-    ensure!(
-        meta.is_dir() && meta.uid() == uid() && meta.mode() & 0o022 == 0,
-        "unsafe native host directory"
-    );
+    crate::files::user_config_dir(parent)?;
     let staged = parent.join(format!(
         ".{HOST_NAME}-{}",
         vault_core::sync::DeviceId::generate()?.to_hex()
@@ -163,6 +158,7 @@ pub fn request(name: &str, host: &Path, message: &[u8]) -> Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::os::unix::fs::MetadataExt;
 
     #[test]
     fn browser_socket_is_private_bounded_and_exclusive() {

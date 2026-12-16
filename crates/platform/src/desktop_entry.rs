@@ -1,10 +1,9 @@
 //! User-scoped freedesktop launchers. Never edit a profile, run a shell or
 //! override a MIME default. Only replace files created by this integration.
-use crate::{files, local_socket};
+use crate::files;
 use anyhow::{Context, Result, ensure};
 use std::{
     fs, io,
-    os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
     process::Command,
 };
@@ -71,12 +70,7 @@ fn matches_entry(bytes: &[u8], wanted: &str) -> bool {
 
 fn write(path: &Path, data: &str) -> Result<bool> {
     let parent = path.parent().context("missing launcher directory")?;
-    fs::create_dir_all(parent)?;
-    let meta = fs::symlink_metadata(parent)?;
-    ensure!(
-        meta.is_dir() && meta.uid() == local_socket::uid() && meta.mode() & 0o022 == 0,
-        "unsafe launcher directory"
-    );
+    files::user_config_dir(parent)?;
     if let Some(old) = read(path)? {
         if old == data.as_bytes() {
             return Ok(false);

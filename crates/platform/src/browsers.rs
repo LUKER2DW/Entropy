@@ -287,7 +287,7 @@ impl Browser {
 }
 
 /// The installed browsers with the default one first, and which one that is (best effort:
-/// when Windows' choice for web links can't be read, or is another program, they come in
+/// when the system's choice for web links can't be read, or is another program, they come in
 /// [`Browser::ALL`]'s order and there is none).
 pub fn installed() -> (Vec<Browser>, Option<Browser>) {
     let mut found: Vec<Browser> = Browser::ALL
@@ -302,9 +302,8 @@ pub fn installed() -> (Vec<Browser>, Option<Browser>) {
     (found, default)
 }
 
-/// The browser that opens `https` links for this user: the `ProgId` of Windows' choice (newer
-/// Windows keeps it under `UserChoiceLatest`, older under `UserChoice`). `None` when it can't be
-/// read or names another program.
+/// The browser that opens HTTPS links for this user, when explicitly configured
+/// in Windows' registry or the user's XDG defaults and known to the picker.
 pub fn default_browser() -> Option<Browser> {
     #[cfg(windows)]
     {
@@ -321,10 +320,53 @@ pub fn default_browser() -> Option<Browser> {
             })
             .and_then(|prog_id| Browser::from_prog_id(&prog_id))
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    {
+        let config = dirs::config_dir()?;
+        let bytes = crate::files::read_limited(&config.join("mimeapps.list"), 256 * 1024).ok()?;
+        let id = https_handler(std::str::from_utf8(&bytes).ok()?)?;
+        // The picker groups Chromium and Chrome. Only mark the default when
+        // the program the picker would actually launch matches that choice.
+        Browser::ALL.into_iter().find(|browser| {
+            browser.program().is_some_and(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| matches_handler(id, name))
+            })
+        })
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     {
         None
     }
+}
+
+// Only a display preference. Never execute a command or follow a path from mimeapps.list.
+#[cfg(target_os = "linux")]
+fn https_handler(config: &str) -> Option<&str> {
+    let mut defaults = false;
+    for line in config.lines().map(str::trim) {
+        if line.starts_with('[') {
+            defaults = line == "[Default Applications]";
+        } else if defaults
+            && let Some((key, value)) = line.split_once('=')
+            && key.trim() == "x-scheme-handler/https"
+        {
+            return value.split(';').next().map(str::trim);
+        }
+    }
+    None
+}
+
+#[cfg(target_os = "linux")]
+fn matches_handler(id: &str, program: &str) -> bool {
+    id.strip_suffix(".desktop") == Some(program)
+        || matches!(
+            (id, program),
+            ("google-chrome.desktop", "google-chrome-stable")
+                | ("microsoft-edge.desktop", "microsoft-edge-stable")
+                | ("brave-browser.desktop", "brave")
+        )
 }
 
 /// A saved website tidied into a link that is safe to hand to the shell: `https://` added when
@@ -440,6 +482,25 @@ mod tests {
         if let Some(default) = default {
             assert_eq!(found.first(), Some(&default));
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn only_the_preferred_https_handler_marks_the_browser_to_launch() {
+        let config = "[Added Associations]\nx-scheme-handler/https=opera.desktop;\n\
+                      [Default Applications]\nx-scheme-handler/http=firefox.desktop;\n\
+                      x-scheme-handler/https=google-chrome.desktop;firefox.desktop;";
+        let id = https_handler(config).unwrap();
+        assert!(matches_handler(id, "google-chrome-stable"));
+        assert!(!matches_handler(id, "chromium"));
+        assert!(matches_handler("firefox.desktop", "firefox"));
+        assert!(!matches_handler("/tmp/firefox.desktop", "firefox"));
+        assert_eq!(
+            https_handler(
+                "[Default Applications]\n[Added Associations]\nx-scheme-handler/https=firefox.desktop;"
+            ),
+            None
+        );
     }
 
     #[test]

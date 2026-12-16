@@ -49,7 +49,11 @@ impl SecretSlot {
     pub fn new() -> Self {
         let place = match area::take() {
             Some((index, bytes)) => Place::Area { index, bytes },
-            None => Place::Heap(Box::new([0u8; SLOT_BYTES])),
+            None => {
+                #[cfg(target_os = "linux")]
+                assert!(!shield::active(), "no protected memory slot available");
+                Place::Heap(Box::new([0u8; SLOT_BYTES]))
+            }
         };
         Self { place }
     }
@@ -191,8 +195,12 @@ mod area {
             if base == libc::MAP_FAILED {
                 return None;
             }
-            libc::madvise(base, LENGTH, libc::MADV_DONTDUMP);
-            libc::madvise(base, LENGTH, libc::MADV_WIPEONFORK);
+            if libc::madvise(base, LENGTH, libc::MADV_DONTDUMP) != 0
+                || libc::madvise(base, LENGTH, libc::MADV_WIPEONFORK) != 0
+            {
+                libc::munmap(base, LENGTH);
+                return None;
+            }
             Some(Area {
                 base: base as usize,
                 locked: libc::mlock(base, LENGTH) == 0,
@@ -254,8 +262,8 @@ mod area {
 }
 
 /// Hands `vault-core` the key shield of this system (see the module's notes), once, before a
-/// vault is opened. Answers whether one is installed. Only Windows has one: elsewhere the
-/// keys stay as they are.
+/// vault is opened. Linux uses a fresh wrapping key in a locked slot. Windows
+/// delegates to CryptProtectMemory.
 pub fn install_key_shield() -> bool {
     shield::install()
 }
@@ -339,7 +347,37 @@ mod shield {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod shield {
+    use super::SecretSlot;
+    use std::sync::OnceLock;
+
+    // Initialize in place. Only the reference travels through ordinary memory.
+    static KEY: OnceLock<Option<SecretSlot>> = OnceLock::new();
+    static INSTALLED: OnceLock<bool> = OnceLock::new();
+
+    pub(super) fn active() -> bool {
+        INSTALLED.get() == Some(&true)
+    }
+
+    pub(super) fn install() -> bool {
+        *INSTALLED.get_or_init(|| {
+            let slot = KEY.get_or_init(|| {
+                let mut slot = SecretSlot::new();
+                if !slot.is_locked() {
+                    return None;
+                }
+                getrandom::fill(&mut slot[..32]).ok()?;
+                Some(slot)
+            });
+            slot.as_ref().is_some_and(|slot| {
+                vault_core::memory::install_sealing_key(slot[..32].try_into().expect("32 bytes"))
+            })
+        })
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod shield {
     pub(super) fn install() -> bool {
         false

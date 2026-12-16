@@ -7,7 +7,7 @@
 pub enum LinuxDesktop {
     /// One the app doesn't know.
     Other = 0,
-    /// GNOME (Mutter): other programs capture only through its sharing prompt.
+    /// GNOME (Mutter): optional Shell screenshot extension, no recording exclusion.
     Gnome = 1,
     /// KDE Plasma (KWin): the same, and its "Hide from Screen Capture" since Plasma 6.6.
     Kde = 2,

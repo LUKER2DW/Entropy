@@ -59,6 +59,10 @@ impl Endpoint {
         })
     }
 
+    pub(crate) fn listener(&self) -> &UnixListener {
+        &self.listener
+    }
+
     pub(crate) fn accept(&self) -> io::Result<UnixStream> {
         let (stream, _) = self.listener.accept()?;
         if peer_uid(&stream)? != uid() {
@@ -98,6 +102,25 @@ pub fn private_dir(dir: &Path) -> io::Result<()> {
     Ok(())
 }
 
+/// A full queue, including at a substituted socket, must not block the UI.
+#[cfg(target_os = "linux")]
+pub(crate) fn connect(path: &Path) -> io::Result<UnixStream> {
+    use nix::sys::socket::{self, AddressFamily, SockFlag, SockType, UnixAddr};
+    use std::os::fd::AsRawFd;
+
+    let address = UnixAddr::new(path)?;
+    let fd = socket::socket(
+        AddressFamily::Unix,
+        SockType::Stream,
+        SockFlag::SOCK_CLOEXEC | SockFlag::SOCK_NONBLOCK,
+        None,
+    )?;
+    socket::connect(fd.as_raw_fd(), &address)?;
+    let stream = UnixStream::from(fd);
+    stream.set_nonblocking(false)?;
+    Ok(stream)
+}
+
 /// Listens at `path`, whose folder [`private_dir`] made: a socket left by an agent that ended
 /// is replaced, the new one is 0600.
 pub fn listen(path: &Path) -> io::Result<UnixListener> {
@@ -107,7 +130,11 @@ pub fn listen(path: &Path) -> io::Result<UnixListener> {
     match std::fs::symlink_metadata(path) {
         Ok(meta) if meta.file_type().is_socket() => {
             // Another agent may still be there: never two for one vault.
-            if UnixStream::connect(path).is_ok() {
+            #[cfg(target_os = "linux")]
+            let stale = connect(path).is_err_and(|e| e.kind() == io::ErrorKind::ConnectionRefused);
+            #[cfg(not(target_os = "linux"))]
+            let stale = UnixStream::connect(path).is_err();
+            if !stale {
                 return Err(io::Error::new(
                     io::ErrorKind::AddrInUse,
                     "an agent already listens for this vault",
@@ -214,6 +241,14 @@ mod tests {
         let client = UnixStream::connect(&path).unwrap();
         let (server, _) = listener.accept().unwrap();
         assert_eq!(peer_uid(&server).unwrap(), uid());
+        // Concurrent process tests can briefly inherit the listener between fork and
+        // exec. Shut down the socket itself before testing stale-path recovery.
+        #[cfg(target_os = "linux")]
+        {
+            use nix::sys::socket::{Shutdown, shutdown};
+            use std::os::fd::AsRawFd;
+            shutdown(listener.as_raw_fd(), Shutdown::Both).unwrap();
+        }
         drop((client, server, listener));
         // Left behind by an agent that ended: replaced.
         listen(&path).unwrap();

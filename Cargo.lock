@@ -4612,6 +4612,7 @@ dependencies = [
  "cfg-if",
  "cfg_aliases",
  "libc",
+ "memoffset",
 ]
 
 [[package]]
@@ -8423,6 +8424,7 @@ dependencies = [
  "keyring-core",
  "libc",
  "ndk-context",
+ "nix",
  "notify",
  "png",
  "postcard",

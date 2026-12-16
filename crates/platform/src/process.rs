@@ -460,7 +460,7 @@ mod imp {
         // SAFETY: prctl(PR_SET_DUMPABLE, 0) takes plain integers and changes only this process.
         #[allow(unsafe_code)]
         let dumpable = unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0) } == 0;
-        core && dumpable
+        core && dumpable && matches!(nix::sys::prctl::get_dumpable(), Ok(false))
     }
 
     pub(super) fn apply_mitigations() {}

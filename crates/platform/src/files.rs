@@ -9,6 +9,24 @@ use anyhow::{Context, Result};
 
 use crate::paths;
 
+/// New launcher and native messaging directories are private even with a permissive
+/// umask. Existing XDG directories may be readable, but only their owner may write.
+#[cfg(target_os = "linux")]
+pub(crate) fn user_config_dir(path: &Path) -> Result<()> {
+    use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(path)?;
+    let meta = std::fs::symlink_metadata(path)?;
+    anyhow::ensure!(
+        meta.is_dir() && meta.uid() == crate::local_socket::uid() && meta.mode() & 0o022 == 0,
+        "unsafe configuration directory"
+    );
+    Ok(())
+}
+
 /// Reads at most `limit` bytes from an opened regular file. Metadata is an early check
 /// only. The same limit applies if the file grows after it is opened.
 pub fn read_limited(path: &Path, limit: usize) -> std::io::Result<Vec<u8>> {
@@ -424,6 +442,30 @@ fn shell_open(target: &std::ffi::OsStr) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn new_config_dirs_are_private_and_existing_ones_keep_their_permissions() {
+        use std::fs::{self, Permissions};
+        use std::os::unix::fs::{PermissionsExt, symlink};
+
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("config/hosts");
+        let mode = |path: &Path| fs::metadata(path).unwrap().permissions().mode() & 0o777;
+        user_config_dir(&folder).unwrap();
+        assert_eq!(mode(&folder), 0o700);
+        assert_eq!(mode(folder.parent().unwrap()), 0o700);
+
+        fs::set_permissions(&folder, Permissions::from_mode(0o755)).unwrap();
+        user_config_dir(&folder).unwrap();
+        assert_eq!(mode(&folder), 0o755);
+        let link = root.path().join("link");
+        symlink(&folder, &link).unwrap();
+        assert!(user_config_dir(&link).is_err());
+        fs::set_permissions(&folder, Permissions::from_mode(0o775)).unwrap();
+        assert!(user_config_dir(&folder).is_err());
+        assert_eq!(mode(&folder), 0o775);
+    }
 
     /// Windows paths: tested where they mean something.
     #[cfg(windows)]

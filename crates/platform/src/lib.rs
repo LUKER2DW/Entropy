@@ -39,6 +39,8 @@ pub mod linux_desktop;
 #[cfg(unix)]
 pub mod local_socket;
 pub mod locale;
+#[cfg(target_os = "linux")]
+pub mod mcp_link;
 pub mod os_notice;
 pub mod part_picture;
 pub mod paths;

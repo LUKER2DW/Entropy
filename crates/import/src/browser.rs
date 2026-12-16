@@ -148,7 +148,7 @@ fn firefox_profiles(root: &Path) -> Vec<BrowserProfile> {
     let mut flush = |name: &mut String, path: &mut String, relative: &mut bool| {
         if !path.is_empty() {
             let dir = if *relative {
-                root.join(path.replace('/', "\\"))
+                root.join(path.replace('/', std::path::MAIN_SEPARATOR_STR))
             } else {
                 PathBuf::from(&*path)
             };
@@ -728,6 +728,7 @@ mod tests {
         let found = firefox_profiles(dir.path());
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].name, "default-release");
+        assert_eq!(found[0].dir, profile);
     }
 
     #[test]

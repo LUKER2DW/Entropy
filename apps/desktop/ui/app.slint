@@ -1,3 +1,4 @@
+import { ScreenCover } from "screen_cover.slint";
 import { Theme, Sketch, Secrets, Clip, ShownChar } from "theme.slint";
 import { DesktopPlatform } from "model.slint"; export { DesktopPlatform }
 import { PasswordCheckResult, PasswordLeak } from "model.slint";
@@ -3673,5 +3674,18 @@ export component AppWindow inherits Window {
             invalid: root.pin-invalid;
             decided(ok) => { root.pin-decided(ok); }
         }
+    }
+    Timer {
+        interval: 60s;
+        running: DesktopPlatform.x11-guard && DesktopPlatform.x11-visible;
+        triggered => {
+            DesktopPlatform.x11-visible = false;
+            DesktopPlatform.x11-conceal();
+        }
+    }
+    if DesktopPlatform.x11-guard && !DesktopPlatform.x11-visible: ScreenCover {
+        width: root.width;
+        height: root.height;
+        close => { root.window-close(); }
     }
 }

@@ -1,0 +1,7 @@
+{
+    "uuid": "vault-capture@entropy.local",
+    "name": "Entropy Screen Privacy",
+    "description": "Hide Entropy windows in GNOME Shell screenshots. Stop recording and screen sharing before opening a vault.",
+    "shell-version": ["46", "47", "48", "49", "50", "51"],
+    "version": 1
+}

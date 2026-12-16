@@ -825,9 +825,10 @@ fn start(vault: Option<PathBuf>, engine: Option<Engine>) -> anyhow::Result<()> {
     wire(&window, state.clone());
     let timer = Timer::default();
     let weak = window.as_weak();
+    let polling_state = state.clone();
     timer.start(TimerMode::Repeated, Duration::from_millis(180), move || {
         if let Some(w) = weak.upgrade()
-            && let Ok(mut s) = state.try_borrow_mut()
+            && let Ok(mut s) = polling_state.try_borrow_mut()
         {
             s.poll(&w)
         }
@@ -843,6 +844,47 @@ fn start(vault: Option<PathBuf>, engine: Option<Engine>) -> anyhow::Result<()> {
             slint::CloseRequestResponse::HideWindow
         }
     });
+    #[cfg(target_os = "linux")]
+    {
+        use slint::winit_030::{EventResult, WinitWindowAccessor};
+        slint::set_xdg_app_id("vault-desktop")?;
+        let platform = window.global::<DesktopPlatform>();
+        platform.set_x11_guard(true);
+        let weak = window.as_weak();
+        platform.on_x11_conceal(move || {
+            if let Some(window) = weak.upgrade()
+                && let Ok(mut state) = state.try_borrow_mut()
+            {
+                state.showing.fill(false);
+                state.update_fields(&window);
+            }
+        });
+        let weak = window.as_weak();
+        window.on_close_cover(move || {
+            if let Some(window) = weak.upgrade() {
+                window
+                    .window()
+                    .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+            }
+        });
+        let weak = window.as_weak();
+        window.window().on_winit_window_event(move |native, event| {
+            use slint::winit_030::winit::event::WindowEvent;
+            if let Some(window) = weak.upgrade() {
+                if matches!(event, WindowEvent::RedrawRequested) {
+                    crate::screen_privacy::identify(
+                        native,
+                        window.global::<DesktopPlatform>(),
+                        false,
+                    );
+                }
+                if crate::screen_privacy::filter(window.global::<DesktopPlatform>(), event) {
+                    return EventResult::PreventDefault;
+                }
+            }
+            EventResult::Propagate
+        });
+    }
     window.show()?;
     if let Ok(handle) = window.window().window_handle().window_handle() {
         vault_platform::screen::exclude_from_capture(handle.as_raw());

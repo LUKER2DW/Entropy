@@ -9559,12 +9559,12 @@ msgid "The two PINs were different. Choose 4 to 12 digits again."
 msgstr "Os dois PINs eram diferentes. Escolha de 4 a 12 dígitos de novo."
 
 msgctxt "Messages"
-msgid "On GNOME other programs capture the screen only through its sharing prompt, which asks you first and shows that sharing is on. Stop sharing before you open the vault. Clipboard history may keep copied passwords."
-msgstr "No GNOME, outros programas só capturam a tela pelo pedido de compartilhamento dele, que pergunta antes e mostra que o compartilhamento está ativo. Pare de compartilhar antes de abrir o cofre. O histórico da área de transferência pode guardar senhas copiadas."
+msgid "On GNOME Wayland, enable Entropy Screen Privacy in Extensions to hide this window from GNOME Shell screenshots. Check it with test data. Stop sharing or recording before entering secrets."
+msgstr "No GNOME Wayland, ative Entropy Screen Privacy em Extensões para ocultar esta janela nas capturas do GNOME Shell. Confira com dados de teste. Pare o compartilhamento ou a gravação antes de digitar segredos."
 
 msgctxt "Messages"
-msgid "On KDE Plasma other programs capture the screen only through its sharing prompt, which asks you first. Since Plasma 6.6, “Hide from Screen Capture” in this window's menu keeps it out even then. Clipboard history may keep copied passwords."
-msgstr "No KDE Plasma, outros programas só capturam a tela pelo pedido de compartilhamento dele, que pergunta antes. Desde o Plasma 6.6, “Ocultar da captura de tela” no menu desta janela a deixa de fora mesmo assim. O histórico da área de transferência pode guardar senhas copiadas."
+msgid "On Plasma 6.6 or later the Debian package includes a KWin script to hide this window from capture. After signing in again, check “Hide from Screen Capture” in the window menu. Stop sharing before entering secrets. Clipboard history may keep copied passwords."
+msgstr "No Plasma 6.6 ou posterior, o pacote Debian inclui um script do KWin para ocultar esta janela nas capturas. Depois de entrar novamente na sessão, confira “Ocultar da captura de tela” no menu da janela. Pare de compartilhar antes de digitar segredos. O histórico da área de transferência pode guardar senhas copiadas."
 
 msgctxt "Messages"
 msgid "On niri, the rules in Entropy's capture.kdl keep this window and the secure screen out of screenshots and screen sharing. Without them any program can capture the screen. Clipboard history may keep copied passwords."
@@ -9579,8 +9579,8 @@ msgid "On this desktop any program running as you can capture the screen without
 msgstr "Neste ambiente, qualquer programa rodando como você pode capturar a tela sem perguntar, e nada deixa esta janela de fora. Não abra o cofre enquanto compartilha a tela. O histórico da área de transferência pode guardar senhas copiadas."
 
 msgctxt "Messages"
-msgid "In an X11 session any program running as you can capture the screen and read what you type. Use a Wayland session. Clipboard history may keep copied passwords."
-msgstr "Numa sessão X11, qualquer programa rodando como você pode capturar a tela e ler o que você digita. Use uma sessão Wayland. O histórico da área de transferência pode guardar senhas copiadas."
+msgid "X11 cannot block screenshots or keyboard monitoring. This window covers itself after one minute and when it loses focus. Use Wayland for sensitive data."
+msgstr "O X11 não bloqueia capturas de tela nem o monitoramento do teclado. Esta janela fica oculta após um minuto e quando perde o foco. Use o Wayland para dados sensíveis."
 
 msgctxt "Messages"
 msgid "Screen capture protection depends on your compositor. Clipboard history may keep copied passwords."
@@ -9683,3 +9683,31 @@ msgstr "Procurar atualizações voltou a funcionar. Tinha parado quando a págin
 msgctxt "WhatsNew"
 msgid "Connections use post-quantum key exchange where the other side offers it, as your sync server now does."
 msgstr "As conexões usam troca de chaves pós-quântica quando o outro lado oferece, como o seu servidor de sincronização agora faz."
+
+msgctxt "SettingsPage"
+msgid "Compare the code here with the one shown by the agent before you enter your master password. The agent chooses its display name. Approve each sign-in here. The paired extension fills the form and the agent receives only the result."
+msgstr "Compare o código daqui com o exibido pelo agente antes de digitar sua senha mestra. O agente escolhe o nome que aparece aqui. Aprove cada acesso aqui. A extensão conectada preenche o formulário e o agente recebe apenas o resultado."
+
+msgctxt "SettingsPage"
+msgid "The authenticated MCP link is unavailable. Use the Linux package with the MCP add-on and restart both programs."
+msgstr "A conexão autenticada com o MCP está indisponível. Use o pacote para Linux com o complemento MCP e reinicie os dois programas."
+
+msgctxt "ScreenCover"
+msgid "Window hidden on X11"
+msgstr "Janela oculta no X11"
+
+msgctxt "ScreenCover"
+msgid "Other programs can capture this window and read what you type. Switch to Wayland before using real passwords."
+msgstr "Outros programas podem capturar esta janela e ler o que você digita. Mude para o Wayland antes de usar senhas reais."
+
+msgctxt "ScreenCover"
+msgid "The window hides again after one minute or when you switch away."
+msgstr "A janela volta a ficar oculta após um minuto ou quando você muda de janela."
+
+msgctxt "ScreenCover"
+msgid "Show for one minute"
+msgstr "Mostrar por um minuto"
+
+msgctxt "ScreenCover"
+msgid "Close window"
+msgstr "Fechar janela"

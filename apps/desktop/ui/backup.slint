@@ -3,6 +3,7 @@
 // list to tick and check, or a short form, with the one main action at its bottom right.
 import { ScrollView } from "std-widgets.slint";
 import { Modal } from "dialogs.slint";
+import { ScreenCover } from "screen_cover.slint";
 import { Theme, Secrets, Sketch } from "theme.slint";
 import { Messages, DesktopPlatform } from "model.slint";
 import { Button, QuietButton, SecretField, Logo, MarkStroke, Well, Rule, Backdrop } from "widgets.slint";
@@ -185,6 +186,7 @@ component Label inherits Text {
 }
 
 export component BackupWindow inherits Window {
+    callback close-cover();
     title: @tr("Entropy Rewind");
     icon: @image-url("brand/icon-64.png");
     preferred-width: 980px;
@@ -866,5 +868,18 @@ export component BackupWindow inherits Window {
                 }
             }
         }
+    }
+    Timer {
+        interval: 60s;
+        running: DesktopPlatform.x11-guard && DesktopPlatform.x11-visible;
+        triggered => {
+            DesktopPlatform.x11-visible = false;
+            DesktopPlatform.x11-conceal();
+        }
+    }
+    if DesktopPlatform.x11-guard && !DesktopPlatform.x11-visible: ScreenCover {
+        width: root.width;
+        height: root.height;
+        close => { root.close-cover(); }
     }
 }

@@ -37,7 +37,7 @@ use zeroize::Zeroizing;
 use crate::ui::{Panel, StrengthEstimate};
 
 use super::super::{Controller, JobResult, error, field, notice, view};
-use super::Job;
+use super::{Deadline, Job};
 
 /// The hidden field that keeps a password made for a change until the agent says how it went.
 pub(in crate::controller) const PENDING_FIELD: &str = "Pending password";
@@ -64,9 +64,9 @@ struct Draft {
 struct Scope {
     /// The connection it was allowed for (its key's id).
     connection: [u8; 8],
-    until: Instant,
+    until: Deadline,
     /// When the connection would have ended without the list.
-    connection_until: Instant,
+    connection_until: Deadline,
     logins: Vec<(ItemId, RotationStatus)>,
     /// Versions actually filled by the browser during this authorized list.
     filled: HashMap<ItemId, [u8; 32]>,
@@ -105,8 +105,8 @@ fn site_of(item: &ItemData) -> Option<String> {
         .map(|origin| origin.as_str().to_owned())
 }
 
-fn minutes_until(until: Instant) -> u32 {
-    let left = until.saturating_duration_since(Instant::now());
+fn minutes_until(until: Deadline) -> u32 {
+    let left = until.remaining();
     u32::try_from(left.as_secs().div_ceil(60)).unwrap_or(u32::MAX)
 }
 
@@ -118,7 +118,7 @@ impl Controller {
             .ai
             .connection
             .as_ref()
-            .filter(|c| state.settings.ai_agents && c.approved && c.until > Instant::now())
+            .filter(|c| state.settings.ai_agents && c.approved && !c.until.expired())
             .map(|c| c.key.id())
     }
 
@@ -135,7 +135,7 @@ impl Controller {
             .as_ref()
             .is_some_and(|scope| {
                 scope.connection == connection
-                    && scope.until > Instant::now()
+                    && !scope.until.expired()
                     && scope.logins.iter().any(|(id, _)| id == item)
             })
     }
@@ -306,10 +306,14 @@ impl Controller {
         let choice = usize::try_from(app.get_ai_scope_hours())
             .unwrap_or(1)
             .min(HOURS.len() - 1);
-        let mut until = Instant::now() + Duration::from_secs(HOURS[choice] * 60 * 60);
+        let mut duration = Duration::from_secs(HOURS[choice] * 60 * 60);
         // Never past the master password session: its end disconnects the agent anyway.
         if let Some(left) = self.master_session_left() {
-            until = until.min(Instant::now() + left);
+            duration = duration.min(left);
+        }
+        let until = Deadline::after(duration);
+        if until.expired() {
+            return;
         }
         let logins: Vec<(ItemId, RotationStatus)> = {
             let mut state = self.state.borrow_mut();
@@ -342,8 +346,16 @@ impl Controller {
             let Some(c) = state.ai.connection.as_mut() else {
                 return;
             };
+            // Reading the selected logins can take time. Never revive an expired grant.
             let connection_until = c.until;
-            c.until = c.until.max(until);
+            let remaining = connection_until.remaining();
+            let requested = until.remaining();
+            if remaining.is_zero() || requested.is_zero() {
+                return;
+            }
+            if requested > remaining {
+                c.until = until;
+            }
             let shown = (c.name.clone(), c.until);
             state.ai.rotation.scope = Some(Scope {
                 connection,
@@ -366,11 +378,9 @@ impl Controller {
     }
 
     /// Ends the list when its time is over (checked at least every minute).
-    fn rotation_timer(&self, until: Instant) {
+    fn rotation_timer(&self, until: Deadline) {
         let weak = self.this.borrow().clone();
-        let delay = until
-            .saturating_duration_since(Instant::now())
-            .min(Duration::from_secs(60));
+        let delay = until.remaining().min(Duration::from_secs(60));
         slint::Timer::single_shot(delay, move || {
             let Some(controller) = weak.upgrade() else {
                 return;
@@ -386,7 +396,7 @@ impl Controller {
             if !current {
                 return;
             }
-            if Instant::now() >= until {
+            if until.expired() {
                 controller.ai_scope_stop();
             } else {
                 controller.show_rotation();
@@ -431,12 +441,14 @@ impl Controller {
                 .as_mut()
                 .filter(|c| c.key.id() == scope.connection)
                 .map(|c| {
-                    c.until = c.until.min(scope.connection_until);
+                    if c.until == scope.until {
+                        c.until = scope.connection_until;
+                    }
                     c.until
                 })
         };
         match end {
-            Some(until) if until <= Instant::now() => self.ai_end(true),
+            Some(until) if until.expired() => self.ai_end(true),
             Some(until) => {
                 self.ai_expiry_timer(until);
                 self.update_ai_settings();
@@ -544,7 +556,7 @@ impl Controller {
             .rotation
             .scope
             .as_ref()
-            .filter(|scope| scope.connection == connection && scope.until > Instant::now())
+            .filter(|scope| scope.connection == connection && !scope.until.expired())
         else {
             return Answer::NotInScope {};
         };

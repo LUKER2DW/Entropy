@@ -4,6 +4,9 @@
 export enum Screen { onboarding, unlock, recover, vault }
 export global DesktopPlatform {
     in property <bool> linux;
+    in property <bool> x11-guard;
+    in-out property <bool> x11-visible;
+    callback x11-conceal();
     in property <bool> tray: true;
     // Linux: the compositor can show the secure screen (vault_platform::secure_desktop).
     in property <bool> secure-screen;
@@ -379,12 +382,12 @@ export global Messages {
     // Settings → Security on Linux: who can capture the screen on this desktop
     // (DesktopPlatform.desktop) and what keeps the window out there.
     public pure function linux-capture(desktop: int) -> string {
-        if (desktop == 1) { return @tr("On GNOME other programs capture the screen only through its sharing prompt, which asks you first and shows that sharing is on. Stop sharing before you open the vault. Clipboard history may keep copied passwords."); }
-        if (desktop == 2) { return @tr("On KDE Plasma other programs capture the screen only through its sharing prompt, which asks you first. Since Plasma 6.6, “Hide from Screen Capture” in this window's menu keeps it out even then. Clipboard history may keep copied passwords."); }
+        if (desktop == 1) { return @tr("On GNOME Wayland, enable Entropy Screen Privacy in Extensions to hide this window from GNOME Shell screenshots. Check it with test data. Stop sharing or recording before entering secrets."); }
+        if (desktop == 2) { return @tr("On Plasma 6.6 or later the Debian package includes a KWin script to hide this window from capture. After signing in again, check “Hide from Screen Capture” in the window menu. Stop sharing before entering secrets. Clipboard history may keep copied passwords."); }
         if (desktop == 3) { return @tr("On niri, the rules in Entropy's capture.kdl keep this window and the secure screen out of screenshots and screen sharing. Without them any program can capture the screen. Clipboard history may keep copied passwords."); }
         if (desktop == 4) { return @tr("On Hyprland, no_screen_share rules for this window and the secure screen keep them out of screen sharing (see the Linux guide). Without them any program can capture the screen. Clipboard history may keep copied passwords."); }
         if (desktop == 5) { return @tr("On this desktop any program running as you can capture the screen without asking, and nothing keeps this window out. Don't open the vault while you share your screen. Clipboard history may keep copied passwords."); }
-        if (desktop == 6) { return @tr("In an X11 session any program running as you can capture the screen and read what you type. Use a Wayland session. Clipboard history may keep copied passwords."); }
+        if (desktop == 6) { return @tr("X11 cannot block screenshots or keyboard monitoring. This window covers itself after one minute and when it loses focus. Use Wayland for sensitive data."); }
         return @tr("Screen capture protection depends on your compositor. Clipboard history may keep copied passwords.");
     }
 

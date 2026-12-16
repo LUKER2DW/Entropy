@@ -90,7 +90,11 @@ fn test_browser_pairs_and_fills_a_disposable_form() {
     assert!(browser_link::native::registration_intact(host));
     let listener = local_socket::listen(&run.join("vault/browser.sock")).unwrap();
     listener.set_nonblocking(true).unwrap();
-    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../extension");
+    // Use the files Settings actually installs, including the embedded manifest and key.
+    app.invoke_add_extension(0);
+    assert!(app.get_extension_steps() && !app.get_extension_steps_firefox());
+    let source = std::path::PathBuf::from(app.get_extension_steps_folder().as_str());
+    app.set_extension_steps(false);
     let manifest: serde_json::Value =
         serde_json::from_slice(&fs::read(source.join("manifest.json")).unwrap()).unwrap();
     let test_manifest = serde_json::json!({
@@ -105,19 +109,20 @@ fn test_browser_pairs_and_fills_a_disposable_form() {
     fs::write(ext.join("start.js"), r#"chrome.runtime.onInstalled.addListener(() => chrome.tabs.create({url: chrome.runtime.getURL("form.html")}));"#).unwrap();
     fs::write(ext.join("form.html"), r#"<!doctype html><form><input autocomplete="username"><input type="password" autocomplete="current-password"></form><script type="module" src="check.js"></script>"#).unwrap();
     fs::write(ext.join("check.js"), r#"
-        import {send} from './app.js';
-        import {agree, seal, opened, extensionVersion} from './link.js';
+        import {ask, confirmWaiting, selectConnection, send} from './app.js';
+        import {agree, startWaiting, waitingConnection} from './link.js';
         import {fillLogin} from './fill.js';
         let step = 0;
         try {
-            let key;
-            const pairing = await agree(send, async k => { key = k; });
+            const pairing = await agree(send, startWaiting);
             if (!pairing.code) throw Error();
             step = 1;
-            const ask = async request => {
-                const sent = await seal(key, {version: extensionVersion(), request});
-                return opened(key, sent, await send(sent.message));
-            };
+            const pending = await waitingConnection();
+            if (pending?.code !== pairing.code) throw Error();
+            const status = await confirmWaiting(pending.ref);
+            if (status.type !== 'status' || status.locked || !status.vault_id) throw Error();
+            const selected = await selectConnection();
+            if (selected.connection !== pending.ref || selected.status.vault_id !== status.vault_id) throw Error();
             const url = 'https://login.example/';
             const id = (await ask({type:'logins',url})).items[0].id;
             step = 2;
@@ -135,6 +140,11 @@ fn test_browser_pairs_and_fills_a_disposable_form() {
             await send({type:'test_lock'});
             if ((await ask({type:'fill',url,id})).code !== 'not_paired') throw Error();
             step = 6;
+            await send({type:'test_unlock'});
+            const reopened = await selectConnection();
+            if (reopened.connection !== pending.ref || reopened.status.vault_id !== status.vault_id) throw Error();
+            if ((await ask({type:'logins',url})).items[0].id !== id) throw Error();
+            step = 7;
         } finally {
             await send({type:'test_result', step});
         }
@@ -180,13 +190,22 @@ fn test_browser_pairs_and_fills_a_disposable_form() {
         let packet = read_frame(&peer).unwrap().unwrap();
         let meta: serde_json::Value = serde_json::from_slice(&packet).unwrap();
         if meta["type"] == "test_result" {
-            assert_eq!(meta["step"], 6);
+            assert_eq!(meta["step"], 7);
             assert!(paired);
             break;
         }
         if meta["type"] == "test_lock" {
             app.invoke_lock();
+            assert_eq!(app.get_screen(), Screen::Unlock);
             write_frame(&peer, br#"{"type":"status","locked":true}"#).unwrap();
+            continue;
+        }
+        if meta["type"] == "test_unlock" {
+            assert_eq!(app.get_screen(), Screen::Unlock);
+            type_master(0);
+            app.invoke_unlock();
+            assert_eq!(app.get_screen(), Screen::Vault);
+            write_frame(&peer, br#"{"type":"status","locked":false}"#).unwrap();
             continue;
         }
         let answer = controller.browser_request(&packet);

@@ -24,17 +24,27 @@ use vault_platform::{
 };
 
 fn main() -> anyhow::Result<()> {
+    #[cfg(target_os = "linux")]
+    vault_platform::mcp_link::drop_effective_group()?;
     vault_platform::process::private_new_files();
     // Before anything loads a DLL by name: System32 only, never next to the exe.
     vault_platform::process::restrict_dll_search();
     // Other programs of this user can't read, write or steer the process (release builds: a
     // debugger can't attach afterwards), and the mitigation policies that keep it working.
+    #[cfg(target_os = "linux")]
+    if !vault_platform::process::protect_memory() {
+        anyhow::bail!("Linux process memory protection failed");
+    }
+    #[cfg(not(target_os = "linux"))]
     if !cfg!(debug_assertions) {
         vault_platform::process::protect_memory();
     }
     vault_platform::process::apply_mitigations();
-    // The vault key and the item guard key stay encrypted between uses (CryptProtectMemory).
-    vault_platform::secure_memory::install_key_shield();
+    // The vault key and the item guard key stay encrypted between uses.
+    let shield = vault_platform::secure_memory::install_key_shield();
+    if cfg!(target_os = "linux") && !shield {
+        anyhow::bail!("Linux could not protect the vault keys. Check the locked memory limit.");
+    }
     // Started by a browser as the browser extension's native host (Chrome and Edge give the
     // extension's origin, Firefox the host's manifest and the extension's id): relay its
     // messages to the app that holds the pipe, show nothing.
@@ -100,7 +110,11 @@ fn main() -> anyhow::Result<()> {
     let app = AppWindow::new()?;
     // Stable identity for compositor window rules and desktop launchers.
     #[cfg(target_os = "linux")]
-    slint::set_xdg_app_id("vault-desktop")?;
+    {
+        slint::set_xdg_app_id("vault-desktop")?;
+        app.global::<vault_desktop::ui::DesktopPlatform>()
+            .set_x11_guard(true);
+    }
     apply_sketches(&app);
     // A file opened from Explorer wins, then VAULT_FILE, then the vault used last on this
     // computer, if it is still there.
@@ -223,14 +237,10 @@ fn main() -> anyhow::Result<()> {
         slint::CloseRequestResponse::KeepWindowShown
     });
 
+    app.show()?;
     if at_sign_in && in_tray && controller.starts_in_tray() {
-        // Started by Windows at sign-in: only the icon next to the clock. The window is made
-        // all the same, hidden, so it is kept out of screen captures (above) before it is
-        // ever shown.
-        app.show()?;
+        // Start with only the tray icon visible.
         app.hide()?;
-    } else {
-        app.show()?;
     }
     // The secure screen for the master password (drawn in the app's own monospaced font), where
     // the compositor can show one.
@@ -240,9 +250,8 @@ fn main() -> anyhow::Result<()> {
             "../ui/fonts/JetBrainsMono-Regular.ttf"
         ));
         let platform = app.global::<vault_desktop::ui::DesktopPlatform>();
-        platform.set_secure_screen(vault_platform::secure_desktop::available());
-        platform.set_desktop(vault_platform::linux_desktop::current() as i32);
-        platform.set_autotype(vault_platform::autotype::start_watching());
+        // Stay covered until the native window exists in the event loop.
+        platform.set_desktop(vault_platform::linux_desktop::LinuxDesktop::X11 as i32);
     }
     slint::run_event_loop_until_quit()?;
     drop(tray);

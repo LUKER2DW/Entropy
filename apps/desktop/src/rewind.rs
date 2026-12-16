@@ -22,11 +22,19 @@ fn main() -> anyhow::Result<()> {
     // process closed to other programs of this user, the key shield.
     vault_platform::process::private_new_files();
     vault_platform::process::restrict_dll_search();
+    #[cfg(target_os = "linux")]
+    if !vault_platform::process::protect_memory() {
+        anyhow::bail!("Linux process memory protection failed");
+    }
+    #[cfg(not(target_os = "linux"))]
     if !cfg!(debug_assertions) {
         vault_platform::process::protect_memory();
     }
     vault_platform::process::apply_mitigations();
-    vault_platform::secure_memory::install_key_shield();
+    let shield = vault_platform::secure_memory::install_key_shield();
+    if cfg!(target_os = "linux") && !shield {
+        anyhow::bail!("Linux could not protect the vault keys. Check the locked memory limit.");
+    }
     let mut args = std::env::args_os().skip(1).peekable();
     // The administrator copy (Open as administrator) comes with it.
     let _ = args.next_if(|arg| arg == "--backup");

@@ -1,0 +1,50 @@
+// X11 has no exclusion API. Never reveal a frame on focus alone.
+import { Theme } from "theme.slint";
+import { Button, QuietButton, Logo } from "widgets.slint";
+import { DesktopPlatform } from "model.slint";
+
+export component ScreenCover inherits Rectangle {
+    callback close();
+    background: Theme.canvas;
+    TouchArea { }
+    VerticalLayout {
+        width: min(460px, parent.width - 48px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        height: self.preferred-height;
+        spacing: 16px;
+        HorizontalLayout {
+            alignment: center;
+            Logo { width: 64px; height: 64px; }
+        }
+        Text {
+            text: @tr("Window hidden on X11");
+            font-size: Theme.headline;
+            font-weight: 600;
+            horizontal-alignment: center;
+            color: Theme.ink;
+        }
+        Text {
+            text: @tr("Other programs can capture this window and read what you type. Switch to Wayland before using real passwords.");
+            color: Theme.ink;
+            font-size: Theme.lead;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        Text {
+            text: @tr("The window hides again after one minute or when you switch away.");
+            color: Theme.graphite;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 12px;
+            QuietButton { text: @tr("Close window"); clicked => { root.close(); } }
+            Button {
+                text: @tr("Show for one minute");
+                clicked => { DesktopPlatform.x11-visible = true; }
+            }
+        }
+    }
+}

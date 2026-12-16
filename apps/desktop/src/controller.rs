@@ -699,7 +699,7 @@ enum JobResult {
     },
     AiAutoVerified {
         session: Session,
-        until: std::time::Instant,
+        until: ai_agents::Deadline,
         saving: bool,
     },
     /// The master password allowed the rotation list (Password health).
@@ -1098,7 +1098,6 @@ impl Controller {
         if cfg!(target_os = "linux") && runner == Runner::Thread {
             settings.browser_locked_fill = false;
             settings.cli_link = false;
-            settings.ai_agents = false;
         }
         let install_mode = vault_platform::install_mode::mode();
         // A portable copy: the browser extension's link is on where this computer's browsers
@@ -1116,7 +1115,13 @@ impl Controller {
                 mcp: true,
             }
         } else {
-            vault_platform::install_mode::addons()
+            let addons = vault_platform::install_mode::addons();
+            #[cfg(target_os = "linux")]
+            let addons = vault_platform::install_mode::Addons {
+                mcp: vault_platform::mcp_link::available(),
+                ..addons
+            };
+            addons
         };
         settings.browser_extension &= addons.browser_extension;
         settings.ai_agents &= addons.mcp;
@@ -3804,6 +3809,8 @@ impl Controller {
     /// [`Controller::windows_session_ended`], on this window.
     pub(crate) fn session_event(&self, event: vault_platform::session_watch::SessionEvent) {
         self.cancel_device_prompt();
+        #[cfg(target_os = "linux")]
+        self.ai_session_ended();
         #[cfg(target_os = "linux")]
         if self.app().get_quick_waiting() {
             // A successful TPM operation may already be on its way back.

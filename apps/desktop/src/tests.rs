@@ -4426,6 +4426,112 @@ fn an_unsaved_password_check_is_masked_and_cleared_on_leaving_health() {
     assert_eq!(std::fs::read(path).unwrap(), bytes);
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_mcp_session_ends_on_logind_events_and_counts_sleep() {
+    use vault_browser::{
+        agents::{Answer, Refusal, Reply, Request},
+        pairing::Joiner,
+    };
+
+    i_slint_backend_testing::init_no_event_loop();
+    let dir = tempfile::tempdir().unwrap();
+    let _turn = app_home(&dir.path().join("home"));
+    let path = dir.path().join("session.vault");
+    let key = SecretKey::generate().unwrap();
+    let mut vault = Vault::create(PASSWORD, &key, None, KdfParams::minimum().unwrap()).unwrap();
+    std::fs::write(&path, vault.to_bytes().unwrap()).unwrap();
+    let _cleanup = ForgetOnDrop(vault.id_hex());
+    secret_store::store(&vault.id_hex(), &key).unwrap();
+    let app = AppWindow::new().unwrap();
+    let controller = Controller::install(&app, path, Runner::Inline, None).unwrap();
+    let unlock = || {
+        type_into(&app, 0, PASSWORD);
+        app.invoke_unlock();
+        assert_eq!(app.get_screen(), Screen::Vault);
+    };
+    unlock();
+    app.set_lock_with_windows(false);
+    app.invoke_settings_changed();
+    app.invoke_ai_setting_toggled(true);
+    type_into(&app, 23, PASSWORD);
+    app.invoke_ai_enable_decided(true);
+
+    let program = dir.path().join("vault-mcp");
+    let offer = || {
+        let joiner = Joiner::new().unwrap();
+        let client = vault_platform::ssh_agent::Client {
+            program: Some(program.clone()),
+            parent: None,
+        };
+        let reply = controller.ai_connect("MCP test", &joiner.commit_hex(), client);
+        let reply = serde_json::from_slice::<Reply>(&reply).unwrap();
+        (joiner, reply)
+    };
+    let reveal = |joiner: &Joiner| {
+        let reply = controller.ai_reveal(&joiner.public_hex(), &program);
+        serde_json::from_slice::<Reply>(&reply).unwrap()
+    };
+    let connect = || {
+        let (joiner, reply) = offer();
+        assert!(matches!(reply, Reply::Offer { .. }));
+        assert_eq!(reveal(&joiner), Reply::Waiting {});
+        type_into(&app, 23, PASSWORD);
+    };
+    let approve = || {
+        connect();
+        app.invoke_ai_connect_decided(true);
+        assert_eq!(app.get_ai_connected(), "MCP test");
+    };
+    let status = || {
+        let (tx, rx) = std::sync::mpsc::channel();
+        controller.ai_request(Request::Status {}, tx);
+        rx.try_recv().unwrap()
+    };
+
+    // Both a pending approval and a second unfinished offer die at a vault lock.
+    connect();
+    let (pending, reply) = offer();
+    assert!(matches!(reply, Reply::Offer { .. }));
+    app.invoke_lock();
+    assert_eq!(app.get_ai_connect_code(), "");
+    assert_eq!(length(&app, 23), 0);
+    assert_eq!(
+        offer().1,
+        Reply::Refused {
+            code: Refusal::Locked
+        }
+    );
+    unlock();
+    assert_eq!(
+        reveal(&pending),
+        Reply::Refused {
+            code: Refusal::BadRequest
+        }
+    );
+    assert_eq!(status(), Answer::Disconnected {});
+
+    for event in [
+        SessionEvent::Locked,
+        SessionEvent::Disconnected,
+        SessionEvent::SigningOut,
+        SessionEvent::Suspending,
+    ] {
+        approve();
+        controller.session_event(event);
+        assert_eq!(app.get_screen(), Screen::Vault);
+        assert_eq!(app.get_ai_connected(), "");
+        assert_eq!(status(), Answer::Disconnected {});
+    }
+
+    // A missed logind signal must not extend the grant. Only CLOCK_BOOTTIME has expired.
+    approve();
+    controller.expire_ai_while_suspended_for_test();
+    app.invoke_ai_auto_open(false);
+    assert_eq!(app.get_ai_auto_confirm(), 0);
+    assert_eq!(status(), Answer::Disconnected {});
+}
+
 #[test]
 fn mcp_automatic_saving_requires_consent_and_keeps_password_history() {
     use serde_json::{Value, json};
@@ -4960,6 +5066,7 @@ fn an_agents_password_changes_are_saved_before_they_are_typed() {
         panic!("the list");
     };
     assert!((59..=60).contains(&minutes_left), "{minutes_left}");
+    assert!((59..=60).contains(&app.get_ai_connected_minutes()));
     assert_eq!(logins.len(), 1);
     assert_eq!(logins[0].id, item.to_hex());
     assert_eq!(logins[0].site, "https://login.example");
@@ -5106,6 +5213,7 @@ fn an_agents_password_changes_are_saved_before_they_are_typed() {
     // Stop: the list ends, and its logins ask again.
     app.invoke_ai_scope_stop();
     assert_eq!(app.get_ai_scope_total(), 0);
+    assert!((1..=15).contains(&app.get_ai_connected_minutes()));
     assert_eq!(
         agent(Request::RotationList {}).try_recv().unwrap(),
         Answer::NotInScope {}

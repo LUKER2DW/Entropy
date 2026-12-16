@@ -5837,18 +5837,18 @@ export component SettingsPage inherits Rectangle {
                         }
                     }
 
-                    if !DesktopPlatform.linux: SettingsCard {
+                    SettingsCard {
                         icon: "sparkle";
                         title: @tr("AI agents");
                         summary: @tr("An agent that drives your browser (Claude Code, Codex…) can ask this app to sign in for it. It never gets a password or a code.");
-                        hint: @tr("The agent asks through the MCP server add-on, vault-mcp.exe in this app's folder. Connecting shows a code in the agent and here: compare them and type your master password. Then each sign-in is asked here first, with the site and its logins, and Windows Hello; the browser extension fills the page and sends the form, and the agent only hears how it went. On Password health you can also let it change the passwords you pick. The paired browser extension activates agent mode for the approved connection. A connection ends after 15 minutes, when you disconnect it, after three refusals in a row, or when the app closes.");
+                        hint: DesktopPlatform.linux ? @tr("Compare the code here with the one shown by the agent before you enter your master password. The agent chooses its display name. Approve each sign-in here. The paired extension fills the form and the agent receives only the result.") : @tr("The agent asks through the MCP server add-on, vault-mcp.exe in this app's folder. Connecting shows a code in the agent and here: compare them and type your master password. Then each sign-in is asked here first, with the site and its logins, and Windows Hello; the browser extension fills the page and sends the form, and the agent only hears how it went. On Password health you can also let it change the passwords you pick. The paired browser extension activates agent mode for the approved connection. A connection ends after 15 minutes, when you disconnect it, after three refusals in a row, or when the app closes.");
                         if root.ai-addon: Check {
                             text: @tr("Let AI agents ask this app to sign in");
                             checked <=> root.ai-agents;
                             toggled(enabled) => { root.ai-setting-toggled(enabled); }
                         }
                         if !root.ai-addon: Text {
-                            text: @tr("The MCP server add-on isn't installed. To use AI agents, run Entropy's installer again and choose it under Add-ons (or take vault-mcp.exe from the portable zip into this app's folder).");
+                            text: DesktopPlatform.linux ? @tr("The authenticated MCP link is unavailable. Use the Linux package with the MCP add-on and restart both programs.") : @tr("The MCP server add-on isn't installed. To use AI agents, run Entropy's installer again and choose it under Add-ons (or take vault-mcp.exe from the portable zip into this app's folder).");
                             font-size: Theme.body;
                             color: Theme.graphite;
                             wrap: word-wrap;

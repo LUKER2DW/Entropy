@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "vault-capture",
+        "Name": "Entropy screen privacy",
+        "Name[pt_BR]": "Privacidade de tela do Entropy",
+        "Description": "Exclude Entropy windows from screen capture on Plasma 6.6 and later",
+        "Description[pt_BR]": "Oculta as janelas do Entropy nas capturas de tela no Plasma 6.6 ou posterior",
+        "License": "GPL-3.0-or-later",
+        "Version": "1.0",
+        "EnabledByDefault": true
+    },
+    "X-Plasma-API": "javascript"
+}

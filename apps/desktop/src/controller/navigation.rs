@@ -346,9 +346,34 @@ impl Controller {
             },
         };
         let weak = Rc::downgrade(self);
+        #[cfg(target_os = "linux")]
+        {
+            let controller = weak.clone();
+            app.global::<crate::ui::DesktopPlatform>()
+                .on_x11_conceal(move || {
+                    if let Some(controller) = controller.upgrade() {
+                        controller.hide_shown_secrets();
+                    }
+                });
+        }
         let alt = Cell::new(false);
         let control = Cell::new(false);
-        app.window().on_winit_window_event(move |_, event| {
+        app.window().on_winit_window_event(move |_window, event| {
+            #[cfg(target_os = "linux")]
+            if let Some(controller) = weak.upgrade() {
+                let app = controller.app();
+                let platform = app.global::<crate::ui::DesktopPlatform>();
+                if matches!(event, WindowEvent::RedrawRequested) {
+                    crate::screen_privacy::identify(
+                        _window,
+                        app.global::<crate::ui::DesktopPlatform>(),
+                        true,
+                    );
+                }
+                if crate::screen_privacy::filter(platform, event) {
+                    return EventResult::PreventDefault;
+                }
+            }
             if weak.upgrade().is_some_and(|c| c.app().get_pin_open())
                 && matches!(
                     event,

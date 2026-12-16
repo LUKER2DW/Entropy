@@ -1,0 +1,46 @@
+#!/bin/sh
+# Only the optional MCP build installs this maintainer script. Reserve the
+# IDs across removal and reinstallation. Neither group grants file access.
+set -eu
+[ "$1" = configure ] || exit 0
+umask 077
+state=/var/lib/vault-desktop-preview
+[ ! -L "$state" ]
+install -d -o root -g root -m 0700 "$state"
+
+reserve() {
+    name=$1
+    record=$state/$name
+    if [ ! -f "$record" ]; then
+        if getent group "$name" >/dev/null; then
+            echo "Refusing to reuse an existing group: $name" >&2
+            exit 1
+        fi
+        addgroup --system "$name" >&2
+        getent group "$name" | cut -d: -f3 > "$record"
+    fi
+    gid=$(cat "$record")
+    case "$gid" in [1-9][0-9][0-9]) ;; *) exit 1 ;; esac
+    [ "$(getent group "$name")" = "$name:x:$gid:" ]
+    [ "$(getent group "$gid")" = "$name:x:$gid:" ]
+    awk -F: -v id="$gid" '$3 == id { n++ } END { exit n != 1 }' /etc/group
+    getent passwd > "$state/accounts"
+    awk -F: -v id="$gid" '$4 == id {exit 1}' "$state/accounts"
+    rm -f "$state/accounts"
+    if [ -f /etc/subgid ]; then
+        awk -F: -v id="$gid" '$2 <= id && id < $2 + $3 {exit 1}' /etc/subgid
+    fi
+}
+
+reserve vault-ipc-app
+reserve vault-ipc-mcp
+desktop=/usr/bin/vault-desktop
+mcp=/usr/bin/vault-mcp
+for program in "$desktop" "$mcp"; do
+    [ -f "$program" ] && [ ! -L "$program" ] || exit 1
+    [ "$(stat -c '%u:%h' "$program")" = 0:1 ]
+    case "$(stat -c '%a' "$program")" in 755|2755) ;; *) exit 1 ;; esac
+done
+chgrp vault-ipc-app "$desktop"
+chgrp vault-ipc-mcp "$mcp"
+chmod 2755 "$desktop" "$mcp"

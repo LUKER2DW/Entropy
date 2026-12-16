@@ -6,6 +6,8 @@
 pub mod controller;
 pub mod i18n;
 mod qr;
+#[cfg(target_os = "linux")]
+pub mod screen_privacy;
 mod sketch;
 #[cfg(test)]
 mod tests;

@@ -1,14 +1,13 @@
 //! AI agents signing in through this app (M11 U92, `vault_browser::agents`): `vault-mcp`
-//! asks on a pipe of this user's while Settings → Security → "AI agents" is on (off by
-//! default). Connecting shows the agent's code and asks for the master password; each fill
-//! shows the site and the logins saved for it, and asks Windows Hello (else what the item
-//! lock takes); the browser extension then fills and sends the form. Nothing secret goes back
-//! to the agent.
+//! asks on a Windows named pipe or Linux Unix socket while Settings → Security →
+//! "AI agents" is on (off by default). Connecting shows the agent's code and asks
+//! for the master password. The browser extension performs approved fills. Nothing
+//! secret goes back to the agent.
 //!
-//! The connection lives in this app's memory only: 15 minutes at most, until the person
-//! disconnects it, three refusals in a row, or the app stops. It belongs to the vault whose
-//! master password approved it and ends when another vault is chosen. Locking keeps the
-//! connection but drops pending requests and blocks access to the vault.
+//! The approved connection lives in memory for 15 minutes unless explicitly extended
+//! for a rotation. It ends on disconnect, three consecutive refusals, switching vaults
+//! or app exit. A manual lock drops pending requests and blocks vault access. Linux
+//! session events revoke the entire connection.
 
 use std::{
     collections::HashSet,
@@ -32,12 +31,16 @@ use vault_browser::{
 };
 use vault_core::{GuardCheck, ItemId, ItemKind, totp::Totp};
 use vault_platform::{
-    browser_link,
     quick_unlock::{self, DeviceVerifier},
     security_log::{Event, kind},
     ssh_agent::Client,
 };
 use zeroize::{Zeroize, Zeroizing};
+
+#[cfg(not(target_os = "linux"))]
+use vault_platform::browser_link;
+#[cfg(target_os = "linux")]
+use vault_platform::mcp_link;
 
 use crate::ui::ItemRow;
 
@@ -48,13 +51,6 @@ use super::{
 mod rotation;
 
 pub(super) use rotation::pending_of;
-
-/// The only program answered: the MCP server add-on, `vault-mcp.exe` in this app's own folder
-/// (Program Files when installed, where only an administrator writes). A program elsewhere
-/// that calls itself so is not answered.
-fn is_mcp_server(program: &Path) -> bool {
-    vault_platform::install_mode::is_mcp_program(program)
-}
 
 /// The agents' connection and what waits on it.
 #[derive(Default)]
@@ -88,9 +84,46 @@ struct Connection {
     /// Changes at every vault lock, even if the extension misses the locked poll.
     fill_epoch: u64,
     /// Until when it lasts (set when approved).
-    until: Instant,
+    until: Deadline,
     refusals: u32,
     replay: Replay,
+}
+
+/// Linux's Instant stops during suspend. Check both clocks on every use, including
+/// when logind did not report a sleep. An unreadable boot clock grants no time.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) struct Deadline {
+    instant: Instant,
+    #[cfg(target_os = "linux")]
+    boot_seconds: i64,
+}
+
+impl Deadline {
+    fn after(duration: Duration) -> Self {
+        Self {
+            instant: Instant::now() + duration,
+            #[cfg(target_os = "linux")]
+            boot_seconds: vault_platform::device::uptime_seconds()
+                .and_then(|now| now.checked_add(i64::try_from(duration.as_secs()).ok()?))
+                .unwrap_or_default(),
+        }
+    }
+
+    fn remaining(self) -> Duration {
+        let left = self.instant.saturating_duration_since(Instant::now());
+        #[cfg(target_os = "linux")]
+        let left = {
+            let seconds = vault_platform::device::uptime_seconds()
+                .and_then(|now| u64::try_from(self.boot_seconds.checked_sub(now)?).ok())
+                .unwrap_or_default();
+            left.min(Duration::from_secs(seconds))
+        };
+        left
+    }
+
+    fn expired(self) -> bool {
+        self.remaining().is_zero()
+    }
 }
 
 fn fill_kind(what: What) -> &'static str {
@@ -169,13 +202,19 @@ struct Job {
 /// The listening thread; dropping it stops it.
 pub(super) struct Listener {
     stop: Arc<AtomicBool>,
+    #[cfg(not(target_os = "linux"))]
     name: String,
+    #[cfg(target_os = "linux")]
+    server: Arc<mcp_link::Server>,
 }
 
 impl Drop for Listener {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
+        #[cfg(not(target_os = "linux"))]
         browser_link::wake(&self.name);
+        #[cfg(target_os = "linux")]
+        self.server.stop();
     }
 }
 
@@ -203,7 +242,16 @@ fn now_ms() -> u64 {
 
 /// One message from `vault-mcp`, answered.
 fn serve(client: &Client, message: &[u8]) -> Vec<u8> {
-    let Some(program) = client.program.clone().filter(|p| is_mcp_server(p)) else {
+    // Linux constructs Client only after verifying the kernel credentials.
+    #[cfg(not(target_os = "linux"))]
+    if !client
+        .program
+        .as_deref()
+        .is_some_and(vault_platform::install_mode::is_mcp_program)
+    {
+        return refused(Refusal::BadRequest);
+    }
+    let Some(program) = client.program.clone() else {
         return refused(Refusal::BadRequest);
     };
     let Ok(outer) = serde_json::from_slice::<Outer>(message) else {
@@ -269,19 +317,36 @@ fn serve(client: &Client, message: &[u8]) -> Vec<u8> {
 }
 
 fn listen() -> anyhow::Result<Listener> {
+    #[cfg(not(target_os = "linux"))]
     let name = browser_link::ai_pipe_name()?;
+    #[cfg(not(target_os = "linux"))]
     let mut server = browser_link::Server::bind_any(&name)?;
+    #[cfg(target_os = "linux")]
+    let endpoint = Arc::new(mcp_link::Server::bind()?);
+    #[cfg(target_os = "linux")]
+    let server = endpoint.clone();
     let stop = Arc::new(AtomicBool::new(false));
     let stopping = stop.clone();
     std::thread::spawn(move || {
         while !stopping.load(Ordering::SeqCst) {
-            let served = server.serve_one_from_client(serve);
+            let served = server.serve_one_from_client(|client, message| {
+                if stopping.load(Ordering::SeqCst) {
+                    return refused(Refusal::NotConnected);
+                }
+                serve(client, message)
+            });
             if served.is_err() && !stopping.load(Ordering::SeqCst) {
                 std::thread::sleep(Duration::from_millis(200));
             }
         }
     });
-    Ok(Listener { stop, name })
+    Ok(Listener {
+        stop,
+        #[cfg(not(target_os = "linux"))]
+        name,
+        #[cfg(target_os = "linux")]
+        server: endpoint,
+    })
 }
 
 /// A random id for a job, 128 bits as hex.
@@ -367,7 +432,11 @@ impl Controller {
             return;
         }
         self.close_ai_enable();
-        let listener = if self.state.borrow().runner == Runner::Inline {
+        // The isolated Linux integration test runs an installed pair with an inline UI.
+        let inline = self.state.borrow().runner == Runner::Inline;
+        #[cfg(target_os = "linux")]
+        let inline = inline && !mcp_link::available();
+        let listener = if inline {
             None
         } else {
             match listen() {
@@ -402,8 +471,8 @@ impl Controller {
         device.save()
     }
 
-    /// Settings → Security → "AI agents": the pipe listens while it is on. Turned off, the
-    /// connection ends. Not in tests (they call the handlers themselves).
+    /// Settings → Security → "AI agents" controls the listener. Turning the switch
+    /// off also revokes the connection.
     pub(super) fn apply_ai_link(&self) {
         let on = self.state.borrow().settings.ai_agents && self.state.borrow().addons.mcp;
         self.state.borrow_mut().ai.listener = None;
@@ -425,6 +494,9 @@ impl Controller {
     pub(crate) fn ai_connect(&self, name: &str, commit: &str, client: Client) -> Vec<u8> {
         if !self.state.borrow().settings.ai_agents {
             return refused(Refusal::NotConnected);
+        }
+        if self.state.borrow().session.is_none() {
+            return refused(Refusal::Locked);
         }
         let (Some(name), Some(offer)) = (agents::shown_name(name), Offer::new(commit)) else {
             return refused(Refusal::BadRequest);
@@ -479,7 +551,7 @@ impl Controller {
             automatic_save: false,
             save_offers: HashSet::new(),
             fill_epoch: 0,
-            until: Instant::now(),
+            until: Deadline::after(Duration::ZERO),
             refusals: 0,
             replay: Replay::default(),
         });
@@ -587,6 +659,11 @@ impl Controller {
             };
             Some(only.id())
         });
+        let until = Deadline::after(agents::CONNECTED_FOR);
+        if until.expired() {
+            self.ai_disconnect();
+            return;
+        }
         let accepted = {
             let mut state = self.state.borrow_mut();
             let vault_id = state.session.as_ref().map(|session| session.vault.id_hex());
@@ -599,7 +676,7 @@ impl Controller {
                     connection.approved = true;
                     connection.browser = browser;
                     connection.code.zeroize();
-                    connection.until = Instant::now() + agents::CONNECTED_FOR;
+                    connection.until = until;
                     Some((connection.name.clone(), connection.until))
                 }
                 _ => None,
@@ -631,10 +708,7 @@ impl Controller {
         let app = self.app();
         let state = self.state.borrow();
         let Some(connection) = state.ai.connection.as_ref().filter(|c| {
-            state.settings.ai_agents
-                && c.approved
-                && c.until > Instant::now()
-                && state.session.is_some()
+            state.settings.ai_agents && c.approved && !c.until.expired() && state.session.is_some()
         }) else {
             return;
         };
@@ -678,7 +752,7 @@ impl Controller {
                 .ai
                 .connection
                 .as_ref()
-                .filter(|c| state.settings.ai_agents && c.approved && c.until > Instant::now())
+                .filter(|c| state.settings.ai_agents && c.approved && !c.until.expired())
                 .map(|c| c.until);
             let typed = Zeroizing::new(state.secrets[field::AI_CONNECT].as_str().to_owned());
             (connection, typed)
@@ -710,7 +784,7 @@ impl Controller {
         );
     }
 
-    pub(super) fn ai_auto_verified(&self, until: Instant, saving: bool) {
+    pub(super) fn ai_auto_verified(&self, until: Deadline, saving: bool) {
         let app = self.app();
         if app.get_ai_auto_confirm() != (if saving { 2 } else { 1 }) {
             return;
@@ -724,7 +798,7 @@ impl Controller {
                 .ai
                 .connection
                 .as_mut()
-                .filter(|c| enabled && c.approved && c.until == until && until > Instant::now())
+                .filter(|c| enabled && c.approved && c.until == until && !until.expired())
                 .map(|c| {
                     if saving {
                         c.automatic_save = true;
@@ -805,11 +879,9 @@ impl Controller {
         self.update_ai_settings();
     }
 
-    fn ai_expiry_timer(&self, until: Instant) {
+    fn ai_expiry_timer(&self, until: Deadline) {
         let weak = self.this.borrow().clone();
-        let delay = until
-            .saturating_duration_since(Instant::now())
-            .min(Duration::from_secs(60));
+        let delay = until.remaining().min(Duration::from_secs(60));
         slint::Timer::single_shot(delay, move || {
             let Some(controller) = weak.upgrade() else {
                 return;
@@ -822,7 +894,7 @@ impl Controller {
                 .as_ref()
                 .is_some_and(|c| c.approved && c.until == until);
             if current {
-                if Instant::now() >= until {
+                if until.expired() {
                     controller.ai_end(true);
                 } else {
                     controller.update_ai_settings();
@@ -840,7 +912,15 @@ impl Controller {
             .connection
             .as_mut()
             .unwrap()
-            .until = Instant::now();
+            .until = Deadline::after(Duration::ZERO);
+    }
+
+    #[cfg(all(test, target_os = "linux"))]
+    pub(crate) fn expire_ai_while_suspended_for_test(&self) {
+        let mut state = self.state.borrow_mut();
+        let until = &mut state.ai.connection.as_mut().unwrap().until;
+        assert!(until.instant > Instant::now());
+        until.boot_seconds = 0;
     }
 
     fn ai_log_request(&self, event: u16, origin: &Origin, detail: &'static str) {
@@ -865,7 +945,7 @@ impl Controller {
         let vault = state.session.as_ref().map(|session| session.vault.id_hex());
         if let Some(connection) = state.ai.connection.as_mut().filter(|connection| {
             connection.approved
-                && connection.until > Instant::now()
+                && !connection.until.expired()
                 && vault.as_ref() == Some(&connection.vault_id)
         }) {
             connection.save_offers.insert(id);
@@ -885,7 +965,9 @@ impl Controller {
             .connection
             .as_ref()
             .is_some_and(|connection| {
-                connection.automatic_save && connection.save_offers.contains(id)
+                connection.automatic_save
+                    && !connection.until.expired()
+                    && connection.save_offers.contains(id)
             })
     }
 
@@ -897,9 +979,9 @@ impl Controller {
             .ai
             .connection
             .as_ref()
-            .filter(|c| c.approved && c.until > Instant::now())
+            .filter(|c| c.approved && !c.until.expired())
             .map(|c| {
-                let left = c.until.saturating_duration_since(Instant::now());
+                let left = c.until.remaining();
                 (
                     c.name.clone(),
                     i32::try_from(left.as_secs().div_ceil(60)).unwrap_or(i32::MAX),
@@ -954,7 +1036,7 @@ impl Controller {
             match state.ai.connection.as_ref() {
                 Some(c) => (
                     c.approved,
-                    c.approved && c.until <= Instant::now(),
+                    c.approved && c.until.expired(),
                     state.session.is_some(),
                     state
                         .session
@@ -982,7 +1064,7 @@ impl Controller {
                     .as_ref()
                     .filter(|c| c.approved)
                     .map_or(0, |c| {
-                        let left = c.until.saturating_duration_since(Instant::now());
+                        let left = c.until.remaining();
                         u32::try_from(left.as_secs().div_ceil(60)).unwrap_or(u32::MAX)
                     });
                 Answer::Status {
@@ -1494,10 +1576,31 @@ impl Controller {
         }
     }
 
-    /// The vault locked: a question waiting is refused, a fill waiting is dropped. The
-    /// connection stays.
+    /// A logind event revokes the agent even when the vault itself stays open.
+    #[cfg(target_os = "linux")]
+    pub(super) fn ai_session_ended(&self) {
+        self.close_ai_enable();
+        self.state.borrow_mut().ai.offer = None;
+        if self.state.borrow().ai.connection.is_some() {
+            self.ai_disconnect();
+        }
+    }
+
+    /// A vault lock keeps only a connection that was already approved. Never resume
+    /// a half-finished handshake or a pending approval after unlocking.
     pub(super) fn ai_on_lock(&self) {
         self.close_ai_enable();
+        self.state.borrow_mut().ai.offer = None;
+        if self
+            .state
+            .borrow()
+            .ai
+            .connection
+            .as_ref()
+            .is_some_and(|c| !c.approved)
+        {
+            self.ai_disconnect();
+        }
         if self.state.borrow().ai.asking.is_some() {
             self.ai_answer_asking(None, Answer::Locked {});
         }
@@ -1600,7 +1703,7 @@ impl Controller {
                 .ai
                 .connection
                 .as_ref()
-                .filter(|c| state.settings.ai_agents && c.approved && c.until > Instant::now());
+                .filter(|c| state.settings.ai_agents && c.approved && !c.until.expired());
             let session = connection
                 .filter(|c| {
                     c.browser == Some(pairing)
@@ -1768,7 +1871,7 @@ impl Controller {
             let connected = state.ai.connection.as_ref().is_some_and(|connection| {
                 connection.approved
                     && connection.browser == Some(pairing)
-                    && connection.until > Instant::now()
+                    && !connection.until.expired()
                     && connection.vault_id == vault.id_hex()
                     && (!automatic || connection.automatic)
             });
@@ -1866,7 +1969,7 @@ impl Controller {
             || !state.settings.browser_extension
             || !connection.approved
             || connection.browser != Some(pairing)
-            || connection.until <= Instant::now()
+            || connection.until.expired()
             || connection.vault_id != session.vault.id_hex()
             || (job.automatic && !connection.automatic)
             || job.id != id
@@ -1917,7 +2020,7 @@ impl Controller {
                 || !state.settings.browser_extension
                 || !connection.approved
                 || connection.browser != Some(pairing)
-                || connection.until <= Instant::now()
+                || connection.until.expired()
                 || connection.vault_id != vault.id_hex()
                 || rules::refused(&state.settings.site_rules, "fill", url)
             {

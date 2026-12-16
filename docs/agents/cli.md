@@ -11,10 +11,15 @@ import | sync | completions` (docs/CLI.md has them all, the exit codes and the s
 AI agents use to have the open desktop app sign them in or change the passwords the person
 picked (`src/server.rs`: JSON-RPC on standard input and output, one line of 64 KiB at most,
 each tool's arguments checked against its list; the app's sealed protocol on its AI agents'
-pipe, `vault_browser::agents`, talking only to the `vault-desktop.exe` of its own folder and
-signed as it is; no tool answers a secret), and `skill/SKILL.md` the skill it prints
+link, `vault_browser::agents`, using the sibling and signer checks on Windows and
+`vault_platform::mcp_link` on Linux; no tool answers a secret), and `skill/SKILL.md` the skill it prints
 (`--skill`) or installs (`--install-skill`), compiled in. It depends on `vault-browser` and
 `vault-platform` only: no vault code. Its tests: `cargo test -p vault-mcp`.
+On Linux, `tests/linux_stdio.rs` starts the real binary without a desktop session.
+Keep the Linux group drop first in `main`. Only the installed pair can delegate.
+See [LINUX.md](../LINUX.md) for the isolated test of both programs.
+
+**`apps/cli`** runs on
 Windows and Linux (x64, arm64). `src/reader.rs` decides where reads come from: the open
 desktop app (Windows, `src/through_app.rs`, each use approved there), the agent, else the vault
 opened here once; `src/secrets.rs` is `read`, `clip`, `run` (references in the environment and

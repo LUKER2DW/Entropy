@@ -17,7 +17,8 @@ supported file. Readers are named by format, never by product:
 - `managers.rs` — other managers' own JSON shapes, told by their keys.
 - `browser.rs` — reads a browser's own store directly on Windows (Chromium via DPAPI +
   AES-GCM, Firefox via NSS `key4.db`), only on an explicit user action. DPAPI is passed in by
-  the caller so this crate stays free of `unsafe`.
+  the caller so this crate stays free of `unsafe`. Relative paths in `profiles.ini` use
+  the native separator, including in the cross-platform synthetic profile test.
 - `export.rs` — JSON and CSV exports, and the JSON export sealed under a password.
 - `lib.rs` — `ImportReport`, review rows, duplicate detection, `FolderTarget`, `Source` list.
 

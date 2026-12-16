@@ -41,4 +41,4 @@ filesystem policy** beyond atomic writes.
 | `totp.rs` | RFC 6238 one-time codes, RFC 4226 counter-based ones (`otpauth://hotp/`), five-character codes (`encoder=steam`), links made from an export's parts (`LinkParts`) |
 | `storage.rs` | Verified file staging and atomic backups. Vault creation preserves occupied destinations. Conditional replacement uses a directory lock and compares the previous fingerprint. `write_vault_before_commit` lets recovery verify the kept key after staging and before retiring the kit |
 | `random.rs` | OS randomness |
-| `memory.rs` | Keys in memory: the `KeyShield` a program installs (the vault key, the guard key, the Secret Key and the keyfile kept encrypted between uses), and `clear_stack`, called after a key is hashed and when the vault locks |
+| `memory.rs` | Keys in memory: the in-place `KeyShield` or Linux AEAD with a locked wrapping key (the vault key, the guard key, the Secret Key and the keyfile kept encrypted between uses), and `clear_stack`, called after a key is hashed and when the vault locks |

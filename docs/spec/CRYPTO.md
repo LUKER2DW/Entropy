@@ -1202,6 +1202,11 @@ Plaintexts are padded before sealing: `u32 LE length ‖ data ‖ zeros`.
   decrypted into a wiped copy only for each use. Hashing a key (a key's checksum, a keyfile's
   digest, the password slot's KEK) is followed by clearing 64 KiB of the stack below it, where
   the hash's last block held the key's bytes. Nothing of this reaches the file.
+- On Linux the desktop requires a fresh 32-byte random wrapping key generated directly
+  in a locked, non-dumpable slot on startup. Each retained key above uses §5 with a
+  fresh nonce and AAD `vault-v0/memory/key`. Copies keep the sealed bytes. An
+  authentication failure stops the operation. The wrapping key lives for the process
+  lifetime and is wiped on fork. No bytes of the vault format change.
 - Every program's global allocator wipes each heap block before freeing it and never grows
   one in place (`vault_platform::wiping_alloc`).
 

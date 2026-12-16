@@ -59,7 +59,7 @@ and routes explicit prompts to the card or the requesting tab's toolbar popup),
 and `passkey.html`/`passkey.js` (the toolbar popup for typed checks and browsers without
 verified frame visibility). See
 [apps/extension/README.md](../../apps/extension/README.md). Tests: `cargo test -p vault-browser` and
-`node --test apps/extension/test/fill.test.mjs apps/extension/test/fields.test.mjs apps/extension/test/background.test.mjs apps/extension/test/link.test.mjs apps/extension/test/generator.test.mjs apps/extension/test/passkeys.test.mjs apps/extension/test/popup.test.mjs apps/extension/test/update.test.mjs apps/extension/test/kit.test.mjs apps/extension/test/cards.test.mjs apps/extension/test/agent-jobs.test.mjs`.
+`node --test apps/extension/test/*.test.mjs`.
 
 Rules for this part: UI in a page only as the extension's own frame (`inline.html`, at the
 session's address `chrome.runtime.getURL` gives), never as page DOM, and every click there goes

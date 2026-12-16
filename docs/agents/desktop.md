@@ -7,11 +7,19 @@ Slint UI (`ui/*.slint`) driven by a Rust controller. See [LINUX.md](../LINUX.md)
 Linux preview. `DesktopPlatform` in `ui/model.slint` gates platform-specific controls and
 screen warnings. `src/main.rs` uses the Linux tray only with a working panel. The browser controller
 uses `browser_link::native` and the same certificate checks on Windows and Linux.
+`linux/build-deb.sh --with-mcp` includes `linux/mcp-postinst` to reserve empty system
+groups. Keep the group drop first in `main.rs`. The Linux AI listener uses `mcp_link`.
+A same-vault lock preserves only approved sessions. Linux logind events revoke even
+approved sessions. Session and rotation deadlines include suspend.
 
 | File | Role |
 |---|---|
 | `src/controller/device_prompt.rs` | The Linux TPM PIN prompt. Fields 26–27 reject paste and reveal, and clear on timeout, focus loss, cancellation, lock and vault switch. The master password's Linux secure screen goes through `security.rs` as Windows' secure desktop does (`vault_platform::secure_desktop`; `DesktopPlatform.secure-screen` where the compositor can show it, its font set in `main.rs`) |
 | `src/tray_linux.rs` | StatusNotifierItem menu and panel-loss recovery. No vault details are sent to the shell |
+| `linux/capture/`, `examples/linux_capture.rs` | KWin capture exclusion for the main window and its process's Wayland prompt. Exercise both in a virtual session with `tools/test-linux-plasma.py` |
+| `linux/check-elf.sh` | Reject desktop or MCP binaries lacking the required ELF hardening before packaging |
+| `linux/gnome/` | Optional Shell screenshot hooks for Wayland windows with the desktop app ID. The separate probe in `tools/linux-gnome-test/` must never ship |
+| `src/screen_privacy.rs`, `ui/screen_cover.slint` | Native backend check and X11 cover for the vault and Rewind. Start covered, require an explicit reveal, hide on focus loss, Print Screen or expiry |
 | `linux/capture.kdl` | Optional niri rules for automatic captures: the window (stable `vault-desktop` app ID) and the secure screen (layer namespace `vault-secure-screen`) |
 | `src/controller.rs` | Wires every callback, background jobs, timers, state, and synced site and signed Android app icons. Verifies staged vault saves and records automatic encrypted backups from the normal save path |
 | `src/controller/features.rs` | Generator, password history, health, vault-wide and unsaved-password leak checks, import review, vault settings, unlock protection (hash method and level) |
@@ -59,6 +67,8 @@ uses `browser_link::native` and the same certificate checks on Windows and Linux
 | `src/qr.rs` | QR codes read from images (`rqrr`), including authenticator keys and backup server invitations |
 | `src/sketch.rs` | Hand-drawn strokes generated in Rust |
 | `src/tests.rs` | Headless end-to-end test of the whole app |
+| `tests/linux_mcp.rs` | Headless desktop with the installed MCP in a private namespace (`tools/test-linux-mcp.sh`) |
+| `tests/linux_browser.rs`, `tests/linux_extension.rs` | Native host invocations and the optional Linux browser test with the modules installed by Settings, including pairing and reconnection |
 | `examples/screenshots.rs` | Renders every screen to PNG for visual review |
 | `ui/Cargo.toml`, `ui/lib.rs`, `ui/build.rs` | `vault-desktop-ui`: the generated Slint code as a crate of its own, so controller changes don't recompile it (re-exported as `vault_desktop::ui`) |
 | `ui/theme.slint` | Design tokens, `Secrets` bridge for secure fields |

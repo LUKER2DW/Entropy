@@ -28,19 +28,123 @@ for manual checks. Never put a password in a command or an environment variable.
 )
 ```
 
-For a headless test, the debug-only test credential store must point to a private temporary
-directory. It writes *unprotected test values*. Do not set it in a normal session.
+## Debian packages and release verification
+
+The desktop preview targets Ubuntu 24.04 amd64. The two variants install the same
+package, one with the optional MCP program. Pick one. The extension ships inside the
+desktop for installation from Settings. No APT repository or automatic Linux updater
+is configured. Local builds use the libraries on the build machine and may require a
+newer distribution. A local checksum only detects accidental damage.
+
+The release workflow builds both variants from the same commit, includes their full
+archive hashes and sizes in the signed manifest and attests their provenance. This
+covers the maintainer script, KWin script and GNOME Shell extension too. Installing a downloaded file
+directly with APT or dpkg skips this verification.
+
+For a published release obtain the selected package, `manifest.json` and
+`manifest.json.minisig` together. Choose the expected version independently and
+check for a newer release before installing. An old signed version can still verify.
+Use a trusted verifier built separately from reviewed sources
+(`cargo build --release --locked -p vault-release`) with the pinned release keys.
+Never run a verifier supplied by an untrusted download as root.
+
+The following example assumes an administrator has placed that trusted verifier at
+`/usr/local/bin/vault-release`. Run from the download directory, with `VERSION`
+set to the expected numeric version. For MCP replace `_amd64.deb` with
+`_amd64-mcp.deb`. The verifier checks the signature, version, filename, length and
+SHA-256 before writing exactly the checked bytes to a new root-owned file. Install
+only that copy. A failed check stops the sequence.
 
 ```sh
 (
-  export VAULT_TEST_CREDENTIALS="$(mktemp -d)"
-  export XDG_RUNTIME_DIR="$(mktemp -d)"
-  cargo test --locked -p vault-platform --features linux-tpm --lib
-  cargo test --locked -p vault-browser -p vault-desktop
+  set -eu
+  : "${VERSION:?set the expected release version first}"
+  case "$VERSION" in *[!0-9.]*) exit 1 ;; esac
+  file="vault-desktop-preview_${VERSION}_amd64.deb"
+  stage=$(sudo mktemp -d /var/tmp/vault-install.XXXXXXXX)
+  trap 'sudo rm -f -- "$stage/$file" && sudo rmdir -- "$stage"' EXIT
+  sudo /usr/local/bin/vault-release verify --version "$VERSION" \
+    --manifest manifest.json --deb "$file" --copy-to "$stage"
+  sudo apt-get install --reinstall "$stage/$file"
 )
-sudo apt-get install swtpm tpm2-tools libtss2-tcti-swtpm0t64 dbus-daemon xvfb xauth python3-dbus python3-gi
-bash tools/test-linux-tpm.sh
 ```
+
+For an additional provenance check use `gh attestation verify` as described in
+[CODE_SIGNING.md](CODE_SIGNING.md). Restart the desktop and MCP after installation.
+
+## Memory protection
+
+The Linux desktop requires at least 64 KiB of lockable RAM for its private secret
+area. Check `ulimit -l` if it refuses to start. The desktop and MCP require the
+kernel to disable dumps and restrict access to process memory, including debug builds.
+The desktop also encrypts retained vault keys between uses. These controls cannot
+protect against root, an already attached tracer, code inside the application or a
+compromised kernel. Keep swap and hibernation storage encrypted. See
+[THREAT_MODEL §2.5](THREAT_MODEL.md) for the limits.
+
+## Run the Linux tests
+
+From the checkout, run the headless desktop, native host, extension, platform and MCP tests.
+The script uses a private temporary app directory, runtime directory and debug credential
+store. It removes them on exit. The debug store writes unprotected test values.
+
+```sh
+bash tools/test-linux.sh
+```
+
+For the Linux CI checks with a virtual display, private D-Bus and software TPM, run the
+following instead. Set `VAULT_TEST_BROWSER` as described below to include a browser in
+either run.
+
+```sh
+sudo apt-get install swtpm swtpm-tools tpm2-tools libtss2-tcti-swtpm0t64 dbus-daemon xvfb xauth python3-dbus python3-gi python3-pil python3-xlib
+bash tools/test-linux.sh --integration
+```
+
+The extension tests use Node.js 22 or newer. Linux CI also starts the MCP binary
+over standard input and output and checks that discovery works and an uninstalled
+copy cannot connect.
+
+## Optional MCP add-on
+
+To exercise the installed roles without making system changes, run the following as
+an ordinary user with `uidmap`, util-linux, Python 3, subordinate UID and GID ranges
+and permission to create user, mount, PID and network namespaces.
+
+```sh
+bash tools/test-linux-mcp.sh
+```
+
+Set `VAULT_TEST_MCP=1` to include this test in either run of `tools/test-linux.sh`.
+This builds the real MCP server and a headless desktop test. A private tmpfs installation
+uses a synthetic account and vault. The test compares codes, verifies denial before
+approval, approves with a test master password, checks a sealed login count, locks and
+disconnects. It also exercises both directions of impersonation and invalid installations.
+Do not disable system security policies to make the namespace test run.
+
+To build the optional Debian preview for a disposable test machine, run
+`bash apps/desktop/linux/build-deb.sh --with-mcp`. The output ends in `-mcp.deb`.
+Use a trusted local build or verify the release as above. Installing this variant creates
+two dedicated empty system groups, `vault-ipc-app` and `vault-ipc-mcp`, and sets
+the corresponding root-owned programs in `/usr/bin` to mode 2755. Their saved group
+IDs authenticate the two roles. Never grant these groups access to other resources,
+assign users or other executables to them, or delegate their IDs as subordinate GIDs.
+The installer reserves the numbers across removals in `/var/lib/vault-desktop-preview`.
+The base package does not provision these roles. Restart both programs after upgrades.
+
+1. Unlock a disposable vault and enable **Settings → Security → AI agents** with
+   the master password. The switch is off by default.
+2. Register `/usr/bin/vault-mcp` directly as a stdio MCP server. Both programs need
+   the same user and private `XDG_RUNTIME_DIR`. A copied binary, a `nosuid` mount
+   or a launcher with `no_new_privs` can prevent authentication. Keep the restriction
+   in place and leave delegation off in that environment.
+3. Call `vault_connect`. Compare the code shown by the client with the app before
+   typing the master password in the app. The agent chooses its own display name.
+   Verify `vault_status`, then disconnect in Settings. For sign-ins, pair the extension
+   separately. The MCP server never receives the login or password from the desktop.
+
+See [THREAT_MODEL §2.5](THREAT_MODEL.md) for the trust assumptions, the differences
+from Windows and the limitations of this preview.
 
 ## Optional desktop backups on x64
 
@@ -61,7 +165,9 @@ the engine and its separate launcher in an x64 Debian preview build, run
   Security and keep the emergency kit. A CLI built without `vault-platform/linux-tpm`
   cannot open the chip entry. Build both together to use it from both programs.
 - Enable the extension in Settings. Use a native browser package and the built-in
-  extension folder. Pair using the code in both windows. Test fill and save on a disposable
+  extension folder. The picker prefers the HTTPS handler in the user's XDG
+  `mimeapps.list` when it matches an installed browser it can start.
+  Pair using the code in both windows. Test fill and save on a disposable
   site, a wrong origin, an item behind its lock, disconnection, and a locked vault. The host
   uses Chromium-family user manifests in the configuration directory and Firefox's
   `~/.mozilla/native-messaging-hosts`. Confined browser packages (including Snap and Flatpak)
@@ -133,14 +239,34 @@ screenshot tool can still capture them. Elsewhere (Settings → Security says wh
   `hl.window_rule({ match = { class = "vault-desktop" }, no_screen_share = true })` and
   `hl.layer_rule({ match = { namespace = "vault-secure-screen" }, no_screen_share = true })`.
   Older versions call it `noscreenshare`. Not tested here.
-- **KDE Plasma:** other programs capture only through the portal's prompt, which asks first.
-  Since Plasma 6.6, "Hide from Screen Capture" (window menu or a window rule for
-  `vault-desktop`) keeps the window out even then. Not tested here.
-- **GNOME:** other programs capture only through its sharing prompt, which asks first and
-  shows that sharing is on. Nothing keeps a window out of a capture you allowed.
+- **KDE Plasma 6.6+ on Wayland:** both Debian variants install the KWin script
+  `vault-capture`, enabled by default. Log out and back in after installing. Check
+  **Hide from Screen Capture** in the window menu and try a capture with a disposable
+  vault. The script requests exclusion for the window and surfaces of the same
+  process, including the secure prompt while the main window is mapped. A disabled
+  or overridden script, older Plasma or another capture path may still show them.
+  There is no confirmation from KWin inside the app.
+- **GNOME on Wayland.** Both packages install **Entropy Screen Privacy**, an optional
+  GNOME Shell extension. Log out and back in, then enable it in Extensions or run
+  `gnome-extensions enable vault-capture@entropy.local` as your desktop user.
+  Check `gnome-extensions info vault-capture@entropy.local` and try a full-screen,
+  region and window screenshot with disposable data. The extension targets Shell
+  46–51 and has been tested in virtual Shell 46 and 51 sessions. It masks the app and
+  its full-screen password prompt in Shell's screenshot paths. Shell updates,
+  other extensions, disabled extensions and other capture tools can bypass it.
+  It **does not block recording, PipeWire or screen sharing**. Stop them first.
+  To turn it off run `gnome-extensions disable vault-capture@entropy.local`.
 - **Sway and other wlroots compositors:** any program can capture the screen without
   asking (screencopy), and nothing keeps the window out.
-- **X11:** any program can capture the screen and read the keyboard. See [niri's rule semantics](https://github.com/YaLTeR/niri/blob/v26.04/docs/wiki/Configuration%3A-Window-Rules.md#block-out-from).
+- **X11 and XWayland.** The vault and Rewind start behind an opaque cover. Choose
+  **Show for one minute** to reveal the window. It covers itself again when it
+  loses focus, after one minute or if it receives Print Screen. Focus alone never
+  reveals it. A global shortcut can capture before the app receives any key.
+  The cover limits accidental exposure. It cannot prevent another X11 client
+  from capturing visible pixels, simulating clicks or observing keystrokes.
+  Use native Wayland and stop sharing before entering sensitive data.
+
+See [niri's rule semantics](https://github.com/YaLTeR/niri/blob/v26.04/docs/wiki/Configuration%3A-Window-Rules.md#block-out-from).
 The app does not edit your compositor configuration or assume a rule is active.
 On other desktops stop sharing your screen before opening a vault.
 
@@ -164,8 +290,9 @@ On other desktops stop sharing your screen before opening a vault.
 Use a disposable user account. The following commands use a private D-Bus, virtual displays,
 a sandboxed test browser profile and two temporary nested niri sessions.
 The browser test requires the absolute executable path of a Chrome for Testing build in
-`VAULT_TEST_BROWSER`. It runs the real native host, pairing and fill modules with a
-synthetic form, checks the wrong origin and locks the test vault. It submits nothing.
+`VAULT_TEST_BROWSER`. A minimal test extension loads the modules installed by Settings
+and uses the real native host and IndexedDB. It checks pairing, wrong-origin refusal,
+filling a synthetic form, refusal while locked and reconnection after unlock. It submits nothing.
 The capture test requires niri on PATH, Bubblewrap, Python Pillow, Xvfb and a debug build.
 
 ```sh
@@ -174,6 +301,29 @@ VAULT_TEST_XVFB=1 xvfb-run -a cargo test --locked -p vault-platform --features l
 VAULT_TEST_XVFB=1 xvfb-run -a dbus-run-session -- /usr/bin/python3 tools/test-linux-panel.py
 cargo test --locked -p vault-desktop --test linux_extension -- --ignored
 xvfb-run -a -s "-screen 0 1500x980x24" dbus-run-session -- /usr/bin/python3 tools/test-linux-capture.py
+```
+
+For a real capture comparison in two private Plasma 6.6+ Wayland sessions,
+install KWin, Spectacle, Python Pillow and D-Bus. The test uses a virtual output
+and never captures your desktop.
+
+```sh
+cargo build --locked -p vault-desktop --bin vault-desktop --example linux_capture
+python3 tools/test-linux-plasma.py
+```
+
+The X11 test runs both windows inside Xvfb and waits for the real one-minute
+timeout. It is included in `--integration`. The separate GNOME test needs GNOME
+Shell with headless Wayland support, D-Bus and Pillow. Its disposable extension
+compares images from five Shell capture paths before, during and after protection.
+Run it once for the desktop and once for the full-screen password prompt.
+
+```sh
+python3 tools/test-linux-x11.py
+cargo build --locked -p vault-platform --features linux-prompt --example secure_screen
+python3 tools/test-linux-gnome.py
+VAULT_TEST_REWIND=1 python3 tools/test-linux-gnome.py
+python3 tools/test-linux-gnome.py target/debug/examples/secure_screen
 ```
 
 ## Remaining work
@@ -189,12 +339,11 @@ xvfb-run -a -s "-screen 0 1500x980x24" dbus-run-session -- /usr/bin/python3 tool
   the keys), so auto-type isn't offered there. `tools/test-linux-autotype.py` runs it in a
   disposable niri session.
 - Capture enforcement across compositors needs each compositor's own rules (above).
-- Browser filling while locked stays off. There is no Linux counterpart to the Windows
-  between-use key shield or the DPAPI pairing copy. The release process disables dumps.
-  Typed secrets use a private anonymous mapping with best-effort memory locking, dump
-  exclusion and wiping on fork. See [THREAT_MODEL §2.5](THREAT_MODEL.md).
-- Full CLI and MCP delegation needs authenticated program identity beyond a same-UID
-  socket. Direct browser database import, global shortcut registration through the
-  desktop portal, and signed Linux distribution and updates remain open.
+- Browser filling while locked stays off. The Windows DPAPI pairing copy has no
+  Linux counterpart. See [THREAT_MODEL §2.5](THREAT_MODEL.md).
+- CLI delegation still needs authenticated program identity. The MCP installation
+  and role boundary need independent review. Direct browser database import, global
+  shortcut registration through the
+  desktop portal, first production signing and Linux updates remain open.
 - Test physical TPMs, GNOME and KDE sessions, native Firefox and Edge, confined browsers,
   and recording tools before promoting this preview. Use only synthetic credentials.

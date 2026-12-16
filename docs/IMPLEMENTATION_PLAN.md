@@ -625,11 +625,26 @@ Plan, screens and security decisions: [MOBILE.md](MOBILE.md).
   exclusively, drawn as the Windows secure desktop, tested in a disposable niri session),
   optional niri capture rules, XDG launchers, notifications,
   StatusNotifierItem, search and lock commands, SSH agent and RSA generation are implemented.
-  A disposable Chromium test checks pairing, origin rejection, filling and lock.
-  Physical chip validation, the secure screen on GNOME (no layer shell) and on real
-  hardware, compositor-specific capture blocking beyond niri, auto-type on GNOME and KDE
+  The extension picker reads the user's XDG HTTPS preference. New launcher and native
+  host directories are private independently of the calling process's file creation mask.
+  A disposable Chromium test uses the installed modules and IndexedDB to check pairing,
+  origin rejection, filling, lock and reopening the same vault. Linux CI runs the MCP
+  binary over stdio and checks that delegation without an authenticated link is refused.
+  The optional `--with-mcp` package uses separate saved group IDs and kernel credentials
+  in both directions. `tools/test-linux-mcp.sh` exercises the sealed protocol and approval
+  against a headless desktop in a private installation. Linux session events revoke the
+  connection and deadlines include suspend.
+  The desktop and MCP require dump protection. The desktop requires locked secret
+  pages and seals retained keys between uses. The Debian packages include a Plasma
+  6.6+ capture script and an optional GNOME Shell screenshot extension. Virtual
+  sessions check the app and password prompt on both. On X11 the desktop and
+  Rewind start covered and limit each reveal to one minute or loss of focus.
+  The release workflow covers both amd64 variants with the
+  signed manifest and attestations. The verifier can stage a single checked archive.
+  Physical chip validation, secure screen testing on real hardware, recording
+  protection on GNOME, capture tests on additional compositors, auto-type on GNOME and KDE
   (done on niri, Sway and Hyprland),
-  authenticated CLI/MCP links and signed distribution remain open (F15).
+  the authenticated CLI link, independent MCP security review, first signed publication and updates remain open (F15).
 - The CLI brought level with the apps: SSH keys, attached files, folders, export, health,
   item lock settings
 

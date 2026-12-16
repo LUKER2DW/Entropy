@@ -19,7 +19,7 @@
   copy shows once it has updated) and write its section in `CHANGELOG.md`; the push to `main`
   builds, signs and publishes `v<version>` (the desktop's installer `Entropy-Setup-<version>.exe`
   with the update service, its portable zip and its exe, the one-file Rewind for Windows and
-  Linux, the CLI, the server for Linux and
+  Linux, the desktop preview .deb files for Ubuntu amd64 (base and MCP), the CLI, the server for Linux and
   Windows and its image on ghcr.io, the APK, the extension, and `manifest.json` with its
   signature), once the maintainer approves the run's one signing job, "Sign and publish" (the
   APK's key and the manifest's, the `release` environment, docs/CODE_SIGNING.md).
@@ -27,6 +27,10 @@
   id in its test: changing them is a release of its own, signed with a key the apps already
   take (docs/CODE_SIGNING.md, "Changing the keys"). A test never uses them: tests sign with
   keys of their own (`releases::testing`, the `test-signing` feature).
+- The Ubuntu desktop job tests both .deb files with a disposable manifest key before
+  uploading them. The signing job checks both against the actual signed manifest
+  with `vault-release verify --deb`. For installation use `--copy-to` with a fresh
+  administrator-owned directory as in [LINUX.md](../LINUX.md).
 - The Windows release job checks the committed v18 fixture in release mode. It must open,
   save, reopen and sync before packaging proceeds.
 - Release checklist for a change of key (the manifest's or the APK's, docs/CODE_SIGNING.md):

@@ -15,7 +15,7 @@
 | Android | ✅ Alpha: signed APKs on GitHub Releases, with updates from GitHub or your own server |
 | Sync server | ✅ Alpha: Docker, behind Tailscale or with its own HTTPS |
 | CLI (`vault`) | ✅ Windows and Linux, including a full-screen interface. App parity remains open (see Phase 1). |
-| Desktop (Linux) | 🚧 [Source preview](LINUX.md), pending hardware and desktop integration tests (Phase 6) |
+| Desktop (Linux) | 🚧 [Debian package preview](LINUX.md), pending hardware and desktop integration tests (Phase 6) |
 | Web preview of the phone app | ✅ A demo in a browser page with a made-up vault, not a real client |
 
 ## Phase 0: Research and specification ✅
@@ -82,8 +82,11 @@
 ## Phase 6: Advanced features ⬜
 - **Linux desktop.** The [preview](LINUX.md) adds native messaging, TPM wrapping,
   device PIN unlock, memory protection, clipboard hints, logind, SSH agent, desktop launchers,
-  notifications and an optional niri capture rule. Physical hardware tests, isolated input,
-  support for more compositors, app integration and signed distribution remain open.
+  notifications, an optional MCP link, capture rules for niri and Plasma 6.6+,
+  an optional GNOME Shell screenshot extension and a timed privacy cover on X11.
+  Both Ubuntu amd64 packages are covered by the release manifest workflow.
+  Physical hardware tests, support for more compositors, independent security review,
+  first signed publication and updates remain open.
 - **Secure sharing** of passwords and files: links with the key in the URL fragment, expiry
   and view limits, and user-to-user sharing with post-quantum hybrid HPKE
 - ✅ SSH agent on Windows (F9)

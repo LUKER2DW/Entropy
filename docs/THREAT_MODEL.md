@@ -258,8 +258,25 @@ keyfile, item lock), and keeps what it needs in memory only (docs/CLI.md).
 ### 2.5 Linux desktop preview
 
 The [Linux preview](LINUX.md) trusts the kernel, the compositor and the user session.
-The release process disables dumps and restricts ptrace. Locking the 64 KiB input mapping
-depends on the process's memory limit. Other processes running as this user may ask Secret
+The desktop and MCP require zero soft and hard core limits and a non-dumpable
+process before handling requests. This restricts new ptrace attachments, process
+memory reads and access through procfs by an ordinary same-user process. It cannot
+revoke an existing tracer or protect against privileged debugging, startup injection
+or code in the process. Desktop startup also requires a locked 64 KiB private
+mapping excluded from dumps and wiped in children on fork. It holds typed secrets
+and a fresh wrapping key for authenticated encryption of retained keys between uses
+([CRYPTO §8](spec/CRYPTO.md)). Unlike the Windows system-held key, that wrapping
+key is in the process. A full privileged memory read can recover it. Transient
+plaintext, stack copies, graphics buffers and hibernation remain risks.
+
+The release workflow signs the archive digest through the existing manifest.
+The [installation procedure](LINUX.md) relies on a trusted verifier, a trusted
+choice of version and an administrator-controlled staging directory. A local
+checksum, installing a loose package directly or a saved group ID cannot attest
+publisher identity. After installation the administrator and OS must protect the
+binaries and their dependencies.
+
+Other processes running as this user may ask Secret
 Service for credentials and use an accessible TPM. The TPM binding protects a stolen copy.
 That storage operation is silent. The separate device-unlock credential requires the TPM
 PIN for every private operation ([CRYPTO §3.1.2](spec/CRYPTO.md)). The TPM's dictionary
@@ -273,9 +290,22 @@ prompt's own, holding the keyboard exclusively. Without a layer shell (GNOME) it
 full-screen window that holds the keys only while it has the focus and ends when it loses
 it. It is never offered on X11. Another client can draw a look-alike overlay, so it
 opens only from the unlock screen's button, and losing the keyboard ends it.
-X11 clients can observe input. Clipboard history exclusion is advisory. The optional niri
+The vault and Rewind start covered until a native Wayland window is confirmed
+or the user explicitly reveals an X11 window for one minute. Losing focus or
+receiving Print Screen restores the cover. X11 clients can still observe input,
+send events and capture visible pixels. The cover reduces accidental exposure
+and cannot enforce a capture policy. Clipboard history exclusion is advisory. The optional niri
 rule blocks automatic capture, with an exception for the interactive screenshot interface.
-Other compositors have no assumed protection. The SSH socket verifies UID alone. Any local
+On Plasma 6.6+ the packaged KWin script requests exclusion by Wayland app ID and
+shared process ID for the prompt. On GNOME Wayland an optional Shell extension
+masks actors with the app ID in Shell's screenshot selector, stage and area captures
+and rejects direct focused-window capture. It relies on Shell internals, including
+the window identity supplied by clients. It does not filter PipeWire, screen sharing,
+recordings or independent capture tools. Never treat the app ID as authentication.
+The app cannot attest that a script or extension is loaded,
+that a compositor honors it or that every recorder uses the same path. Privileged
+capture, a disabled rule and a malicious compositor remain outside this protection.
+The SSH socket verifies UID alone. Any local
 program under this account may request a signature and the app always asks for approval.
 
 Native messaging checks the peer's UID in both directions. Another process of that user
@@ -283,6 +313,42 @@ can impersonate either endpoint, block requests or try to pair. Only the normal 
 confirmation and authenticated envelopes authorize vault operations. The socket grants
 no CLI, SSH, updater or MCP privileges. A compromised browser profile or a replaced host
 is still a risk. Check pairing codes on both sides. No fill while locked is enabled.
+
+#### Desktop and MCP on Linux
+
+The optional package reserves two different system GIDs exclusively for the desktop
+and MCP executables. Each entry point drops the effective group before processing
+arguments, retaining the role as a saved GID. An ordinary child exec replaces the
+saved GID. The process disables dumps after changing credentials. Each side checks
+its own executable against the installed inode, both files' root ownership, mode and
+groups, the local account and group tables, and its own IDs and dump protection.
+No peer needs access to the other process's memory or `/proc/<pid>/exe`.
+
+Each frame uses a new `$XDG_RUNTIME_DIR/vault/mcp.sock` connection (0600 in private
+directories). Before the first protocol byte each side checks the peer UID and PID
+from `SO_PEERCRED` against kernel-validated `SCM_CREDENTIALS` on a one-byte marker,
+including the opposite role's GID. The MCP must prove its role first. Only the marker
+and credentials reach a substituted listener. A same-user process without the role
+can still block service or launch the genuine MCP. The browser socket grants no role.
+The client name is self-reported. The desktop cannot attest the parent process.
+
+| Control | Windows installed copy | Linux preview with MCP |
+|---|---|---|
+| Local channel | User-only named pipe, remote clients refused | Private Unix socket and kernel user checks |
+| Program identity | Installed path and matching signer for signed builds | Saved GIDs provisioned by the administrator. Manifest verification at installation only |
+| Session | Code comparison, master password, sealed messages, replay checks | Same protocol and user checks. Deadlines include suspend and observed logind lock, sleep and session-end events revoke the connection |
+| System trust | Windows process restrictions, secure desktop and platform credentials | Dump and ptrace restrictions, process-held wrapping key, no trusted attention sequence. Input and capture depend on the compositor |
+
+This trusts the kernel, package source, administrator, executable dependencies and
+launch environment. Both groups must remain empty, exclusive to these files, free
+of resource permissions and outside delegated ID ranges, including external identity
+providers. Privileged code, arbitrary code loaded into a role-bearing process, or any
+other holder of the GID can act as that role. A role does not verify a build hash,
+the AI client, the safety of a page or the client's intent. A malicious client can
+drive a genuine MCP. Always compare the codes and review each requested permission.
+Removal, upgrade and confinement can prevent new requests. An already running process
+may retain its saved group until exit. Restart both after changes. Validate package
+provenance and these assumptions independently before using real credentials.
 
 ## 3. Malware: the most realistic scenario
 
@@ -669,10 +735,9 @@ On top of that:
   choice covers those. An agent can still use the extension's own window like a person.
   **Sign-ins an AI agent asks for** (M11 U92, `vault_browser::agents`): an agent the person
   runs (Claude Code, Codex) may have Vault sign it in without getting any secret. It asks
-  through `vault-mcp.exe`, the MCP server add-on (a program of its own, chosen at install,
-  off by default; it holds no vault code: compromised, it can't open a vault or read a Secret
-  Key), on a pipe of the person's own, which the app opens only while the add-on is there and
-  Settings → Security → "AI agents" is on (off by default). The two recognise each other: the
+  through the separate MCP server add-on, which has no vault operations. The app opens
+  its local listener only with the add-on installed and Settings → Security → "AI agents"
+  on (off by default). Linux uses the socket and roles in §2.5. On Windows the
   app answers only the `vault-mcp.exe` of its own folder (Program Files when installed, which
   only an administrator writes) and `vault-mcp.exe` talks only to the `vault-desktop.exe` of
   its own, so a program that takes the pipe's name first, or calls itself so from elsewhere,
@@ -685,12 +750,13 @@ On top of that:
   password. Disabling it closes the listener and revokes the connection immediately.
   Connecting is the extension's key agreement (`pairing.rs`): both
   ends show the same eight-character code, and the person connects only after comparing the
-  code the agent shows with the app's (which names the program and the program that started
-  it) and typing the master password. The connection key lives in `vault-mcp`'s memory and the
+  code the agent shows with the app's (which names the program and, on Windows when
+  available, its parent) and typing the master password. The connection key lives in `vault-mcp`'s memory and the
   app's only, every request and answer is sealed with it and each counter accepted once, and
   the connection is scoped to the vault whose master password was verified. It ends 15 minutes
   from approval without renewal, on Disconnect, after three refusals in a row, when switching vaults, or when the app
-  stops. Locking the same vault keeps the connection and cancels pending fills. Each sign-in
+  stops. An explicitly approved rotation can extend this time as described below.
+  Locking the same vault keeps only an approved connection and cancels pending fills. Each sign-in
   is shown in the app (the agent's name and reason, the page's site and its non-default port,
   the logins saved for that exact origin, never
   one kept out of the browser or under a "never fill" rule) and approved with Windows Hello,

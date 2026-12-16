@@ -14,7 +14,7 @@ the executable. The Windows installer task is `backup`.
 | `crates/backup/src/installers.rs` | Separate user-selected OS folder, reviewed hashes and serial execution |
 | `crates/platform/src/desktop_backup.rs` | Windows ACLs, Start app names, Explorer coordinates and setup process handle |
 | `apps/desktop/src/rewind.rs` | The one-file Rewind (`vault-rewind`): the app's hardening first, then the window with the engine it carries (`rewind-engine`, `Engine::unpacked` into `<app dir>/rewind`) or the one beside it; skips a leading `--backup` (the administrator copy) |
-| `apps/desktop/src/controller/backup.rs` | UI lifecycle, native pickers, worker and cancellation between steps, places sorted under their headings, the password fields' eye (text sent to the window only while open) |
+| `apps/desktop/src/controller/backup.rs` | UI lifecycle, native pickers, worker and cancellation between steps, places sorted under their headings, the password fields' eye (text sent to the window only while open) and the shared Linux screen cover |
 | `apps/desktop/ui/backup.slint` | The rail (the three tools, the steps of the one in use, what it never does), grouped lists with sizes, short centred forms, final confirmation and results |
 | `tools/prepare-backup.py` | Explicit build-time download of hash-pinned x64 engine packages |
 

@@ -34,8 +34,25 @@
   Linux native host for Chromium and Firefox invocations. See [LINUX.md](../LINUX.md) for
   the Linux CI checks and `tools/test-linux-tpm.sh` for the isolated swtpm test.
 - `apps/desktop/tests/linux_extension.rs` — optional Chrome for Testing with a disposable
-  profile, the shipped JS pairing, messaging and form modules, and the headless controller.
-  `crates/platform/tests/linux_session.rs` runs logind and notification fixtures on a private bus.
+  profile, the JS modules installed by the headless controller and a synthetic form.
+  Pairing goes through IndexedDB, including discovery after a lock and unlock.
+- `apps/mcp/tests/linux_stdio.rs` starts the real MCP server on Linux and checks discovery,
+  refusal without a desktop link, ping and shutdown.
+- `bash tools/test-linux-mcp.sh` builds the real MCP and `apps/desktop/tests/linux_mcp.rs`
+  for the optional namespace test of installed roles, impostors, approval and lock.
+  The controller test `linux_mcp_session_ends_on_logind_events_and_counts_sleep`
+  also simulates a missed suspend signal. See [LINUX.md](../LINUX.md).
+- `crates/platform/tests/linux_memory.rs` reopens a vault across threads with the Linux
+  key shield installed. `tools/test-linux-memory.py` checks process restrictions in
+  two disposable children and startup refusal without lockable RAM. `tools/test-linux-elf.sh`
+  exercises the packaging checks against deliberately misconfigured test programs.
+  `tools/test-linux-plasma.py` compares Spectacle captures of the app and prompt with
+  and without the packaged KWin script, on virtual outputs.
+  `tools/test-linux-gnome.py` compares five screenshot paths for the desktop or
+  full-screen prompt in headless Shell. `tools/test-linux-x11.py` uses Xvfb to
+  verify the cover on both the vault and Rewind, including focus and Print Screen,
+  and waits for the vault window's real one-minute timeout.
+- `crates/platform/tests/linux_session.rs` runs logind and notification fixtures on a private bus.
   `tools/test-linux-panel.py` checks the actual app against a test StatusNotifierWatcher.
   `tools/test-linux-capture.py` compares automatic captures with and without the niri rule
   in two disposable Wayland sessions under Xvfb.
@@ -83,12 +100,14 @@ The APK and the browser build have their own scripts, `apps/mobile-android/build
 The extension's tests:
 
 ```bash
-node --test apps/extension/test/fill.test.mjs apps/extension/test/fields.test.mjs apps/extension/test/background.test.mjs apps/extension/test/link.test.mjs apps/extension/test/generator.test.mjs apps/extension/test/passkeys.test.mjs apps/extension/test/popup.test.mjs apps/extension/test/update.test.mjs apps/extension/test/kit.test.mjs apps/extension/test/cards.test.mjs apps/extension/test/agent-jobs.test.mjs
+node --test apps/extension/test/*.test.mjs
 ```
 
 ## What `tools/ci-local.ps1` and CI check
 
-The Linux desktop job is separate. Run the commands in [LINUX.md](../LINUX.md) on Linux.
+The Linux desktop job runs `bash tools/test-linux.sh --integration` and the installed
+MCP test where the runner allows subordinate IDs and private namespaces. See
+[LINUX.md](../LINUX.md) for dependencies and the optional browser run.
 All four must pass before a commit. Clippy runs with `-D warnings`. `tools/ci-local.ps1` runs
 what CI runs that a push could break (format, clippy, the WebAssembly clippy, the fuzz targets
 and their lockfile, the extension's tests, cargo-deny, the workflows' linters, the phone app's

@@ -179,7 +179,12 @@ with HPKE and a hybrid X25519 + ML-KEM-768 KEM against "harvest now, decrypt lat
 ### 5.1 Programs outside the browser (M10 F9, F11)
 
 The Linux preview also implements the SSH protocol on a private, same-UID Unix socket.
-Every signature requires approval. The Linux launcher and shortcuts, device PIN, the
+Every SSH signature requires approval. The optional MCP package uses a separate
+private socket. For each request the two programs authenticate their installed
+roles with kernel credentials before exchanging protocol data. The desktop still
+requires the user's approval and the sealed session protocol. See
+[THREAT_MODEL §2.5](THREAT_MODEL.md) for the role and memory isolation limits.
+The Linux launcher and shortcuts, device PIN, the
 master password's secure screen and compositor-specific capture limits are documented in
 [LINUX.md](LINUX.md).
 The named pipes below are Windows features. Auto-type also runs on Linux compositors that

@@ -7,8 +7,11 @@ Linux desktop integration is outlined in [LINUX.md](../LINUX.md). The launcher a
 `secret_store/linux_tpm.rs` (TPM 2.0 using the kernel resource manager, desktop feature
 `linux-tpm`), `session_watch/linux.rs` (logind over the system bus) and
 `browser_link/native.rs` (native messaging manifests and a same-user socket).
-`local_socket.rs` provides private endpoints for the browser and `single_instance.rs`.
-`secure_memory.rs` requests mlock and dump/fork controls on Linux. `clipboard.rs` marks
+`local_socket.rs` provides private endpoints for the browser, MCP and `single_instance.rs`.
+`mcp_link.rs` drops the effective role group at startup and checks the installation and
+both peers on every MCP frame using SO_PEERCRED and SCM_CREDENTIALS (THREAT_MODEL §2.5).
+`secure_memory.rs` installs a Linux sealing key in a locked slot with dump/fork
+controls. Linux desktop startup requires it and `process.rs` dump protection. `clipboard.rs` marks
 secret copies for history exclusion. `site_check.rs` uses the OS verifier on both desktops.
 `locale.rs` uses localtime_r for Linux's current UTC offset, including daylight saving.
 `quick_unlock/linux.rs` implements the separate PIN-authorized TPM credential and
@@ -19,12 +22,15 @@ keyboard leaves, and full-screen windows where there is no layer shell (GNOME;
 `VAULT_SECURE_SCREEN=window` forces them in debug builds, for tests);
 `secure_desktop/picture.rs` (feature `screen-picture`) draws its frames as the Windows prompt
 looks, from the shared layout, and the screenshots' `preview` of it. `linux_desktop.rs` names
-the session's desktop from its variables, for Settings' words on screen capture.
+the session's desktop from its variables for Settings. The desktop checks the actual
+native window handle before lifting its X11 cover.
 `autotype/wayland.rs` (feature `linux-autotype`) is auto-type on compositors with the wlr
 window list and a virtual keyboard: a connection from the app's start follows the windows'
 activation order, one virtual keyboard per login (keymap in code-point order), each key
 only while the target is active. `desktop_entry.rs` handles opt-in XDG autostart and MIME
-registration. `os_notice.rs` queues Linux D-Bus notifications. `ssh_agent.rs` listens
+registration. Both it and the native browser host use `files::user_config_dir` when
+creating integration folders. `browsers.rs` uses the user's XDG HTTPS handler to order
+known browsers without executing a desktop entry. `os_notice.rs` queues Linux D-Bus notifications. `ssh_agent.rs` listens
 on a private socket with no program-based grants and `ssh_keys.rs` delegates Linux RSA
 generation to core. `device.rs` preserves case in recent paths and their icons.
 

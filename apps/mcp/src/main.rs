@@ -5,8 +5,8 @@
 //! A program of its own, apart from the `vault` command, so that the process an agent starts
 //! holds no vault code at all: it can't open a vault, read a Secret Key or reach the credential
 //! store, and the person installs it only when they want it (the installer's add-ons; the
-//! portable zip carries it). The app answers it only from its own folder (`vault-mcp.exe` next
-//! to `vault-desktop.exe`, `controller/ai_agents.rs`), and only while Settings → Security →
+//! portable zip carries it). The app checks the installed program (Windows) or its saved
+//! group credentials (Linux), and answers only while Settings → Security →
 //! AI agents is on.
 //!
 //! `vault-mcp` alone serves; `--skill` prints the skill that tells an agent how to use its
@@ -31,24 +31,38 @@ Usage:
   vault-mcp --install-skill FOLDER   write that skill into FOLDER (SKILL.md)
   vault-mcp --version
 
-Needs the Vault desktop app open, with Settings -> Security -> AI agents on.
 ";
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    if vault_platform::mcp_link::drop_effective_group().is_err() {
+        std::process::exit(1);
+    }
+    vault_platform::process::private_new_files();
     // Other programs of this user can't read this one's memory (release builds: a debugger
     // can't attach afterwards), with the mitigations the other programs apply.
+    #[cfg(target_os = "linux")]
+    if !vault_platform::process::protect_memory() {
+        std::process::exit(1);
+    }
+    #[cfg(not(target_os = "linux"))]
     if !cfg!(debug_assertions) {
         vault_platform::process::protect_memory();
     }
     vault_platform::process::apply_mitigations();
     let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
     let flag = |i: usize| args.get(i).and_then(|arg| arg.to_str());
+    let requirement = if cfg!(target_os = "linux") {
+        server::LINUX_PREVIEW
+    } else {
+        "Needs the Entropy desktop app open, with Settings -> Security -> AI agents on."
+    };
     let result = match (args.len(), flag(0)) {
         (0, _) => server::run(false, None),
         (1, Some("--skill")) => server::run(true, None),
         (2, Some("--install-skill")) => server::run(false, Some(Path::new(&args[1]))),
         (1, Some("--help" | "-h")) => {
-            print!("{HELP}");
+            println!("{HELP}{requirement}");
             Ok(())
         }
         (1, Some("--version" | "-V")) => {
@@ -56,7 +70,7 @@ fn main() {
             Ok(())
         }
         _ => {
-            eprint!("{HELP}");
+            eprintln!("{HELP}{requirement}");
             std::process::exit(2);
         }
     };

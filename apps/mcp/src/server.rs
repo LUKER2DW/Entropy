@@ -1,7 +1,7 @@
 //! The MCP server (`vault-mcp`, the add-on) an AI agent uses to have the open desktop app sign it in to
 //! sites in the browser (M11 U92, `vault_browser::agents`). It speaks MCP over standard input
 //! and output (JSON-RPC 2.0, one message per line) and the app's protocol on the AI agents'
-//! pipe (`vault_platform::browser_link::ai_pipe_name`), Windows only for now.
+//! named pipe (Windows) or authenticated Unix socket (Linux).
 //!
 //! No tool returns a secret: the app answers what happened ("submitted", "denied"), and the
 //! browser extension fills the page. Each answer from the app comes as words for the agent and
@@ -30,6 +30,8 @@ use vault_browser::{
 /// The skill an agent reads to use these tools well.
 pub const SKILL: &str = include_str!("../skill/SKILL.md");
 
+pub const LINUX_PREVIEW: &str = "Linux requires the installed desktop and MCP add-on with AI agents enabled. Call vault_connect and show the person its code to compare in the app. Never ask for the master password.";
+
 /// The MCP versions this server speaks; the client's is used when it is one of them.
 const PROTOCOL_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -41,6 +43,15 @@ pub trait Link {
 /// The desktop app's pipe; only the app's own program is talked to.
 pub struct AppPipe;
 
+#[cfg(target_os = "linux")]
+impl Link for AppPipe {
+    fn send(&mut self, message: &[u8]) -> Result<Vec<u8>> {
+        vault_platform::mcp_link::request(message, agents::WAIT_AT_MOST)
+            .context("cannot authenticate the installed Linux desktop or AI agents is off")
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
 impl Link for AppPipe {
     fn send(&mut self, message: &[u8]) -> Result<Vec<u8>> {
         let name = vault_platform::browser_link::ai_pipe_name()?;
@@ -489,12 +500,13 @@ impl<L: Link> Server<L> {
     fn connect(&mut self, name: &str) -> Result<String> {
         self.key = None;
         let joiner = Joiner::new().context("no random numbers")?;
-        let Reply::Offer { key } = self.outer(&Outer::Connect {
+        let key = match self.outer(&Outer::Connect {
             name: name.to_owned(),
             commit: joiner.commit_hex(),
-        })?
-        else {
-            bail!("the app didn't offer a key");
+        })? {
+            Reply::Offer { key } => key,
+            Reply::Refused { code } => bail!("{}", refusal_text(code)),
+            _ => bail!("the app didn't offer a key"),
         };
         match self.outer(&Outer::Reveal {
             key: joiner.public_hex(),
@@ -690,7 +702,11 @@ impl<L: Link> Server<L> {
                     "protocolVersion": version,
                     "capabilities": { "tools": {} },
                     "serverInfo": { "name": "vault", "version": env!("CARGO_PKG_VERSION") },
-                    "instructions": "Entropy signs you in to sites in the browser without showing you any password or code. Call vault_connect first and show the person its code. Read the skill from `vault-mcp --skill` for the whole flow."
+                    "instructions": if cfg!(target_os = "linux") {
+                        LINUX_PREVIEW
+                    } else {
+                        "Entropy signs you in to sites in the browser without showing you any password or code. Call vault_connect first and show the person its code. Read the skill from `vault-mcp --skill` for the whole flow."
+                    }
                 })
             }
             "ping" => json!({}),

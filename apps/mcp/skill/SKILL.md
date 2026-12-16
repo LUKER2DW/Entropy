@@ -7,7 +7,7 @@ description: Sign in to websites in the browser with the person's Entropy passwo
 
 Entropy is the person's password manager. Its desktop app holds the logins; its browser
 extension fills them into pages. Through the `vault` MCP server (`vault-mcp`) you ask the app
-to sign you in, the **person approves each sign-in in the app** (Windows Hello), and the
+to sign you in, the **person approves each sign-in in the app**, and the
 extension fills the page and sends the form. You never get a password, a one-time code or a
 username: the tools answer only what happened.
 
@@ -21,7 +21,9 @@ username: the tools answer only what happened.
 - The MCP server add-on chosen when Entropy was installed (or `vault-mcp.exe` from the portable
   zip), registered with you, for example `claude mcp add vault -- "C:\Program
   Files\Entropy\vault-mcp.exe"` (Claude Code) or that program as a stdio MCP server in your own
-  configuration. The app answers only the `vault-mcp.exe` in its own folder.
+  configuration. On Windows the app answers only the `vault-mcp.exe` in its own folder.
+  On Linux the preview requires the system package built with `--with-mcp`. Register
+  `/usr/bin/vault-mcp` directly. Never bypass a failed installation or identity check.
 
 ## The flow
 
@@ -29,9 +31,10 @@ username: the tools answer only what happened.
    It returns a code like `74At LSYM`. **Show that code to the person** and tell them the
    Entropy app shows a code too: they approve only if both are the same, with their master
    password. Then call `vault_status` with `wait: true` (it waits up to 2 minutes).
-   The connection lasts 15 minutes at most; it also ends when the person disconnects it, after
-   three refusals in a row, when another vault is chosen, or when the app closes. When a tool
-   says you are not connected, connect again.
+   The connection lasts 15 minutes unless the person approves a longer password rotation.
+   It also ends on disconnect, after three consecutive refusals, when another vault is chosen
+   or when the app closes. Linux session lock and suspend events revoke it as well. If you
+   still need access, ask the person before connecting again.
 2. **Ask whether there is an account**: `vault_has_login` with the site (`github.com`).
    You learn yes or no and how many logins, nothing else.
 3. **Sign in**: open the site's sign-in page in the browser, then `vault_sign_in` with the

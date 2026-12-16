@@ -214,23 +214,20 @@ jobs:
         run: |
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            libtss2-dev libtss2-tcti-swtpm0t64 swtpm tpm2-tools libfontconfig1-dev libxkbcommon-dev \
+            libtss2-dev libtss2-tcti-swtpm0t64 swtpm swtpm-tools tpm2-tools libfontconfig1-dev libxkbcommon-dev \
             openssh-client desktop-file-utils shared-mime-info xvfb xauth dbus-daemon \
-            python3-dbus python3-gi libxkbcommon-x11-0
+            python3-dbus python3-gi python3-pil python3-xlib libxkbcommon-x11-0 uidmap
       - name: Clippy
-        run: cargo clippy -p vault-desktop -p vault-platform -p vault-browser --all-targets --locked -- -D warnings
-      - name: Headless desktop, native messaging and platform tests
+        run: cargo clippy -p vault-desktop -p vault-platform -p vault-browser -p vault-mcp --all-targets --locked -- -D warnings
+      - name: Desktop, extension, MCP, private D-Bus, Xvfb and software TPM
+        run: bash tools/test-linux.sh --integration
+      - name: Installed MCP and desktop in private namespaces
         run: |
-          XDG_RUNTIME_DIR="$(mktemp -d)"
-          VAULT_TEST_CREDENTIALS="$(mktemp -d)"
-          export XDG_RUNTIME_DIR VAULT_TEST_CREDENTIALS
-          cargo test --locked -p vault-platform --features linux-tpm --lib
-          VAULT_TEST_XVFB=1 xvfb-run -a cargo test --locked -p vault-platform --features linux-tpm --lib isolated_clipboard_preserves_a_later_copy -- --ignored
-          dbus-run-session -- sh -c "DBUS_SYSTEM_BUS_ADDRESS=\"\$DBUS_SESSION_BUS_ADDRESS\" cargo test --locked -p vault-platform --features linux-tpm --test linux_session -- --ignored"
-          cargo test --locked -p vault-desktop -p vault-browser
-          VAULT_TEST_XVFB=1 xvfb-run -a dbus-run-session -- /usr/bin/python3 tools/test-linux-panel.py
-      - name: TPM wrapping and recovery
-        run: bash tools/test-linux-tpm.sh
+          if unshare --user --map-auto --map-root-user --mount --pid --fork --net true; then
+            bash tools/test-linux-mcp.sh
+          else
+            echo "::warning::The runner does not allow the isolated MCP installation test."
+          fi
 
   linux-cli:
     name: The vault command on Linux

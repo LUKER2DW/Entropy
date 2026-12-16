@@ -16,5 +16,9 @@ tools/test-site/Dockerfile text eol=lf
 apps/server/update-release.py text eol=lf
 apps/server/vault-server-update.service text eol=lf
 apps/server/vault-server-update.timer text eol=lf
+# Packaged into the Linux desktop's .deb (desktop-file-validate refuses CR).
+apps/desktop/linux/** text eol=lf
+tools/test-linux*.py text eol=lf
+tools/linux-gnome-test/*.js text eol=lf
 # Compiled into vault-mcp and written out as an agent's skill: the same bytes on every checkout.
 apps/mcp/skill/SKILL.md text eol=lf

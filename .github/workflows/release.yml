@@ -7,6 +7,7 @@
 #    whole computer), the portable zip Entropy-portable-<version>.zip, and Entropy-desktop.exe
 #    on its own (one file: it is also the browser extension's native host; what a portable or
 #    loose copy updates itself with), with the command line, entropy.exe;
+#  - Ubuntu amd64 desktop preview packages, base and optional MCP;
 #  - Entropy Rewind on its own, one file that carries its backup engine:
 #    Entropy-Rewind-<version>.exe for Windows (in the desktop's job) and
 #    Entropy-Rewind-<version>-linux-x64;
@@ -187,8 +188,8 @@ jobs:
       # The same steps as apps/mobile-android/build.ps1 -Release, with Linux's NDK tools.
       - name: Rust library
         run: |
-          export ANDROID_HOME="$ANDROID_SDK_ROOT"
-          export ANDROID_NDK_ROOT="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:?Missing Android SDK on runner}"
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK_VERSION"
           bin="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
           export CC_aarch64_linux_android="$bin/aarch64-linux-android31-clang"
           export AR_aarch64_linux_android="$bin/llvm-ar"
@@ -494,6 +495,39 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # The .deb files join dist before the existing approval, signing and attestation.
+  desktop-deb:
+    name: Desktop preview (Ubuntu 24.04 amd64)
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            libtss2-dev libfontconfig1-dev libxkbcommon-dev desktop-file-utils dpkg-dev
+      - name: Package both variants
+        run: |
+          bash apps/desktop/linux/build-deb.sh --release
+          bash apps/desktop/linux/build-deb.sh --release --with-mcp
+      - name: Verify both archives with a disposable signing key
+        env:
+          VAULT_TEST_DEB_VERSION: ${{ needs.version.outputs.version }}
+          VAULT_TEST_DEB_DIR: ${{ github.workspace }}/target/linux/release
+        run: cargo test --locked -p vault-release -- --ignored --exact tests::packaged_debian_archives
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-desktop-deb
+          path: target/linux/release/*.deb
+          retention-days: 7
+          if-no-files-found: error
+
   # Entropy Rewind on its own for Linux: one file with the engine inside. Built where the
   # desktop app's preview builds (the package links the TPM's library for the app), and
   # refused if the Rewind program itself would need that library, which most computers lack.
@@ -595,7 +629,7 @@ jobs:
   # every file against it. Only then are the files attested and the release published.
   publish:
     name: Sign and publish
-    needs: [version, apk, windows, server, cli-linux, rewind-linux, extension]
+    needs: [version, apk, windows, server, cli-linux, rewind-linux, desktop-deb, extension]
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -753,6 +787,11 @@ jobs:
         run: |
           ./target/release/vault-release verify \
             --manifest "$RUNNER_TEMP/manifest/manifest.json" --version "$VERSION" --files dist
+          for suffix in "" "-mcp"; do
+            ./target/release/vault-release verify \
+              --manifest "$RUNNER_TEMP/manifest/manifest.json" --version "$VERSION" \
+              --deb "dist/vault-desktop-preview_${VERSION}_amd64${suffix}.deb"
+          done
           cp "$RUNNER_TEMP/manifest/manifest.json" "$RUNNER_TEMP/manifest/manifest.json.minisig" dist/
 
       # A new key (the manifest's or the APK's) is taken only by apps that updated to the
@@ -811,7 +850,8 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
-          for file in manifest.json manifest.json.minisig "Entropy-Android-$VERSION.apk" \
+          for file in "vault-desktop-preview_${VERSION}_amd64.deb" "vault-desktop-preview_${VERSION}_amd64-mcp.deb" \
+              manifest.json manifest.json.minisig "Entropy-Android-$VERSION.apk" \
               "vault-mobile-android-$VERSION.apk" "Entropy-desktop.exe" "vault-desktop.exe"; do
             if [ ! -s "dist/$file" ]; then
               echo "::error::No $file: nothing is published"
@@ -836,6 +876,7 @@ jobs:
 
           ### Downloads
           - **Desktop (Windows x64), installed:** \`Entropy-Setup-$VERSION.exe\` puts Entropy in Program Files for everyone on the computer, where only an administrator can change it, with a small update service that installs new versions once Entropy is closed. The safest choice.
+          - **Desktop preview (Ubuntu 24.04 amd64):** \`vault-desktop-preview_${VERSION}_amd64.deb\` or \`vault-desktop-preview_${VERSION}_amd64-mcp.deb\` with the optional MCP system groups. Verify the signed manifest before installing (docs/LINUX.md). Use disposable vaults only.
           - **Desktop, portable:** \`Entropy-portable-$VERSION.zip\`: unzip it anywhere (a USB stick); everything it keeps stays in its folder, and it updates on a click. See its README.txt.
           - **Desktop, one file:** \`Entropy-desktop.exe\`: run it from where you saved it; it replaces itself on updates. It is also what the browser extension talks to.
           - The desktop programs need the Microsoft Visual C++ runtime (\`vc_redist.x64.exe\`), which most computers already have; a copy of its DLL beside the exe is ignored, on purpose. Not signed for Windows yet, so SmartScreen may ask first (More info → Run anyway).

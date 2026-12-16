@@ -94,6 +94,12 @@ enum Command {
         version: String,
         #[arg(long)]
         files: Option<PathBuf>,
+        /// Check one desktop .deb without downloading the other assets.
+        #[arg(long, conflicts_with_all = ["rotation_predecessor", "files"])]
+        deb: Option<PathBuf>,
+        /// Write only the verified bytes into an existing trusted directory. Never overwrite.
+        #[arg(long, requires = "deb")]
+        copy_to: Option<PathBuf>,
         /// Verify the published v0.7.1 predecessor during the signing key rotation.
         #[arg(long)]
         rotation_predecessor: bool,
@@ -170,12 +176,18 @@ fn run(command: Command) -> Result<()> {
             manifest,
             version,
             files,
+            deb,
+            copy_to,
             rotation_predecessor,
         } => {
             let bytes = read(&manifest, releases::MAX_MANIFEST_BYTES)?;
             let signature = read(&signature_path(&manifest), releases::MAX_SIGNATURE_BYTES)?;
             let keys = verification_keys(&version, rotation_predecessor)?;
             let checked = verify(&bytes, &signature, &version, keys)?;
+            if let Some(package) = deb {
+                check_deb(&checked, &package, copy_to.as_deref())?;
+                println!("Verified package {}", package.display());
+            }
             if let Some(dir) = files {
                 check_files(&checked, &dir)?;
             }
@@ -216,7 +228,12 @@ fn password() -> Result<Zeroizing<String>> {
 }
 
 fn read(path: &Path, max: usize) -> Result<Vec<u8>> {
-    let bytes = fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    fs::File::open(path)?
+        .take(max as u64 + 1)
+        .read_to_end(&mut bytes)
+        .with_context(|| format!("reading {}", path.display()))?;
     if bytes.len() > max {
         bail!("{} is larger than it could be", path.display());
     }
@@ -431,6 +448,61 @@ fn verify(manifest: &[u8], signature: &[u8], version: &str, keys: &[&str]) -> Re
     Ok(checked)
 }
 
+/// Authenticate the whole archive, including maintainer scripts, before dpkg sees it.
+/// Never reopen an untrusted download to produce the installable copy.
+fn check_deb(manifest: &Manifest, package: &Path, destination: Option<&Path>) -> Result<()> {
+    let name = package
+        .file_name()
+        .and_then(|s| s.to_str())
+        .context("missing package name")?;
+    let base = format!("vault-desktop-preview_{}_amd64", manifest.version);
+    if name != format!("{base}.deb") && name != format!("{base}-mcp.deb") {
+        bail!("unexpected Debian package name or version");
+    }
+    let expected = manifest
+        .file(name)
+        .context("package missing from signed manifest")?;
+    let meta = fs::symlink_metadata(package)?;
+    if !meta.is_file()
+        || meta.len() != expected.size
+        || expected.size > releases::MAX_DESKTOP_BYTES as u64
+    {
+        bail!("unexpected package type or size");
+    }
+    let bytes = read(package, usize::try_from(expected.size)?)?;
+    if bytes.len() as u64 != expected.size
+        || vault_sync_wire::hex(&Sha256::digest(&bytes)) != expected.sha256
+    {
+        bail!("package does not match the signed manifest");
+    }
+    if let Some(dir) = destination {
+        // The installer uses a fresh directory under an administrator-controlled
+        // parent. Keep the descriptor open so swapping the path cannot redirect
+        // our write. Never stage in a directory another user can modify.
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::{fd::AsRawFd, unix::fs::MetadataExt};
+            let before = fs::symlink_metadata(dir)?;
+            if !before.is_dir() {
+                bail!("expected a staging directory without a symlink");
+            }
+            let directory = fs::File::open(dir)?;
+            let meta = directory.metadata()?;
+            if (before.dev(), before.ino()) != (meta.dev(), meta.ino())
+                || meta.uid() != vault_platform::local_socket::uid()
+                || meta.mode() & 0o022 != 0
+            {
+                bail!("unsafe staging directory");
+            }
+            let pinned = PathBuf::from(format!("/proc/self/fd/{}", directory.as_raw_fd()));
+            write_new(&pinned.join(name), &bytes)?;
+        }
+        #[cfg(not(target_os = "linux"))]
+        write_new(&dir.join(name), &bytes)?;
+    }
+    Ok(())
+}
+
 /// Every file `manifest` lists is in `dir` as it lists it, and every file in `dir` (but the
 /// manifest and its signature) is listed.
 fn check_files(manifest: &Manifest, dir: &Path) -> Result<()> {
@@ -561,6 +633,99 @@ mod tests {
         fs::write(&exe, b"MZ a test program").unwrap();
         fs::write(dir.path().join("extra.zip"), b"PK").unwrap();
         assert!(check_files(&checked, dir.path()).is_err());
+    }
+
+    #[test]
+    #[ignore = "requires the two built desktop packages"]
+    fn packaged_debian_archives() {
+        let version = std::env::var("VAULT_TEST_DEB_VERSION").unwrap();
+        let dir = PathBuf::from(std::env::var_os("VAULT_TEST_DEB_DIR").unwrap());
+        let files = ["", "-mcp"]
+            .map(|suffix| dir.join(format!("vault-desktop-preview_{version}_amd64{suffix}.deb")));
+        let key = SecretKey::generate().unwrap();
+        let manifest = write_manifest(
+            &version,
+            "2026-11-27T12:00:00Z",
+            COMMIT,
+            &"ab".repeat(32),
+            &files,
+        )
+        .unwrap();
+        let signature = sign_manifest(&key, manifest.as_bytes(), &version).unwrap();
+        let checked = verify(
+            manifest.as_bytes(),
+            signature.as_bytes(),
+            &version,
+            &[&key.public()],
+        )
+        .unwrap();
+        let stage = tempfile::tempdir().unwrap();
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(stage.path(), fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        for path in files {
+            check_deb(&checked, &path, Some(stage.path())).unwrap();
+            let copy = stage.path().join(path.file_name().unwrap());
+            let mut bytes = fs::read(&copy).unwrap();
+            assert!(bytes.starts_with(b"!<arch>\n"));
+            assert!(bytes == fs::read(path).unwrap());
+            bytes[0] ^= 1;
+            fs::write(&copy, bytes).unwrap();
+            assert!(check_deb(&checked, &copy, None).is_err());
+        }
+    }
+
+    #[test]
+    fn only_signed_debian_package_bytes_can_be_staged() {
+        let dir = tempfile::tempdir().unwrap();
+        let trusted = tempfile::tempdir().unwrap();
+        let name = "vault-desktop-preview_1.2.3_amd64-mcp.deb";
+        let package = dir.path().join(name);
+        let data = b"disposable package";
+        fs::write(&package, data).unwrap();
+        let key = SecretKey::generate().unwrap();
+        let manifest = write_manifest(
+            "1.2.3",
+            "2026-11-27T12:00:00Z",
+            COMMIT,
+            &"ab".repeat(32),
+            std::slice::from_ref(&package),
+        )
+        .unwrap();
+        let signature = sign_manifest(&key, manifest.as_bytes(), "1.2.3").unwrap();
+        let checked = verify(
+            manifest.as_bytes(),
+            signature.as_bytes(),
+            "1.2.3",
+            &[&key.public()],
+        )
+        .unwrap();
+        let stage = Some(trusted.path());
+        let wrong = dir.path().join("vault-desktop-preview_1.2.3_amd64.deb");
+        fs::write(&wrong, data).unwrap();
+        assert!(check_deb(&checked, &wrong, stage).is_err());
+        fs::write(&package, [0; 18]).unwrap();
+        assert!(check_deb(&checked, &package, stage).is_err());
+        fs::write(&package, b"short").unwrap();
+        assert!(check_deb(&checked, &package, stage).is_err());
+        assert!(!trusted.path().join(name).exists());
+        fs::write(&package, data).unwrap();
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::{PermissionsExt, symlink};
+            let link = dir.path().join("link");
+            symlink(trusted.path(), &link).unwrap();
+            assert!(check_deb(&checked, &package, Some(&link)).is_err());
+            fs::set_permissions(trusted.path(), fs::Permissions::from_mode(0o770)).unwrap();
+            assert!(check_deb(&checked, &package, stage).is_err());
+            fs::set_permissions(trusted.path(), fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        check_deb(&checked, &package, stage).unwrap();
+        assert!(check_deb(&checked, &package, stage).is_err());
+        fs::write(&package, b"replaced").unwrap();
+        assert_eq!(fs::read(trusted.path().join(name)).unwrap(), data);
     }
 
     #[test]

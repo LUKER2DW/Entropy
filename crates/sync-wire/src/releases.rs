@@ -142,6 +142,17 @@ pub fn portable_zip_name(version: &str) -> String {
     format!("Entropy-portable-{version}.zip")
 }
 
+/// The Debian package of the Linux desktop in release `version` for `arch` (`amd64`,
+/// `arm64`), the variant with the local integrations (`vault-mcp`, the `entropy` command's
+/// link and their reserved groups) when `integrations` says so
+/// (`apps/desktop/linux/build-deb.sh`). `None` for another architecture.
+pub fn deb_name(version: &str, arch: &str, integrations: bool) -> Option<String> {
+    matches!(arch, "amd64" | "arm64").then(|| {
+        let suffix = if integrations { "-mcp" } else { "" };
+        format!("vault-desktop-preview_{version}_{arch}{suffix}.deb")
+    })
+}
+
 /// The update service's program, inside the installer (`apps/updater`).
 pub const UPDATER_EXE: &str = "vault-updater.exe";
 
@@ -618,6 +629,14 @@ impl Verified {
     /// installed copy downloads and runs (`apps/updater`).
     pub fn installer(&self) -> Result<Package, ManifestError> {
         self.package(&installer_name(self.version()), MAX_INSTALLER_BYTES)
+    }
+
+    /// The Linux desktop's Debian package ([`deb_name`]), as the manifest lists it: what the
+    /// Linux update service downloads and installs (`apps/updater`).
+    pub fn deb_package(&self, arch: &str, integrations: bool) -> Result<Package, ManifestError> {
+        let name = deb_name(self.version(), arch, integrations)
+            .ok_or_else(|| ManifestError::NoFile(format!("a package for {arch}")))?;
+        self.package(&name, MAX_INSTALLER_BYTES)
     }
 }
 
@@ -1314,6 +1333,45 @@ mod tests {
             older.installer(),
             Err(ManifestError::NoFile("Entropy-Setup-2.0.0.exe".into()))
         );
+    }
+
+    /// The Linux package is this version's, for this architecture and variant, as listed.
+    #[test]
+    fn the_debian_package_is_this_versions_arch_and_variant() {
+        let key = TestKey::new();
+        let (plain, mcp): (&[u8], &[u8]) = (b"!<arch> plain", b"!<arch> integrations");
+        assert_eq!(
+            deb_name("2.0.0", "amd64", false).unwrap(),
+            "vault-desktop-preview_2.0.0_amd64.deb"
+        );
+        assert_eq!(deb_name("2.0.0", "i386", false), None);
+        assert_eq!(deb_name("2.0.0", "../amd64", true), None);
+        let release = verified(
+            "2.0.0",
+            &[
+                ("vault-desktop-preview_2.0.0_amd64.deb", plain),
+                ("vault-desktop-preview_2.0.0_amd64-mcp.deb", mcp),
+            ],
+            &key,
+        );
+        assert_eq!(
+            release.deb_package("amd64", false).unwrap().sha256,
+            sha256(plain)
+        );
+        let integrations = release.deb_package("amd64", true).unwrap();
+        assert_eq!(
+            integrations.name,
+            "vault-desktop-preview_2.0.0_amd64-mcp.deb"
+        );
+        assert_eq!(integrations.sha256, sha256(mcp));
+        assert!(release.deb_package("arm64", false).is_err());
+        assert!(release.deb_package("riscv64", false).is_err());
+        let older = verified(
+            "2.0.0",
+            &[("vault-desktop-preview_1.9.0_amd64.deb", plain)],
+            &key,
+        );
+        assert!(older.deb_package("amd64", false).is_err());
     }
 
     /// A release from before 0.8.0 has only the old names, and one from 0.8.0 on both (for the

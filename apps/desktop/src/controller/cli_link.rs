@@ -18,10 +18,9 @@ use std::{
 use slint::{ModelRc, SharedString, VecModel};
 use vault_browser::origin::Origin;
 use vault_core::{ItemData, ItemId, ItemKind, site_lists};
-use vault_platform::{
-    browser_link,
-    cli_link::{self, Answer, Request, Secret, field_value},
-};
+#[cfg(not(target_os = "linux"))]
+use vault_platform::browser_link;
+use vault_platform::cli_link::{self, Answer, Request, Secret, field_value};
 
 use super::{AfterUnlock, Controller, Runner, error, field, protection};
 
@@ -45,27 +44,52 @@ pub(super) struct Pending {
 /// The listening thread; dropping it stops it.
 pub(super) struct Listener {
     stop: Arc<AtomicBool>,
+    #[cfg(not(target_os = "linux"))]
     name: String,
+    #[cfg(target_os = "linux")]
+    server: Arc<cli_link::LinuxServer>,
 }
 
 impl Drop for Listener {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
+        #[cfg(not(target_os = "linux"))]
         browser_link::wake(&self.name);
+        #[cfg(target_os = "linux")]
+        self.server.stop();
     }
 }
 
+/// Whether `program` may ask here: on Windows the `vault` command beside this app with its
+/// signer; on Linux the kernel already vouched for the installed command's role.
+fn is_command(program: &std::path::Path) -> bool {
+    #[cfg(target_os = "linux")]
+    return program == std::path::Path::new(vault_platform::mcp_link::CLI);
+    #[cfg(not(target_os = "linux"))]
+    return cli_link::is_command(program);
+}
+
 fn listen() -> anyhow::Result<Listener> {
+    #[cfg(not(target_os = "linux"))]
     let name = cli_link::pipe_name()?;
+    #[cfg(not(target_os = "linux"))]
     let mut server = browser_link::Server::bind_any(&name)?;
+    #[cfg(target_os = "linux")]
+    let endpoint = Arc::new(cli_link::LinuxServer::bind()?);
+    #[cfg(target_os = "linux")]
+    let server = endpoint.clone();
     let stop = Arc::new(AtomicBool::new(false));
     let stopping = stop.clone();
     std::thread::spawn(move || {
         while !stopping.load(Ordering::SeqCst) {
             let served = server.serve_one_from(|program, message| {
-                // Only the `vault` command (signed as this app, once the programs are signed):
-                // another program of this user's can't put its own questions to the person.
-                let answer = if !cli_link::is_command(program) {
+                if stopping.load(Ordering::SeqCst) {
+                    return serde_json::to_vec(&Answer::Denied).unwrap_or_default();
+                }
+                // Only the `vault` command (signed as this app, once the programs are signed;
+                // the installed role on Linux): another program of this user's can't put its
+                // own questions to the person.
+                let answer = if !is_command(program) {
                     Answer::Error {
                         detail: "only the vault command is answered here".into(),
                     }
@@ -84,7 +108,13 @@ fn listen() -> anyhow::Result<Listener> {
             }
         }
     });
-    Ok(Listener { stop, name })
+    Ok(Listener {
+        stop,
+        #[cfg(not(target_os = "linux"))]
+        name,
+        #[cfg(target_os = "linux")]
+        server: endpoint,
+    })
 }
 
 /// Hands the request to the UI thread, then waits for the answer the person gives there.
@@ -128,7 +158,10 @@ impl Controller {
         self.cli_forget();
         let on = {
             let state = self.state.borrow();
-            state.settings.cli_link && state.runner != Runner::Inline
+            // The isolated Linux integration test runs the installed pair with an inline UI.
+            let inline = state.runner == Runner::Inline
+                && !(cfg!(target_os = "linux") && cli_link::available());
+            state.settings.cli_link && !inline
         };
         self.state.borrow_mut().cli_listener = None;
         if !on {

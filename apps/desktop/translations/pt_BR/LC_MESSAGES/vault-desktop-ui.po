@@ -9559,8 +9559,8 @@ msgid "The two PINs were different. Choose 4 to 12 digits again."
 msgstr "Os dois PINs eram diferentes. Escolha de 4 a 12 dígitos de novo."
 
 msgctxt "Messages"
-msgid "On GNOME Wayland, enable Entropy Screen Privacy in Extensions to hide this window from GNOME Shell screenshots. Check it with test data. Stop sharing or recording before entering secrets."
-msgstr "No GNOME Wayland, ative Entropy Screen Privacy em Extensões para ocultar esta janela nas capturas do GNOME Shell. Confira com dados de teste. Pare o compartilhamento ou a gravação antes de digitar segredos."
+msgid "On GNOME Wayland, Entropy Screen Privacy hides this window in Shell screenshots. Enabling Entropy Recording Block also stops all GNOME recording, sharing and remote access while Entropy windows are open. Test both extensions with disposable data."
+msgstr "No GNOME Wayland, Entropy Screen Privacy oculta esta janela nas capturas do Shell. Ativar Entropy Recording Block também interrompe todas as gravações, compartilhamentos de tela e acessos remotos do GNOME enquanto houver janelas do Entropy abertas. Teste as duas extensões com dados descartáveis."
 
 msgctxt "Messages"
 msgid "On Plasma 6.6 or later the Debian package includes a KWin script to hide this window from capture. After signing in again, check “Hide from Screen Capture” in the window menu. Stop sharing before entering secrets. Clipboard history may keep copied passwords."
@@ -9711,3 +9711,7 @@ msgstr "Mostrar por um minuto"
 msgctxt "ScreenCover"
 msgid "Close window"
 msgstr "Fechar janela"
+
+msgctxt "SettingsPage"
+msgid "The update service installs a newer version once no copy of Entropy runs, after checking it against the release's manifest (signed by the project's key). Only an administrator changes this, in /etc/vault-updater.conf."
+msgstr "O serviço de atualização instala uma versão mais nova quando nenhuma cópia do Entropy está aberta, depois de conferi-la com o manifesto da versão (assinado pela chave do projeto). Só um administrador altera isso, em /etc/vault-updater.conf."

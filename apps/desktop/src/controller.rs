@@ -1097,7 +1097,8 @@ impl Controller {
             .set_linux(cfg!(target_os = "linux"));
         if cfg!(target_os = "linux") && runner == Runner::Thread {
             settings.browser_locked_fill = false;
-            settings.cli_link = false;
+            // Only the installed pair with its reserved groups (`mcp_link`).
+            settings.cli_link &= vault_platform::cli_link::available();
         }
         let install_mode = vault_platform::install_mode::mode();
         // A portable copy: the browser extension's link is on where this computer's browsers
@@ -1119,6 +1120,7 @@ impl Controller {
             #[cfg(target_os = "linux")]
             let addons = vault_platform::install_mode::Addons {
                 mcp: vault_platform::mcp_link::available(),
+                command: vault_platform::cli_link::available(),
                 ..addons
             };
             addons

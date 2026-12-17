@@ -382,7 +382,7 @@ export global Messages {
     // Settings → Security on Linux: who can capture the screen on this desktop
     // (DesktopPlatform.desktop) and what keeps the window out there.
     public pure function linux-capture(desktop: int) -> string {
-        if (desktop == 1) { return @tr("On GNOME Wayland, enable Entropy Screen Privacy in Extensions to hide this window from GNOME Shell screenshots. Check it with test data. Stop sharing or recording before entering secrets."); }
+        if (desktop == 1) { return @tr("On GNOME Wayland, Entropy Screen Privacy hides this window in Shell screenshots. Enabling Entropy Recording Block also stops all GNOME recording, sharing and remote access while Entropy windows are open. Test both extensions with disposable data."); }
         if (desktop == 2) { return @tr("On Plasma 6.6 or later the Debian package includes a KWin script to hide this window from capture. After signing in again, check “Hide from Screen Capture” in the window menu. Stop sharing before entering secrets. Clipboard history may keep copied passwords."); }
         if (desktop == 3) { return @tr("On niri, the rules in Entropy's capture.kdl keep this window and the secure screen out of screenshots and screen sharing. Without them any program can capture the screen. Clipboard history may keep copied passwords."); }
         if (desktop == 4) { return @tr("On Hyprland, no_screen_share rules for this window and the secure screen keep them out of screen sharing (see the Linux guide). Without them any program can capture the screen. Clipboard history may keep copied passwords."); }

@@ -5468,7 +5468,7 @@ export component SettingsPage inherits Rectangle {
                         }
                     }
 
-                    if !DesktopPlatform.linux: SettingsCard {
+                    if !DesktopPlatform.linux || root.command-addon: SettingsCard {
                         icon: "terminal";
                         title: @tr("The vault command");
                         summary: @tr("Scripts get secrets through the open app: vault run, vault inject, and git's credential helper. Each use is asked here first.");
@@ -6840,10 +6840,16 @@ export component SettingsPage inherits Rectangle {
                             : @tr("Asks GitHub, where the project's releases are, every hour while the app runs and when you press the button. Nothing about your vault is sent.");
                         VerticalLayout {
                             spacing: 10px;
-                            Check {
+                            if !DesktopPlatform.linux || root.install-mode != 1: Check {
                                 text: @tr("Look for updates by itself");
                                 checked <=> root.update-checks;
                                 toggled => { root.settings-changed(); }
+                            }
+                            if DesktopPlatform.linux && root.install-mode == 1: Text {
+                                text: @tr("The update service installs a newer version once no copy of Entropy runs, after checking it against the release's manifest (signed by the project's key). Only an administrator changes this, in /etc/vault-updater.conf.");
+                                font-size: Theme.small;
+                                color: Theme.graphite;
+                                wrap: word-wrap;
                             }
                             if !DesktopPlatform.linux && root.install-mode != 2: HorizontalLayout {
                                 spacing: 8px;
@@ -6935,7 +6941,7 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
                     }
-                    if root.install-mode == 1: SettingsCard {
+                    if root.install-mode == 1 && !DesktopPlatform.linux: SettingsCard {
                         icon: "gear";
                         title: @tr("Add-ons");
                         summary: @tr("Choose which tools to install or remove.");

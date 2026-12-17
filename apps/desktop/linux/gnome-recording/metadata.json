@@ -1,0 +1,7 @@
+{
+    "uuid": "vault-recording@entropy.local",
+    "name": "Entropy Recording Block",
+    "description": "GNOME Wayland only. Opening Entropy stops ALL GNOME recording, screen sharing and remote desktop sessions on this desktop, even for other apps. New sessions are blocked until the last Entropy window closes. Do not enable during remote access. Use Entropy Screen Privacy separately for screenshots.",
+    "shell-version": ["46", "47", "48", "49", "50", "51"],
+    "version": 1
+}

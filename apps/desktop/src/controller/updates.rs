@@ -206,6 +206,12 @@ impl Controller {
             self.ask_service(Command::Install, asked);
             return;
         }
+        // A Linux copy that isn't the packaged one (with its update service) never replaces
+        // its own program: the release's page instead, for its package.
+        if cfg!(target_os = "linux") && self.state.borrow().runner != Runner::Inline {
+            self.open_release();
+            return;
+        }
         let app = self.app();
         let step = app.get_install_step();
         if (install::MANIFEST..=install::PUT).contains(&step) {

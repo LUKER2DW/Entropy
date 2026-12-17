@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# Stopped only when the package goes away: an upgrade may run from the service.
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+    deb-systemd-invoke stop vault-updater.service >/dev/null || true
+fi

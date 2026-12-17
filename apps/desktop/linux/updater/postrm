@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+unit=vault-updater.service
+if [ -d /run/systemd/system ]; then
+    systemctl --system daemon-reload >/dev/null || true
+fi
+helper=true
+command -v deb-systemd-helper >/dev/null 2>&1 && helper=deb-systemd-helper
+case "$1" in
+    remove)
+        "$helper" mask "$unit" >/dev/null || true
+        ;;
+    purge)
+        "$helper" purge "$unit" >/dev/null || true
+        "$helper" unmask "$unit" >/dev/null || true
+        rm -rf /var/cache/vault-updater
+        rm -f /etc/vault-updater.conf
+        ;;
+esac

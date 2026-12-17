@@ -6,7 +6,7 @@ root=$PWD
 profile=fast
 backup=false
 mcp=false
-packages=(-p vault-desktop)
+packages=(-p vault-desktop -p vault-cli -p vault-updater)
 for option in "$@"; do
     case "$option" in
         --with-backup) backup=true ;;
@@ -31,6 +31,23 @@ bin="$pkg/usr/bin/vault-desktop"
 install -Dm755 "$program" "$bin"
 strip --strip-unneeded "$bin"
 bash apps/desktop/linux/check-elf.sh "$bin"
+# The command line, as `entropy`: /usr/bin/vault belongs to other software on many systems.
+cli="$pkg/usr/bin/entropy"
+install -Dm755 "$root/target/$profile/vault" "$cli"
+strip --strip-unneeded "$cli"
+bash apps/desktop/linux/check-elf.sh "$cli"
+# The update service (root, systemd) and what tells it which variant is installed.
+lib="$pkg/usr/lib/vault-desktop-preview"
+updater="$lib/vault-updater"
+install -Dm755 "$root/target/$profile/vault-updater" "$updater"
+strip --strip-unneeded "$updater"
+bash apps/desktop/linux/check-elf.sh "$updater"
+install -Dm644 apps/desktop/linux/updater/vault-updater.service \
+    "$pkg/usr/lib/systemd/system/vault-updater.service"
+for script in postinst prerm postrm; do
+    install -m755 "apps/desktop/linux/updater/$script" "$pkg/DEBIAN/$script"
+done
+variant=base
 script="$pkg/usr/share/kwin/scripts/vault-capture"
 install -Dm644 apps/desktop/linux/capture/metadata.json "$script/metadata.json"
 install -Dm644 apps/desktop/linux/capture/contents/code/main.js "$script/contents/code/main.js"
@@ -38,13 +55,16 @@ install -Dm644 apps/desktop/linux/capture/contents/code/main.js "$script/content
 gnome="$pkg/usr/share/gnome-shell/extensions/vault-capture@entropy.local"
 install -Dm644 apps/desktop/linux/gnome/metadata.json "$gnome/metadata.json"
 install -Dm644 apps/desktop/linux/gnome/extension.js "$gnome/extension.js"
+recording="$pkg/usr/share/gnome-shell/extensions/vault-recording@entropy.local"
+install -Dm644 apps/desktop/linux/gnome-recording/metadata.json "$recording/metadata.json"
+install -Dm644 apps/desktop/linux/gnome-recording/extension.js "$recording/extension.js"
 install -Dm644 apps/desktop/linux/vault-desktop.desktop "$pkg/usr/share/applications/vault-desktop.desktop"
 desktop-file-validate "$pkg/usr/share/applications/vault-desktop.desktop"
 install -Dm644 apps/extension/icons/icon128.png "$pkg/usr/share/icons/hicolor/128x128/apps/vault-desktop.png"
 docs="$pkg/usr/share/doc/vault-desktop-preview"
 install -Dm644 LICENSE "$docs/copyright"
 install -m644 docs/LINUX.md apps/desktop/linux/capture.kdl "$docs/"
-elf=(-e"$bin")
+elf=(-e"$bin" -e"$cli" -e"$updater")
 extra=
 suffix=
 if $mcp; then
@@ -52,11 +72,14 @@ if $mcp; then
     install -m755 "$root/target/$profile/vault-mcp" "$addon"
     strip --strip-unneeded "$addon"
     bash apps/desktop/linux/check-elf.sh "$addon"
-    install -m755 apps/desktop/linux/mcp-postinst "$pkg/DEBIAN/postinst"
+    install -m755 apps/desktop/linux/integrations-setup "$lib/integrations-setup"
+    variant=integrations
     elf+=(-e"$addon")
     extra=", adduser"
     suffix=-mcp
 fi
+printf '%s\n' "$variant" > "$lib/variant"
+chmod 644 "$lib/variant"
 if $backup; then
     [[ "$arch" == amd64 ]] || { echo "Backup currently requires x64." >&2; exit 1; }
     python3 tools/prepare-backup.py "$stage/engine" --platform linux
@@ -81,16 +104,17 @@ dependencies=${dependencies#shlibs:Depends=}
 [[ "$dependencies" == *libc6* && "$dependencies" == *libtss2* ]] || exit 1
 cat > "$pkg/DEBIAN/control" <<CONTROL
 Package: vault-desktop-preview
-Version: $version~preview3
+Version: $version~preview4
 Architecture: $arch
 Maintainer: Entropy developers <maintainers@example.invalid>
 Section: utils
 Priority: optional
-Depends: $dependencies$extra, libtss2-tcti-device0t64, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libxcb1, libgl1, libegl1, xdg-utils, desktop-file-utils, shared-mime-info
+Depends: $dependencies$extra, init-system-helpers, libtss2-tcti-device0t64, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libxcb1, libgl1, libegl1, xdg-utils, desktop-file-utils, shared-mime-info
 Recommends: gnome-keyring | org.freedesktop.secrets, openssh-client, xdg-desktop-portal
 Description: Entropy password manager for Linux (experimental)
- A local-first desktop preview for disposable test vaults.
- No automatic desktop installation or update service.
+ A local-first desktop preview for disposable test vaults, with the entropy
+ command and an update service that installs only releases signed by the
+ project's release keys.
 CONTROL
 if [[ $profile == release ]]; then
     mkdir -p "$root/target/linux/release"
@@ -102,6 +126,13 @@ dpkg-deb --root-owner-group -Zxz -z4 --build "$pkg" "$output"
 dpkg-deb --info "$output" >/dev/null
 dpkg-deb --extract "$output" "$stage/check"
 cmp "$bin" "$stage/check/usr/bin/vault-desktop"
+for extension in vault-capture vault-recording; do
+    relative="usr/share/gnome-shell/extensions/$extension@entropy.local"
+    diff -r "$pkg/$relative" "$stage/check/$relative"
+done
+cmp "$cli" "$stage/check/usr/bin/entropy"
+cmp "$updater" "$stage/check/usr/lib/vault-desktop-preview/vault-updater"
+[[ "$(cat "$stage/check/usr/lib/vault-desktop-preview/variant")" == "$variant" ]]
 if $mcp; then cmp "$addon" "$stage/check/usr/bin/vault-mcp"; fi
 cd "$(dirname "$output")"
 sha256sum "$(basename "$output")" > "$(basename "$output").sha256"

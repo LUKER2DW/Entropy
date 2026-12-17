@@ -1,4 +1,4 @@
-"""Compare GNOME Shell screenshots on an isolated Wayland display. Never use a live session."""
+"""Exercise screenshots and optional PipeWire capture on an isolated GNOME Wayland display."""
 import json
 import os
 from pathlib import Path
@@ -13,6 +13,7 @@ from PIL import Image, ImageChops
 ROOT = Path(__file__).resolve().parents[1]
 UUID = 'vault-capture@entropy.local'
 PROBE = 'vault-test@entropy.local'
+BLOCK = 'vault-recording@entropy.local'
 
 
 def session(home, program):
@@ -21,6 +22,28 @@ def session(home, program):
             or 'DISPLAY' in os.environ or 'WAYLAND_DISPLAY' in os.environ):
         raise SystemExit('Run the test through its isolated session launcher')
     env = dict(os.environ, DBUS_SYSTEM_BUS_ADDRESS=os.environ['DBUS_SESSION_BUS_ADDRESS'])
+    if os.getenv('VAULT_TEST_PIPEWIRE') == '1':
+        if (os.getenv('PIPEWIRE_RUNTIME_DIR') != str(home / 'run')
+                or (home / 'run/pipewire-0').exists()):
+            raise SystemExit('Missing private PipeWire runtime')
+        with subprocess.Popen(['pipewire'], env=env) as daemon:
+            try:
+                for _ in range(100):
+                    if (home / 'run/pipewire-0').is_socket():
+                        break
+                    if daemon.poll() is not None:
+                        raise RuntimeError('Private PipeWire daemon exited')
+                    time.sleep(.05)
+                else:
+                    raise RuntimeError('Missing private PipeWire socket')
+                display(home, program, env)
+            finally:
+                daemon.terminate()
+    else:
+        display(home, program, env)
+
+
+def display(home, program, env):
     subprocess.run(['gsettings', 'set', 'org.gnome.shell', 'enabled-extensions', f"['{PROBE}']"],
                    env=env, check=True)
     subprocess.run(['gsettings', 'set', 'org.gnome.desktop.interface', 'enable-animations', 'false'],
@@ -53,6 +76,9 @@ def session(home, program):
                         time.sleep(.1)
                     if (home / 'finished').read_text() != 'ok':
                         raise RuntimeError('Shell test failed')
+                    if os.getenv('VAULT_TEST_PIPEWIRE') == '1':
+                        from gnome_pipewire import check
+                        check(child, args, env)
                 finally:
                     child.kill()
         finally:
@@ -71,6 +97,9 @@ def main():
         (root / 'run').mkdir(mode=0o700)
         extensions = root / 'share/gnome-shell/extensions'
         shutil.copytree(script, extensions / UUID)
+        if os.getenv('VAULT_TEST_PIPEWIRE') == '1':
+            block = Path(sys.argv[3] if len(sys.argv) > 3 else ROOT / 'apps/desktop/linux/gnome-recording')
+            shutil.copytree(block, extensions / BLOCK)
         shutil.copytree(ROOT / 'tools/linux-gnome-test', extensions / PROBE)
         metadata = json.loads((script / 'metadata.json').read_text())
         metadata.update(uuid=PROBE, name='Disposable screenshot probe')
@@ -84,12 +113,14 @@ def main():
                    XDG_CURRENT_DESKTOP='GNOME', XDG_SESSION_TYPE='wayland',
                    VAULT_HOME=temp + '/state', VAULT_TEST_CREDENTIALS=temp + '/credentials',
                    VAULT_TEST_GNOME='1', LIBGL_ALWAYS_SOFTWARE='1')
+        if os.getenv('VAULT_TEST_PIPEWIRE') == '1':
+            env.update(VAULT_TEST_PIPEWIRE='1', PIPEWIRE_RUNTIME_DIR=temp + '/run')
         if program.name == 'secure_screen':
             env.update(VAULT_TEST_PROMPT='1')
         elif os.getenv('VAULT_TEST_REWIND') == '1':
             env.update(VAULT_TEST_REWIND='1')
         subprocess.run(['dbus-run-session', '--', sys.executable, Path(__file__).resolve(),
-                        '--session', root, program], env=env, cwd=root, check=True, timeout=55)
+                        '--session', root, program], env=env, cwd=root, check=True, timeout=90)
         for kind in ('stage', 'actor', 'area', 'screen', 'window'):
             def frame(mode):
                 with Image.open(root / f'{mode}-{kind}.png') as image:

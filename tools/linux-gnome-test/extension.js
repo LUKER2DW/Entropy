@@ -80,7 +80,16 @@ export default class Probe extends Extension {
             if (!global.get_window_actors().some(a => a.meta_window.get_wm_class() === 'vault-desktop'))
                 return GLib.SOURCE_CONTINUE;
             this._timer = 0;
-            run().catch(e => {
+            run().then(() => {
+                // A static headless scene may have no damage when an older
+                // PipeWire consumer finishes negotiating its first buffer.
+                if (GLib.getenv('VAULT_TEST_PIPEWIRE') === '1') {
+                    this._redraw = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+                        global.stage.queue_redraw();
+                        return GLib.SOURCE_CONTINUE;
+                    });
+                }
+            }).catch(e => {
                 console.error(e);
                 GLib.file_set_contents(`${GLib.get_home_dir()}/finished`, 'error');
             });
@@ -92,5 +101,8 @@ export default class Probe extends Extension {
         this._keyboard = null;
         if (this._timer)
             GLib.Source.remove(this._timer);
+        if (this._redraw)
+            GLib.Source.remove(this._redraw);
+        this._redraw = 0;
     }
 }

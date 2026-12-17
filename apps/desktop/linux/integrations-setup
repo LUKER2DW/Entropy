@@ -1,6 +1,7 @@
 #!/bin/sh
-# Only the optional MCP build installs this maintainer script. Reserve the
-# IDs across removal and reinstallation. Neither group grants file access.
+# Only the package with the local integrations (vault-mcp and the entropy
+# command's link to the desktop) ships this script; its postinst runs it.
+# Reserve the IDs across removal and reinstallation. No group grants file access.
 set -eu
 [ "$1" = configure ] || exit 0
 umask 077
@@ -23,6 +24,17 @@ reserve() {
     case "$gid" in [1-9][0-9][0-9]) ;; *) exit 1 ;; esac
     [ "$(getent group "$name")" = "$name:x:$gid:" ]
     [ "$(getent group "$gid")" = "$name:x:$gid:" ]
+    # A group password or delegated administrators could grant a role to
+    # someone absent from /etc/group. Never print the shadow entry.
+    if [ -f /etc/gshadow ]; then
+        awk -F: -v name="$name" '
+            $1 == name {
+                if (NF != 4 || $2 !~ /^[!*]/ || $3 != "" || $4 != "") exit 1
+                n++
+            }
+            END { if (n != 1) exit 1 }
+        ' /etc/gshadow
+    fi
     awk -F: -v id="$gid" '$3 == id { n++ } END { exit n != 1 }' /etc/group
     getent passwd > "$state/accounts"
     awk -F: -v id="$gid" '$4 == id {exit 1}' "$state/accounts"
@@ -34,13 +46,16 @@ reserve() {
 
 reserve vault-ipc-app
 reserve vault-ipc-mcp
+reserve vault-ipc-cli
 desktop=/usr/bin/vault-desktop
 mcp=/usr/bin/vault-mcp
-for program in "$desktop" "$mcp"; do
+cli=/usr/bin/entropy
+for program in "$desktop" "$mcp" "$cli"; do
     [ -f "$program" ] && [ ! -L "$program" ] || exit 1
     [ "$(stat -c '%u:%h' "$program")" = 0:1 ]
     case "$(stat -c '%a' "$program")" in 755|2755) ;; *) exit 1 ;; esac
 done
 chgrp vault-ipc-app "$desktop"
 chgrp vault-ipc-mcp "$mcp"
-chmod 2755 "$desktop" "$mcp"
+chgrp vault-ipc-cli "$cli"
+chmod 2755 "$desktop" "$mcp" "$cli"

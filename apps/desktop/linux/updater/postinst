@@ -1,0 +1,27 @@
+#!/bin/sh
+# Every Debian package of the desktop: the local integrations' groups when this
+# variant ships them, then the update service.
+set -eu
+case "$1" in
+    configure|abort-upgrade|abort-deconfigure|abort-remove) ;;
+    *) exit 0 ;;
+esac
+setup=/usr/lib/vault-desktop-preview/integrations-setup
+if [ -e "$setup" ]; then
+    [ "$(stat -c '%u:%a' "$setup")" = 0:755 ]
+    "$setup" "$1"
+fi
+unit=vault-updater.service
+deb-systemd-helper unmask "$unit" >/dev/null || true
+# Enabled on the first installation; a later upgrade keeps what the administrator chose.
+if deb-systemd-helper --quiet was-enabled "$unit"; then
+    deb-systemd-helper enable "$unit" >/dev/null || true
+else
+    deb-systemd-helper update-state "$unit" >/dev/null || true
+fi
+if [ -d /run/systemd/system ]; then
+    systemctl --system daemon-reload >/dev/null || true
+    # Never restart here: the service may be the one running this installation.
+    # A running service notices its new program and restarts by itself.
+    deb-systemd-invoke start "$unit" >/dev/null || true
+fi

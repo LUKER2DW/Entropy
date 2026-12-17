@@ -539,19 +539,36 @@ struct GenerateArgs {
 }
 
 fn main() {
+    // The installed command (`/usr/bin/entropy`) starts with its role group effective: it is
+    // kept only as the saved ID, first of all (`mcp_link`).
+    #[cfg(target_os = "linux")]
+    if vault_platform::mcp_link::drop_effective_group().is_err() {
+        eprintln!("error: could not drop the installed command's role group");
+        std::process::exit(1);
+    }
     // Before anything loads a DLL by name: System32 only, never next to the exe.
     vault_platform::process::restrict_dll_search();
     // Other programs of this user can't read, write or steer the process (Windows release
     // builds: a debugger can't attach afterwards; Linux: no core dump, no ptrace), and the
     // mitigation policies that keep it working.
-    if !cfg!(debug_assertions) || cfg!(target_os = "linux") {
+    #[cfg(target_os = "linux")]
+    if !vault_platform::process::protect_memory() {
+        eprintln!("error: Linux process memory protection failed");
+        std::process::exit(1);
+    }
+    #[cfg(not(target_os = "linux"))]
+    if !cfg!(debug_assertions) {
         vault_platform::process::protect_memory();
     }
     vault_platform::process::apply_mitigations();
     // Files made from here on are this user's alone (Unix: 0600 files, 0700 folders).
     vault_platform::process::private_new_files();
-    // The vault key and the item guard key stay encrypted between uses (CryptProtectMemory).
-    vault_platform::secure_memory::install_key_shield();
+    // The vault key and the item guard key stay encrypted between uses.
+    let shield = vault_platform::secure_memory::install_key_shield();
+    if cfg!(target_os = "linux") && !shield {
+        eprintln!("error: Linux could not protect the vault keys. Check the locked memory limit.");
+        std::process::exit(1);
+    }
     let code = match run() {
         Ok(code) => code,
         Err(error) => {

@@ -10,7 +10,7 @@
 //! - Linux and other Unix systems: it listens on `$XDG_RUNTIME_DIR/vault/agent-<vault id>.sock`
 //!   (0600 in a 0700 folder) and answers only processes of the same user (`SO_PEERCRED`). Its
 //!   process is not dumpable: no core file, no ptrace or `/proc/<pid>/mem` by other programs of
-//!   the user.
+//!   the user. Linux counts suspend in idle time and ends on logind session events.
 //! - Windows: it listens on the named pipe `vault-cli-agent-<user SID>-<vault id>`, whose
 //!   access list lets in the signed-in user alone, with remote clients refused, and the name
 //!   taken by the agent first (a program holding it already makes `vault unlock` fail). It
@@ -44,6 +44,7 @@ use vault_platform::{
     DeviceState, RollbackStatus,
     cli_link::{Reference, Secret, field_value},
     device,
+    secure_memory::SecretSlot,
 };
 use zeroize::Zeroizing;
 
@@ -54,6 +55,47 @@ use crate::{
     reader::{self, ItemView, Row},
     session::{self, Session, explain},
 };
+
+#[cfg(not(target_os = "linux"))]
+type LastUse = Instant;
+
+/// Linux Instant pauses during suspend. Use the larger elapsed time and
+/// expire the session if the boot clock fails or moves backwards.
+#[cfg(target_os = "linux")]
+#[derive(Clone, Copy)]
+struct LastUse {
+    instant: Instant,
+    boot: Option<i64>,
+}
+
+#[cfg(target_os = "linux")]
+impl LastUse {
+    fn now() -> Self {
+        Self {
+            instant: Instant::now(),
+            boot: device::uptime_seconds(),
+        }
+    }
+
+    fn elapsed(self) -> Duration {
+        let boot_elapsed = device::uptime_seconds()
+            .and_then(|now| u64::try_from(now.checked_sub(self.boot?)?).ok())
+            .map(Duration::from_secs)
+            .unwrap_or(Duration::MAX);
+        self.instant.elapsed().max(boot_elapsed)
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn idle_time_includes_suspend_and_requires_a_working_clock() {
+    let mut last = LastUse::now();
+    assert!(last.elapsed() < Duration::from_secs(5));
+    last.boot = last.boot.map(|seconds| seconds - 600);
+    assert!(last.elapsed() >= Duration::from_secs(600));
+    last.boot = None;
+    assert_eq!(last.elapsed(), Duration::MAX);
+}
 
 /// The longest a person may ask for.
 pub const MAX_MINUTES: u64 = 8 * 60;
@@ -196,8 +238,53 @@ mod transport {
     use vault_platform::local_socket;
     use zeroize::Zeroizing;
 
-    use super::MAX_MESSAGE;
+    use super::{LastUse, MAX_MESSAGE};
     use crate::exit;
+
+    #[cfg(target_os = "linux")]
+    pub(super) static REVOKED: std::sync::atomic::AtomicBool =
+        std::sync::atomic::AtomicBool::new(false);
+
+    pub(super) fn expired(last: LastUse, idle: Duration) -> bool {
+        #[cfg(target_os = "linux")]
+        if REVOKED.load(std::sync::atomic::Ordering::Acquire) {
+            return true;
+        }
+        last.elapsed() >= idle
+    }
+
+    // A peer can send a partial request or stop reading an answer. Bound
+    // each blocking call and recheck revocation even between short reads.
+    pub(super) struct Connection {
+        socket: UnixStream,
+        pub(super) last: LastUse,
+        idle: Duration,
+    }
+
+    impl Connection {
+        fn checked(&mut self) -> std::io::Result<&mut UnixStream> {
+            if expired(self.last, self.idle) {
+                return Err(std::io::ErrorKind::PermissionDenied.into());
+            }
+            Ok(&mut self.socket)
+        }
+    }
+
+    impl Read for Connection {
+        fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
+            self.checked()?.read(bytes)
+        }
+    }
+
+    impl Write for Connection {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.checked()?.write(bytes)
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            self.checked()?.flush()
+        }
+    }
 
     /// Where the agent of the vault `vault_id` listens.
     pub fn address(vault_id: &str) -> Result<PathBuf> {
@@ -245,6 +332,11 @@ mod transport {
     ) -> Result<A> {
         let mut stream = UnixStream::connect(address)
             .map_err(|_| exit::locked("the agent ended (locked): run `vault unlock` again"))?;
+        anyhow::ensure!(
+            local_socket::peer_uid(&stream)? == local_socket::uid(),
+            "wrong agent user"
+        );
+        stream.set_write_timeout(Some(Duration::from_secs(5)))?;
         stream.set_read_timeout(Some(Duration::from_secs(30)))?;
         write_message(&mut stream, request)?;
         read_message(&mut stream)
@@ -264,8 +356,12 @@ mod transport {
 
         /// The next request of this user's (another user's process is turned away before it
         /// says anything) and where to answer it; `Ok(None)` when none came for a moment.
-        pub fn next<R: for<'de> Deserialize<'de>>(&mut self) -> Result<Option<(R, UnixStream)>> {
-            let mut stream = match self.listener.accept() {
+        pub fn next<R: for<'de> Deserialize<'de>>(
+            &mut self,
+            last: LastUse,
+            idle: Duration,
+        ) -> Result<Option<(R, Connection)>> {
+            let stream = match self.listener.accept() {
                 Ok((stream, _)) => stream,
                 Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
                     std::thread::sleep(Duration::from_millis(150));
@@ -276,8 +372,14 @@ mod transport {
             if local_socket::peer_uid(&stream).ok() != Some(local_socket::uid()) {
                 return Ok(None);
             }
-            let _ = stream.set_nonblocking(false);
-            let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+            stream.set_nonblocking(false)?;
+            stream.set_read_timeout(Some(Duration::from_secs(1)))?;
+            stream.set_write_timeout(Some(Duration::from_secs(1)))?;
+            let mut stream = Connection {
+                socket: stream,
+                last,
+                idle,
+            };
             Ok(read_message::<R>(&mut stream).ok().map(|r| (r, stream)))
         }
 
@@ -719,7 +821,7 @@ pub fn lock(path: &Path) -> Result<bool> {
 
 struct Agent {
     path: PathBuf,
-    secret: Zeroizing<Vec<u8>>,
+    secret: SecretSlot,
     sealed: Vec<u8>,
     vault: Vault,
     file_hash: [u8; 32],
@@ -749,8 +851,8 @@ impl Agent {
         let hash = storage::fingerprint(&bytes);
         if hash != self.file_hash {
             // The item lock, if it was open, is asked for again.
-            let vault =
-                Vault::open_with_device(&bytes, &self.secret, &self.sealed).map_err(explain)?;
+            let vault = Vault::open_with_device(&bytes, &self.secret[..32], &self.sealed)
+                .map_err(explain)?;
             let mut state = DeviceState::load()?;
             if let RollbackStatus::Older {
                 revision,
@@ -993,7 +1095,7 @@ impl Agent {
         &mut self,
         request: Request<Operation>,
         idle: Duration,
-        last_use: &mut Instant,
+        last_use: &mut LastUse,
     ) -> (Answer, bool) {
         let Request {
             operation,
@@ -1007,7 +1109,7 @@ impl Agent {
                 read_only: self.read_only,
             }
         } else {
-            *last_use = Instant::now();
+            *last_use = LastUse::now();
             match self.fresh() {
                 Ok(()) => self.answer_checked(operation, item_check),
                 Err(err) => return (failed(&err), true),
@@ -1021,12 +1123,31 @@ impl Agent {
 /// `vault agent` (hidden; started by `vault unlock`): reads the secret and the sealed key from
 /// standard input, opens the vault, says "ready" on standard output and serves until idle.
 pub fn serve(path: &Path, minutes: u64, read_only: bool) -> Result<()> {
-    // Closed to other programs of this user in every build (the command does so in release
-    // builds only, for a debugger): the agent holds the vault open for minutes.
+    // Linux already requires process protection in main, even in debug builds.
+    #[cfg(not(target_os = "linux"))]
     vault_platform::process::protect_memory();
+    #[cfg(target_os = "linux")]
+    anyhow::ensure!(
+        vault_platform::session_watch::watch(|_| {
+            transport::REVOKED.store(true, std::sync::atomic::Ordering::Release);
+        }),
+        "could not start session watcher"
+    );
+    // Read directly from the pipe so the process-wide stdin buffer does
+    // not keep a second copy of the device secret throughout the session.
+    #[cfg(unix)]
+    let mut input = {
+        use std::os::fd::AsFd;
+        std::fs::File::from(std::io::stdin().as_fd().try_clone_to_owned()?)
+    };
+    #[cfg(not(unix))]
     let mut input = std::io::stdin();
-    let mut secret = Zeroizing::new(vec![0u8; 32]);
-    std::io::Read::read_exact(&mut input, &mut secret)?;
+    let mut secret = SecretSlot::new();
+    anyhow::ensure!(
+        !cfg!(target_os = "linux") || secret.is_locked(),
+        "could not lock the agent secret"
+    );
+    std::io::Read::read_exact(&mut input, &mut secret[..32])?;
     let mut len = [0u8; 4];
     std::io::Read::read_exact(&mut input, &mut len)?;
     let len = u32::from_le_bytes(len);
@@ -1036,7 +1157,7 @@ pub fn serve(path: &Path, minutes: u64, read_only: bool) -> Result<()> {
 
     let started = (|| -> Result<(Agent, transport::Listener)> {
         let bytes = storage::read(path).map_err(explain)?;
-        let vault = Vault::open_with_device(&bytes, &secret, &sealed).map_err(explain)?;
+        let vault = Vault::open_with_device(&bytes, &secret[..32], &sealed).map_err(explain)?;
         let address = transport::address(&vault.id_hex())?;
         let listener = transport::Listener::bind(address).context("listening")?;
         Ok((
@@ -1071,17 +1192,21 @@ pub fn serve(path: &Path, minutes: u64, read_only: bool) -> Result<()> {
 
 #[cfg(unix)]
 fn run(mut agent: Agent, mut listener: transport::Listener, idle: Duration) {
-    let mut last_use = Instant::now();
+    let mut last_use = LastUse::now();
     loop {
-        if last_use.elapsed() >= idle || !agent.path.exists() || !listener.intact() {
+        if transport::expired(last_use, idle) || !agent.path.exists() || !listener.intact() {
             break;
         }
-        let (request, mut stream) = match listener.next::<Request<Operation>>() {
+        let (request, mut stream) = match listener.next::<Request<Operation>>(last_use, idle) {
             Ok(Some(next)) => next,
             Ok(None) => continue,
             Err(_) => break,
         };
+        if transport::expired(last_use, idle) {
+            break;
+        }
         let (answer, end) = agent.handle(request, idle, &mut last_use);
+        stream.last = last_use;
         let _ = transport::write_message(&mut stream, &answer);
         if end {
             break;

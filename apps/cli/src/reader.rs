@@ -200,7 +200,8 @@ fn parse_id(hex: &str) -> Result<ItemId> {
 
 /// Where a reading command gets its answers.
 pub enum Reader {
-    /// Ask the desktop app first (Windows); opened here if it doesn't answer.
+    /// Ask the desktop app first (Windows; the installed command on Linux); opened here if it
+    /// doesn't answer.
     App,
     /// This user's agent, at its socket (Unix) or pipe (Windows).
     Agent(crate::agent::Client),
@@ -216,7 +217,7 @@ impl Reader {
         if ctx.local || prompter.is_script() {
             return Self::here(ctx, prompter);
         }
-        if cfg!(windows) && references && ctx.app_references && !app_left_out() {
+        if references && ctx.app_references && !app_left_out() && cli_link::can_ask() {
             return Ok(Self::App);
         }
         Self::without_app(ctx, prompter)

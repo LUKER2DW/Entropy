@@ -1,4 +1,5 @@
-//! The open desktop app answering the command (Windows; `vault_platform::cli_link`): the
+//! The open desktop app answering the command (Windows, and the installed command on Linux;
+//! `vault_platform::cli_link`): the
 //! values of `vault://` references for `vault read`, `run`, `inject` and `clip`, and git's
 //! credential helper, each use approved in the app. Through the app no master password is
 //! typed into, or kept by, a script.
@@ -37,9 +38,12 @@ pub fn unreachable(error: &anyhow::Error) -> bool {
 fn ask(request: &Request) -> Result<Answer> {
     let answer = match cli_link::ask(request) {
         Err(err)
-            if err
-                .downcast_ref::<std::io::Error>()
-                .is_some_and(|io| io.kind() == std::io::ErrorKind::NotFound) =>
+            if err.downcast_ref::<std::io::Error>().is_some_and(|io| {
+                matches!(
+                    io.kind(),
+                    std::io::ErrorKind::NotFound | std::io::ErrorKind::ConnectionRefused
+                )
+            }) =>
         {
             return Err(err.context(Unreachable));
         }
@@ -110,6 +114,11 @@ pub fn git_credential(action: &str) -> Result<()> {
     let (Some(protocol), Some(host)) = (fields.get("protocol"), fields.get("host")) else {
         return Ok(());
     };
+    if !cli_link::can_ask() {
+        // Linux: only the installed command proves its role to the app.
+        eprintln!("vault: only the installed command asks the desktop app here");
+        return Ok(());
+    }
     if protocol != "https" {
         return Ok(());
     }

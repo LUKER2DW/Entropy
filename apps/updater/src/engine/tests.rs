@@ -9,6 +9,7 @@ use vault_sync_wire::releases::{
 };
 
 use super::*;
+use vault_sync_wire::releases;
 
 const RUNNING: &str = "1.0.0";
 

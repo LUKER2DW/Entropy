@@ -1,7 +1,7 @@
 [package]
 name = "vault-updater"
 version = "0.8.0"
-description = "The update service of an installed Entropy (Windows): looks for signed releases and runs their installer"
+description = "The update service of an installed Entropy (Windows service, Linux systemd unit): looks for signed releases and installs them"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -19,6 +19,11 @@ workspace = true
 [dependencies]
 vault-platform = { path = "../../crates/platform" }
 vault-sync-wire = { path = "../../crates/sync-wire" }
+
+# Linux: the fetcher's answer, and the open flags of root's files.
+[target.'cfg(target_os = "linux")'.dependencies]
+serde_json = "1"
+libc = "0.2"
 
 # Running as a Windows service: the service control manager's calls (Mullvad's crate).
 [target.'cfg(windows)'.dependencies]

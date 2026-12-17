@@ -20,7 +20,7 @@ use vault_platform::{
     self_update::{self, Step, UpdateError},
     update_service::{AUTO_CHECK_VALUE, AUTO_INSTALL_VALUE, Command, Failure, Phase, Status},
 };
-use vault_sync_wire::releases::{self, Package, Release};
+use vault_sync_wire::releases::{ManifestError, Package, Release, Verified};
 
 /// How often the service looks by itself.
 pub const LOOK_EVERY: Duration = Duration::from_secs(60 * 60);
@@ -71,6 +71,11 @@ pub trait Machine {
     fn clear_reopen(&mut self);
     /// Opens Vault again for the person, when the note was left (taken away either way).
     fn reopen(&mut self);
+    /// The file of a checked release this computer installs: Windows' installer by default,
+    /// the Debian package of this architecture and variant on Linux.
+    fn pick(&self, release: &Verified) -> Result<Package, ManifestError> {
+        release.installer()
+    }
 }
 
 /// Why a release isn't taken.
@@ -84,6 +89,7 @@ pub fn decide(
     fetched: &Fetched,
     keys: &[&str],
     running: &str,
+    pick: &dyn Fn(&Verified) -> Result<Package, ManifestError>,
 ) -> Result<Option<(String, Package)>, Refusal> {
     let refused = |why: String| Refusal(Failure::Refused, why);
     let verified = fetched
@@ -94,9 +100,7 @@ pub fn decide(
     if !verified.is_newer_than(running) {
         return Ok(None);
     }
-    let package = verified
-        .installer()
-        .map_err(|err| refused(err.to_string()))?;
+    let package = pick(&verified).map_err(|err| refused(err.to_string()))?;
     Ok(Some((verified.version().to_owned(), package)))
 }
 
@@ -253,7 +257,13 @@ impl<M: Machine> Engine<M> {
             Err(_) => return self.fail(Failure::Network),
         };
         let keys: Vec<&str> = self.keys.iter().map(String::as_str).collect();
-        let (version, package) = match decide(&fetched, &keys, &self.running) {
+        let decided = {
+            let machine = self.machine();
+            decide(&fetched, &keys, &self.running, &|release| {
+                machine.pick(release)
+            })
+        };
+        let (version, package) = match decided {
             Ok(Some(taken)) => taken,
             Ok(None) => {
                 self.ready = None;
@@ -282,7 +292,8 @@ impl<M: Machine> Engine<M> {
             Ok(folder) => folder,
             Err(_) => return self.fail(Failure::Folder),
         };
-        let path = folder.join(releases::installer_name(&version));
+        // The manifest's own name for it (checked to be this release's, `releases`).
+        let path = folder.join(&package.name);
         self.machine().clean(&folder, None);
         self.set(|status| status.phase = Phase::Downloading);
         let shared = self.shared.clone();

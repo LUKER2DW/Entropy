@@ -12,10 +12,17 @@
 //!
 //! `vault-updater service` is what the service control manager starts; nothing else is done
 //! from the command line but `--version`.
+//!
+//! On Linux the same engine runs as the systemd unit `vault-updater.service` (root) of a
+//! `.deb` installation and installs the release's own Debian package with `apt-get`; the
+//! network is used only by the service's unprivileged children (`fetch-release`,
+//! `fetch-file`, as `nobody`), see `linux.rs`.
 
-#![cfg_attr(not(windows), allow(dead_code))]
+#![cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
 
 mod engine;
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(windows)]
 mod service;
 
@@ -41,10 +48,16 @@ fn main() -> std::process::ExitCode {
         }
         #[cfg(windows)]
         ["service"] => service::run(),
+        #[cfg(target_os = "linux")]
+        ["service"] => linux::run(),
+        #[cfg(target_os = "linux")]
+        ["fetch-release"] => linux::fetch_release(),
+        #[cfg(target_os = "linux")]
+        ["fetch-file", url, size, sha256] => linux::fetch_file(url, size, sha256),
         _ => {
             eprintln!(
-                "vault-updater is Entropy's update service: Windows starts it (`vault-updater \
-                 service`). Nothing else is done from here."
+                "vault-updater is Entropy's update service: Windows or systemd starts it \
+                 (`vault-updater service`). Nothing else is done from here."
             );
             std::process::ExitCode::from(2)
         }

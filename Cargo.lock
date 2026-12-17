@@ -8522,6 +8522,8 @@ name = "vault-updater"
 version = "0.8.0"
 dependencies = [
  "embed-resource",
+ "libc",
+ "serde_json",
  "tempfile",
  "vault-platform",
  "vault-sync-wire",

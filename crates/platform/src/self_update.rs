@@ -163,6 +163,26 @@ pub fn download_checked(
     download(package, file, temp, progress)
 }
 
+/// Downloads `package` into `file` (a pipe the Linux update service reads: its unprivileged
+/// fetcher), at most its listed size and checked by SHA-256 as it streams. The reader checks
+/// it again itself.
+pub fn fetch_into(
+    package: &Package,
+    file: File,
+    progress: &mut dyn FnMut(Step),
+) -> Result<(), UpdateError> {
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .https_only(true)
+        .max_redirects(4)
+        .timeout_global(Some(Duration::from_secs(30 * 60)))
+        .user_agent(USER_AGENT)
+        .build()
+        .into();
+    let answer = with_retries(&RETRY_WAITS, || agent.get(&package.url).call())
+        .map_err(|err| UpdateError::Network(format!("{NETWORK}{err}")))?;
+    write_checked(answer.into_body().into_reader(), package, file, progress)
+}
+
 /// Downloads `package` into `file` (at `temp`) and checks it.
 fn download(
     package: &Package,
@@ -223,8 +243,11 @@ pub fn write_checked(
             "the program downloaded isn't the size the release's manifest lists".into(),
         ));
     }
-    file.sync_all()
-        .map_err(|err| UpdateError::Install(err.to_string()))?;
+    // A pipe (the Linux fetcher's output) has nothing to flush to disk.
+    if file.metadata().is_ok_and(|meta| meta.is_file()) {
+        file.sync_all()
+            .map_err(|err| UpdateError::Install(err.to_string()))?;
+    }
     drop(file);
     let got = hex(&hasher.finalize());
     if got != package.sha256 {

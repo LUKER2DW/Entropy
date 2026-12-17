@@ -306,8 +306,13 @@ mod imp {
 mod imp {
     use std::path::PathBuf;
 
-    /// Only Windows has an installer for now.
+    /// Linux: `/usr/bin` for the desktop the `.deb` installed, with its update service
+    /// (`linux_updates::packaged_desktop`). Nothing elsewhere.
     pub(super) fn install_dir() -> Option<PathBuf> {
+        #[cfg(target_os = "linux")]
+        if std::env::current_exe().is_ok_and(|exe| crate::linux_updates::packaged_desktop(&exe)) {
+            return Some(PathBuf::from("/usr/bin"));
+        }
         None
     }
 

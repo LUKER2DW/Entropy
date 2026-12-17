@@ -36,6 +36,8 @@ pub mod kit_pdf;
 pub mod kit_print;
 pub mod leak_check;
 pub mod linux_desktop;
+#[cfg(target_os = "linux")]
+pub mod linux_updates;
 #[cfg(unix)]
 pub mod local_socket;
 pub mod locale;

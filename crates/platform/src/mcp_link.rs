@@ -1,7 +1,8 @@
-//! Linux desktop ↔ MCP transport. Each installed ELF has its own otherwise unused
-//! system group. Keep that group only as the saved GID. Linux checks a sender's
-//! explicit SCM_CREDENTIALS against its real, effective or saved IDs. A process
-//! with just the user's UID cannot claim either role. See THREAT_MODEL.md §2.5.
+//! Linux desktop ↔ add-on transport: the MCP server (`mcp.sock`) and the `entropy`
+//! command (`cli.sock`). Each installed ELF has its own otherwise unused system
+//! group. Keep that group only as the saved GID. Linux checks a sender's explicit
+//! SCM_CREDENTIALS against its real, effective or saved IDs. A process with just
+//! the user's UID cannot claim any role. See THREAT_MODEL.md §2.5.
 
 use std::{
     fs,
@@ -28,6 +29,11 @@ use crate::{
 
 const APP: &str = "/usr/bin/vault-desktop";
 const MCP: &str = "/usr/bin/vault-mcp";
+/// The command line, installed under its own name: `/usr/bin/vault` belongs to other
+/// software on many systems.
+pub const CLI: &str = "/usr/bin/entropy";
+const APP_GROUP: &str = "vault-ipc-app";
+const ROLE_GROUPS: [&str; 3] = [APP_GROUP, "vault-ipc-mcp", "vault-ipc-cli"];
 const TIMEOUT: Duration = Duration::from_secs(3);
 const DENIED: io::ErrorKind = io::ErrorKind::PermissionDenied;
 
@@ -46,10 +52,50 @@ pub fn drop_effective_group() -> io::Result<()> {
     Ok(())
 }
 
+/// The program on the other end of the desktop's socket.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Peer {
+    /// `vault-mcp`, for AI agents.
+    Mcp,
+    /// The `entropy` command (`cli_link`).
+    Cli,
+}
+
+impl Peer {
+    fn group(self) -> &'static str {
+        match self {
+            Self::Mcp => "vault-ipc-mcp",
+            Self::Cli => "vault-ipc-cli",
+        }
+    }
+
+    /// The installed program that alone may hold this role.
+    pub fn program(self) -> &'static str {
+        match self {
+            Self::Mcp => MCP,
+            Self::Cli => CLI,
+        }
+    }
+
+    fn marker(self) -> u8 {
+        match self {
+            Self::Mcp => b'M',
+            Self::Cli => b'C',
+        }
+    }
+
+    fn socket(self) -> &'static str {
+        match self {
+            Self::Mcp => "mcp.sock",
+            Self::Cli => "cli.sock",
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Roles {
     app: u32,
-    mcp: u32,
+    peer: u32,
 }
 
 fn group(groups: &str, name: &str) -> Option<u32> {
@@ -57,7 +103,12 @@ fn group(groups: &str, name: &str) -> Option<u32> {
         .lines()
         .filter(|line| line.split(':').next() == Some(name));
     let mut fields = entries.next()?.split(':');
-    let id = fields.nth(2)?.parse::<u32>().ok()?;
+    // A password field other than the package's shadow marker may let
+    // non-members acquire the role through a group login.
+    if fields.nth(1)? != "x" {
+        return None;
+    }
+    let id = fields.next()?.parse::<u32>().ok()?;
     if !(100..1000).contains(&id)
         || !fields.next()?.is_empty()
         || fields.next().is_some()
@@ -74,7 +125,7 @@ fn group(groups: &str, name: &str) -> Option<u32> {
 }
 
 // A delegated range can let a user claim a role from a child user namespace.
-fn check_subgids(reserved: [u32; 2]) -> io::Result<()> {
+fn check_subgids(reserved: &[u32]) -> io::Result<()> {
     let ranges = match fs::read_to_string("/etc/subgid") {
         Ok(ranges) => ranges,
         Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(()),
@@ -106,13 +157,18 @@ fn check_subgids(reserved: [u32; 2]) -> io::Result<()> {
 
 fn installed(path: &str, gid: u32) -> io::Result<fs::Metadata> {
     let meta = fs::symlink_metadata(path)?;
-    if !meta.is_file() || meta.uid() != 0 || meta.gid() != gid || meta.mode() & 0o7777 != 0o2755 {
+    if !meta.is_file()
+        || meta.nlink() != 1
+        || meta.uid() != 0
+        || meta.gid() != gid
+        || meta.mode() & 0o7777 != 0o2755
+    {
         return Err(DENIED.into());
     }
     Ok(meta)
 }
 
-fn roles(desktop: bool) -> io::Result<Roles> {
+fn roles(peer: Peer, desktop: bool) -> io::Result<Roles> {
     let user = getresuid()?;
     let ids = getresgid()?;
     if user.real.is_root()
@@ -125,10 +181,20 @@ fn roles(desktop: bool) -> io::Result<Roles> {
         return Err(DENIED.into());
     }
     let groups = fs::read_to_string("/etc/group")?;
-    let app = group(&groups, "vault-ipc-app").ok_or(DENIED)?;
-    let mcp = group(&groups, "vault-ipc-mcp").ok_or(DENIED)?;
-    let reserved = [app, mcp];
-    if ids.saved.as_raw() != if desktop { app } else { mcp }
+    let app = group(&groups, APP_GROUP).ok_or(DENIED)?;
+    let other = group(&groups, peer.group()).ok_or(DENIED)?;
+    // Every role group present is reserved: none may be the user's or any account's.
+    // A role group that exists but is malformed is refused outright.
+    let mut reserved = Vec::with_capacity(ROLE_GROUPS.len());
+    for name in ROLE_GROUPS {
+        let present = groups
+            .lines()
+            .any(|line| line.split(':').next() == Some(name));
+        if present {
+            reserved.push(group(&groups, name).ok_or(DENIED)?);
+        }
+    }
+    if ids.saved.as_raw() != if desktop { app } else { other }
         || reserved.contains(&ids.real.as_raw())
         || getgroups()?
             .iter()
@@ -142,20 +208,30 @@ fn roles(desktop: bool) -> io::Result<Roles> {
     {
         return Err(DENIED.into());
     }
-    check_subgids(reserved)?;
+    check_subgids(&reserved)?;
     let desktop_file = installed(APP, app)?;
-    let mcp_file = installed(MCP, mcp)?;
-    let expected = if desktop { desktop_file } else { mcp_file };
+    let peer_file = installed(peer.program(), other)?;
+    let expected = if desktop { desktop_file } else { peer_file };
     let me = fs::metadata("/proc/self/exe")?;
     if (me.dev(), me.ino()) != (expected.dev(), expected.ino()) {
         return Err(DENIED.into());
     }
-    Ok(Roles { app, mcp })
+    Ok(Roles { app, peer: other })
 }
 
-/// Whether this desktop can enable the installed add-on.
+/// Whether this desktop can enable the installed MCP add-on.
 pub fn available() -> bool {
-    roles(true).is_ok()
+    available_for(Peer::Mcp)
+}
+
+/// Whether this desktop can listen for the installed `peer`.
+pub fn available_for(peer: Peer) -> bool {
+    roles(peer, true).is_ok()
+}
+
+/// Whether this process is the installed `peer`, able to prove its role to the desktop.
+pub fn can_ask_as(peer: Peer) -> bool {
+    roles(peer, false).is_ok()
 }
 
 fn prepare(stream: &UnixStream) -> io::Result<()> {
@@ -222,12 +298,17 @@ fn verify(stream: &UnixStream, marker: u8, gid: u32) -> io::Result<()> {
     Ok(())
 }
 
-/// A fresh, mutually authenticated socket for each protocol frame.
+/// A fresh, mutually authenticated socket for each protocol frame (the MCP server).
 pub fn request(message: &[u8], wait: Duration) -> io::Result<Vec<u8>> {
-    let roles = roles(false)?;
-    let stream = local_socket::connect(&local_socket::desktop_runtime()?.join("mcp.sock"))?;
+    request_as(Peer::Mcp, message, wait)
+}
+
+/// [`request`] as `peer`. The desktop's proof comes before any request byte leaves.
+pub fn request_as(peer: Peer, message: &[u8], wait: Duration) -> io::Result<Vec<u8>> {
+    let roles = roles(peer, false)?;
+    let stream = local_socket::connect(&local_socket::desktop_runtime()?.join(peer.socket()))?;
     prepare(&stream)?;
-    prove(&stream, b'M', roles.mcp)?;
+    prove(&stream, peer.marker(), roles.peer)?;
     verify(&stream, b'D', roles.app)?;
     write_frame(&stream, message)?;
     stream.set_read_timeout(Some(wait + TIMEOUT))?;
@@ -235,14 +316,20 @@ pub fn request(message: &[u8], wait: Duration) -> io::Result<Vec<u8>> {
 }
 
 #[derive(Debug)]
-pub struct Server(Endpoint);
+pub struct Server(Endpoint, Peer);
 
 impl Server {
+    /// The MCP server's socket.
     pub fn bind() -> io::Result<Self> {
-        roles(true)?;
-        let endpoint = Endpoint::bind(&local_socket::desktop_runtime()?.join("mcp.sock"))?;
+        Self::bind_for(Peer::Mcp)
+    }
+
+    /// The socket `peer` asks on.
+    pub fn bind_for(peer: Peer) -> io::Result<Self> {
+        roles(peer, true)?;
+        let endpoint = Endpoint::bind(&local_socket::desktop_runtime()?.join(peer.socket()))?;
         socket::setsockopt(endpoint.listener(), sockopt::PassCred, &true)?;
-        Ok(Self(endpoint))
+        Ok(Self(endpoint, peer))
     }
 
     /// Wake accept without connecting to a possibly replaced path.
@@ -254,14 +341,15 @@ impl Server {
         &self,
         serve: impl FnOnce(&Client, &[u8]) -> Vec<u8>,
     ) -> io::Result<()> {
+        let peer = self.1;
         let stream = self.0.accept()?;
         prepare(&stream)?;
-        let roles = roles(true)?;
-        verify(&stream, b'M', roles.mcp)?;
+        let roles = roles(peer, true)?;
+        verify(&stream, peer.marker(), roles.peer)?;
         prove(&stream, b'D', roles.app)?;
         let message = read_frame(&stream)?.ok_or(io::ErrorKind::UnexpectedEof)?;
         let client = Client {
-            program: Some(MCP.into()),
+            program: Some(peer.program().into()),
             parent: None,
         };
         write_frame(&stream, &serve(&client, &message))
@@ -277,6 +365,8 @@ mod tests {
         assert_eq!(group("app:x:911:", "app"), Some(911));
         for groups in [
             "app:x:911:user",
+            "app::911:",
+            "app:other:911:",
             "app:x:0:",
             "app:x:1000:",
             "app:x:65534:",

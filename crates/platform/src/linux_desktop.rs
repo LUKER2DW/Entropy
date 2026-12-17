@@ -7,9 +7,9 @@
 pub enum LinuxDesktop {
     /// One the app doesn't know.
     Other = 0,
-    /// GNOME (Mutter): optional Shell screenshot extension, no recording exclusion.
+    /// GNOME (Mutter): separate opt-ins for screenshots and session-wide recording inhibition.
     Gnome = 1,
-    /// KDE Plasma (KWin): the same, and its "Hide from Screen Capture" since Plasma 6.6.
+    /// KDE Plasma (KWin): "Hide from Screen Capture" since Plasma 6.6.
     Kde = 2,
     /// niri: its `block-out-from` rules (apps/desktop/linux/capture.kdl).
     Niri = 3,

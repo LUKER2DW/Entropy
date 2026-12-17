@@ -794,17 +794,35 @@ mod imp {
 
     use anyhow::{Result, bail};
 
-    /// The update service is Windows' only.
-    pub(super) fn ask(_name: &str, _message: &[u8]) -> Result<Vec<u8>> {
-        bail!("the update service runs on Windows only")
+    /// Linux: the root service's socket (`linux_updates`), whatever name Windows uses.
+    pub(super) fn ask(_name: &str, message: &[u8]) -> Result<Vec<u8>> {
+        #[cfg(target_os = "linux")]
+        return crate::linux_updates::ask(message);
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = message;
+            bail!("the update service runs on Windows and Linux only")
+        }
     }
 
-    pub(super) fn read_choice(_value: &str) -> Option<bool> {
-        None
+    pub(super) fn read_choice(value: &str) -> Option<bool> {
+        #[cfg(target_os = "linux")]
+        return crate::linux_updates::read_choice(value);
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = value;
+            None
+        }
     }
 
-    pub(super) fn write_choice(_value: &str, _on: bool) -> Result<()> {
-        bail!("the update service runs on Windows only")
+    pub(super) fn write_choice(value: &str, on: bool) -> Result<()> {
+        #[cfg(target_os = "linux")]
+        return crate::linux_updates::write_choice(value, on);
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = (value, on);
+            bail!("the update service runs on Windows and Linux only")
+        }
     }
 
     pub(super) fn make_protected(_dir: &Path) -> Result<()> {
@@ -816,6 +834,9 @@ mod imp {
     }
 
     pub(super) fn copies_running(_install_dir: &Path) -> bool {
+        #[cfg(target_os = "linux")]
+        return crate::linux_updates::copies_running();
+        #[cfg(not(target_os = "linux"))]
         true
     }
 

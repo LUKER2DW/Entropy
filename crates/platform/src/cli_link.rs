@@ -9,6 +9,12 @@
 //! after the person allows it. The command, for its part, talks only to the desktop app's own
 //! program (`vault-desktop.exe`), so a program that took the pipe's name first gets no request.
 //!
+//! On Linux the installed command (`/usr/bin/entropy`) and the desktop prove their roles to
+//! each other with kernel-checked credentials on `cli.sock` before a request byte is sent
+//! (`mcp_link`, [`Peer::Cli`](crate::mcp_link::Peer)): a program of the same user can neither
+//! ask the person as the command nor take the command's requests as the desktop. A copy of
+//! the command that isn't the installed one never asks the app (it opens the vault itself).
+//!
 //! Messages are JSON in `browser_link`'s frames. An answer holds secrets as [`Secret`], wiped
 //! when dropped.
 
@@ -170,15 +176,67 @@ pub fn is_command(program: &Path) -> bool {
     }) && crate::signature::same_signer_as_me(program)
 }
 
+/// Whether this command may ask the desktop app at all: always on Windows (the pipe's owner
+/// is checked when asking); on Linux only the installed command with its role
+/// (`mcp_link::can_ask_as`).
+pub fn can_ask() -> bool {
+    #[cfg(target_os = "linux")]
+    return crate::mcp_link::can_ask_as(crate::mcp_link::Peer::Cli);
+    #[cfg(not(target_os = "linux"))]
+    return cfg!(windows);
+}
+
+/// Whether this desktop app can listen for the command (Linux: the installed pair and its
+/// reserved groups; Windows: always).
+pub fn available() -> bool {
+    #[cfg(target_os = "linux")]
+    return crate::mcp_link::available_for(crate::mcp_link::Peer::Cli);
+    #[cfg(not(target_os = "linux"))]
+    return cfg!(windows);
+}
+
 /// Sends `request` to the desktop app and waits for its answer (the person may take up to
-/// [`ANSWER_TIME`] to choose). Fails when the app isn't listening.
+/// [`ANSWER_TIME`] to choose). Fails when the app isn't listening (an `io::Error` of kind
+/// `NotFound` or, on Linux, `ConnectionRefused` for a socket nobody listens on).
 pub fn ask(request: &Request) -> Result<Answer> {
-    let name = pipe_name()?;
     let message = serde_json::to_vec(request)?;
-    let mut reply = crate::browser_link::request_if(&name, is_desktop_app, &message)?;
+    #[cfg(target_os = "linux")]
+    let mut reply = crate::mcp_link::request_as(crate::mcp_link::Peer::Cli, &message, ANSWER_TIME)?;
+    #[cfg(not(target_os = "linux"))]
+    let mut reply = crate::browser_link::request_if(&pipe_name()?, is_desktop_app, &message)?;
     let answer = serde_json::from_slice(&reply).context("the app's answer");
     reply.zeroize();
     answer
+}
+
+/// The desktop's end on Linux: the installed command's requests on `cli.sock`, each from a
+/// peer whose role the kernel vouched for.
+#[cfg(target_os = "linux")]
+#[derive(Debug)]
+pub struct LinuxServer(crate::mcp_link::Server);
+
+#[cfg(target_os = "linux")]
+impl LinuxServer {
+    pub fn bind() -> std::io::Result<Self> {
+        crate::mcp_link::Server::bind_for(crate::mcp_link::Peer::Cli).map(Self)
+    }
+
+    /// Wakes a waiting [`LinuxServer::serve_one_from`] so its thread can stop.
+    pub fn stop(&self) {
+        self.0.stop();
+    }
+
+    /// Waits for one authenticated request; `answer` is told the command's program.
+    pub fn serve_one_from(&self, answer: impl FnOnce(&Path, &[u8]) -> Vec<u8>) -> Result<()> {
+        self.0.serve_one_from_client(|client, message| {
+            let program = client
+                .program
+                .clone()
+                .unwrap_or_else(|| crate::mcp_link::CLI.into());
+            answer(&program, message)
+        })?;
+        Ok(())
+    }
 }
 
 #[cfg(test)]

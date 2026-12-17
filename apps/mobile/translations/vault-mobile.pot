@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: vault-mobile VERSION\n"
-"POT-Creation-Date: 2026-12-16 23:42+0000\n"
+"POT-Creation-Date: 2026-12-17 00:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5631,9 +5631,10 @@ msgstr ""
 #: ../desktop/ui/model.slint:385
 msgctxt "Messages"
 msgid ""
-"On GNOME Wayland, enable Entropy Screen Privacy in Extensions to hide this "
-"window from GNOME Shell screenshots. Check it with test data. Stop sharing "
-"or recording before entering secrets."
+"On GNOME Wayland, Entropy Screen Privacy hides this window in Shell "
+"screenshots. Enabling Entropy Recording Block also stops all GNOME "
+"recording, sharing and remote access while Entropy windows are open. Test "
+"both extensions with disposable data."
 msgstr ""
 
 #: ../desktop/ui/model.slint:386

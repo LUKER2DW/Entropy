@@ -636,15 +636,25 @@ Plan, screens and security decisions: [MOBILE.md](MOBILE.md).
   connection and deadlines include suspend.
   The desktop and MCP require dump protection. The desktop requires locked secret
   pages and seals retained keys between uses. The Debian packages include a Plasma
-  6.6+ capture script and an optional GNOME Shell screenshot extension. Virtual
-  sessions check the app and password prompt on both. On X11 the desktop and
-  Rewind start covered and limit each reveal to one minute or loss of focus.
+  6.6+ capture script and separate opt-ins for GNOME Shell screenshots and
+  session-wide Mutter recording, sharing and remote access inhibition. Virtual
+  GNOME 46 and 51 sessions check real PipeWire frames and session lifetimes.
+  Linux CI checks GNOME capture on Ubuntu. The MCP installer checks shadow groups
+  and runtime role checks reject extra links. On X11 the desktop and Rewind start covered and limit each reveal to one minute or loss of focus.
   The release workflow covers both amd64 variants with the
   signed manifest and attestations. The verifier can stage a single checked archive.
-  Physical chip validation, secure screen testing on real hardware, recording
-  protection on GNOME, capture tests on additional compositors, auto-type on GNOME and KDE
+  Physical chip validation, secure screen and recording tests on real hardware,
+  capture tests on additional compositors, auto-type on GNOME and KDE
   (done on niri, Sway and Hyprland),
-  the authenticated CLI link, independent MCP security review, first signed publication and updates remain open (F15).
+  independent MCP security review and first signed publication remain open (F15).
+  Both packages install `/usr/bin/entropy` and the root `vault-updater.service`: its
+  network fetches run as `nobody`, root checks the signed manifest, size, SHA-256 and the
+  package's control fields, then installs with apt once no copy runs; only root changes its
+  choices (`/etc/vault-updater.conf`). `tools/test-linux-updater.sh` runs it as root of a
+  namespace against GitHub's signed releases; the installation step awaits a release with
+  `.deb` files. With the integrations package the installed `entropy` asks the desktop over
+  `cli.sock` with its own role group (`vault-ipc-cli`), the master password per request;
+  `apps/desktop/tests/linux_cli.rs` runs in the same namespace harness.
 - The CLI brought level with the apps: SSH keys, attached files, folders, export, health,
   item lock settings
 
@@ -2114,8 +2124,9 @@ interface.
   `--totp -` asks at a hidden prompt or reads stdin, `edit --totp ""` removes a code.
 - ✅ C6. Sessions on Linux: `vault unlock` starts a detached agent holding the vault key sealed
   in memory (handed over a pipe), on a 0600 socket in `$XDG_RUNTIME_DIR/vault`, same-uid peers
-  only (`SO_PEERCRED`), reads only, idle timeout (10 min by default), `vault lock`, `vault
-  status`; THREAT_MODEL.md §2.4. On Windows the open desktop app answers first (C9).
+  only (mutual `SO_PEERCRED`), optional read-only mode, logind event revocation,
+  suspend-aware idle timeout (10 min by default), `vault lock`, `vault status`
+  (THREAT_MODEL.md §2.4). On Windows the open desktop app answers first (C9).
 - ✅ C7. The full-screen interface (`vault`, `vault ui`; ratatui + crossterm): unlock (asks for
   the Secret Key, the sealed file's passphrase or a second recovery part only when needed),
   list with live search and categories (favorites, kinds, folders), the item with masked

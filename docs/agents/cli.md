@@ -16,17 +16,21 @@ link, `vault_browser::agents`, using the sibling and signer checks on Windows an
 (`--skill`) or installs (`--install-skill`), compiled in. It depends on `vault-browser` and
 `vault-platform` only: no vault code. Its tests: `cargo test -p vault-mcp`.
 On Linux, `tests/linux_stdio.rs` starts the real binary without a desktop session.
-Keep the Linux group drop first in `main`. Only the installed pair can delegate.
+Keep the Linux group drop first in `main` (the MCP's and the command's). Only the installed
+pair can delegate.
 See [LINUX.md](../LINUX.md) for the isolated test of both programs.
 
 **`apps/cli`** runs on
 Windows and Linux (x64, arm64). `src/reader.rs` decides where reads come from: the open
-desktop app (Windows, `src/through_app.rs`, each use approved there), the agent, else the vault
+desktop app (Windows, and on Linux the installed `/usr/bin/entropy` with its role,
+`src/through_app.rs`, each use approved there), the agent, else the vault
 opened here once; `src/secrets.rs` is `read`, `clip`, `run` (references in the environment and
 `.env` files, the program's output masked by `src/masking.rs`) and `inject`; `src/changes.rs`
 what `add` and `edit` change (custom fields among it), applied here or by the agent;
 `src/agent.rs` the agent of `vault unlock` (a detached process; on Unix a 0600 socket in
-`$XDG_RUNTIME_DIR/vault`, same-uid peers only; on Windows a pipe of the user's alone that answers
+`$XDG_RUNTIME_DIR/vault`, same-uid peers only, Linux idle time includes suspend and
+observed logind session events revoke the agent even during a partial request, the
+device secret goes from the pipe into a locked slot on Linux; on Windows a pipe of the user's alone that answers
 the same `vault.exe` only, ended when Windows locks; the vault key sealed in its memory, idle
 timeout, reads and `add`/`edit`/`rm` to the trash unless `--read-only`); `src/sealed_key.rs` the Secret Key sealed in a file for a server with no keyring
 (`vault remember --sealed-file`); `src/session.rs` the unlock with every check, `src/prompt.rs`

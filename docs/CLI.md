@@ -34,8 +34,9 @@ What follows from it:
   inject`. The item is its title (exactly, case aside) or the first characters of its id.
 - **No session key in the environment.** `vault unlock` starts a small agent of the user's,
   the way `gpg-agent` and `ssh-agent` work, reachable through a socket (Linux) or a pipe
-  (Windows) only that user can open (§4). On Windows the open desktop app answers first when it
-  runs (each use approved there, as 1Password's desktop integration does).
+  (Windows) only that user can open (§4). On Windows, and on Linux with the Debian
+  integrations package, the open desktop app answers first when it runs (each use approved
+  there, as 1Password's desktop integration does).
 - **Masked output** for `vault run`, as `op run` does (§3).
 - **JSON** on every listing and on `show`, with secrets only when asked (`--reveal`).
 - **A full-screen interface** instead of a line-by-line shell: it works over SSH and keeps
@@ -105,8 +106,9 @@ vault inject --in app.toml.tpl --out app.toml     # creates a new private file
 - Each reference is asked once however often it appears, and a command opens the vault at most
   once.
 - Where the values come from, in this order: `--local` or `--password-stdin` open the vault
-  here; else the desktop app on Windows while it answers (each use approved in its window,
-  which names the program and what it asks for); else the agent when one holds this vault
+  here; else the desktop app while it answers (Windows, and the installed `entropy` of the
+  Linux integrations package; each use approved in its window, which names the program and
+  what it asks for); else the agent when one holds this vault
   open; else the vault is opened here with the master password.
 - **The program's output is masked:** each secret `vault run` gave it shows as `<concealed by
   vault>` in what it writes to standard output and standard error, as it arrives (a secret
@@ -270,6 +272,12 @@ master password every time, unless a session answers instead.
 
 - **The Secret Key** goes to the Secret Service keyring (GNOME Keyring, KWallet, KeePassXC) when
   one answers on the session's D-Bus, the way `secret-tool` stores secrets.
+- **The desktop app answers references** only for `/usr/bin/entropy` of the Debian
+  integrations package (`-mcp.deb`) and only while Settings → Security → "The vault command"
+  is on. The command and the app prove their installed roles to each other with kernel
+  credentials on `$XDG_RUNTIME_DIR/vault/cli.sock` before a request is sent (THREAT_MODEL.md
+  §2.5). Every request needs the master password in the app. Any other copy of the command
+  opens the vault itself.
 - **A server reached over SSH** usually has no keyring. Then the Secret Key is typed at each
   unlock (or once per `vault unlock`), or, only when the person asks, kept in a file sealed
   under a passphrase of its own (§4.3). Never in a plain file.
@@ -310,7 +318,11 @@ that keeps it open in memory:
 - **Linux:** the agent listens on `$XDG_RUNTIME_DIR/vault/agent-<vault id>.sock` (0600 in a
   0700 folder on the per-user tmpfs) and answers only processes of the same user, checked with
   the kernel's `SO_PEERCRED`. Without `XDG_RUNTIME_DIR` there is no agent (never a shared
-  `/tmp`). Its process is hardened like the command (no core dump, not dumpable).
+  `/tmp`). The command checks the server's UID too. Both require dump protection and
+  at least 64 KiB of lockable RAM for the key shield. The agent ends on observed
+  logind lock, switch, sign-out and sleep signals. When logind is unavailable or a
+  signal is missed, the idle timeout still counts time spent asleep. Use `vault lock`
+  before leaving a terminal or disconnecting from SSH.
 - **Windows:** it listens on the named pipe `\\.\pipe\vault-cli-agent-<user SID>-<vault id>`,
   whose access list lets in the signed-in user alone; remote clients are refused, and the agent
   takes the name first (if a program holds it, `vault unlock` fails rather than share it). It
@@ -416,6 +428,8 @@ seconds draining, the generator, the password health summary, sync now, lock.
 - **Windows:** the installer puts `vault.exe` beside the app and, when "Add the vault command to
   PATH" is ticked during setup, on `PATH` for every user; the portable zip has it too, and each
   release as `entropy.exe`.
+- **Linux with the desktop app:** both Debian packages install `/usr/bin/entropy`, updated
+  with the desktop by its update service (docs/LINUX.md).
 - **Linux (x64, arm64):** download `entropy-cli-linux-x64` or `entropy-cli-linux-arm64` from the
   release (listed in its signed `manifest.json`), make it executable and put it on `PATH`; or
   build it: `cargo install --path apps/cli`. It needs glibc 2.35 or newer (Ubuntu 22.04, Debian

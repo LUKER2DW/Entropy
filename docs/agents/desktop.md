@@ -7,8 +7,9 @@ Slint UI (`ui/*.slint`) driven by a Rust controller. See [LINUX.md](../LINUX.md)
 Linux preview. `DesktopPlatform` in `ui/model.slint` gates platform-specific controls and
 screen warnings. `src/main.rs` uses the Linux tray only with a working panel. The browser controller
 uses `browser_link::native` and the same certificate checks on Windows and Linux.
-`linux/build-deb.sh --with-mcp` includes `linux/mcp-postinst` to reserve empty system
-groups. Keep the group drop first in `main.rs`. The Linux AI listener uses `mcp_link`.
+`linux/build-deb.sh` packages the desktop, `entropy` (the CLI) and the update service
+(`linux/updater/`: systemd unit and maintainer scripts); `--with-mcp` adds `vault-mcp` and
+`linux/integrations-setup`, which the postinst runs to reserve the empty system groups. Keep the group drop first in `main.rs`. The Linux AI listener uses `mcp_link`.
 A same-vault lock preserves only approved sessions. Linux logind events revoke even
 approved sessions. Session and rotation deadlines include suspend.
 
@@ -18,7 +19,7 @@ approved sessions. Session and rotation deadlines include suspend.
 | `src/tray_linux.rs` | StatusNotifierItem menu and panel-loss recovery. No vault details are sent to the shell |
 | `linux/capture/`, `examples/linux_capture.rs` | KWin capture exclusion for the main window and its process's Wayland prompt. Exercise both in a virtual session with `tools/test-linux-plasma.py` |
 | `linux/check-elf.sh` | Reject desktop or MCP binaries lacking the required ELF hardening before packaging |
-| `linux/gnome/` | Optional Shell screenshot hooks for Wayland windows with the desktop app ID. The separate probe in `tools/linux-gnome-test/` must never ship |
+| `linux/gnome/`, `linux/gnome-recording/` | Independent Shell extensions for screenshots and session-wide Mutter inhibition on native Wayland. The latter disconnects remote users and must remain opt-in. The probe in `tools/linux-gnome-test/` must never ship |
 | `src/screen_privacy.rs`, `ui/screen_cover.slint` | Native backend check and X11 cover for the vault and Rewind. Start covered, require an explicit reveal, hide on focus loss, Print Screen or expiry |
 | `linux/capture.kdl` | Optional niri rules for automatic captures: the window (stable `vault-desktop` app ID) and the secure screen (layer namespace `vault-secure-screen`) |
 | `src/controller.rs` | Wires every callback, background jobs, timers, state, and synced site and signed Android app icons. Verifies staged vault saves and records automatic encrypted backups from the normal save path |
@@ -37,7 +38,7 @@ approved sessions. Session and rotation deadlines include suspend.
 | `src/controller/attachments.rs` | Files attached to items and SSH key items in the editor and on the item page |
 | `src/controller/ssh_agent.rs` | The SSH agent: Settings → Security, its pipe (and Set it up for me: `SSH_AUTH_SOCK` for its own pipe, undone on request), every signature approved in a dialog ("don't ask again" 5 minutes for one key and program), the item lock respected |
 | `src/controller/autotype.rs` | Auto-type: the window behind the app, its title and a 3-second countdown, then username, Tab and password (never Enter) while that window has the keyboard |
-| `src/controller/cli_link.rs` | The `vault` command's requests (`run`, `inject`, `git-credential`): heard while Settings allows it, each shown and answered only once allowed |
+| `src/controller/cli_link.rs` | The `vault` command's requests (`run`, `inject`, `git-credential`): heard while Settings allows it, each shown and answered only once allowed; on Linux over `cli_link::LinuxServer` with the installed roles |
 | `src/controller/ai_agents.rs` | AI agents (`vault-mcp`, Settings → Security → AI agents): the local listener is enabled with the master password, 15-minute connections need separate approval, individual sign-in approvals, separate session permissions for automatic fills and saves, and the extension's existing Save/Update offers (`agent_job`, `agent_fill`, `agent_save`, `agent_done`) |
 | `src/controller/pending_saves.rs` | The MCP add-on's local browser Save/Update queue, sealed per vault and reviewed from the desktop bell. The app chooses the target and rechecks the original item version, site rules and browser pairing at approval. |
 | `src/controller/ai_agents/rotation.rs` | The rotation list, the editable desktop generator review for agent jobs, `change_password` (the approved password saved as pending before the extension types it), `confirm_change`, Stop |
@@ -67,7 +68,7 @@ approved sessions. Session and rotation deadlines include suspend.
 | `src/qr.rs` | QR codes read from images (`rqrr`), including authenticator keys and backup server invitations |
 | `src/sketch.rs` | Hand-drawn strokes generated in Rust |
 | `src/tests.rs` | Headless end-to-end test of the whole app |
-| `tests/linux_mcp.rs` | Headless desktop with the installed MCP in a private namespace (`tools/test-linux-mcp.sh`) |
+| `tests/linux_mcp.rs`, `tests/linux_cli.rs` | Headless desktop with the installed MCP, then with the installed `entropy` command, in a private namespace (`tools/test-linux-mcp.sh`) |
 | `tests/linux_browser.rs`, `tests/linux_extension.rs` | Native host invocations and the optional Linux browser test with the modules installed by Settings, including pairing and reconnection |
 | `examples/screenshots.rs` | Renders every screen to PNG for visual review |
 | `ui/Cargo.toml`, `ui/lib.rs`, `ui/build.rs` | `vault-desktop-ui`: the generated Slint code as a crate of its own, so controller changes don't recompile it (re-exported as `vault_desktop::ui`) |

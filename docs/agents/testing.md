@@ -38,8 +38,13 @@
   Pairing goes through IndexedDB, including discovery after a lock and unlock.
 - `apps/mcp/tests/linux_stdio.rs` starts the real MCP server on Linux and checks discovery,
   refusal without a desktop link, ping and shutdown.
-- `bash tools/test-linux-mcp.sh` builds the real MCP and `apps/desktop/tests/linux_mcp.rs`
-  for the optional namespace test of installed roles, impostors, approval and lock.
+- `bash tools/test-linux-mcp.sh` builds the real MCP and `apps/desktop/tests/linux_mcp.rs`,
+  then the real `entropy` and `apps/desktop/tests/linux_cli.rs`, for the optional namespace
+  test of installed roles, impostors, approval (the master password for the command) and lock.
+- `bash tools/test-linux-updater.sh <vault-updater>` runs the update service as root of a
+  user namespace against GitHub's signed releases: a user's choice change refused, no
+  fetch without the `nobody` child, the cache folder 0700 (`VAULT_TEST_UPDATER=1` in
+  `tools/test-linux.sh`).
   The controller test `linux_mcp_session_ends_on_logind_events_and_counts_sleep`
   also simulates a missed suspend signal. See [LINUX.md](../LINUX.md).
 - `crates/platform/tests/linux_memory.rs` reopens a vault across threads with the Linux
@@ -49,7 +54,12 @@
   `tools/test-linux-plasma.py` compares Spectacle captures of the app and prompt with
   and without the packaged KWin script, on virtual outputs.
   `tools/test-linux-gnome.py` compares five screenshot paths for the desktop or
-  full-screen prompt in headless Shell. `tools/test-linux-x11.py` uses Xvfb to
+  full-screen prompt in headless Shell. With `VAULT_TEST_PIPEWIRE=1`,
+  `tools/gnome_pipewire.py` reads monitor, area and window streams from an isolated
+  daemon, tests remote access inhibition and checks release after the last window.
+  `tools/test-linux-cli.py` simulates lock and suspend on a private bus during a
+  partial CLI agent request and checks refusal without locked memory.
+  `tools/test-linux-x11.py` uses Xvfb to
   verify the cover on both the vault and Rewind, including focus and Print Screen,
   and waits for the vault window's real one-minute timeout.
 - `crates/platform/tests/linux_session.rs` runs logind and notification fixtures on a private bus.
@@ -105,9 +115,9 @@ node --test apps/extension/test/*.test.mjs
 
 ## What `tools/ci-local.ps1` and CI check
 
-The Linux desktop job runs `bash tools/test-linux.sh --integration` and the installed
-MCP test where the runner allows subordinate IDs and private namespaces. See
-[LINUX.md](../LINUX.md) for dependencies and the optional browser run.
+The Linux desktop job runs `VAULT_TEST_PIPEWIRE=1 bash tools/test-linux.sh --integration`
+and the installed MCP test where the runner allows subordinate IDs and private namespaces.
+See [LINUX.md](../LINUX.md) for dependencies and the optional browser run.
 All four must pass before a commit. Clippy runs with `-D warnings`. `tools/ci-local.ps1` runs
 what CI runs that a push could break (format, clippy, the WebAssembly clippy, the fuzz targets
 and their lockfile, the extension's tests, cargo-deny, the workflows' linters, the phone app's

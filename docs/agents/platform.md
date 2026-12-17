@@ -8,8 +8,12 @@ Linux desktop integration is outlined in [LINUX.md](../LINUX.md). The launcher a
 `linux-tpm`), `session_watch/linux.rs` (logind over the system bus) and
 `browser_link/native.rs` (native messaging manifests and a same-user socket).
 `local_socket.rs` provides private endpoints for the browser, MCP and `single_instance.rs`.
-`mcp_link.rs` drops the effective role group at startup and checks the installation and
-both peers on every MCP frame using SO_PEERCRED and SCM_CREDENTIALS (THREAT_MODEL §2.5).
+`mcp_link.rs` drops the effective role group at startup. Each MCP or command (`Peer::Cli`,
+`/usr/bin/entropy`, `cli.sock`) frame requires single-link installed executables and mutual
+kernel credential checks with SO_PEERCRED and SCM_CREDENTIALS (THREAT_MODEL §2.5);
+`cli_link.rs` uses it on Linux (`can_ask`, `available`, `LinuxServer`).
+`linux_updates.rs` is the Linux update service's system side (root-only socket choices,
+download folder, running copies, package control fields) and what the app asks it.
 `secure_memory.rs` installs a Linux sealing key in a locked slot with dump/fork
 controls. Linux desktop startup requires it and `process.rs` dump protection. `clipboard.rs` marks
 secret copies for history exclusion. `site_check.rs` uses the OS verifier on both desktops.

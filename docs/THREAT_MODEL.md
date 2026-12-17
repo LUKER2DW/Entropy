@@ -178,6 +178,70 @@ in place.
   Authenticode (pending, docs/CODE_SIGNING.md) will narrow further once the installer is
   signed and checked.
 
+#### On Linux (the Debian package)
+
+Both Debian packages carry the same engine as `/usr/lib/vault-desktop-preview/vault-updater`,
+started by the systemd unit `vault-updater.service` as **root** (enabled at the first
+installation; an administrator's later `systemctl disable` is kept across upgrades). The
+attacker is the same: a local user, or code running as one, who wants root or wants an old
+version kept.
+
+- **What it takes.** As on Windows: GitHub's newest release, its manifest signed by one of
+  `RELEASE_KEYS` and naming its version, newer than the service's own, and only
+  `vault-desktop-preview_<version>_<arch>[-mcp].deb` for this architecture and the installed
+  variant (read from the package's own root-owned `variant` file; never a choice of a client),
+  at the manifest's size and SHA-256 (at most 192 MiB). Before installing, `dpkg-deb` must
+  report exactly `Package: vault-desktop-preview`, that version (a `~` or `+` Debian suffix
+  allowed) and this architecture. A wrong field refuses the package.
+- **Root does not talk to the network.** The release list, the manifest, its signature and
+  the package are fetched by a child of the service started as `nobody:nogroup`, with no
+  supplementary groups, an empty environment, `/` as its directory and dumps disabled, which
+  refuses to run as root. Root parses only that child's bounded JSON (256 KiB, every field's
+  length and shape checked, addresses on `https://github.com/` only) and streams the package
+  from its pipe into a new file while hashing it. A compromised TLS or HTTP stack therefore
+  holds `nobody`, and can at most withhold an update or hand over bytes the signature and
+  hash checks then refuse. `tools/test-linux-updater.sh` shows that the look fails when
+  `nobody` can't run the program.
+- **What a client may ask.** `/run/vault-updater/control`, in a directory systemd makes for
+  the service (root, 0755), so nobody else can place a socket there. The socket is 0666: any
+  local user may send one of the same seven fixed words. The machine-wide choices
+  (`/etc/vault-updater.conf`) change only when `SO_PEERCRED` says the caller is root, which is
+  stricter than Windows. The app checks with `SO_PEERCRED` that root answers before it
+  sends a byte. An ordinary user can at most ask for a look or install the newest signed
+  release once no copy of Entropy runs.
+- **The download folder.** `/var/cache/vault-updater` (systemd's `CacheDirectory`, 0700). The
+  service refuses it unless it is a real directory owned by root with no group or other
+  permissions. The package is created new with `O_NOFOLLOW` and mode 0600. It is checked as
+  it streams, then again through a handle that requires one link, root's ownership and no
+  write permission for others, and once more just before `apt-get` runs. Only root can change
+  the folder's contents between the check and the installation.
+- **What it runs.** `/usr/bin/dpkg-deb --field <file> Package Version Architecture`, then
+  `/usr/bin/apt-get install --yes --quiet --no-install-recommends -o
+  DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confdef -o
+  Dpkg::Options::=--force-confold <file>`, both with a cleared environment (a fixed `PATH`,
+  `DEBIAN_FRONTEND=noninteractive`, `LC_ALL`), output to a log in the protected folder.
+  Dependencies come from the system's own configured repositories. A failed installation is
+  not retried by itself until the service restarts. When `apt-get` succeeds, or when the
+  service sees its own program replaced (a manual upgrade), it exits and systemd starts the
+  new one. The maintainer scripts never restart a running service, and `KillMode=process`
+  lets an installation the service started finish even if the service stops.
+- **When.** Only once no process runs `/usr/bin/vault-desktop`, `vault-mcp`, `entropy` or the
+  backup engine (read from `/proc/<pid>/exe` as root), by itself or after Install now (the
+  app's Close and install). The service does not reopen the app in a user's session.
+- **Confinement.** `NoNewPrivileges`, private `/tmp`, read-only home directories, protected
+  kernel tunables, modules, logs, clock, hostname and cgroups, no new namespaces or realtime
+  scheduling, native system calls only, and only Unix, IP and netlink sockets. It cannot use
+  `ProtectSystem` or `RestrictSUIDSGID`, because installing a package writes `/usr` and the
+  integrations variant sets its programs' setgid bits.
+- **Not covered.** Root (A9) and the system's package sources are trusted. Whoever holds the
+  manifest key and the maintainer's approval (A12) can sign a package that runs maintainer
+  scripts as root, as with any distribution's packages. Someone who controls the network can
+  withhold updates; signed but older releases are never installed. Any local user can trigger
+  a check or an installation. They cannot change the choices or what is installed.
+  Disabling or masking the unit, a broken `apt` state or a held package stops updates. The
+  `.deb` packages are not in a signed APT repository yet. Installing a downloaded file by hand
+  still needs the manual verification in [LINUX.md](LINUX.md).
+
 ### 2.3 A portable copy (`portable` next to the program)
 
 A portable copy keeps everything it writes in `data\` next to its program
@@ -222,7 +286,13 @@ keyfile, item lock), and keeps what it needs in memory only (docs/CLI.md).
   key sealed under a random secret held only in its memory (handed over a pipe, never a file,
   an environment variable or an argument). On Linux it answers on a socket in
   `$XDG_RUNTIME_DIR/vault` (0600 in a 0700 folder), only to processes of the same user
-  (`SO_PEERCRED`), its process not dumpable. On Windows it answers on a named pipe whose access
+  (`SO_PEERCRED` in both directions). The CLI requires dump protection and a locked
+  key shield. The agent reads the random device secret straight from the pipe
+  into a locked, wiped slot. The agent revokes access on observed logind lock, switch, logout and
+  suspend signals. It checks again between socket operations and before dispatch.
+  It cannot retract a reply already handed to the kernel or undo a pending write.
+  Logind may be absent, late or disconnected. Idle time still includes suspend
+  through CLOCK_BOOTTIME. On Windows it answers on a named pipe whose access
   list lets in the signed-in user alone, remote clients refused, the name taken by the agent
   first (a program squatting it makes `vault unlock` fail, and the command asks only a pipe
   served by its own `vault.exe`); it answers only that same `vault.exe` (the client's process
@@ -245,6 +315,12 @@ keyfile, item lock), and keeps what it needs in memory only (docs/CLI.md).
   references first (`vault read`, `run`, `inject`, `clip`), each use approved in its window, over
   a pipe of the user's that refuses remote clients; the command talks only to
   `vault-desktop.exe` there.
+- **Linux, with the desktop app:** only the integrations package's `/usr/bin/entropy` and
+  `/usr/bin/vault-desktop` can use the link, each proving its role to the other with kernel
+  credentials before a request byte is sent (§2.5). Every reference read through the app
+  needs the master password in the app's question, because Linux has no Windows Hello.
+  Another copy of the command (a build, a download, a copy in `~/.local/bin` earlier in
+  `PATH`) never asks the app and opens the vault itself.
 - **`vault run` masks** each secret it injected (4 bytes or more) in the program's output, so a
   build log or a terminal recording doesn't keep it. Exact bytes only: an encoded copy (base64,
   URL-escaped) isn't recognised, and the program itself still has the secrets (`--no-masking`
@@ -300,8 +376,16 @@ On Plasma 6.6+ the packaged KWin script requests exclusion by Wayland app ID and
 shared process ID for the prompt. On GNOME Wayland an optional Shell extension
 masks actors with the app ID in Shell's screenshot selector, stage and area captures
 and rejects direct focused-window capture. It relies on Shell internals, including
-the window identity supplied by clients. It does not filter PipeWire, screen sharing,
-recordings or independent capture tools. Never treat the app ID as authentication.
+the window identity supplied by clients. Mutter can copy a framebuffer or raw window
+texture into PipeWire without painting the masked actor. The separate opt-in
+Recording Block uses Mutter's remote access controller for the entire GNOME Wayland
+session. It closes ongoing ScreenCast and RemoteDesktop sessions and inhibits new
+ones until the last matching actor is destroyed and the stage repaints, or until the
+extension is disabled. This can disconnect a remote user and interrupt unrelated
+recordings. A client can claim the same app ID to cause denial of service. Never
+treat the app ID as authentication. Already delivered frames, other PipeWire
+producers, extension reloads, XWayland and independent capture paths are outside
+this control.
 The app cannot attest that a script or extension is loaded,
 that a compositor honors it or that every recorder uses the same path. Privileged
 capture, a disabled rule and a malicious compositor remain outside this protection.
@@ -314,33 +398,51 @@ confirmation and authenticated envelopes authorize vault operations. The socket 
 no CLI, SSH, updater or MCP privileges. A compromised browser profile or a replaced host
 is still a risk. Check pairing codes on both sides. No fill while locked is enabled.
 
-#### Desktop and MCP on Linux
+#### Desktop, MCP and the command on Linux
 
-The optional package reserves two different system GIDs exclusively for the desktop
-and MCP executables. Each entry point drops the effective group before processing
+The integrations package reserves three different system GIDs exclusively for the
+desktop, MCP and `entropy` executables (`vault-ipc-app`, `vault-ipc-mcp`,
+`vault-ipc-cli`). Every role group present must be valid and reserved, even when the
+current link uses only two of them. Each entry point drops the effective group before processing
 arguments, retaining the role as a saved GID. An ordinary child exec replaces the
 saved GID. The process disables dumps after changing credentials. Each side checks
-its own executable against the installed inode, both files' root ownership, mode and
-groups, the local account and group tables, and its own IDs and dump protection.
+its own executable against the installed inode, both files' root ownership, single
+link, mode and groups, the local account and group tables, and its own IDs and dump
+protection. When the shadow group database is present the installer also requires a
+locked group password and no administrators or members. Only an administrator can
+recheck shadow entries after installation.
 No peer needs access to the other process's memory or `/proc/<pid>/exe`.
 
-Each frame uses a new `$XDG_RUNTIME_DIR/vault/mcp.sock` connection (0600 in private
-directories). Before the first protocol byte each side checks the peer UID and PID
+Each frame uses a new `$XDG_RUNTIME_DIR/vault/mcp.sock` or `cli.sock` connection (0600
+in private directories). Before the first protocol byte each side checks the peer UID and PID
 from `SO_PEERCRED` against kernel-validated `SCM_CREDENTIALS` on a one-byte marker,
 including the opposite role's GID. The MCP must prove its role first. Only the marker
 and credentials reach a substituted listener. A same-user process without the role
 can still block service or launch the genuine MCP. The browser socket grants no role.
 The client name is self-reported. The desktop cannot attest the parent process.
 
+The command's link follows the same steps with its own marker and GID. The desktop
+listens only while Settings → Security → "The vault command" is on (off by default), and
+only when the installed pair is present. Each request shows the items and fields and the
+command's stated purpose. Allowing it requires the master password again, and nothing is
+answered while the vault is locked or the item waits for the item lock. The purpose and
+arguments come from the genuine `entropy`, but any same-user program can start that
+program with arguments of its choice, as it can start `vault.exe` on Windows. The person
+must read the question. Being setgid gives `entropy` the kernel's secure-execution mode:
+the dynamic loader ignores `LD_PRELOAD` and similar variables, and the process is not
+dumpable from its first instruction. Its child processes (`entropy run`) lose the role
+when they execute. The `entropy` agent (`entropy unlock`) uses its own socket and grants
+no role.
+
 | Control | Windows installed copy | Linux preview with MCP |
 |---|---|---|
 | Local channel | User-only named pipe, remote clients refused | Private Unix socket and kernel user checks |
-| Program identity | Installed path and matching signer for signed builds | Saved GIDs provisioned by the administrator. Manifest verification at installation only |
+| Program identity | Installed path and matching signer for signed builds | Saved GIDs provisioned by the package. The release manifest is verified by the update service or by hand |
 | Session | Code comparison, master password, sealed messages, replay checks | Same protocol and user checks. Deadlines include suspend and observed logind lock, sleep and session-end events revoke the connection |
 | System trust | Windows process restrictions, secure desktop and platform credentials | Dump and ptrace restrictions, process-held wrapping key, no trusted attention sequence. Input and capture depend on the compositor |
 
 This trusts the kernel, package source, administrator, executable dependencies and
-launch environment. Both groups must remain empty, exclusive to these files, free
+launch environment. The groups must remain empty, exclusive to these files, free
 of resource permissions and outside delegated ID ranges, including external identity
 providers. Privileged code, arbitrary code loaded into a role-bearing process, or any
 other holder of the GID can act as that role. A role does not verify a build hash,

@@ -31,14 +31,49 @@ for manual checks. Never put a password in a command or an environment variable.
 ## Debian packages and release verification
 
 The desktop preview targets Ubuntu 24.04 amd64. The two variants install the same
-package, one with the optional MCP program. Pick one. The extension ships inside the
-desktop for installation from Settings. No APT repository or automatic Linux updater
-is configured. Local builds use the libraries on the build machine and may require a
-newer distribution. A local checksum only detects accidental damage.
+package. Both contain the desktop, the `entropy` command and the update service. The
+`-mcp` variant adds the MCP program and the local integrations' reserved groups. Pick one. The extension ships inside the
+desktop for installation from Settings. No APT repository is configured. Local builds use
+the libraries on the build machine and may require a newer distribution. A local checksum
+only detects accidental damage.
+
+The command line is installed as `/usr/bin/entropy` because `/usr/bin/vault` belongs to
+other software on many systems. Its subcommands are those in [CLI.md](CLI.md).
+
+### Automatic updates
+
+Both packages install `vault-updater.service`, enabled at the first installation. It
+runs as root and uses the same rules as the Windows update service. It checks every
+hour, and again when the app or `systemctl` asks. It installs only the newest
+release whose `manifest.json` is signed by the pinned release keys and is newer than
+the installed version. It takes only the release's own package for this architecture
+and the installed variant, at the size and SHA-256 the manifest lists. It installs
+once no copy of the desktop, MCP, `entropy` or the backup engine runs. The package's
+control fields must also name this package, version and architecture. `apt-get`
+installs it, taking dependencies from the system's own repositories.
+
+Root never connects to the network. A child running as `nobody` fetches the release
+and the package, and root checks what it hands back. The app's Settings → About
+shows the service's state and offers Install now or Close and install. Only root can
+change the machine-wide choices:
+
+```sh
+# Look only when asked, and install only after Install now.
+printf 'CheckAutomatically=0\nInstallAutomatically=0\n' | sudo tee /etc/vault-updater.conf
+sudo systemctl restart vault-updater.service
+# Or turn the service off entirely (kept across upgrades).
+sudo systemctl disable --now vault-updater.service
+```
+
+The service logs to the journal (`journalctl -u vault-updater`) and keeps the last
+installation's output in `/var/cache/vault-updater/install.log`. See
+[THREAT_MODEL §2.2](THREAT_MODEL.md) for what it trusts. Test it without changing the
+computer, against GitHub's real signed releases, with
+`bash tools/test-linux-updater.sh`.
 
 The release workflow builds both variants from the same commit, includes their full
 archive hashes and sizes in the signed manifest and attests their provenance. This
-covers the maintainer script, KWin script and GNOME Shell extension too. Installing a downloaded file
+covers the maintainer script, KWin script and both GNOME Shell extensions. Installing a downloaded file
 directly with APT or dpkg skips this verification.
 
 For a published release obtain the selected package, `manifest.json` and
@@ -74,10 +109,12 @@ For an additional provenance check use `gh attestation verify` as described in
 
 ## Memory protection
 
-The Linux desktop requires at least 64 KiB of lockable RAM for its private secret
-area. Check `ulimit -l` if it refuses to start. The desktop and MCP require the
-kernel to disable dumps and restrict access to process memory, including debug builds.
-The desktop also encrypts retained vault keys between uses. These controls cannot
+The Linux desktop and CLI each require at least 64 KiB of lockable RAM for secrets.
+Check `ulimit -l` if a program refuses to start. The desktop, CLI and MCP require
+the kernel to disable dumps and restrict access to process memory, including debug builds.
+The desktop and CLI encrypt retained vault keys between uses. The CLI agent ends on
+observed logind lock, switch, logout and sleep events. Its idle timeout counts suspend
+even without logind. See [CLI sessions](CLI.md#44-sessions-vault-unlock). These controls cannot
 protect against root, an already attached tracer, code inside the application or a
 compromised kernel. Keep swap and hibernation storage encrypted. See
 [THREAT_MODEL §2.5](THREAT_MODEL.md) for the limits.
@@ -105,7 +142,7 @@ The extension tests use Node.js 22 or newer. Linux CI also starts the MCP binary
 over standard input and output and checks that discovery works and an uninstalled
 copy cannot connect.
 
-## Optional MCP add-on
+## Optional integrations: MCP and the `entropy` command
 
 To exercise the installed roles without making system changes, run the following as
 an ordinary user with `uidmap`, util-linux, Python 3, subordinate UID and GID ranges
@@ -125,12 +162,26 @@ Do not disable system security policies to make the namespace test run.
 To build the optional Debian preview for a disposable test machine, run
 `bash apps/desktop/linux/build-deb.sh --with-mcp`. The output ends in `-mcp.deb`.
 Use a trusted local build or verify the release as above. Installing this variant creates
-two dedicated empty system groups, `vault-ipc-app` and `vault-ipc-mcp`, and sets
-the corresponding root-owned programs in `/usr/bin` to mode 2755. Their saved group
+three dedicated empty system groups, `vault-ipc-app`, `vault-ipc-mcp` and
+`vault-ipc-cli`, and sets the corresponding root-owned programs in `/usr/bin`
+(`vault-desktop`, `vault-mcp`, `entropy`) to mode 2755. Their saved group
 IDs authenticate the two roles. Never grant these groups access to other resources,
 assign users or other executables to them, or delegate their IDs as subordinate GIDs.
 The installer reserves the numbers across removals in `/var/lib/vault-desktop-preview`.
-The base package does not provision these roles. Restart both programs after upgrades.
+The base package does not provision these roles. Restart the programs after upgrades.
+
+The same test also installs the debug `entropy` command and a second headless desktop.
+The command reads a reference through the desktop, which shows the request and requires
+the test master password. It also checks a refusal, a missing item, a locked vault and
+the link turned off. A same-user impostor desktop receives the command's proof but no
+request byte, and a copy of the command outside the installation never connects.
+
+To let scripts read secrets through the open app, turn on
+**Settings → Security → The vault command** (off by default; shown only with this
+variant installed). Then `entropy read`, `run`, `inject` and `git-credential` ask the app
+first. Each request names the items and fields and requires the master password. With the
+app closed, the link off or the vault locked, the command opens the vault itself or fails.
+A copy of `entropy` elsewhere in `PATH`, such as in `~/.local/bin`, never uses the link.
 
 1. Unlock a disposable vault and enable **Settings → Security → AI agents** with
    the master password. The switch is off by default.
@@ -254,8 +305,24 @@ screenshot tool can still capture them. Elsewhere (Settings → Security says wh
   46–51 and has been tested in virtual Shell 46 and 51 sessions. It masks the app and
   its full-screen password prompt in Shell's screenshot paths. Shell updates,
   other extensions, disabled extensions and other capture tools can bypass it.
-  It **does not block recording, PipeWire or screen sharing**. Stop them first.
   To turn it off run `gnome-extensions disable vault-capture@entropy.local`.
+- **GNOME Wayland recording and sharing.** The packages also install **Entropy
+  Recording Block**, disabled by default and independent of screenshot protection.
+  **Use it only from a local session. It disconnects remote desktop and stops
+  recording and sharing across the whole GNOME session, including other apps.**
+  Save recordings first. After logging out and back in, enable it before opening
+  Entropy with `gnome-extensions enable vault-recording@entropy.local`. Check
+  `gnome-extensions info vault-recording@entropy.local` and use a disposable
+  vault to verify that a running share stops and starting another fails.
+  Mutter closes its ScreenCast and RemoteDesktop sessions and rejects new ones
+  while any native Entropy window exists, including Rewind, the full-screen
+  prompt and minimized windows. Closing the last window releases the block.
+  Stopped sessions do not resume automatically. This covers PipeWire streams
+  supplied by Mutter. It does not shut down PipeWire or block independent
+  capture sources, X11 or XWayland. Frames already delivered cannot be recalled.
+  Disable it with `gnome-extensions disable vault-recording@entropy.local`.
+  Shell can also disable extensions, for example at session changes. The app
+  cannot confirm protection. Stop sharing before you handle sensitive data.
 - **Sway and other wlroots compositors:** any program can capture the screen without
   asking (screencopy), and nothing keeps the window out.
 - **X11 and XWayland.** The vault and Rewind start behind an opaque cover. Choose
@@ -316,10 +383,15 @@ The X11 test runs both windows inside Xvfb and waits for the real one-minute
 timeout. It is included in `--integration`. The separate GNOME test needs GNOME
 Shell with headless Wayland support, D-Bus and Pillow. Its disposable extension
 compares images from five Shell capture paths before, during and after protection.
-Run it once for the desktop and once for the full-screen password prompt.
+Add the following packages and set `VAULT_TEST_PIPEWIRE=1` to include the recording
+tests. The test starts a private PipeWire daemon and links the test consumer directly,
+without a device manager. It reads real frames from three sources and checks for
+termination, refusal, first-frame exposure, multiple windows and release.
 
 ```sh
 python3 tools/test-linux-x11.py
+sudo apt-get install pipewire-bin gstreamer1.0-pipewire gstreamer1.0-plugins-base python3-gi gir1.2-gstreamer-1.0
+export VAULT_TEST_PIPEWIRE=1
 cargo build --locked -p vault-platform --features linux-prompt --example secure_screen
 python3 tools/test-linux-gnome.py
 VAULT_TEST_REWIND=1 python3 tools/test-linux-gnome.py
@@ -341,9 +413,11 @@ python3 tools/test-linux-gnome.py target/debug/examples/secure_screen
 - Capture enforcement across compositors needs each compositor's own rules (above).
 - Browser filling while locked stays off. The Windows DPAPI pairing copy has no
   Linux counterpart. See [THREAT_MODEL §2.5](THREAT_MODEL.md).
-- CLI delegation still needs authenticated program identity. The MCP installation
-  and role boundary need independent review. Direct browser database import, global
-  shortcut registration through the
-  desktop portal, first production signing and Linux updates remain open.
+- The role boundary of the MCP and command links and the root update service need
+  independent review. Direct browser database import, global shortcut registration
+  through the desktop portal, production signing keys for Linux packages and a signed
+  APT repository remain open. The update service has been exercised against the real
+  signed release list. Its installation step has only been simulated because no newer
+  signed release with Debian packages exists yet.
 - Test physical TPMs, GNOME and KDE sessions, native Firefox and Edge, confined browsers,
-  and recording tools before promoting this preview. Use only synthetic credentials.
+  and real recording tools on hardware before promoting this preview. Use only synthetic credentials.

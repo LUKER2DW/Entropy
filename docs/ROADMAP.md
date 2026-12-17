@@ -82,11 +82,14 @@
 ## Phase 6: Advanced features ⬜
 - **Linux desktop.** The [preview](LINUX.md) adds native messaging, TPM wrapping,
   device PIN unlock, memory protection, clipboard hints, logind, SSH agent, desktop launchers,
-  notifications, an optional MCP link, capture rules for niri and Plasma 6.6+,
-  an optional GNOME Shell screenshot extension and a timed privacy cover on X11.
+  notifications, optional MCP and command links, capture rules for niri and Plasma 6.6+,
+  optional GNOME screenshot and session-wide recording protection, and a timed privacy
+  cover on X11.
   Both Ubuntu amd64 packages are covered by the release manifest workflow.
-  Physical hardware tests, support for more compositors, independent security review,
-  first signed publication and updates remain open.
+  The packages carry the `entropy` command (answered by the desktop with the integrations
+  package) and a root update service that installs signed releases.
+  Physical hardware tests, support for more compositors, independent security review and
+  the first signed publication with `.deb` files remain open.
 - **Secure sharing** of passwords and files: links with the key in the URL fragment, expiry
   and view limits, and user-to-user sharing with post-quantum hybrid HPKE
 - ✅ SSH agent on Windows (F9)

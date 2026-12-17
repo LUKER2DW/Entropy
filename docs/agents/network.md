@@ -21,7 +21,9 @@ and in docs/PRIVACY.md (what each app sends).
    updates** button, a setting on by default so a fix reaches everyone, told on each app's
    first screen with its switch (docs/PRIVACY.md); the phone may take them from its sync
    server instead; an installed desktop copy leaves them to its update service, `apps/updater`,
-   whose hourly look and installing are the computer's two switches;
+   whose hourly look and installing are the computer's two switches; on Linux the root
+   service never touches the network itself: children started as `nobody` fetch the release
+   list and the package, and root checks them, `apps/updater/src/linux.rs`;
    `vault_platform::updates`), with the desktop app taking the browser
    extension's zip of that release when it is newer than the extension it has (unless the
    person chose a folder of theirs), checked against the size and SHA-256 the release's

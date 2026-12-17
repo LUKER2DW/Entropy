@@ -216,10 +216,14 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             libtss2-dev libtss2-tcti-swtpm0t64 swtpm swtpm-tools tpm2-tools libfontconfig1-dev libxkbcommon-dev \
             openssh-client desktop-file-utils shared-mime-info xvfb xauth dbus-daemon \
-            python3-dbus python3-gi python3-pil python3-xlib libxkbcommon-x11-0 uidmap
+            python3-dbus python3-gi python3-pil python3-xlib libxkbcommon-x11-0 uidmap \
+            gnome-shell libgl1-mesa-dri pipewire-bin gstreamer1.0-pipewire \
+            gstreamer1.0-plugins-base gir1.2-gstreamer-1.0
       - name: Clippy
         run: cargo clippy -p vault-desktop -p vault-platform -p vault-browser -p vault-mcp --all-targets --locked -- -D warnings
-      - name: Desktop, extension, MCP, private D-Bus, Xvfb and software TPM
+      - name: Desktop, extension, MCP, CLI, GNOME PipeWire, Xvfb and software TPM
+        env:
+          VAULT_TEST_PIPEWIRE: "1"
         run: bash tools/test-linux.sh --integration
       - name: Installed MCP and desktop in private namespaces
         run: |

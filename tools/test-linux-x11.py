@@ -57,9 +57,25 @@ def check(program, backup):
                 return box if box and box[2] - box[0] > 100 and 25 < box[3] - box[1] < 60 else None
 
             wait_for(button, 'Missing initial X11 cover')
-            covered = frame().tobytes()
             left, top, right, bottom = button()
             x, y = (left + right) // 2, size.height // 2 + (top + bottom) // 2
+            # The reference is the settled cover: the pointer away from its buttons (Xvfb
+            # starts it in the middle of the screen) and no hover or layout change in flight.
+            xtest.fake_input(server, X.MotionNotify, x=1400, y=950)
+            server.sync()
+            settled = []
+
+            def steady():
+                image = frame()
+                if settled and settled[-1].tobytes() == image.tobytes():
+                    return True
+                settled[:] = [image]
+                time.sleep(.5)
+                return False
+
+            wait_for(steady, 'The X11 cover never settled')
+            reference = settled[-1]
+            covered = reference.tobytes()
 
             def hidden():
                 return frame().tobytes() == covered
@@ -67,7 +83,8 @@ def check(program, backup):
             def reveal():
                 focus(window)
                 if not hidden():
-                    raise RuntimeError('Focus alone revealed the window')
+                    changed = ImageChops.difference(reference, frame()).getbbox()
+                    raise RuntimeError(f'Focus alone revealed the window (changed area {changed})')
                 xtest.fake_input(server, X.MotionNotify, x=x, y=y)
                 xtest.fake_input(server, X.ButtonPress, 1)
                 xtest.fake_input(server, X.ButtonRelease, 1)

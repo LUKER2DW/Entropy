@@ -24,6 +24,92 @@ const REPROMPT: i32 = 11;
 const PIN: &str = "246813";
 const SECRET: &str = "test mail password";
 
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_vault_and_item_methods_are_independent_and_the_pin_is_a_fallback() {
+    use super::{
+        enable_device_unlock,
+        review::{open_app, vault_file},
+    };
+    use slint::ComponentHandle;
+    i_slint_backend_testing::init_no_event_loop();
+    let dir = tempfile::tempdir().unwrap();
+    let _turn = app_home(&dir.path().join("home"));
+    let (path, _, _cleanup) = vault_file(dir.path(), "device.vault", &[("Mail", SECRET)], |_| {});
+    let verifier = Arc::new(FakeHello::default());
+    verifier.both_methods.store(true, Ordering::SeqCst);
+    let (app, _controller) = open_app(&path, Some(verifier.clone()));
+    let platform = app.global::<crate::ui::DesktopPlatform>();
+    app.invoke_open_settings();
+    assert!(app.get_account_available() && app.get_pin_available());
+    for tpm_items in [false, true] {
+        // The vault and the item lock deliberately use opposite methods.
+        app.set_linux_tpm_pin(!tpm_items);
+        app.invoke_settings_changed();
+        assert!(!app.get_quick_unlock_on());
+        if tpm_items {
+            assert!(app.get_guard_hello_on() && platform.get_item_account_check());
+        }
+        let credential = if tpm_items { PIN } else { PASSWORD };
+        enable_device_unlock(&app, credential);
+        assert!(app.get_quick_unlock_on());
+        assert_eq!(verifier.account_vault.load(Ordering::SeqCst), tpm_items);
+        app.set_guard_check(1);
+        app.set_guard_all(true);
+        app.set_guard_hello(true);
+        app.set_guard_tpm_pin(tpm_items);
+        app.invoke_open_settings_dialog(3);
+        let before = std::fs::read(&path).unwrap();
+        if !tpm_items {
+            type_into(&app, 12, PIN);
+            type_into(&app, 28, PIN);
+        }
+        type_into(&app, 13, credential);
+        app.invoke_save_guard();
+        assert_eq!(app.get_error_code(), 0, "{}", app.get_error_detail());
+        assert!(app.get_guard_encrypts() && app.get_guard_hello_on());
+        if tpm_items {
+            assert_eq!(
+                std::fs::read(&path).unwrap(),
+                before,
+                "changing only the local verifier must not sync"
+            );
+        }
+        assert_eq!(platform.get_item_account_check(), !tpm_items);
+        assert!(app.get_quick_unlock_on());
+        app.invoke_lock();
+        app.invoke_quick_unlock();
+        assert_eq!(app.get_screen(), Screen::Vault);
+        app.invoke_select_category(0);
+        app.invoke_select(0);
+        let before = verifier.prompts.load(Ordering::SeqCst);
+        app.invoke_reveal();
+        assert_eq!(verifier.prompts.load(Ordering::SeqCst), before + 1);
+        assert!(!app.get_secret_prompt());
+        assert_eq!(app.get_revealed_password(), SECRET);
+        app.invoke_conceal();
+        app.invoke_lock_secrets();
+        verifier.cancel.store(true, Ordering::SeqCst);
+        app.invoke_reveal();
+        assert!(!app.get_secret_prompt() && !app.get_secrets_open());
+        assert_eq!(app.get_revealed_password(), "");
+        verifier.cancel.store(false, Ordering::SeqCst);
+        verifier.fail.store(true, Ordering::SeqCst);
+        app.invoke_reveal();
+        assert!(app.get_secret_prompt());
+        assert_eq!(app.get_revealed_password(), "");
+        type_into(&app, REPROMPT, PIN);
+        app.invoke_secret_prompt_answer(true);
+        assert_eq!(app.get_revealed_password(), SECRET);
+        verifier.fail.store(false, Ordering::SeqCst);
+        app.invoke_conceal();
+        app.invoke_lock_secrets();
+        app.invoke_open_settings();
+        assert_eq!(app.get_guard_tpm_pin(), tpm_items);
+        assert!(app.get_guard_hello() && app.get_guard_check() == 1);
+    }
+}
+
 #[test]
 fn windows_hello_that_fails_leaves_the_pin_to_type() {
     i_slint_backend_testing::init_no_event_loop();

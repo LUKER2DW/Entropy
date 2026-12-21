@@ -182,6 +182,7 @@ impl LockedFill {
                     title: item.title.clone(),
                     username: item.username.clone(),
                     urls: item.urls.clone(),
+                    hide_details: vault.guards_details(&item),
                     fillable: sealed.is_some(),
                 },
                 stamp,

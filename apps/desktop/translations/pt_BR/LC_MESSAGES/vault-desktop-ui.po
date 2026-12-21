@@ -1783,10 +1783,6 @@ msgid "Change the unlock protection?"
 msgstr "Alterar a proteção de desbloqueio?"
 
 msgctxt "AppWindow"
-msgid "Apply"
-msgstr "Aplicar"
-
-msgctxt "AppWindow"
 msgid "Make a keyfile?"
 msgstr "Criar um arquivo de chave?"
 
@@ -2029,42 +2025,6 @@ msgstr "Trabalhando…"
 msgctxt "MasterPasswordDialog"
 msgid "Working…"
 msgstr "Trabalhando…"
-
-msgctxt "ItemLockDialog"
-msgid "Save the item lock?"
-msgstr "Salvar a trava de itens?"
-
-msgctxt "ItemLockDialog"
-msgid "The master password is asked before a locked item's secrets show. Nothing extra is encrypted."
-msgstr "A senha mestra é pedida antes de mostrar os segredos de um item trancado. Nada a mais é criptografado."
-
-msgctxt "ItemLockDialog"
-msgid "A PIN opens locked items, and their secrets are encrypted with a key only it opens. Forget both it and your master password, and they can't be recovered."
-msgstr "Um PIN abre os itens trancados, e os segredos deles são criptografados com uma chave que só ele abre. Se você esquecer o PIN e a senha mestra, os itens não poderão ser recuperados."
-
-msgctxt "ItemLockDialog"
-msgid "A password of its own opens locked items, and their secrets are encrypted with a key only it opens. Forget both it and your master password, and they can't be recovered."
-msgstr "Uma senha própria abre os itens trancados, e os segredos deles são criptografados com uma chave que só ela abre. Se você esquecer essa senha e a senha mestra, os itens não poderão ser recuperados."
-
-msgctxt "ItemLockDialog"
-msgid "New PIN (leave empty to keep the current one)"
-msgstr "Novo PIN (deixe em branco para manter o atual)"
-
-msgctxt "ItemLockDialog"
-msgid "PIN: 4 to 12 digits"
-msgstr "PIN: de 4 a 12 dígitos"
-
-msgctxt "ItemLockDialog"
-msgid "New item password (leave empty to keep the current one)"
-msgstr "Nova senha do item (deixe em branco para manter a atual)"
-
-msgctxt "ItemLockDialog"
-msgid "Item password: at least 6 characters"
-msgstr "Senha do item: pelo menos 6 caracteres"
-
-msgctxt "ItemLockDialog"
-msgid "Save item lock"
-msgstr "Salvar trava de itens"
 
 msgctxt "ItemLockDialog"
 msgid "Working…"
@@ -2703,14 +2663,6 @@ msgid "Item lock"
 msgstr "Trava de itens"
 
 msgctxt "SettingsPage"
-msgid "A second check before an open vault shows passwords, codes and hidden fields. Names, usernames and websites stay visible so you can find the account."
-msgstr "Uma segunda verificação antes que um cofre aberto mostre senhas, códigos e campos ocultos. Nomes, usuários e sites continuam visíveis para você encontrar a conta."
-
-msgctxt "SettingsPage"
-msgid "Another password"
-msgstr "Outra senha"
-
-msgctxt "SettingsPage"
 msgid "A check only: nothing extra is encrypted."
 msgstr "Apenas uma verificação: nada extra é criptografado."
 
@@ -2729,10 +2681,6 @@ msgstr "Abrir itens trancados também com o Windows Hello"
 msgctxt "SettingsPage"
 msgid "Your face, fingerprint or Windows PIN opens locked items on this computer, in the app and when the browser extension fills a login. The key that does it stays in this computer's security chip, which also slows down guessing, so this is stronger than a short PIN typed by hand. The item lock's PIN or password stays as the other way in, and is what you use on other devices. Saving asks Windows Hello once."
 msgstr "Seu rosto, sua digital ou o PIN do Windows abrem os itens trancados neste computador, no aplicativo e quando a extensão do navegador preenche um login. A chave usada fica no chip de segurança deste computador, que também torna as tentativas de adivinhação mais lentas; por isso é mais forte que um PIN curto digitado à mão. O PIN ou a senha da trava de itens continua como outra forma de entrada, e é o que você usa em outros aparelhos. Ao salvar, o Windows Hello pede confirmação uma vez."
-
-msgctxt "SettingsPage"
-msgid "Save item lock…"
-msgstr "Salvar trava de itens…"
 
 msgctxt "SettingsPage"
 msgid "Keyfile"
@@ -2861,10 +2809,6 @@ msgstr "Personalizado: {}"
 msgctxt "SettingsPage"
 msgid "{} · about {} s per unlock on this computer"
 msgstr "{} · cerca de {} s a cada desbloqueio neste computador"
-
-msgctxt "SettingsPage"
-msgid "Apply…"
-msgstr "Aplicar…"
 
 msgctxt "SettingsPage"
 msgid "What the app may do on the network by itself."
@@ -6119,14 +6063,6 @@ msgid "The password, codes and hidden fields of this item open with your master 
 msgstr "A senha, os códigos e os campos ocultos deste item abrem com a sua senha mestra."
 
 msgctxt "SettingsPage"
-msgid "With a PIN or another password, the locked secrets are also encrypted with a key that only that PIN or password opens: a program that reads the open vault from your computer's memory still can't read items that are locked. A 4-digit PIN has only 10,000 combinations, and such a program could try them all in a few hours, so use 8 to 12 digits or a password for real strength. With the master password as the check nothing extra is encrypted; it only stops someone at your unlocked computer. One right answer opens the locked items for one use, a minute or five minutes, as chosen below, or until you click Lock. After 2 wrong answers each next one waits, longer every time, and the wait stays after a restart; 5 wrong ones in a row lock the whole vault. A forgotten PIN is replaced here, with your master password."
-msgstr "Com um PIN ou outra senha, os segredos trancados também são criptografados com uma chave que só esse PIN ou essa senha abre: um programa que lê o cofre aberto da memória do seu computador ainda não consegue ler os itens trancados. Um PIN de 4 dígitos tem apenas 10.000 combinações, e um programa assim poderia testar todas em algumas horas; por isso use de 8 a 12 dígitos ou uma senha para ter força de verdade. Com a senha mestra como verificação, nada extra é criptografado; ela só impede alguém que esteja diante do seu computador desbloqueado. Uma resposta certa abre os itens trancados por um uso, um minuto ou cinco minutos, como escolhido abaixo, ou até você clicar em Trancar. Depois de 2 respostas erradas, cada próxima espera, mais a cada vez, e a espera continua depois de reiniciar; 5 erradas seguidas trancam o cofre inteiro. Um PIN esquecido é substituído aqui, com sua senha mestra."
-
-msgctxt "SettingsPage"
-msgid "One right answer lasts"
-msgstr "Uma resposta certa vale"
-
-msgctxt "SettingsPage"
 msgid "One use"
 msgstr "Um uso"
 
@@ -8455,14 +8391,6 @@ msgid "The extension and AI agents cannot list or use this item, even when the v
 msgstr "A extensão e os agentes de IA não podem listar nem usar este item, mesmo com o cofre aberto."
 
 msgctxt "SettingsPage"
-msgid "Lock every secret"
-msgstr "Bloquear todos os segredos"
-
-msgctxt "SettingsPage"
-msgid "Lock every item"
-msgstr "Bloquear todos os itens"
-
-msgctxt "SettingsPage"
 msgid "Choose which tools to install or remove."
 msgstr "Escolha quais ferramentas instalar ou remover."
 
@@ -8479,18 +8407,6 @@ msgstr[1] "{n} logins podem redefinir suas outras senhas. Considere excluí-los 
 msgctxt "OnboardingScreen"
 msgid "Lock every secret"
 msgstr "Bloquear todos os segredos"
-
-msgctxt "ItemLockDialog"
-msgid "Secrets in every item require verification."
-msgstr "Os segredos de todos os itens exigem verificação."
-
-msgctxt "ItemLockDialog"
-msgid "Items marked “Lock this item” require verification before their details open."
-msgstr "Os itens marcados com “Bloquear este item” exigem verificação para abrir os detalhes."
-
-msgctxt "SettingsPage"
-msgid "One use: every look at a locked password, code, hidden field, card number or key, every copy of one and every auto-type asks first (Windows Hello where it is set up, or the item lock's PIN or password), so a vault left open on an unattended computer gives nothing away. The browser extension asks for every use on its own side. Turn on “Lock every secret” to require this check for secrets in every item. This choice is kept on this computer and applies right away."
-msgstr "Um uso: cada visualização de senha bloqueada, código, campo oculto, número de cartão ou chave, cada cópia e cada digitação automática exige verificação pelo Windows Hello, se configurado, ou pelo PIN ou senha da trava de itens. A extensão verifica cada uso separadamente. Ative “Bloquear todos os segredos” para exigir essa verificação em todos os itens. Essa escolha vale imediatamente neste computador."
 
 msgctxt "HealthPage"
 msgid "This account can reset other passwords. Open it to exclude it from the browser and AI agents."
@@ -8640,7 +8556,7 @@ msgstr "É possível capturar a tela no Linux."
 
 msgctxt "SettingsPage"
 msgid "Lock on session lock, user switch or sleep when logind reports it"
-msgstr "Bloquear quando o logind informar bloqueio de sessão, troca de usuário ou suspensão"
+msgstr "Travar ao bloquear a sessão, trocar de usuário ou suspender (logind)"
 
 msgctxt "SettingsPage"
 msgid "The TPM protects the Secret Key stored in your Linux keyring."
@@ -8665,10 +8581,6 @@ msgstr "O aplicativo verifica o certificado de cada site uma vez usando as autor
 msgctxt "AppWindow"
 msgid "Set up TPM PIN unlock?"
 msgstr "Configurar desbloqueio com PIN do TPM?"
-
-msgctxt "AppWindow"
-msgid "Confirm your master password first. Anyone who knows the new PIN can reopen this vault on this computer during your session."
-msgstr "Confirme sua senha mestra primeiro. Quem souber o novo PIN poderá reabrir este cofre neste computador durante a sessão."
 
 msgctxt "DevicePinDialog"
 msgid "Create a TPM PIN for locked items"
@@ -8763,24 +8675,12 @@ msgid "Use TPM PIN"
 msgstr "Usar PIN do TPM"
 
 msgctxt "SettingsPage"
-msgid "Unlock with TPM PIN"
-msgstr "Desbloquear com PIN do TPM"
+msgid "Unlock this vault with a TPM PIN"
+msgstr "Desbloquear este cofre com PIN do TPM"
 
 msgctxt "SettingsPage"
 msgid "A separate PIN authorizes a key in this computer’s TPM. It works only after your master password has opened the vault in this run and until the session expires."
 msgstr "Um PIN próprio autoriza uma chave no TPM deste computador. Ele funciona depois que você abre o cofre com a senha mestra nesta execução e até o fim da sessão."
-
-msgctxt "SettingsPage"
-msgid "Use a separate TPM PIN for locked items"
-msgstr "Usar outro PIN do TPM para itens trancados"
-
-msgctxt "SettingsPage"
-msgid "Create a separate TPM PIN on this computer. The item lock password or PIN still works on other devices."
-msgstr "Crie um PIN do TPM separado neste computador. O PIN ou a senha da trava de itens continua funcionando nos outros dispositivos."
-
-msgctxt "SettingsPage"
-msgid "Each use asks for the item lock or the TPM PIN. The browser checks its own requests separately."
-msgstr "Cada uso pede a trava de itens ou o PIN do TPM. O navegador verifica seus pedidos separadamente."
 
 msgctxt "SettingsPage"
 msgid "Any program running as you can request a signature. Approve only a request you just started. The private key stays in Entropy."
@@ -8853,10 +8753,6 @@ msgstr "Verificando PIN…"
 msgctxt "Messages"
 msgid "Could not change startup settings. Check your configuration folder."
 msgstr "Não foi possível mudar a inicialização. Verifique a pasta de configurações."
-
-msgctxt "Messages"
-msgid "TPM PIN setup did not finish. The item lock was not changed."
-msgstr "A configuração do PIN do TPM não foi concluída. A trava de itens não mudou."
 
 msgctxt "Messages"
 msgid "Unlock with your item PIN or password and set up the TPM PIN again."
@@ -9715,3 +9611,363 @@ msgstr "Fechar janela"
 msgctxt "SettingsPage"
 msgid "The update service installs a newer version once no copy of Entropy runs, after checking it against the release's manifest (signed by the project's key). Only an administrator changes this, in /etc/vault-updater.conf."
 msgstr "O serviço de atualização instala uma versão mais nova quando nenhuma cópia do Entropy está aberta, depois de conferi-la com o manifesto da versão (assinado pela chave do projeto). Só um administrador altera isso, em /etc/vault-updater.conf."
+
+msgctxt "WhatsNew"
+msgid "Protected browser fills ask again. You can confirm settings with your item PIN or password."
+msgstr "O preenchimento de itens protegidos no navegador pede uma nova confirmação. Use o PIN ou a senha dos itens para confirmar ajustes."
+
+msgctxt "WhatsNew"
+msgid "Choose what to lock in Security. If you forget your master password, start recovery from the password change screen."
+msgstr "Escolha o que trancar em Segurança. Se esquecer a senha mestra, inicie a recuperação na tela de troca de senha."
+
+msgctxt "WhatsNew"
+msgid "The extension explains certificate warnings and how to review a site if the browser blocks the popup."
+msgstr "A extensão explica os avisos de certificado e como revisar o site se o navegador bloquear a janela."
+
+msgctxt "WhatsNew"
+msgid "On Linux, choose your account password or a TPM PIN where available. The Ubuntu packages include the entropy command and signed updates."
+msgstr "No Linux, escolha a senha da conta ou um PIN do TPM, quando disponível. Os pacotes para Ubuntu incluem o comando entropy e atualizações assinadas."
+
+msgctxt "WhatsNew"
+msgid "The optional Linux integrations package connects the command and AI agents to the app. On GNOME you can also block recording while Entropy is open."
+msgstr "O pacote opcional de integrações para Linux conecta o comando e os agentes de IA ao app. No GNOME, também é possível bloquear gravações enquanto o Entropy estiver aberto."
+
+msgctxt "Messages"
+msgid "Could not set up unlock with your Linux password. Check that your desktop's authentication agent is running."
+msgstr "Não foi possível ativar o desbloqueio com a sua senha do Linux. Verifique se o agente de autenticação da sua área de trabalho está em execução."
+
+msgctxt "SettingsPage"
+msgid "Your Linux password, asked in your desktop's own dialog, opens this vault instead of the master password. It works only after your master password has opened the vault in this run of the app, until the master password session ends. Anyone who knows your Linux password could open the vault on this computer during the session."
+msgstr "A sua senha do Linux, pedida na janela da própria área de trabalho, abre este cofre no lugar da senha mestra. Só funciona depois que a senha mestra abriu o cofre nesta execução do app, até o fim da sessão da senha mestra. Quem souber a sua senha do Linux poderia abrir o cofre neste computador durante a sessão."
+
+msgctxt "SettingsPage"
+msgid "Adds a systemd unit to your account that sets SSH_AUTH_SOCK to this app's agent at each sign-in, after your desktop's own agent. Terminals already open keep what they had, and some desktops pass it on only after you sign in again. Undo takes it away and puts the previous value back."
+msgstr "Adiciona à sua conta uma unidade do systemd que aponta o SSH_AUTH_SOCK para o agente deste app a cada login, depois do agente da própria área de trabalho. Terminais já abertos mantêm o que tinham, e algumas áreas de trabalho só repassam a mudança depois que você entra de novo. Desfazer remove a unidade e devolve o valor anterior."
+
+msgctxt "SettingsPage"
+msgid "This computer has a TPM, but your account may not use it, so the Secret Key isn't under it. Install the current Entropy package, which lets the signed-in user use the TPM, or have an administrator add your account to the tss group. Then sign in again and unlock the vault."
+msgstr "Sua conta não tem permissão para usar o TPM deste computador, por isso ele não protege a chave secreta. Instale o pacote atual do Entropy, que permite ao usuário conectado usar o TPM, ou peça a um administrador para adicionar sua conta ao grupo tss. Depois saia, entre de novo e desbloqueie o cofre."
+
+msgctxt "AppWindow"
+msgid "Verified with your Linux password"
+msgstr "Confirmado com a sua senha do Linux"
+
+msgctxt "AppWindow"
+msgid "Unlock with your Linux password?"
+msgstr "Desbloquear com a sua senha do Linux?"
+
+msgctxt "PendingSavesDialog"
+msgid "Use Linux password"
+msgstr "Usar a senha do Linux"
+
+msgctxt "LockBox"
+msgid "Use Linux password"
+msgstr "Usar a senha do Linux"
+
+msgctxt "Messages"
+msgid "Unlock with your item PIN or password and set up your Linux password for locked items again."
+msgstr "Desbloqueie com o PIN ou a senha do item e configure de novo a sua senha do Linux para os itens bloqueados."
+
+msgctxt "Messages"
+msgid "Your Linux password wasn't confirmed. Use your master password."
+msgstr "A sua senha do Linux não foi confirmada. Use a sua senha mestra."
+
+msgctxt "Messages"
+msgid "Your Linux password can't open this vault here now. Unlock with your master password."
+msgstr "A sua senha do Linux não pode abrir este cofre aqui agora. Desbloqueie com a sua senha mestra."
+
+msgctxt "Messages"
+msgid "Your Linux password didn't open the item lock ({}). Type the item lock's PIN or password instead."
+msgstr "A sua senha do Linux não abriu a trava de itens ({}). Digite o PIN ou a senha da trava de itens."
+
+msgctxt "Messages"
+msgid "You can now unlock this vault with your Linux password during this session."
+msgstr "Agora você pode desbloquear este cofre com a sua senha do Linux durante esta sessão."
+
+msgctxt "Messages"
+msgid "Unlock with your Linux password is off for this vault."
+msgstr "O desbloqueio com a sua senha do Linux está desligado para este cofre."
+
+msgctxt "SettingsPage"
+msgid "Your Linux password"
+msgstr "Sua senha do Linux"
+
+msgctxt "SettingsPage"
+msgid "A TPM PIN"
+msgstr "PIN do TPM"
+
+msgctxt "SettingsPage"
+msgid "Unlock this vault with your Linux password"
+msgstr "Desbloquear este cofre com a sua senha do Linux"
+
+msgctxt "SettingsPage"
+msgid "Weaker than with a TPM: a copy of your home folder, with your Linux password, opens it on another computer."
+msgstr "Mais fraco do que com um TPM: uma cópia da sua pasta pessoal, junto com a sua senha do Linux, abre a chave em outro computador."
+
+msgctxt "SettingsPage"
+msgid "First set an item lock, or turn on unlock with your Linux password."
+msgstr "Primeiro configure a trava de itens ou ative o desbloqueio com a sua senha do Linux."
+
+msgctxt "UnlockScreen"
+msgid "Unlock with your Linux password is on"
+msgstr "Desbloqueio com a sua senha do Linux ativado"
+
+msgctxt "UnlockScreen"
+msgid "Unlock with your Linux password is off"
+msgstr "Desbloqueio com a sua senha do Linux desativado"
+
+msgctxt "UnlockScreen"
+msgid "Use your Linux password or master password."
+msgstr "Use a sua senha do Linux ou a senha mestra."
+
+msgctxt "UnlockScreen"
+msgid "Unlock with your Linux password"
+msgstr "Desbloquear com a sua senha do Linux"
+
+msgctxt "UnlockScreen"
+msgid "Waiting for your Linux password…"
+msgstr "Aguardando a sua senha do Linux…"
+
+msgctxt "Messages"
+msgid "Could not set up the selected method. The item lock was not changed."
+msgstr "Não foi possível configurar o método escolhido. A trava de itens não mudou."
+
+msgctxt "Messages"
+msgid "Quick unlock is off for this vault. Turn it on again to use the new method."
+msgstr "O desbloqueio rápido deste cofre está desativado. Ative-o de novo para usar o novo método."
+
+msgctxt "SettingsPage"
+msgid "Vault unlock"
+msgstr "Desbloqueio do cofre"
+
+msgctxt "SettingsPage"
+msgid "Enter your master password once after starting Entropy. Until the session ends, you can reopen this vault with the method below."
+msgstr "Ao iniciar o Entropy, digite a senha mestra uma vez. Até o fim da sessão, você pode reabrir este cofre com o método abaixo."
+
+msgctxt "SettingsPage"
+msgid "Reopen with"
+msgstr "Reabrir com"
+
+msgctxt "SettingsPage"
+msgid "Changing this turns off quick unlock for the open vault. Turn it on again to use the new method. The item lock stays the same."
+msgstr "A troca desativa o desbloqueio rápido do cofre aberto. Ative-o novamente para usar o novo método. A trava de itens continua igual."
+
+msgctxt "SettingsPage"
+msgid "Linux password"
+msgstr "Senha do Linux"
+
+msgctxt "SettingsPage"
+msgid "TPM PIN"
+msgstr "PIN do TPM"
+
+msgctxt "SettingsPage"
+msgid "This computer asks for the device check first. Your existing item password still works if the check fails or on another device."
+msgstr "Este computador pede primeiro a verificação do dispositivo. Se ela falhar ou você usar outro dispositivo, use a senha dos itens."
+
+msgctxt "SettingsPage"
+msgid "Use a separate TPM PIN on this computer. The item PIN is your backup if the TPM fails or you use another device."
+msgstr "Use um PIN exclusivo do TPM neste computador. Se o TPM falhar ou você usar outro dispositivo, use o PIN dos itens como reserva."
+
+msgctxt "SettingsPage"
+msgid "Linux asks for your password in its own dialog. The item PIN is your backup if that check fails or you use another device."
+msgstr "O Linux pede sua senha na janela do sistema. Se a verificação falhar ou você usar outro dispositivo, use o PIN dos itens como reserva."
+
+msgctxt "AppWindow"
+msgid "Current item PIN"
+msgstr "PIN atual dos itens"
+
+msgctxt "ItemLockDialog"
+msgid "Current item PIN"
+msgstr "PIN atual dos itens"
+
+msgctxt "AppWindow"
+msgid "Current item password"
+msgstr "Senha atual dos itens"
+
+msgctxt "ItemLockDialog"
+msgid "Current item password"
+msgstr "Senha atual dos itens"
+
+msgctxt "AppWindow"
+msgid "Anyone who knows your Linux password can reopen this vault on this computer during your session."
+msgstr "Quem souber sua senha do Linux poderá reabrir este cofre neste computador durante a sessão."
+
+msgctxt "AppWindow"
+msgid "Anyone who knows the new TPM PIN can reopen this vault on this computer during your session."
+msgstr "Quem souber o novo PIN do TPM poderá reabrir este cofre neste computador durante a sessão."
+
+msgctxt "AppWindow"
+msgid "Change protection"
+msgstr "Alterar proteção"
+
+msgctxt "MasterPasswordDialog"
+msgid "Forgot your master password?"
+msgstr "Esqueceu a senha mestra?"
+
+msgctxt "ItemLockDialog"
+msgid "Use your master password to set a new PIN or item password."
+msgstr "Use a senha mestra para definir um novo PIN ou uma nova senha dos itens."
+
+msgctxt "ItemLockDialog"
+msgid "Your device check applies on this computer. The item PIN or password remains available as a backup."
+msgstr "A verificação do dispositivo vale neste computador. Você ainda pode usar o PIN ou a senha dos itens."
+
+msgctxt "ItemLockDialog"
+msgid "This change applies to every item and syncs to your other devices."
+msgstr "A alteração vale para todos os itens e será sincronizada com os outros dispositivos."
+
+msgctxt "ItemLockDialog"
+msgid "This change applies to items marked as locked and syncs to your other devices."
+msgstr "A alteração vale para os itens marcados como trancados e será sincronizada com os outros dispositivos."
+
+msgctxt "ItemLockDialog"
+msgid "New PIN, 4 to 12 digits"
+msgstr "Novo PIN de 4 a 12 dígitos"
+
+msgctxt "ItemLockDialog"
+msgid "New item password, at least 6 characters"
+msgstr "Nova senha dos itens, com pelo menos 6 caracteres"
+
+msgctxt "ItemLockDialog"
+msgid "Forgot your item PIN?"
+msgstr "Esqueceu o PIN dos itens?"
+
+msgctxt "ItemLockDialog"
+msgid "Forgot your item password?"
+msgstr "Esqueceu a senha dos itens?"
+
+msgctxt "Messages"
+msgid "Enter the current item PIN or password."
+msgstr "Digite o PIN ou a senha atual dos itens."
+
+msgctxt "Messages"
+msgid "You can try again now."
+msgstr "Já pode tentar de novo."
+
+msgctxt "SettingsPage"
+msgid "Choose what to protect across your devices. Each change asks for confirmation."
+msgstr "Escolha o que proteger nos seus dispositivos. Cada alteração exige confirmação."
+
+msgctxt "SettingsPage"
+msgid "A PIN or item password encrypts locked secrets separately. Use 8 to 12 digits or a strong password. Wrong answers start a wait after two tries and lock the vault after five. You can reset a forgotten PIN with the master password if a reset key is available."
+msgstr "O PIN ou a senha dos itens criptografa os segredos protegidos separadamente. Use de 8 a 12 dígitos ou uma senha forte. Após dois erros, você precisa aguardar. Após cinco, o cofre é trancado. Se houver uma chave de redefinição, você poderá usar a senha mestra para trocar um PIN esquecido."
+
+msgctxt "SettingsPage"
+msgid "Unlock method"
+msgstr "Método de desbloqueio"
+
+msgctxt "SettingsPage"
+msgid "On this computer"
+msgstr "Neste computador"
+
+msgctxt "SettingsPage"
+msgid "Type it here"
+msgstr "Digitar aqui"
+
+msgctxt "SettingsPage"
+msgid "What to lock"
+msgstr "O que trancar"
+
+msgctxt "SettingsPage"
+msgid "Marked items"
+msgstr "Itens marcados"
+
+msgctxt "SettingsPage"
+msgid "Every secret"
+msgstr "Todos os segredos"
+
+msgctxt "SettingsPage"
+msgid "Every item"
+msgstr "Todos os itens"
+
+msgctxt "SettingsPage"
+msgid "Only the item name is visible until you confirm."
+msgstr "Só o nome do item fica visível até você confirmar."
+
+msgctxt "SettingsPage"
+msgid "Names, usernames and websites stay visible. Passwords, codes and hidden fields require a check."
+msgstr "Nomes, usuários e sites ficam visíveis. Senhas, códigos e campos ocultos exigem verificação."
+
+msgctxt "SettingsPage"
+msgid "Only items marked as locked need this check."
+msgstr "Só os itens marcados como trancados exigem essa verificação."
+
+msgctxt "SettingsPage"
+msgid "Change item PIN"
+msgstr "Alterar PIN dos itens"
+
+msgctxt "SettingsPage"
+msgid "Change item password"
+msgstr "Alterar senha dos itens"
+
+msgctxt "SettingsPage"
+msgid "Remember a check in this app"
+msgstr "Lembrar a confirmação neste app"
+
+msgctxt "SettingsPage"
+msgid "This applies to showing, copying and auto-typing secrets in the desktop app. Protected browser fills always need their own check."
+msgstr "Vale ao mostrar, copiar ou digitar segredos pelo app no computador. O preenchimento de itens protegidos no navegador sempre exige uma nova confirmação."
+
+msgctxt "SettingsPage"
+msgid "Change protection…"
+msgstr "Alterar proteção…"
+
+msgctxt "AppWindow"
+msgid "Remember checks for one minute?"
+msgstr "Lembrar a confirmação por um minuto?"
+
+msgctxt "AppWindow"
+msgid "Remember checks for five minutes?"
+msgstr "Lembrar a confirmação por cinco minutos?"
+
+msgctxt "AppWindow"
+msgid "Stop verifying every browser use?"
+msgstr "Parar de confirmar cada uso no navegador?"
+
+msgctxt "AppWindow"
+msgid "Stop checking site certificates?"
+msgstr "Parar de verificar os certificados dos sites?"
+
+msgctxt "AppWindow"
+msgid "Allow screenshots?"
+msgstr "Permitir capturas de tela?"
+
+msgctxt "AppWindow"
+msgid "Entropy will no longer warn about rejected certificates before filling."
+msgstr "O Entropy deixará de avisar sobre certificados rejeitados antes de preencher."
+
+msgctxt "AppWindow"
+msgid "Other apps may capture the vault window."
+msgstr "Outros apps poderão capturar a janela do cofre."
+
+msgctxt "AppWindow"
+msgid "The browser can use unprotected logins without a fresh check. Locked items still require confirmation."
+msgstr "O navegador poderá usar logins sem proteção sem uma nova verificação. Os itens trancados ainda exigirão confirmação."
+
+msgctxt "AppWindow"
+msgid "Anyone using this computer during that time may see or copy protected secrets in the app. Browser fills still require their own check."
+msgstr "Quem usar este computador durante esse período poderá ver ou copiar segredos protegidos no app. O preenchimento no navegador ainda exigirá confirmação."
+
+msgctxt "AppWindow"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "ItemLockDialog"
+msgid "Confirm item lock change"
+msgstr "Confirmar alteração da trava de itens"
+
+msgctxt "ItemLockDialog"
+msgid "Type it again"
+msgstr "Digite de novo"
+
+msgctxt "ItemLockDialog"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "Messages"
+msgid "The two entries do not match. Type them again."
+msgstr "Os dois valores não coincidem. Digite-os de novo."
+
+msgctxt "Messages"
+msgid "Device verification could not be saved. Use the item PIN or password."
+msgstr "Não foi possível salvar a verificação do dispositivo. Use o PIN ou a senha dos itens."

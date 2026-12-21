@@ -137,7 +137,7 @@ mod field {
     pub const KEYFILE_CURRENT: usize = 10;
     /// Master password asked by a protected item.
     pub const REPROMPT: usize = 11;
-    /// New PIN or password for the item lock, and the master password that allows the change.
+    /// New PIN or password for the item lock, and the current credential confirming the change.
     pub const GUARD_NEW: usize = 12;
     pub const GUARD_CURRENT: usize = 13;
     /// The master password typed to connect a browser extension.
@@ -151,7 +151,7 @@ mod field {
     pub const PART_C: usize = 18;
     /// The passphrase of an SSH key brought into the editor, used once to open it.
     pub const SSH_PASSPHRASE: usize = 19;
-    /// The master password a Settings dialog asks for before a sensitive change.
+    /// The current credential a Settings dialog asks for before a sensitive change.
     pub const CONFIRM_MASTER: usize = 20;
     /// The editor's hidden extra field being typed in (one at a time; the others show dots).
     pub const HIDDEN_FIELD: usize = 21;
@@ -164,7 +164,8 @@ mod field {
     pub const AGENT_PASSWORD: usize = 25;
     pub const DEVICE_PIN: usize = 26;
     pub const DEVICE_REPEAT: usize = 27;
-    pub const COUNT: usize = 28;
+    pub const GUARD_AGAIN: usize = 28;
+    pub const COUNT: usize = 29;
     /// Fields whose eye also lays the characters out in boxes, as the kit prints them.
     pub const IN_BOXES: [usize; 4] = [SECRET_KEY, PART_A, PART_B, PART_C];
 }
@@ -224,6 +225,9 @@ mod error {
     pub const WRONG_WITH_KEYFILE: i32 = 34;
     pub const GUARD_WRONG: i32 = 35;
     pub const GUARD_SECRET: i32 = 36;
+    pub const GUARD_REQUIRED: i32 = 266;
+    pub const GUARD_WAIT: i32 = 267;
+    pub const GUARD_MISMATCH: i32 = 268;
     pub const SECRETS_LOCKED: i32 = 37;
     pub const BROWSER_HOST: i32 = 38;
     pub const GUARD_HELLO: i32 = 39;
@@ -343,6 +347,7 @@ mod notice {
     pub const CODE_COPIED: i32 = 3;
     pub const CLIPBOARD_CLEARED: i32 = 4;
     pub const SAVED: i32 = 5;
+    pub const SETTINGS_SAVED: i32 = 9;
     pub const DELETED: i32 = 6;
     pub const PASSWORD_CHANGED: i32 = 7;
     pub const PARTS_ISSUED: i32 = 8;
@@ -375,6 +380,7 @@ mod notice {
     pub const KEYFILE_SET: i32 = 35;
     pub const KEYFILE_REMOVED: i32 = 36;
     pub const GUARD_SAVED: i32 = 37;
+    pub const GUARD_DEVICE_FAILED: i32 = 272;
     pub const GUARD_LOCKED_OUT: i32 = 38;
     pub const SECRETS_LOCKED: i32 = 39;
     pub const BROWSER_FILLED: i32 = 40;
@@ -523,6 +529,9 @@ mod notice {
     /// The unlock found logins saved while locked that the app didn't write (the argument:
     /// how many, "0" when only the file itself was changed): none changed a login.
     pub const DROP_FOREIGN: i32 = 315;
+    /// Changing the Linux vault method turns off the former quick unlock for this vault.
+    #[cfg(target_os = "linux")]
+    pub const CHECK_METHOD_CHANGED: i32 = 317;
 }
 
 const MIN_MASTER_PASSWORD_CHARS: usize = 12;
@@ -561,6 +570,7 @@ struct Session {
 /// The dialogs Settings opens (`settings-dialog`, see SettingsPage in ui/pages.slint).
 mod dialog {
     pub const NONE: i32 = 0;
+    pub const ITEM_LOCK: i32 = 3;
     pub const STOP_SYNC: i32 = 5;
     pub const REMOVE_DEVICE: i32 = 6;
     pub const ADD_DEVICE: i32 = 7;
@@ -572,6 +582,11 @@ mod dialog {
     /// The new Secret Key of a vault key renewed on another device, and the master password.
     pub const TAKE_KEY: i32 = 14;
     pub const DEVICE_PIN: i32 = 15;
+    pub const REMEMBER_MINUTE: i32 = 16;
+    pub const REMEMBER_FIVE: i32 = 17;
+    pub const BROWSER_RELAX: i32 = 18;
+    pub const CERTIFICATES_OFF: i32 = 19;
+    pub const CAPTURE_ON: i32 = 20;
 }
 
 /// Results of background work, sent back to the UI thread.
@@ -653,13 +668,13 @@ enum JobResult {
         code: i32,
         detail: String,
     },
-    /// The master password was right and the item lock was changed in memory (its key still
-    /// open): save it, then set Windows Hello for it up with `hello` (what Windows Hello's new
-    /// key gave), or turn it off. `before` puts the vault back when the save fails.
+    /// The current credential was verified. Only a change to the synced lock
+    /// has a rollback snapshot. Device enrollment alone needs no vault write.
     GuardVerified {
         session: Session,
         hello: Option<Zeroizing<Vec<u8>>>,
-        before: Box<vault_core::VaultSnapshot>,
+        before: Option<Box<vault_core::VaultSnapshot>>,
+        keep_device: bool,
     },
     /// Only the newer item lock set on another device opened (`Vault::guard_waiting`): not a
     /// wrong try; this copy's own lock is still to be opened.
@@ -669,8 +684,7 @@ enum JobResult {
     KitVerified {
         session: Session,
     },
-    /// The master password a Settings dialog asked for was right: its change goes ahead
-    /// (`settings_dialog` kinds 5 to 9).
+    /// The user confirmed one specific settings change.
     SettingsConfirmed {
         session: Session,
         kind: i32,
@@ -968,8 +982,6 @@ struct State {
     browser_replay: vault_browser::pairing::Replay,
     browser_epoch: u64,
     browser_access: HashMap<[u8; 8], browser::Access>,
-    /// The connection that opened the item lock. The app may use that unlock too.
-    browser_guard_owner: Option<[u8; 8]>,
     /// An extension older than this app answers was told so in the app already (once a run).
     outdated_told: bool,
     /// What the system said of each site's certificate, by origin, for this run of the app
@@ -1135,22 +1147,6 @@ impl Controller {
         );
         // Left over from a crash or a viewer that kept the file open last time.
         files::wipe_print_dir();
-        // Asking Windows whether Hello is set up can take a moment: never on the UI thread.
-        let quick_available =
-            runner == Runner::Inline && verifier.as_ref().is_some_and(|v| v.is_available());
-        app.set_quick_unlock_available(quick_available);
-        if runner == Runner::Thread
-            && let Some(verifier) = verifier.clone()
-        {
-            std::thread::spawn(move || {
-                let available = verifier.is_available();
-                let _ = slint::invoke_from_event_loop(move || {
-                    if let Some(controller) = CURRENT.with(|c| c.borrow().upgrade()) {
-                        controller.set_quick_available(available);
-                    }
-                });
-            });
-        }
         let controller = Rc::new(Self {
             app: app.as_weak(),
             state: RefCell::new(State {
@@ -1203,7 +1199,7 @@ impl Controller {
                 icon_images: HashMap::new(),
                 fetching_icons: None,
                 verifier,
-                quick_available,
+                quick_available: false,
                 wordlists: Vec::new(),
                 history_shown: None,
                 history_revealed: Vec::new(),
@@ -1276,7 +1272,6 @@ impl Controller {
                 browser_replay: Default::default(),
                 browser_epoch: 0,
                 browser_access: HashMap::new(),
-                browser_guard_owner: None,
                 outdated_told: false,
                 #[cfg(any(windows, target_os = "linux"))]
                 site_trust: std::sync::Arc::default(),
@@ -1344,6 +1339,8 @@ impl Controller {
         app.set_sidebar_hidden(controller.state.borrow().settings.sidebar_hidden);
         app.set_secure_desktop(controller.state.borrow().settings.secure_desktop);
         app.set_allow_capture(controller.state.borrow().settings.allow_capture);
+        app.set_linux_tpm_pin(controller.state.borrow().settings.linux_tpm_pin);
+        controller.refresh_quick_available();
         let language = controller.state.borrow().settings.language.clone();
         crate::i18n::apply(&language);
         app.set_language(crate::i18n::choice_of(&language));
@@ -1446,16 +1443,14 @@ impl Controller {
         {
             let weak = Rc::downgrade(self);
             secrets.on_move_caret(move |field, to| {
-                if let Some(c) = weak.upgrade() {
-                    if field == field::PASSWORD_TO_CHECK as i32 {
-                        let length = c.lengths.row_data(field::PASSWORD_TO_CHECK).unwrap_or(0);
-                        c.carets
-                            .set_row_data(field::PASSWORD_TO_CHECK, to.clamp(0, length));
-                        return;
-                    }
-                    c.edit_secret_at(field, |buffer, caret| {
-                        *caret = usize::try_from(to).unwrap_or(0).min(buffer.char_count());
-                    });
+                // Moving the caret is not an edit. Keep strength checks, warnings
+                // and revealed text unchanged, even during a drag.
+                if let Some(c) = weak.upgrade()
+                    && let Ok(index) = usize::try_from(field)
+                    && let Some(length) = c.lengths.row_data(index)
+                {
+                    c.carets.set_row_data(index, to.clamp(0, length));
+                    c.touch_activity();
                 }
             });
         }
@@ -1674,7 +1669,21 @@ impl Controller {
         );
         on!(on_reveal_version_value, |c, version, value| c
             .reveal_version_value(version, value));
-        on!(on_item_lock_open_for, |c, choice| c.set_each_use(choice));
+        on!(on_item_lock_open_for, |c, choice| {
+            let current = c.state.borrow().item_lock_open_for;
+            if each_use::seconds_of(choice) > current && c.settings_use_item_check() {
+                c.app()
+                    .global::<ItemLock>()
+                    .set_open_for(each_use::choice_of(current));
+                c.open_settings_dialog(if choice == 1 {
+                    dialog::REMEMBER_MINUTE
+                } else {
+                    dialog::REMEMBER_FIVE
+                });
+            } else {
+                c.set_each_use(choice);
+            }
+        });
         on!(on_unlock_item_hello, |c| c.unlock_detail(true));
         on!(on_pairing_decided, |c, allow| c.pairing_decided(allow));
         on!(on_disconnect_browser, |c, id| c.ask_disconnect_browser(&id));
@@ -1924,7 +1933,7 @@ impl Controller {
         on!(on_copy_generated, |c| c.copy_generated());
         on!(on_use_generated, |c| c.use_generated());
 
-        on!(on_settings_changed, |c| c.save_settings());
+        on!(on_settings_changed, |c| c.settings_changed());
         on!(on_first_update_checks, |c, on| c.first_update_checks(on));
         on!(on_start_at_sign_in_changed, |c, on| c
             .set_start_at_sign_in(on));
@@ -2130,9 +2139,11 @@ impl Controller {
                 app.set_needs_secret_key(!known);
                 app.set_can_use_parts(info.has_recovery_parts);
                 app.set_use_parts(false);
+                app.set_vault_id(SharedString::from(info.id_hex.as_str()));
+                #[cfg(target_os = "linux")]
+                self.restore_vault_method(&info.id_hex);
                 self.show_screen(Screen::Unlock);
                 self.unlock_wait(&info.id_hex);
-                app.set_vault_id(SharedString::from(info.id_hex));
             }
             None if path.exists() => {
                 app.set_vault_id(SharedString::new());
@@ -2519,7 +2530,6 @@ impl Controller {
                     state.session = Some(session);
                     state.detail_guard_only = false;
                     state.secrets_open = true;
-                    state.browser_guard_owner = None;
                     state.guard_attempts = 0;
                     state.summaries_stale = true;
                 }
@@ -2589,9 +2599,10 @@ impl Controller {
                 session,
                 hello,
                 before,
+                keep_device,
             } => {
                 self.state.borrow_mut().session = Some(session);
-                self.apply_guard(hello, *before);
+                self.apply_guard(hello, before.map(|snapshot| *snapshot), keep_device);
             }
             JobResult::ItemNewerOpened { session } => {
                 self.state.borrow_mut().session = Some(session);
@@ -2686,9 +2697,16 @@ impl Controller {
                 self.ai_presence_checked(request, choice, verified);
             }
             JobResult::SettingsConfirmed { session, kind } => {
+                let item = session.vault.item_guard().check != GuardCheck::Master;
                 self.state.borrow_mut().session = Some(session);
                 self.clear_secret(field::CONFIRM_MASTER);
-                self.settings_confirmed(kind);
+                if item {
+                    self.state.borrow_mut().guard_attempts = 0;
+                    self.item_lock_opened(security_log::item_lock::TYPED);
+                }
+                if app.get_settings_dialog() == kind {
+                    self.settings_confirmed(kind);
+                }
             }
             JobResult::KitVerified { session } => {
                 self.clear_secret(field::CURRENT);
@@ -3114,6 +3132,15 @@ impl Controller {
     /// The recovery screen: with three parts, or with the Recovery Key of an older kit when
     /// the vault still has one.
     fn show_recovery(&self) {
+        if self.app().get_busy() {
+            return;
+        }
+        if self.state.borrow().session.is_some() {
+            // Never put the recovery form over an open vault. Cancel returns
+            // to the locked vault, with all password-change inputs wiped.
+            self.close_settings_dialog();
+            self.lock();
+        }
         let path = self.state.borrow().path.clone();
         let older_key = storage::read(&path)
             .ok()
@@ -3326,11 +3353,50 @@ impl Controller {
     // Quick unlock (Windows Hello); see vault_platform::quick_unlock for the design
     // -----------------------------------------------------------------------------------------
 
-    fn set_quick_available(&self, available: bool) {
+    /// Probe both Linux providers independently. Hardware access can block.
+    fn refresh_quick_available(&self) {
+        let (verifier, runner) = {
+            let state = self.state.borrow();
+            (state.verifier.clone(), state.runner)
+        };
+        let probe = move || {
+            let Some(verifier) = verifier else {
+                return (false, false);
+            };
+            #[cfg(target_os = "linux")]
+            {
+                verifier.linux_methods()
+            }
+            #[cfg(not(target_os = "linux"))]
+            {
+                (false, verifier.is_available())
+            }
+        };
+        if runner == Runner::Inline {
+            self.set_quick_available(probe());
+        } else {
+            std::thread::spawn(move || {
+                let methods = probe();
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(controller) = CURRENT.with(|c| c.borrow().upgrade()) {
+                        controller.set_quick_available(methods);
+                    }
+                });
+            });
+        }
+    }
+
+    fn set_quick_available(&self, (account, pin): (bool, bool)) {
         let app = self.app();
         #[cfg(target_os = "linux")]
-        let available =
-            available && (self.state.borrow().runner == Runner::Inline || self.wayland_window());
+        let (account, pin) = {
+            let allowed = self.state.borrow().runner == Runner::Inline || self.wayland_window();
+            app.set_account_available(allowed && account);
+            app.set_pin_available(allowed && pin);
+            self.show_vault_method();
+            (allowed && account, allowed && pin)
+        };
+        let available = account || pin;
         self.state.borrow_mut().quick_available = available;
         app.set_quick_unlock_available(available);
         app.set_quick_unlock_on(available && quick_unlock::is_enrolled(&app.get_vault_id()));
@@ -3519,9 +3585,13 @@ impl Controller {
         let Some(session) = self.state.borrow_mut().session.take() else {
             return;
         };
+        let pin = !self
+            .app()
+            .global::<crate::ui::DesktopPlatform>()
+            .get_account_check();
         self.run_job(move || {
             let outcome = verifier
-                .enroll_for(&session.vault, false)
+                .enroll_with(&session.vault, false, pin)
                 .and_then(|secret| {
                     quick_unlock::enroll(&session.vault, &secret)
                         .map_err(|e| QuickUnlockError::Failed(e.to_string()))
@@ -3602,6 +3672,10 @@ impl Controller {
             device_state.remember_vault(&self.state.borrow().path);
             let _ = device_state.save();
         }
+        // Restore both credentials before deciding which method to show on any item.
+        self.keep_quick_unlock();
+        #[cfg(target_os = "linux")]
+        self.restore_vault_method(&app.get_vault_id());
         self.load_icon_cache();
         self.refresh_list();
         self.show_detail();
@@ -3611,7 +3685,6 @@ impl Controller {
         self.restore_leaks();
         self.refresh_health();
         self.arm_master_session();
-        self.keep_quick_unlock();
         self.refresh_locked_fill();
         self.record_pending_generated();
         self.open_drop_box();
@@ -3672,10 +3745,20 @@ impl Controller {
             return;
         }
         let app = self.app();
+        // A TPM this account may not open (Linux: not given to the signed-in user) is told as
+        // such, so the person knows what to change; the key stays where it was.
+        let refused =
+            || self.state.borrow().runner == Runner::Thread && secret_store::chip_refused();
         match kept {
             Ok(Kept::Chip) => app.set_secret_key_kept(1),
+            Ok(Kept::System) if refused() => app.set_secret_key_kept(3),
             Ok(Kept::System) => app.set_secret_key_kept(2),
-            Err(detail) => self.notify_long(notice::SECRET_KEY_NOT_KEPT, &detail),
+            Err(detail) => {
+                if refused() {
+                    app.set_secret_key_kept(3);
+                }
+                self.notify_long(notice::SECRET_KEY_NOT_KEPT, &detail);
+            }
         }
     }
 
@@ -3914,12 +3997,7 @@ impl Controller {
     pub(crate) fn window_left(&self) {
         self.cancel_device_prompt();
         if self.state.borrow().settings.conceal_on_blur {
-            if cfg!(target_os = "linux") && self.state.borrow().runner == Runner::Thread {
-                self.hide_shown_secrets();
-                self.app().set_covered(true);
-            } else {
-                self.conceal();
-            }
+            self.conceal();
         }
     }
 
@@ -5976,15 +6054,38 @@ impl Controller {
         let guard = state.session.as_ref().map(|s| s.vault.item_guard());
         app.set_secrets_open(state.secrets_open);
         app.set_guard_encrypts(guard.is_some_and(|g| g.encrypts()));
+        #[cfg(target_os = "linux")]
+        let available = {
+            let account = state.session.as_ref().is_some_and(|s| {
+                let key = quick_unlock::item_lock_key_id(&s.vault.id_hex());
+                state
+                    .verifier
+                    .as_ref()
+                    .is_some_and(|v| v.uses_account(&key))
+            });
+            app.global::<crate::ui::DesktopPlatform>()
+                .set_item_account_check(account);
+            if account {
+                app.get_account_available()
+            } else {
+                app.get_pin_available()
+            }
+        };
+        #[cfg(not(target_os = "linux"))]
+        let available = state.quick_available;
         app.set_guard_hello_on(
-            state.quick_available
+            available
                 && guard.is_some_and(|g| g.encrypts())
                 && state
                     .session
                     .as_ref()
                     .is_some_and(|s| quick_unlock::item_lock_enrolled(&s.vault.id_hex())),
         );
-        app.set_guard_current_all(guard.is_some_and(|g| g.all_items));
+        app.set_guard_current_all(
+            state.session.as_ref().is_some_and(|s| {
+                s.vault.item_guard().all_items || s.vault.settings().lock_every_item
+            }),
+        );
         app.set_detail_check(guard.map_or(0, |g| protection::check_code(g.check)));
         // A newer item lock from another device that waits here, and what opens it.
         let waiting = state
@@ -6049,11 +6150,6 @@ impl Controller {
             state.secrets_open = false;
             state.detail_verified = None;
             state.detail_guard_only = false;
-            // What the browser was verified for ends with the lock (`browser.rs`).
-            state.browser_guard_owner = None;
-            for access in state.browser_access.values_mut() {
-                access.verified_until = None;
-            }
             state.spend_on_conceal = false;
             state.summaries_stale = true;
             if let Some(session) = state.session.as_mut() {
@@ -6941,8 +7037,8 @@ impl Controller {
         }
         item.touch();
 
-        // A changed item the item lock covers (or one read while locked) needs its PIN or
-        // password first, typed in the editor. A new item doesn't: it is sealed the next time
+        // A changed protected item requires the item check. Linux asks the enrolled
+        // provider first. A new item is sealed the next time
         // the item lock opens (`Vault::add_item`).
         let was_locked = item.is_locked();
         item.sealed = None;
@@ -6955,7 +7051,9 @@ impl Controller {
                     .as_ref()
                     .is_some_and(|s| s.vault.needs_unlock_to_store(&item)));
         if needs_unlock {
-            if self.state.borrow().secrets[field::REPROMPT].is_empty() {
+            if cfg!(target_os = "linux") && app.get_guard_hello_on() && !app.get_guard_typed() {
+                self.unlock_secrets_hello(AfterUnlock::SaveItem);
+            } else if self.state.borrow().secrets[field::REPROMPT].is_empty() {
                 self.set_error(error::SECRETS_LOCKED, "");
             } else {
                 self.unlock_secrets(AfterUnlock::SaveItem);
@@ -7096,6 +7194,7 @@ impl Controller {
         app.set_guard_failed(false);
         app.set_sync_setup_error(SharedString::new());
         self.clear_settings_secrets();
+        app.set_guard_reset(false);
         if kind == dialog::SERVER_ADDRESS || kind == dialog::BACKUP_ADDRESS {
             self.fill_server_address(kind == dialog::BACKUP_ADDRESS);
         }
@@ -7104,6 +7203,11 @@ impl Controller {
 
     /// A Settings dialog was closed without its change: what was typed in it is forgotten.
     fn close_settings_dialog(&self) {
+        let app = self.app();
+        if app.get_settings_dialog() == dialog::ITEM_LOCK {
+            self.show_vault_settings();
+        }
+        app.set_guard_reset(false);
         self.state.borrow_mut().browser_disconnect = None;
         self.clear_settings_secrets();
         self.set_error(error::NONE, "");
@@ -7118,6 +7222,7 @@ impl Controller {
             field::KDF_CURRENT,
             field::KEYFILE_CURRENT,
             field::GUARD_NEW,
+            field::GUARD_AGAIN,
             field::GUARD_CURRENT,
             field::CONFIRM_MASTER,
         ] {
@@ -7125,37 +7230,81 @@ impl Controller {
         }
     }
 
-    /// A Settings dialog's action (kinds 5 to 9). Removing the backup server only asks; the
-    /// others go ahead once the master password typed in the dialog opens the vault file.
+    /// A configured item PIN or password confirms settings without opening
+    /// any items. Use the actual vault policy, never the draft in the dialog.
     fn confirm_settings(&self, kind: i32) {
-        if kind == dialog::DEVICE_PIN
-            && (self.app().get_settings_dialog() != kind || self.app().get_busy())
+        if self.app().get_settings_dialog() != kind
+            || self.app().get_busy()
+            || !matches!(
+                kind,
+                dialog::STOP_SYNC
+                    | dialog::REMOVE_DEVICE
+                    | dialog::ADD_DEVICE
+                    | dialog::REMOVE_BACKUP
+                    | dialog::DISCONNECT
+                    | dialog::DEVICE_PIN..=dialog::CAPTURE_ON
+            )
         {
             return;
         }
-        if kind == dialog::REMOVE_BACKUP {
-            return self.settings_confirmed(kind);
-        }
-        let typed = Zeroizing::new(
-            self.state.borrow().secrets[field::CONFIRM_MASTER]
-                .as_str()
-                .to_owned(),
-        );
-        if typed.is_empty() {
-            return self.set_error(error::WRONG_CURRENT, "");
-        }
+        let item = self.settings_use_item_check();
+        let Some(typed) = self.setting_input(field::CONFIRM_MASTER, item) else {
+            return;
+        };
         let Some(session) = self.state.borrow_mut().session.take() else {
             return;
         };
         let path = self.state.borrow().path.clone();
-        self.run_job(move || match verify_current(&path, &typed, &session) {
-            Ok(()) => JobResult::SettingsConfirmed { session, kind },
-            Err((code, detail)) => JobResult::Failed {
-                code,
-                detail,
-                session: Some(session),
-            },
+        self.run_job(move || {
+            if item {
+                if !file_unchanged(&path, &session.file_hash) {
+                    return JobResult::Failed {
+                        code: error::CHANGED_OUTSIDE,
+                        detail: String::new(),
+                        session: Some(session),
+                    };
+                }
+                if !session.vault.verify_guard(&typed).unwrap_or(false) {
+                    return JobResult::ItemRefused { session };
+                }
+            } else if let Err((code, detail)) = verify_current(&path, &typed, &session) {
+                return JobResult::Failed {
+                    code,
+                    detail,
+                    session: Some(session),
+                };
+            }
+            JobResult::SettingsConfirmed { session, kind }
         });
+    }
+
+    fn settings_use_item_check(&self) -> bool {
+        self.state
+            .borrow()
+            .session
+            .as_ref()
+            .is_some_and(|session| session.vault.item_guard().check != GuardCheck::Master)
+    }
+
+    fn setting_input(&self, index: usize, item: bool) -> Option<Zeroizing<String>> {
+        let typed = Zeroizing::new(self.state.borrow().secrets[index].as_str().to_owned());
+        self.clear_secret(index);
+        if item && self.item_lock_wait() > 0 {
+            self.set_error(error::GUARD_WAIT, "");
+            return None;
+        }
+        if typed.is_empty() {
+            self.set_error(
+                if item {
+                    error::GUARD_REQUIRED
+                } else {
+                    error::WRONG_CURRENT
+                },
+                "",
+            );
+            return None;
+        }
+        Some(typed)
     }
 
     fn settings_confirmed(&self, kind: i32) {
@@ -7169,11 +7318,21 @@ impl Controller {
             dialog::REMOVE_BACKUP => self.sync_remove_backup(),
             dialog::DISCONNECT => self.forget_pairing(),
             dialog::DEVICE_PIN => self.set_quick_unlock(true),
+            dialog::REMEMBER_MINUTE => self.set_each_use(1),
+            dialog::REMEMBER_FIVE => self.set_each_use(2),
+            dialog::BROWSER_RELAX | dialog::CERTIFICATES_OFF | dialog::CAPTURE_ON => {
+                match kind {
+                    dialog::BROWSER_RELAX => app.set_browser_always_asks(false),
+                    dialog::CERTIFICATES_OFF => app.set_browser_check_certificates(false),
+                    _ => app.set_allow_capture(true),
+                }
+                self.save_preferences_with_notice();
+            }
             _ => {}
         }
     }
 
-    fn open_settings(&self) {
+    fn show_device_settings(&self) {
         let app = self.app();
         let settings = self.state.borrow().settings.clone();
         app.set_auto_lock_minutes(settings.auto_lock_minutes as i32);
@@ -7182,6 +7341,7 @@ impl Controller {
         app.set_allow_capture(settings.allow_capture);
         app.set_lock_on_tray(settings.lock_on_tray);
         app.set_conceal_on_blur(settings.conceal_on_blur);
+        app.set_linux_tpm_pin(settings.linux_tpm_pin);
         app.set_quick_hotkey(i32::from(settings.quick_hotkey.min(2)));
         app.set_cli_link(settings.cli_link);
         app.set_ai_agents(settings.ai_agents);
@@ -7210,6 +7370,14 @@ impl Controller {
         app.set_browser_whole_vault(settings.browser_whole_vault);
         app.set_browser_ask_way(self.browser_ask_way());
         app.set_backdrop_on(settings.backdrop);
+        app.global::<Theme>().set_dark(settings.dark_theme);
+        app.global::<Theme>()
+            .set_backdrop(i32::from(settings.backdrop));
+    }
+
+    fn open_settings(&self) {
+        let app = self.app();
+        self.show_device_settings();
         app.set_settings_dialog(dialog::NONE);
         self.show_browser_connections();
         app.set_extension_steps(false);
@@ -8325,18 +8493,56 @@ impl Controller {
 
     fn set_appearance(&self, dark: bool) {
         self.app().global::<Theme>().set_dark(dark);
-        self.save_settings();
+        self.save_preferences_with_notice();
     }
 
     /// Settings → Appearance → Language: every screen changes at once.
     fn set_language(&self, choice: i32) {
         let language = crate::i18n::setting_of(choice);
-        crate::i18n::apply(&language);
-        self.state.borrow_mut().settings.language = language;
-        self.save_settings();
+        let previous = std::mem::replace(&mut self.state.borrow_mut().settings.language, language);
+        if !self.save_preferences_with_notice() {
+            self.state.borrow_mut().settings.language = previous;
+        }
+        let saved = self.state.borrow().settings.language.clone();
+        crate::i18n::apply(&saved);
+        self.app().set_language(crate::i18n::choice_of(&saved));
     }
 
-    fn save_settings(&self) {
+    fn settings_changed(&self) {
+        let app = self.app();
+        let change = {
+            let state = self.state.borrow();
+            let old = &state.settings;
+            if old.browser_always_asks && !app.get_browser_always_asks() {
+                Some(dialog::BROWSER_RELAX)
+            } else if old.browser_check_certificates && !app.get_browser_check_certificates() {
+                Some(dialog::CERTIFICATES_OFF)
+            } else if !old.allow_capture && app.get_allow_capture() {
+                Some(dialog::CAPTURE_ON)
+            } else {
+                None
+            }
+        };
+        if let Some(kind) = change
+            && self.settings_use_item_check()
+        {
+            self.show_device_settings();
+            self.open_settings_dialog(kind);
+            return;
+        }
+        self.save_preferences_with_notice();
+    }
+
+    fn save_preferences_with_notice(&self) -> bool {
+        let prior = self.app().get_notice_code();
+        let saved = self.save_settings();
+        if saved && self.app().get_notice_code() == prior && self.app().get_error_code() == 0 {
+            self.notify(notice::SETTINGS_SAVED, "");
+        }
+        saved
+    }
+
+    fn save_settings(&self) -> bool {
         let app = self.app();
         let settings = device::Settings {
             auto_lock_minutes: u32::try_from(app.get_auto_lock_minutes().clamp(1, 60)).unwrap_or(5),
@@ -8385,14 +8591,23 @@ impl Controller {
             lock_hotkey: u8::try_from(app.get_lock_hotkey().clamp(0, 2)).unwrap_or(0),
             cli_link: app.get_cli_link(),
             ai_agents: self.state.borrow().settings.ai_agents,
+            linux_tpm_pin: if cfg!(target_os = "linux") {
+                app.get_linux_tpm_pin()
+            } else {
+                self.state.borrow().settings.linux_tpm_pin
+            },
         };
         app.global::<Theme>()
             .set_backdrop(i32::from(settings.backdrop));
         app.set_ai_agents(settings.ai_agents);
-        let mut device_state = DeviceState::load().unwrap_or_default();
-        device_state.settings = settings.clone();
-        if let Err(err) = device_state.save() {
+        let persisted = DeviceState::load().and_then(|mut device| {
+            device.settings = settings.clone();
+            device.save()
+        });
+        if let Err(err) = persisted {
+            self.show_device_settings();
             self.set_error(error::FILE, &err.to_string());
+            return false;
         }
         let icons_were_on = self.state.borrow().settings.website_icons;
         let watch_was_on = self.state.borrow().settings.leak_watch;
@@ -8408,7 +8623,13 @@ impl Controller {
         };
         let locked_fill_was_on = self.state.borrow().settings.browser_locked_fill;
         let capture_was = self.state.borrow().settings.allow_capture;
+        #[cfg(target_os = "linux")]
+        let pin_was = self.state.borrow().settings.linux_tpm_pin;
         self.state.borrow_mut().settings = settings.clone();
+        #[cfg(target_os = "linux")]
+        if pin_was != settings.linux_tpm_pin {
+            self.check_method_changed();
+        }
         if capture_was != settings.allow_capture {
             self.capture_setting_changed();
             if settings.allow_capture {
@@ -8465,6 +8686,7 @@ impl Controller {
             }
             _ => {}
         }
+        true
     }
 
     // -----------------------------------------------------------------------------------------

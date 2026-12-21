@@ -540,33 +540,33 @@ impl Controller {
 }
 
 // The person's environment is never touched by the tests: they stand in for it.
-#[cfg(all(windows, not(test)))]
+#[cfg(all(any(windows, target_os = "linux"), not(test)))]
 fn openssh_points_at(pipe: &str) -> bool {
     ssh_agent::openssh_setup::points_at(pipe)
 }
-#[cfg(all(windows, not(test)))]
+#[cfg(all(any(windows, target_os = "linux"), not(test)))]
 fn point_openssh_at(pipe: &str) -> anyhow::Result<()> {
     ssh_agent::openssh_setup::point_at(pipe)
 }
-#[cfg(all(windows, not(test)))]
+#[cfg(all(any(windows, target_os = "linux"), not(test)))]
 fn undo_openssh_at(pipe: &str) -> anyhow::Result<bool> {
     ssh_agent::openssh_setup::undo(pipe)
 }
 
-#[cfg(any(not(windows), test))]
+#[cfg(any(not(any(windows, target_os = "linux")), test))]
 thread_local! {
     static TEST_SSH_AUTH_SOCK: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
 }
-#[cfg(any(not(windows), test))]
+#[cfg(any(not(any(windows, target_os = "linux")), test))]
 fn openssh_points_at(pipe: &str) -> bool {
     TEST_SSH_AUTH_SOCK.with(|v| !pipe.is_empty() && *v.borrow() == pipe)
 }
-#[cfg(any(not(windows), test))]
+#[cfg(any(not(any(windows, target_os = "linux")), test))]
 fn point_openssh_at(pipe: &str) -> anyhow::Result<()> {
     TEST_SSH_AUTH_SOCK.with(|v| *v.borrow_mut() = pipe.to_owned());
     Ok(())
 }
-#[cfg(any(not(windows), test))]
+#[cfg(any(not(any(windows, target_os = "linux")), test))]
 fn undo_openssh_at(pipe: &str) -> anyhow::Result<bool> {
     Ok(TEST_SSH_AUTH_SOCK.with(|v| {
         let ours = *v.borrow() == pipe;

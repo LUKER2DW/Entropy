@@ -136,6 +136,11 @@ fn one_use_asks_again_and_wrong_answers_wait() {
 
     // Five minutes again: one answer opens the items for longer than one use.
     app.invoke_item_lock_open_for(2);
+    assert_eq!(app.get_settings_dialog(), 17);
+    assert_eq!(lock.get_open_for(), 0, "no grace period until confirmed");
+    type_into(&app, 20, PIN);
+    app.invoke_confirm_settings(17);
+    assert_eq!(lock.get_open_for(), 2);
     app.invoke_select_category(0);
     app.invoke_select(0);
     type_into(&app, REPROMPT, PIN);

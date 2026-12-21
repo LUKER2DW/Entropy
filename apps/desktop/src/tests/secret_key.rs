@@ -46,6 +46,7 @@ fn enrollment_requires_the_current_master_password_and_cancellation_keeps_the_gu
     app.set_guard_all(true);
     app.set_guard_hello(true);
     type_into(&app, 12, "482193");
+    type_into(&app, 28, "482193");
     type_into(&app, 13, PASSWORD);
     verifier.cancel.store(true, Ordering::SeqCst);
     app.invoke_save_guard();

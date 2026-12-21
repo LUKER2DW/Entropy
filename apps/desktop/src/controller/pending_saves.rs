@@ -451,7 +451,7 @@ impl Controller {
 
     fn desktop_item_lock_open(&self) -> bool {
         let state = self.state.borrow();
-        state.secrets_open && state.browser_guard_owner.is_none()
+        state.secrets_open
     }
 
     fn offer_guarded(&self, offer: &Offer) -> bool {

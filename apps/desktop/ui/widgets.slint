@@ -992,7 +992,8 @@ export component SecretField inherits VerticalLayout {
     property <length> cell: root.by-cell ? shown.cell : (Theme.touch ? 12px : 11px);
     property <length> pad-right: root.eye ? (Theme.touch ? 48px : 40px) : 12px;
     // How far the text is scrolled left (kept so the cursor stays in sight in a long text).
-    property <length> room: well.width - 12px - root.pad-right;
+    property <length> inset: 12px;
+    property <length> room: Math.max(1px, well.width - root.inset - root.pad-right);
     property <length> scroll: 0px;
     property <length> shift: root.has-focus ? root.scroll : 0px;
     // The cursor blinks from the last time it moved, so it shows while typing.
@@ -1011,6 +1012,7 @@ export component SecretField inherits VerticalLayout {
     }
     changed caret => { root.keep-in-sight(); }
     changed cell => { root.keep-in-sight(); }
+    changed room => { root.keep-in-sight(); }
     function sync-system() {
         if (Secrets.system-keyboard && system.text.character-count != root.length) {
             system.text = Secrets.placeholders(root.field);
@@ -1082,7 +1084,7 @@ export component SecretField inherits VerticalLayout {
     }
     // The character boundary a pointer at `x` (in the well) falls next to.
     pure function index-at(x: length) -> int {
-        return Math.clamp(Math.round((x - 12px + root.shift) / root.cell), 0, root.length);
+        return Math.clamp(Math.round((x - root.inset + root.shift) / root.cell), 0, root.length);
     }
     forward-focus: scope;
     spacing: 6px;
@@ -1270,7 +1272,7 @@ export component SecretField inherits VerticalLayout {
         // What the field draws itself: the dots or the cells, moved along to keep the cursor
         // in sight, the selection on the marker and the cursor between two cells.
         Rectangle {
-            x: 12px;
+            x: root.inset;
             width: root.room;
             height: parent.height;
             clip: true;
@@ -1325,8 +1327,13 @@ export component SecretField inherits VerticalLayout {
         // A click places the cursor and a drag selects (towards an edge, it scrolls); a double
         // click selects everything; Shift with a click selects up to it. On a phone a tap also
         // opens the keyboard. Right-click (a long press on a phone) opens the menu with Paste.
+        // Keep the pointer origin at the well's left edge. Slint centers a
+        // narrower child by default, offsetting every click by half the eye's width.
         menu := ContextMenuArea {
-            width: parent.width - root.pad-right;
+            x: 0px;
+            y: 0px;
+            height: parent.height;
+            width: root.inset + root.room;
             area := TouchArea {
                 mouse-cursor: MouseCursor.text;
                 changed pressed => {
@@ -1335,8 +1342,11 @@ export component SecretField inherits VerticalLayout {
                 pointer-event(event) => {
                     if (event.button == PointerEventButton.left && event.kind == PointerEventKind.down) {
                         let extend = event.modifiers.shift;
+                        // Focus can restore a horizontal scroll or move the IME.
+                        // Use the cells that were visible at pointer-down.
+                        let at = root.index-at(self.mouse-x);
                         root.take-focus();
-                        root.move-to(root.index-at(self.mouse-x), extend);
+                        root.move-to(at, extend);
                         if (!extend) { root.anchor = root.caret; }
                     }
                     if (event.button == PointerEventButton.left && (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel)) {
@@ -1393,10 +1403,10 @@ export component SecretField inherits VerticalLayout {
         // A drag held past an edge keeps scrolling, a character at a time.
         Timer {
             interval: 40ms;
-            running: area.pressed && root.anchor >= 0
-                && (area.mouse-x < 12px || area.mouse-x > 12px + root.room);
+            running: area.pressed && root.anchor >= 0 && Math.abs(area.mouse-x - area.pressed-x) > 2px
+                && (area.mouse-x < root.inset || area.mouse-x > root.inset + root.room);
             triggered => {
-                Secrets.move-caret(root.field, Math.clamp(root.caret + (area.mouse-x < 12px ? -1 : 1), 0, root.length));
+                Secrets.move-caret(root.field, Math.clamp(root.caret + (area.mouse-x < root.inset ? -1 : 1), 0, root.length));
                 root.keep-in-sight();
             }
         }
@@ -1699,7 +1709,14 @@ export component Choice inherits HorizontalLayout {
     in property <[string]> options;
     in property <[image]> marks;
     in-out property <int> selected;
+    // A choice derived from multiple settings can be rejected or cancelled.
+    // Its owner updates the selection. Never detach that binding on a click.
+    in property <bool> controlled;
     callback changed(int);
+    function pick(index: int) {
+        if (!root.controlled) { root.selected = index; }
+        root.changed(index);
+    }
     spacing: 4px;
     alignment: start;
     for option[index] in root.options: Rectangle {
@@ -1709,8 +1726,10 @@ export component Choice inherits HorizontalLayout {
         height: Theme.touch ? 44px : 34px;
         border-radius: Theme.radius;
         background: touch.has-hover && index != root.selected ? Theme.hover : transparent;
-        accessible-role: button;
+        accessible-role: radio-button;
+        accessible-checked: index == root.selected;
         accessible-label: option;
+        accessible-action-default => { root.pick(index); }
         if root.marks.length > index: Image {
             x: (parent.width - label.preferred-width - parent.mark-room) / 2;
             width: 20px;
@@ -1736,10 +1755,7 @@ export component Choice inherits HorizontalLayout {
         }
         touch := TouchArea {
             mouse-cursor: MouseCursor.pointer;
-            clicked => {
-                root.selected = index;
-                root.changed(index);
-            }
+            clicked => { root.pick(index); }
         }
     }
 }

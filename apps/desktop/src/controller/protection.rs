@@ -5,8 +5,8 @@ use std::path::PathBuf;
 
 use slint::SharedString;
 use vault_core::{
-    Error as CoreError, GuardCheck, GuardOpened, ItemData, ItemGuard, ItemId, Keyfile, Unlock,
-    Vault, storage,
+    Error as CoreError, GuardCheck, GuardOpened, GuardScope, ItemData, ItemGuard, ItemId, Keyfile,
+    Unlock, Vault, storage,
 };
 use vault_platform::{
     keyfile,
@@ -504,7 +504,11 @@ impl Controller {
                 }
                 Err(QuickUnlockError::NotEnrolled) => return gone(session),
                 Err(QuickUnlockError::Unavailable) => {
-                    return fallback(session, error::HELLO_UNAVAILABLE, String::new());
+                    return fallback(
+                        session,
+                        error::GUARD_HELLO_FAILED,
+                        QuickUnlockError::Unavailable.to_string(),
+                    );
                 }
                 Err(QuickUnlockError::Failed(detail)) => {
                     return fallback(session, error::GUARD_HELLO_FAILED, detail);
@@ -551,20 +555,11 @@ impl Controller {
         }
     }
 
-    /// Settings: change which items are locked and what opens them, after a master password
-    /// check. With a PIN or password the secrets of locked items are sealed under a new or
-    /// existing key (slow hashing, so it runs with the check); the master password keeps a
-    /// copy of that key to replace a forgotten PIN.
+    /// Authorize the change with the existing item credential. A master
+    /// password is needed to set the first one or explicitly recover a lost PIN.
     pub(super) fn save_guard(&self) {
         let app = self.app();
-        let current = Zeroizing::new(
-            self.state.borrow().secrets[field::GUARD_CURRENT]
-                .as_str()
-                .to_owned(),
-        );
-        if current.is_empty() {
-            self.set_error(error::WRONG_CURRENT, "");
-            app.set_guard_failed(true);
+        if app.get_busy() {
             return;
         }
         let check = match app.get_guard_check() {
@@ -578,8 +573,15 @@ impl Controller {
                 .to_owned(),
         );
         let secret = (!secret.is_empty() && check != GuardCheck::Master).then_some(secret);
-        // A new item password that is easy to guess is warned about first (one that isn't a
-        // password at all is refused by the job, after the master password).
+        // Only a new credential needs repetition, never the PIN authorizing
+        // a change in scope or device verification.
+        if check != GuardCheck::Master
+            && secret.as_deref().map_or("", String::as_str)
+                != self.state.borrow().secrets[field::GUARD_AGAIN].as_str()
+        {
+            return self.set_error(error::GUARD_MISMATCH, "");
+        }
+        // Warn about an easy item password before changing the lock.
         if check == GuardCheck::Password
             && let Some(secret) = &secret
             && ItemGuard::check_secret(check, secret).is_ok()
@@ -587,9 +589,27 @@ impl Controller {
         {
             return;
         }
-        let all = app.get_guard_all();
-        let whole = app.get_guard_whole();
+        let reset = app.get_guard_reset();
+        if (app.get_change_item_secret() && check != GuardCheck::Master && secret.is_none())
+            || reset
+                && (secret.is_none()
+                    || !self
+                        .state
+                        .borrow()
+                        .session
+                        .as_ref()
+                        .is_some_and(|s| s.vault.item_guard().master_can_reset()))
+        {
+            return self.set_error(error::GUARD_SECRET, "");
+        }
+        let item = self.settings_use_item_check() && !reset;
+        let Some(current) = self.setting_input(field::GUARD_CURRENT, item) else {
+            app.set_guard_failed(true);
+            return;
+        };
+        let scope = GuardScope::from_flags(app.get_guard_all(), app.get_guard_whole());
         let want_hello = app.get_guard_hello();
+        let pin = app.get_guard_tpm_pin();
         let verifier = self.state.borrow().verifier.clone();
         let Some(session) = self.state.borrow_mut().session.take() else {
             return;
@@ -603,59 +623,76 @@ impl Controller {
                 session,
                 card: 3,
             };
-            if let Err((code, detail)) = super::verify_current(&path, &current, &session) {
+            if !super::file_unchanged(&path, &session.file_hash) {
+                return failed(error::CHANGED_OUTSIDE, String::new(), session);
+            }
+            let change = secret.is_some() || !session.vault.item_lock_matches(check, scope);
+            let before = change.then(|| Box::new(session.vault.snapshot()));
+            if item {
+                if !session.vault.unlock_secrets(&current).unwrap_or(false) {
+                    session.vault.lock_secrets();
+                    return JobResult::ItemRefused { session };
+                }
+            } else if let Err((code, detail)) = super::verify_current(&path, &current, &session) {
                 return failed(code, detail, session);
             }
-            let before = Box::new(session.vault.snapshot());
-            let mut settings = session.vault.settings().clone();
-            settings.lock_every_item = whole;
-            if let Err(err) = session.vault.set_settings(settings) {
-                return failed(super::error::OTHER, err.to_string(), session);
-            }
-            let changed = session.vault.set_item_guard(
-                all,
-                check,
-                secret.as_ref().map(|s| s.as_str()),
-                Some(&current),
-            );
-            match changed {
-                Ok(()) => {
-                    // Windows Hello as another way in: a key in the security chip will wrap
-                    // the guard key (open now). It is made here, off the UI thread (it asks
-                    // the person); what it wraps is written only once the vault is saved
-                    // (`apply_guard`), so nothing on this computer ever follows a lock that
-                    // was not saved.
-                    let hello = (want_hello && session.vault.item_guard().encrypts())
-                        .then(|| verifier.as_ref()?.enroll_for(&session.vault, true).ok())
-                        .flatten();
-                    if cfg!(target_os = "linux")
-                        && want_hello
-                        && session.vault.item_guard().encrypts()
-                        && hello.is_none()
-                    {
-                        session.vault.roll_back(*before);
-                        session.vault.lock_secrets();
-                        return failed(error::DEVICE_SETUP, String::new(), session);
-                    }
-                    JobResult::GuardVerified {
-                        session,
-                        hello,
-                        before,
-                    }
-                }
-                Err(err) => {
+            let id = session.vault.id_hex();
+            #[cfg(target_os = "linux")]
+            let same_provider = verifier
+                .as_ref()
+                .is_some_and(|v| v.uses_account(&quick_unlock::item_lock_key_id(&id)) != pin);
+            #[cfg(not(target_os = "linux"))]
+            let same_provider = true;
+            let keep_device = want_hello
+                && session.vault.item_guard().check == check
+                && check != GuardCheck::Master
+                && secret.is_none()
+                && quick_unlock::item_lock_enrolled(&id)
+                && same_provider;
+            if change
+                && let Err(err) = session.vault.set_item_lock(
+                    scope,
+                    check,
+                    secret.as_deref().map(String::as_str),
+                    (!item).then_some(current.as_str()),
+                )
+            {
+                if let Some(before) = before {
                     session.vault.roll_back(*before);
-                    session.vault.lock_secrets();
-                    match err {
-                        CoreError::InvalidGuardSecret => {
-                            failed(error::GUARD_SECRET, String::new(), session)
-                        }
-                        CoreError::SecretsLocked => {
-                            failed(error::SECRETS_LOCKED, String::new(), session)
-                        }
-                        err => failed(error::OTHER, err.to_string(), session),
-                    }
                 }
+                session.vault.lock_secrets();
+                return match err {
+                    CoreError::InvalidGuardSecret => {
+                        failed(error::GUARD_SECRET, String::new(), session)
+                    }
+                    CoreError::SecretsLocked => {
+                        failed(error::SECRETS_LOCKED, String::new(), session)
+                    }
+                    err => failed(error::OTHER, err.to_string(), session),
+                };
+            }
+            // Ask the chosen provider off the UI thread. Bind the resulting
+            // device secret only after the same vault is back on screen.
+            let enroll = want_hello && !keep_device && session.vault.item_guard().encrypts();
+            let hello = if enroll {
+                verifier
+                    .as_ref()
+                    .and_then(|v| v.enroll_with(&session.vault, true, pin).ok())
+            } else {
+                None
+            };
+            if enroll && hello.is_none() {
+                if let Some(before) = before {
+                    session.vault.roll_back(*before);
+                }
+                session.vault.lock_secrets();
+                return failed(error::DEVICE_SETUP, String::new(), session);
+            }
+            JobResult::GuardVerified {
+                session,
+                hello,
+                keep_device,
+                before,
             }
         });
     }
@@ -685,7 +722,8 @@ impl Controller {
             JobResult::GuardVerified {
                 session,
                 hello,
-                before,
+                keep_device: false,
+                before: Some(before),
             },
             &ticket,
         );
@@ -697,7 +735,8 @@ impl Controller {
     pub(super) fn apply_guard(
         &self,
         hello: Option<Zeroizing<Vec<u8>>>,
-        before: vault_core::VaultSnapshot,
+        before: Option<vault_core::VaultSnapshot>,
+        keep_device: bool,
     ) {
         let Some(id) = self
             .state
@@ -708,9 +747,15 @@ impl Controller {
         else {
             return;
         };
-        if !self.save_vault() {
+        if (before.is_some() && !self.save_vault()) || (before.is_none() && self.changed_outside())
+        {
+            if before.is_none() {
+                self.set_error(error::CHANGED_OUTSIDE, "");
+            }
             if let Some(session) = self.state.borrow_mut().session.as_mut() {
-                session.vault.roll_back(before);
+                if let Some(before) = before {
+                    session.vault.roll_back(before);
+                }
                 session.vault.lock_secrets();
             }
             if hello.is_some() {
@@ -722,16 +767,25 @@ impl Controller {
             self.refresh_list();
             return;
         }
-        self.enroll_item_lock_hello(&id, hello.as_deref().map(Vec::as_slice));
+        if keep_device {
+            self.refresh_locked_fill();
+        } else {
+            self.enroll_item_lock_hello(&id, hello.as_deref().map(Vec::as_slice));
+        }
+        let device_failed = hello.is_some() && !quick_unlock::item_lock_enrolled(&id);
+        self.item_lock_opened(vault_platform::security_log::item_lock::TYPED);
         if let Some(session) = self.state.borrow_mut().session.as_mut() {
             session.vault.lock_secrets();
         }
         self.clear_secret(field::GUARD_NEW);
+        self.clear_secret(field::GUARD_AGAIN);
         self.clear_secret(field::GUARD_CURRENT);
         self.timers.relock.stop();
         {
             let mut state = self.state.borrow_mut();
             state.secrets_open = false;
+            state.browser_epoch = state.browser_epoch.wrapping_add(1);
+            state.browser_access.clear();
             state.guard_attempts = 0;
             state.summaries_stale = true;
         }
@@ -742,7 +796,13 @@ impl Controller {
         self.sync_guard_state();
         self.refresh_list();
         self.app().set_settings_dialog(0);
-        self.notify(notice::GUARD_SAVED, "");
+        self.app().set_guard_reset(false);
+        self.app().set_browser_ask_way(self.browser_ask_way());
+        if device_failed {
+            self.notify_long(notice::GUARD_DEVICE_FAILED, "");
+        } else {
+            self.notify(notice::GUARD_SAVED, "");
+        }
     }
 
     /// After a saved item lock: Windows Hello wraps its key (open still) with `secret`, what

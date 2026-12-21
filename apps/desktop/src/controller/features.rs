@@ -1026,7 +1026,10 @@ impl Controller {
         let settings = &state.settings;
         let no_item_lock = state.session.as_ref().is_some_and(|session| {
             let guard = session.vault.item_guard();
-            !guard.encrypts() && !guard.all_items && guard.check == GuardCheck::Master
+            !guard.encrypts()
+                && !guard.all_items
+                && !session.vault.settings().lock_every_item
+                && guard.check == GuardCheck::Master
         });
         let hello = state.session.as_ref().is_some_and(|session| {
             vault_platform::quick_unlock::is_enrolled(&session.vault.id_hex())
@@ -1591,18 +1594,25 @@ impl Controller {
         let check = super::protection::check_code(guard.check);
         app.set_guard_current_check(check);
         let hello_on = vault_platform::quick_unlock::item_lock_enrolled(&session.vault.id_hex());
-        // No item lock yet: the form starts on what is suggested (a PIN on every item, and
-        // Windows Hello where this computer has it). Nothing changes until it is saved.
-        let unset = !session.vault.settings().lock_every_item
-            && !guard.encrypts()
-            && !guard.all_items
-            && guard.check == GuardCheck::Master;
-        app.set_guard_all(guard.all_items || unset);
+        // The current policy must match what the user sees before touching a control.
+        app.set_guard_can_reset(guard.master_can_reset());
+        app.set_change_item_secret(false);
+        app.set_guard_all(guard.all_items);
         app.set_guard_whole(session.vault.settings().lock_every_item);
-        app.set_guard_check(if unset { 1 } else { check });
-        app.set_guard_hello(
-            hello_on || (unset && state.quick_available && !cfg!(target_os = "linux")),
-        );
+        #[cfg(target_os = "linux")]
+        let hello_on = {
+            let id = vault_platform::quick_unlock::item_lock_key_id(&session.vault.id_hex());
+            let account = state.verifier.as_ref().is_some_and(|v| v.uses_account(&id));
+            app.set_guard_tpm_pin(!account);
+            hello_on
+                && if account {
+                    app.get_account_available()
+                } else {
+                    app.get_pin_available()
+                }
+        };
+        app.set_guard_check(check);
+        app.set_guard_hello(hello_on);
         let keyfile_on = session.vault.needs_keyfile();
         app.set_keyfile_on(keyfile_on);
         app.set_keyfile_path(SharedString::from(

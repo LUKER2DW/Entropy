@@ -857,6 +857,7 @@ export component OnboardingScreen inherits Rectangle {
                 }
                 Choice {
                     options: [@tr("Print the keys"), @tr("Print empty boxes to fill in by hand")];
+                    controlled: true;
                     selected: root.kit-filled ? 0 : 1;
                     changed(index) => { root.kit-filled = index == 0; }
                 }
@@ -1088,7 +1089,7 @@ export component UnlockScreen inherits Rectangle {
                     }
                     if root.quick-available: Fact {
                         icon: "shield";
-                        text: DesktopPlatform.linux ? (root.quick-unlock ? @tr("TPM PIN enabled") : @tr("TPM PIN disabled")) : root.quick-unlock
+                        text: DesktopPlatform.account-check ? (root.quick-unlock ? @tr("Unlock with your Linux password is on") : @tr("Unlock with your Linux password is off")) : DesktopPlatform.linux ? (root.quick-unlock ? @tr("TPM PIN enabled") : @tr("TPM PIN disabled")) : root.quick-unlock
                             ? @tr("Windows Hello is set up")
                             : @tr("Windows Hello is off (Settings → Locking)");
                         ok: root.quick-unlock;
@@ -1121,7 +1122,8 @@ export component UnlockScreen inherits Rectangle {
                     spacing: 6px;
                     Heading { text: @tr("Unlock your vault"); }
                     if !root.needs-secret-key: Prose {
-                        text: DesktopPlatform.linux && root.hello-first ? @tr("Use your TPM PIN or master password.")
+                        text: DesktopPlatform.account-check && root.hello-first ? @tr("Use your Linux password or master password.")
+                            : DesktopPlatform.linux && root.hello-first ? @tr("Use your TPM PIN or master password.")
                             : DesktopPlatform.linux ? @tr("Type your master password to open it.")
                             : root.hello-first
                             ? @tr("Use Windows Hello, or your master password.")
@@ -1134,8 +1136,8 @@ export component UnlockScreen inherits Rectangle {
                     spacing: 18px;
                     Button {
                         icon: "hello";
-                        text: DesktopPlatform.linux ? @tr("Unlock with TPM PIN") : @tr("Unlock with Windows Hello");
-                        busy-text: DesktopPlatform.linux ? @tr("Verifying PIN…") : @tr("Waiting for Windows Hello…");
+                        text: DesktopPlatform.account-check ? @tr("Unlock with your Linux password") : DesktopPlatform.linux ? @tr("Unlock with TPM PIN") : @tr("Unlock with Windows Hello");
+                        busy-text: DesktopPlatform.account-check ? @tr("Waiting for your Linux password…") : DesktopPlatform.linux ? @tr("Verifying PIN…") : @tr("Waiting for Windows Hello…");
                         busy: root.quick-waiting;
                         enabled: !root.busy && root.unlock-wait == 0;
                         clicked => { root.quick(); }

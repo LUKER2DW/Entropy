@@ -408,12 +408,10 @@ impl Controller {
                 let focused = *focused;
                 let weak = weak.clone();
                 slint::Timer::single_shot(Duration::ZERO, move || {
-                    if let Some(controller) = weak.upgrade() {
-                        if !focused {
-                            controller.window_left();
-                        } else if cfg!(target_os = "linux") {
-                            controller.app().set_covered(false);
-                        }
+                    if let Some(controller) = weak.upgrade()
+                        && !focused
+                    {
+                        controller.window_left();
                     }
                 });
             }

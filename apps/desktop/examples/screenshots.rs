@@ -1231,6 +1231,50 @@ fn main() {
         app.set_pin_open(true);
         camera.shot("settings-device-pin", "Settings → Security, TPM PIN setup");
         app.invoke_pin_decided(false);
+        // Show both device checks next to the item PIN, without enrolling either.
+        let platform = app.global::<vault_desktop::ui::DesktopPlatform>();
+        let (account, choice, available) = (
+            platform.get_account_check(),
+            app.get_check_choice(),
+            app.get_quick_unlock_available(),
+        );
+        let guard = app.get_guard_check();
+        let guard_device = app.get_guard_hello();
+        let guard_pin = app.get_guard_tpm_pin();
+        let methods = (app.get_account_available(), app.get_pin_available());
+        app.set_account_available(true);
+        app.set_pin_available(true);
+        app.set_guard_hello(true);
+        let use_pin = app.get_linux_tpm_pin();
+        app.set_guard_check(1);
+        app.set_check_choice(true);
+        app.set_quick_unlock_available(true);
+        for (pin, name, caption) in [
+            (false, "settings-linux-password", "Linux password"),
+            (true, "settings-linux-tpm-pin", "TPM PIN"),
+        ] {
+            // Choose different methods for the vault and its items.
+            app.set_guard_tpm_pin(pin);
+            app.set_linux_tpm_pin(!pin);
+            platform.set_account_check(pin);
+            camera.tall_shot(
+                name,
+                &format!("Settings → Security → Item lock, {caption}"),
+                1800,
+            );
+        }
+        app.invoke_open_settings_dialog(3);
+        camera.shot("settings-backup-pin", "Item lock with a backup PIN");
+        app.invoke_close_settings_dialog();
+        app.set_account_available(methods.0);
+        app.set_pin_available(methods.1);
+        app.set_guard_tpm_pin(guard_pin);
+        app.set_guard_hello(guard_device);
+        app.set_guard_check(guard);
+        app.set_linux_tpm_pin(use_pin);
+        platform.set_account_check(account);
+        app.set_check_choice(choice);
+        app.set_quick_unlock_available(available);
     }
     // Each category whole, with a stronger unlock protection chosen.
     let normal = camera.window.size();
@@ -1368,6 +1412,11 @@ fn main() {
     app.invoke_close_settings_dialog();
     app.set_kdf_method(app.get_kdf_current_method());
     app.set_kdf_level(app.get_kdf_current().max(0));
+    let full = camera.window.size();
+    camera.window.set_size(PhysicalSize::new(
+        (940.0 * scale) as u32,
+        (620.0 * scale) as u32,
+    ));
     app.invoke_open_settings_dialog(1);
     camera.shot(
         "settings-dialog-password",
@@ -1397,6 +1446,7 @@ fn main() {
     );
     app.invoke_close_settings_dialog();
     app.set_guard_check(app.get_guard_current_check());
+    camera.window.set_size(full);
     // A newer item lock set on another device waits here: what to type, and where.
     app.global::<ItemLock>().set_waiting(1);
     app.set_error_code(60);
@@ -2370,6 +2420,7 @@ fn main() {
     app.set_guard_all(true);
     app.set_guard_hello(false);
     type_into(&app, 12, "4821");
+    type_into(&app, 28, "4821");
     type_into(&app, 13, PASSWORD);
     app.invoke_save_guard();
     app.invoke_select_category(0);
@@ -2444,10 +2495,18 @@ fn main() {
     app.invoke_cancel_edit();
     app.invoke_open_settings();
     camera.shot("settings-item-lock", "Settings with a PIN item lock");
+    app.set_change_item_secret(true);
+    app.invoke_open_settings_dialog(3);
+    camera.shot(
+        "settings-change-pin",
+        "Changing the PIN with the current PIN",
+    );
+    app.invoke_close_settings_dialog();
+    app.set_change_item_secret(false);
     app.invoke_open_settings();
     app.set_guard_check(0);
     app.set_guard_all(false);
-    type_into(&app, 13, PASSWORD);
+    type_into(&app, 13, "4821");
     app.invoke_save_guard();
     app.invoke_select_category(0);
 

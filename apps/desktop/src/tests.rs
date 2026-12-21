@@ -150,6 +150,12 @@ fn enable_device_unlock(app: &AppWindow, master: &str) {
 /// Stands in for Windows Hello: "verifies" instantly and returns a fixed secret.
 #[derive(Debug, Default)]
 struct FakeHello {
+    #[cfg(target_os = "linux")]
+    both_methods: AtomicBool,
+    #[cfg(target_os = "linux")]
+    account_items: AtomicBool,
+    #[cfg(target_os = "linux")]
+    account_vault: AtomicBool,
     cancel: AtomicBool,
     other_device: AtomicBool,
     /// Windows Hello says no (as when its chip is locked after wrong PINs).
@@ -166,6 +172,33 @@ impl DeviceVerifier for FakeHello {
     }
     fn is_available(&self) -> bool {
         true
+    }
+    #[cfg(target_os = "linux")]
+    fn linux_methods(&self) -> (bool, bool) {
+        (self.both_methods.load(Ordering::SeqCst), true)
+    }
+    #[cfg(target_os = "linux")]
+    fn uses_account(&self, id: &str) -> bool {
+        if id.ends_with("-items") {
+            self.account_items.load(Ordering::SeqCst)
+        } else {
+            self.account_vault.load(Ordering::SeqCst)
+        }
+    }
+    #[cfg(target_os = "linux")]
+    fn enroll_with(
+        &self,
+        vault: &Vault,
+        items: bool,
+        pin: bool,
+    ) -> Result<Zeroizing<Vec<u8>>, QuickUnlockError> {
+        let secret = self.enroll_for(vault, items)?;
+        if items {
+            self.account_items.store(!pin, Ordering::SeqCst);
+        } else {
+            self.account_vault.store(!pin, Ordering::SeqCst);
+        }
+        Ok(secret)
     }
     fn enroll(&self, vault_id: &str) -> Result<Zeroizing<Vec<u8>>, QuickUnlockError> {
         self.secret(vault_id)
@@ -1516,6 +1549,46 @@ fn whole_app_flow_headless() {
     app.invoke_open_settings();
     assert!(app.get_browser_always_asks());
     assert_eq!(app.get_browser_ask_way(), 0);
+    #[cfg(any(windows, target_os = "linux"))]
+    {
+        use vault_platform::site_check::Trust;
+        for verdict in [
+            None,
+            Some(Trust::Unknown),
+            Some(Trust::Untrusted),
+            Some(Trust::Trusted),
+        ] {
+            controller.set_test_site_certificate("https://github.com", verdict);
+            let list = json(ask(logins_request));
+            assert_eq!(
+                list["untrusted_certificate"].as_bool().unwrap_or(false),
+                verdict != Some(Trust::Trusted)
+            );
+            assert_eq!(
+                list["certificate_pending"].as_bool().unwrap_or(false),
+                verdict.is_none()
+            );
+            assert_eq!(
+                list["certificate_unknown"].as_bool().unwrap_or(false),
+                verdict == Some(Trust::Unknown)
+            );
+            let request = serde_json::json!({"type":"fill", "url":"https://github.com", "id":list["items"][0]["id"], "hello":true});
+            if verdict != Some(Trust::Trusted) {
+                let prompts = hello.prompts.load(Ordering::SeqCst);
+                assert_eq!(
+                    json(ask(&request.to_string()))["code"],
+                    "untrusted_certificate"
+                );
+                let mut override_request = request;
+                override_request["anyway"] = true.into();
+                assert_eq!(
+                    json(ask(&override_request.to_string()))["code"],
+                    "unverified"
+                );
+                assert_eq!(hello.prompts.load(Ordering::SeqCst), prompts);
+            }
+        }
+    }
     let listed = ask(logins_request);
     assert!(listed.contains(r#""always_asks":true"#), "{listed}");
     let github_id = field(&listed, "id");
@@ -2023,6 +2096,12 @@ fn whole_app_flow_headless() {
         .unwrap()
         .to_owned();
     app.set_notice_code(0);
+    // A trusted certificate for a different host still cannot authorize this login.
+    #[cfg(any(windows, target_os = "linux"))]
+    controller.set_test_site_certificate(
+        "https://github.com.evil.example",
+        Some(vault_platform::site_check::Trust::Trusted),
+    );
     let phishing = ask(&format!(
         r#"{{"type":"fill","url":"https://github.com.evil.example/login","id":"{id}"}}"#
     ));
@@ -2951,22 +3030,23 @@ fn whole_app_flow_headless() {
     // A PIN for every item, set after a master password check. From here the locked
     // secrets are encrypted under a key only the PIN opens.
     app.invoke_open_settings();
-    // No lock yet: the form starts on the suggestion, a PIN on every item, with Hello.
+    // The controls show the policy that is actually in force.
     assert_eq!(
         (
             app.get_guard_all(),
             app.get_guard_check(),
             app.get_guard_current_check()
         ),
-        (true, 1, 0)
+        (false, 0, 0)
     );
-    assert_eq!(app.get_guard_hello(), !cfg!(target_os = "linux"));
+    assert!(!app.get_guard_hello());
     assert!(!app.get_guard_encrypts());
     app.set_guard_check(1);
     app.set_guard_all(true);
     // Windows Hello is turned on further down, on its own.
     app.set_guard_hello(false);
     type_into(&app, 12, "12");
+    type_into(&app, 28, "12");
     type_into(&app, 13, "not the current one");
     app.invoke_save_guard();
     assert_eq!(app.get_error_code(), 11);
@@ -2975,6 +3055,9 @@ fn whole_app_flow_headless() {
     app.invoke_save_guard();
     assert_eq!(app.get_error_code(), 36, "two digits are not a PIN");
     type_into(&app, 12, "4821");
+    app.invoke_save_guard();
+    assert_eq!(app.get_error_code(), 268, "a mistyped new PIN is refused");
+    type_into(&app, 28, "4821");
     type_into(&app, 13, NEW_PASSWORD);
     app.invoke_save_guard();
     assert_eq!(
@@ -3029,11 +3112,14 @@ fn whole_app_flow_headless() {
     let right = fill("4821");
     assert!(right.contains(r#""password":""#), "{right}");
     assert_eq!(app.get_notice_code(), 40);
-    // One right answer in the browser lasts as long as one in the app (Settings → Item lock):
-    // the lock stays open until its timer, or Lock, closes it.
-    assert!(app.get_secrets_open());
-    app.invoke_lock_secrets();
+    // Even the five-minute desktop grace period cannot authorize a second fill.
     assert!(!app.get_secrets_open());
+    assert!(
+        ask(&format!(
+            r#"{{"type":"fill","url":"https://github.com/","id":"{id}"}}"#
+        ))
+        .contains("item_locked")
+    );
     // The same PIN opens the extension's window, on the same count of wrong tries, and opens
     // no item: its token is good for the window's requests, until the vault locks.
     assert_eq!(
@@ -3047,9 +3133,8 @@ fn whole_app_flow_headless() {
     );
     let opened = json(ask(r#"{"type":"open_window","check":"4821"}"#));
     assert_eq!(opened["type"], "window_opened", "{opened}");
-    // The window's right answer is the first of "one right answer lasts" (five minutes
-    // here): what it opened stays open, and the window's first password asks nothing more.
-    assert!(app.get_secrets_open());
+    // The window token never opens item secrets.
+    assert!(!app.get_secrets_open());
     let token = opened["window"].as_str().unwrap().to_owned();
     assert_eq!(token.len(), 32);
     let in_window = |token: &str, message: &str| {
@@ -3071,7 +3156,13 @@ fn whole_app_flow_headless() {
     assert_eq!(app.get_panel(), Panel::Detail);
     assert_eq!(app.get_detail_title(), "GitHub");
     let shown = in_window(&token, &format!(r#"{{"type":"reveal","id":"{id}"}}"#));
-    assert_eq!(shown["type"], "reveal", "{shown}");
+    assert_eq!(shown["code"], "item_locked", "{shown}");
+    let shown = in_window(
+        &token,
+        &format!(r#"{{"type":"reveal","id":"{id}","check":"4821"}}"#),
+    );
+    assert_eq!(shown["type"], "reveal");
+    assert!(!app.get_secrets_open());
     assert_eq!(
         in_window(&token, r#"{"type":"close_window"}"#)["type"],
         "window_closed"
@@ -3091,7 +3182,7 @@ fn whole_app_flow_headless() {
     app.invoke_open_settings();
     assert!(!app.get_guard_hello());
     app.set_guard_hello(true);
-    type_into(&app, 13, NEW_PASSWORD);
+    type_into(&app, 13, "4821");
     app.invoke_save_guard();
     assert_eq!(
         app.get_error_code(),
@@ -3111,11 +3202,8 @@ fn whole_app_flow_headless() {
         r#"{{"type":"fill","url":"https://github.com/","id":"{id}","hello":true}}"#
     ));
     assert!(by_hello.contains(r#""password":""#), "{by_hello}");
-    // Kept open for as long as one right answer lasts, as in the app; Lock closes it.
-    assert!(app.get_secrets_open());
-    // Meanwhile nothing more is asked: an extension whose list of logins was taken before
-    // the lock opened still says `hello`, and Windows Hello doesn't come up again, for a
-    // fill, a code, a password shown or copied.
+    // Each protected read prompts again, even from a cached list.
+    assert!(!app.get_secrets_open());
     let prompts = hello.prompts.load(Ordering::SeqCst);
     let again = ask(&format!(
         r#"{{"type":"fill","url":"https://github.com/","id":"{id}","hello":true}}"#
@@ -3142,8 +3230,8 @@ fn whole_app_flow_headless() {
     assert_eq!(copied["type"], "copied", "{copied}");
     assert_eq!(
         hello.prompts.load(Ordering::SeqCst),
-        prompts,
-        "no prompt while one right answer lasts"
+        prompts + 4,
+        "each protected fill, reveal and copy asks again"
     );
     app.invoke_lock_secrets();
     assert!(!app.get_secrets_open());
@@ -3152,7 +3240,7 @@ fn whole_app_flow_headless() {
         r#"{{"type":"fill","url":"https://github.com/","id":"{id}","hello":true}}"#
     ));
     assert!(after.contains(r#""password":""#), "{after}");
-    assert_eq!(hello.prompts.load(Ordering::SeqCst), prompts + 1);
+    assert_eq!(hello.prompts.load(Ordering::SeqCst), prompts + 5);
     app.invoke_lock_secrets();
     // Cancelled at the prompt: the extension is told to ask for the PIN instead.
     hello.cancel.store(true, Ordering::SeqCst);
@@ -3166,8 +3254,7 @@ fn whole_app_flow_headless() {
     app.invoke_unlock_item_hello();
     assert!(app.get_detail_locked() || !app.get_secrets_open());
     hello.cancel.store(false, Ordering::SeqCst);
-    // Every use asks, one right answer lasting five minutes: the PIN typed once in the
-    // browser isn't asked again until then (nor is Windows Hello), and Lock ends it.
+    // The desktop grace period never overrides the browser's fresh check.
     app.invoke_lock_secrets();
     app.set_browser_always_asks(true);
     app.invoke_settings_changed();
@@ -3175,13 +3262,13 @@ fn whole_app_flow_headless() {
     assert!(ask(&plain).contains(r#""code":"item_locked""#));
     assert!(fill("4821").contains(r#""password":""#));
     let kept = ask(&plain);
-    assert!(kept.contains(r#""password":""#), "not asked again: {kept}");
+    assert!(kept.contains("item_locked"));
     let prompts = hello.prompts.load(Ordering::SeqCst);
     let kept = ask(&format!(
         r#"{{"type":"copy","id":"{id}","what":"code","hello":true}}"#
     ));
     assert!(kept.contains(r#""type":"copied""#), "{kept}");
-    assert_eq!(hello.prompts.load(Ordering::SeqCst), prompts);
+    assert_eq!(hello.prompts.load(Ordering::SeqCst), prompts + 1);
     app.invoke_lock_secrets();
     assert!(
         ask(&plain).contains(r#""code":"item_locked""#),
@@ -3189,6 +3276,10 @@ fn whole_app_flow_headless() {
     );
     app.set_browser_always_asks(false);
     app.invoke_settings_changed();
+    assert!(app.get_browser_always_asks());
+    type_into(&app, 20, "4821");
+    app.invoke_confirm_settings(18);
+    assert!(!app.get_browser_always_asks());
     assert_eq!(app.get_detail_title(), "GitHub");
     assert!(
         app.get_detail_has_password(),
@@ -3332,7 +3423,11 @@ fn whole_app_flow_headless() {
     // A forgotten PIN is replaced with the master password alone.
     relock(&app);
     app.invoke_open_settings();
+    app.invoke_open_settings_dialog(3);
+    assert!(app.get_guard_can_reset());
+    app.set_guard_reset(true);
     type_into(&app, 12, "777777");
+    type_into(&app, 28, "777777");
     type_into(&app, 13, NEW_PASSWORD);
     app.invoke_save_guard();
     assert_eq!(
@@ -3384,11 +3479,11 @@ fn whole_app_flow_headless() {
     app.invoke_unlock_item();
     assert!(!app.get_detail_locked());
     app.invoke_lock_secrets();
-    // Back to no lock: the master password opens the sealed secrets for good.
+    // Changing the lock uses its current PIN, without a master password.
     app.invoke_open_settings();
     app.set_guard_check(0);
     app.set_guard_all(false);
-    type_into(&app, 13, NEW_PASSWORD);
+    type_into(&app, 13, "777777");
     app.invoke_save_guard();
     assert_eq!(
         app.get_error_code(),
@@ -5997,6 +6092,8 @@ fn an_update_installs_itself_and_asks_to_restart() {
     // On by itself: a folder it can't write in isn't tried again at every look.
     app.set_update_install(true);
     app.invoke_settings_changed();
+    assert_eq!(app.get_notice_code(), 9, "the preference was saved");
+    app.set_notice_code(0);
     controller.finish_update_check(Ok(release("99.0.0")), true);
     assert_eq!(app.get_install_step(), 6, "not tried again by itself");
     // Try again; the release isn't newer after all: nothing.

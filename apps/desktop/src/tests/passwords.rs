@@ -144,7 +144,8 @@ fn easy_passwords_are_warned_about_and_a_weak_export_refused() {
     app.invoke_open_settings();
     app.set_guard_check(2);
     type_into(&app, GUARD_NEW, "another one");
-    type_into(&app, GUARD_CURRENT, EASY);
+    type_into(&app, 28, "another one");
+    type_into(&app, GUARD_CURRENT, "longer one");
     app.invoke_save_guard();
     assert_eq!(review(&app), (5, WEAK_LOCK, String::new()));
     app.global::<NewPassword>().invoke_keep();

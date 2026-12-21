@@ -46,10 +46,59 @@ impl Controller {
     pub fn desktop_verifier() -> Option<Arc<dyn DeviceVerifier>> {
         #[cfg(target_os = "linux")]
         {
-            quick_unlock::linux::verifier(ask_pin)
+            use quick_unlock::account::{Account, Either};
+            let account = quick_unlock::account::installed().then(|| Arc::new(Account::new()));
+            let pin = quick_unlock::linux::verifier(ask_pin);
+            if account.is_none() && pin.is_none() {
+                return None;
+            }
+            Some(Arc::new(Either { account, pin }))
         }
         #[cfg(not(target_os = "linux"))]
         quick_unlock::system_verifier()
+    }
+
+    /// The vault's quick unlock is independent of the item lock, even on the same device.
+    #[cfg(target_os = "linux")]
+    pub(super) fn check_method_changed(&self) {
+        self.show_vault_method();
+        let id = self
+            .state
+            .borrow()
+            .session
+            .as_ref()
+            .map(|s| s.vault.id_hex());
+        if let Some(id) = id
+            && quick_unlock::is_enrolled(&id)
+        {
+            self.turn_off_quick_unlock(&id);
+            self.notify_long(super::notice::CHECK_METHOD_CHANGED, "");
+        }
+    }
+
+    /// A second vault on this computer may have enrolled the other provider.
+    /// Only trust the records restored with this vault's key in this run.
+    #[cfg(target_os = "linux")]
+    pub(super) fn restore_vault_method(&self, id: &str) {
+        let mut state = self.state.borrow_mut();
+        if state.quick_kept.contains_key(id)
+            && let Some(verifier) = &state.verifier
+        {
+            state.settings.linux_tpm_pin = !verifier.uses_account(id);
+            self.app().set_linux_tpm_pin(state.settings.linux_tpm_pin);
+            self.show_vault_method();
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    pub(super) fn show_vault_method(&self) {
+        use slint::ComponentHandle;
+        let app = self.app();
+        let account = app.get_account_available();
+        let pin = app.get_pin_available();
+        app.set_check_choice(account && pin);
+        app.global::<crate::ui::DesktopPlatform>()
+            .set_account_check(account && !(pin && app.get_linux_tpm_pin()));
     }
 
     #[cfg(target_os = "linux")]

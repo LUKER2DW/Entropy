@@ -226,6 +226,7 @@ fn set_lock(app: &AppWindow, pin: &str) {
     app.set_guard_all(true);
     app.set_guard_hello(true);
     type_into(app, GUARD_NEW, pin);
+    type_into(app, 28, pin);
     type_into(app, GUARD_CURRENT, PASSWORD);
 }
 
@@ -298,6 +299,7 @@ fn an_item_lock_change_that_cant_be_written_is_undone() {
     readonly.set_readonly(true);
     std::fs::set_permissions(&path, readonly).unwrap();
     set_lock(&app, "9137");
+    type_into(&app, GUARD_CURRENT, "4821");
     app.invoke_save_guard();
     std::fs::set_permissions(&path, writable).unwrap();
     assert_eq!(app.get_notice_code(), 23, "not saved");
@@ -528,6 +530,12 @@ impl<'a> Extension<'a> {
         app.invoke_open_settings();
         app.set_browser_always_asks(false);
         app.invoke_settings_changed();
+        if app.get_guard_current_check() == 1 {
+            assert_eq!(app.get_settings_dialog(), 18);
+            type_into(app, 20, "4821");
+            app.invoke_confirm_settings(18);
+            assert!(!app.get_browser_always_asks());
+        }
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
@@ -540,22 +548,137 @@ impl<'a> Extension<'a> {
     }
 
     fn ask(&self, message: &str) -> String {
+        self.request(message, |request| raw(self.controller, request))
+    }
+
+    fn request(&self, message: &str, send: impl FnOnce(&str) -> String) -> String {
+        self.send_in_window(message, None, send)
+    }
+
+    fn send_in_window(
+        &self,
+        message: &str,
+        window: Option<&str>,
+        send: impl FnOnce(&str) -> String,
+    ) -> String {
         self.counter.set(self.counter.get() + 1);
         // With the extension's version around it (protocol.rs `asked`).
+        let token = window.map_or_else(String::new, |value| format!(r#""window":"{value}","#));
         let text = format!(
-            r#"{{"version":"{}","request":{message}}}"#,
+            r#"{{"version":"{}",{token}"request":{message}}}"#,
             env!("CARGO_PKG_VERSION")
         );
         let (request, nonce) = self
             .key
             .seal_request(self.counter.get(), text.as_bytes())
             .unwrap();
-        let answer = raw(self.controller, &request);
+        let answer = send(&request);
         // Sealed to this request, as the extension opens it (pairing.rs).
         self.key
             .open_answer(self.counter.get(), &nonce, answer.as_bytes())
             .map_or(answer, |text| text.to_string())
     }
+}
+
+#[test]
+fn browser_confirmation_is_per_request_and_preserves_an_independent_detail_view() {
+    use serde_json::{Value, json};
+    i_slint_backend_testing::init_no_event_loop();
+    let dir = tempfile::tempdir().unwrap();
+    let _turn = app_home(&dir.path().join("home"));
+    let (path, _, _forget) = vault_file(
+        dir.path(),
+        "prompt.vault",
+        &[("Shop", "test-only")],
+        |vault| {
+            let mut account = vault_core::bank::new("Test account", false);
+            account.password = "test banking password".to_owned();
+            vault.add_item(&account).unwrap();
+        },
+    );
+    let hello = Arc::new(FakeHello::default());
+    let (app, controller) = open_app(&path, Some(hello.clone()));
+    set_lock(&app, "4821");
+    app.invoke_save_guard();
+    assert_eq!(app.get_error_code(), 0);
+    let extension = Extension::pair(&controller, &app);
+    let url = "https://shop.example";
+    #[cfg(any(windows, target_os = "linux"))]
+    controller.set_test_site_certificate(url, Some(vault_platform::site_check::Trust::Trusted));
+    let ask = |request: Value| -> Value {
+        serde_json::from_str(&extension.ask(&request.to_string())).unwrap()
+    };
+    let listed = ask(json!({"type":"logins", "url":url}));
+    let id = &listed["items"][0]["id"];
+    assert!(id.is_string());
+    select(&app, "Test account");
+    app.invoke_unlock_item_hello();
+    assert!(!app.get_detail_locked() && !app.get_secrets_open());
+    assert_eq!(
+        ask(json!({"type":"fill", "url":url, "id":id}))["code"],
+        "item_locked"
+    );
+    assert_eq!(
+        ask(json!({"type":"open_window", "check":"0000"}))["code"],
+        "wrong_check"
+    );
+    assert_eq!(
+        ask(json!({"type":"open_window", "check":"4821"}))["type"],
+        "window_opened"
+    );
+    assert_eq!(
+        ask(json!({"type":"fill", "url":url, "id":id, "check":"4821"}))["type"],
+        "fill"
+    );
+    assert!(!app.get_secrets_open());
+    app.invoke_reveal();
+    assert_eq!(app.get_revealed_password(), "test banking password");
+    app.invoke_conceal();
+
+    select(&app, "Shop");
+    app.invoke_unlock_item_hello();
+    let fill = json!({"type":"fill","url":url,"id":id,"hello":true});
+    let response = extension.request(&fill.to_string(), |request| {
+        String::from_utf8(
+            controller
+                .browser_request_during_prompt(request.as_bytes(), || {
+                    app.invoke_toggle_favorite();
+                })
+                .to_vec(),
+        )
+        .unwrap()
+    });
+    let result: Value = serde_json::from_str(&response).unwrap();
+    assert_eq!(result["code"], "changed_since");
+    assert!(result.get("password").is_none());
+    assert_eq!(
+        ask(json!({"type":"fill","url":url,"id":id}))["code"],
+        "item_locked"
+    );
+    hello
+        .cancel
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    assert_eq!(ask(fill.clone())["code"], "item_locked");
+    hello
+        .cancel
+        .store(false, std::sync::atomic::Ordering::SeqCst);
+    assert_eq!(ask(fill)["type"], "fill");
+
+    // A five-minute window and desktop view both end when the setting
+    // changes to one use, even if that window is still open.
+    let opened = ask(json!({"type":"open_window","check":"4821"}));
+    let list = || {
+        let response = extension.send_in_window(
+            r#"{"type":"vault","url":"https://shop.example"}"#,
+            opened["window"].as_str(),
+            |request| raw(&controller, request),
+        );
+        serde_json::from_str::<Value>(&response).unwrap()
+    };
+    assert_eq!(list()["type"], "vault");
+    app.invoke_item_lock_open_for(0);
+    assert_eq!(list()["code"], "unverified");
+    assert!(!app.get_secrets_open());
 }
 
 #[test]
@@ -576,6 +699,8 @@ fn a_personal_fill_verifies_even_with_every_use_switched_off() {
     let (app, controller) = open_app(&path, None);
     let extension = Extension::pair(&controller, &app);
     let url = "https://shop.example";
+    #[cfg(any(windows, target_os = "linux"))]
+    controller.set_test_site_certificate(url, Some(vault_platform::site_check::Trust::Trusted));
     let ask = |request: Value| -> Value {
         serde_json::from_str(&extension.ask(&request.to_string())).unwrap()
     };
@@ -761,9 +886,13 @@ fn filling_while_locked_lives_in_memory_and_ends_with_sleep_and_restarts() {
     for old in old_fill_files(&id) {
         assert!(!old.exists(), "{} removed", old.display());
     }
+    app.invoke_open_settings();
     app.set_browser_extension(true);
+    app.invoke_settings_changed();
     app.set_browser_check_certificates(false);
     app.invoke_settings_changed();
+    type_into(&app, 20, "4821");
+    app.invoke_confirm_settings(19);
     // Windows Hello to unlock the vault (no item lock key: the PIN has none here).
     app.set_quick_unlock_on(true);
     app.invoke_quick_unlock_toggled(true);
@@ -1234,4 +1363,51 @@ fn a_drop_box_whose_tag_key_was_removed_is_told() {
         "the removed tag key went unnoticed: {foreign} DROP_FOREIGN lines, notice {}",
         app.get_notice_code()
     );
+}
+
+#[test]
+fn sensitive_changes_take_the_item_pin_and_recovery_forgets_the_session() {
+    i_slint_backend_testing::init_no_event_loop();
+    let dir = tempfile::tempdir().unwrap();
+    let _turn = app_home(&dir.path().join("home"));
+    let (path, _, _forget) =
+        vault_file(dir.path(), "settings.vault", &[("Shop", "one")], |vault| {
+            vault
+                .set_item_guard(true, GuardCheck::Pin, Some("4821"), Some(PASSWORD))
+                .unwrap();
+        });
+    let (app, _controller) = open_app(&path, None);
+    app.invoke_open_settings();
+    app.set_browser_check_certificates(false);
+    app.invoke_settings_changed();
+    assert!(app.get_browser_check_certificates());
+    assert_eq!(app.get_settings_dialog(), 19);
+    type_into(&app, 20, PASSWORD);
+    app.invoke_confirm_settings(19);
+    assert_eq!(app.get_error_code(), 35);
+    assert_eq!(super::length(&app, 20), 0);
+    assert!(app.get_browser_check_certificates());
+    type_into(&app, 20, "4821");
+    app.invoke_confirm_settings(18);
+    assert!(
+        app.get_browser_always_asks(),
+        "a different dialog is rejected"
+    );
+    app.invoke_confirm_settings(19);
+    assert_eq!(app.get_settings_dialog(), 0);
+    assert!(!app.get_browser_check_certificates());
+    assert!(!app.get_secrets_open());
+    app.set_guard_whole(true);
+    app.invoke_open_settings_dialog(3);
+    app.invoke_close_settings_dialog();
+    assert!(!app.get_guard_whole(), "cancel restores the actual policy");
+    app.invoke_open_settings_dialog(1);
+    type_into(&app, 5, "discard this test input");
+    type_into(&app, 6, "also discarded");
+    app.invoke_show_recovery();
+    assert_eq!(app.get_screen(), Screen::Recover);
+    assert_eq!(app.get_settings_dialog(), 0);
+    assert_eq!((super::length(&app, 5), super::length(&app, 6)), (0, 0));
+    app.invoke_back_to_unlock();
+    assert_eq!(app.get_screen(), Screen::Unlock);
 }

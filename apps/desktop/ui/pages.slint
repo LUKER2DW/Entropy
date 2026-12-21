@@ -444,7 +444,7 @@ component LockBox inherits Rectangle {
             HorizontalLayout {
                 spacing: 10px;
                 alignment: start;
-                if !root.hello || root.typed || DesktopPlatform.linux: SecretField {
+                if !root.hello || root.typed: SecretField {
                     max-width: root.check == 1 ? 180px : 320px;
                     min-width: 110px;
                     horizontal-stretch: 1;
@@ -458,13 +458,13 @@ component LockBox inherits Rectangle {
                 // With Windows Hello on for the item lock, it is the way in: no PIN to type.
                 if root.hello: Button {
                     icon: "fingerprint";
-                    text: DesktopPlatform.linux ? @tr("Use TPM PIN") : @tr("Use Windows Hello");
+                    text: (root.check == 0 ? DesktopPlatform.account-check : DesktopPlatform.item-account-check) ? @tr("Use Linux password") : DesktopPlatform.linux ? @tr("Use TPM PIN") : @tr("Use Windows Hello");
                     busy-text: @tr("Checking…");
                     busy: root.busy;
                     enabled: !root.busy;
                     clicked => { root.unlock-hello(); }
                 }
-                if !root.hello || root.typed || DesktopPlatform.linux: Button {
+                if !root.hello || root.typed: Button {
                     text: @tr("Unlock");
                     busy-text: @tr("Checking…");
                     busy: root.busy;
@@ -5137,6 +5137,8 @@ export component SettingsPage inherits Rectangle {
     in-out property <bool> lock-on-tray;
     in-out property <bool> conceal-on-blur;
     in-out property <bool> allow-capture;
+    in-out property <bool> linux-tpm-pin;
+    in property <bool> check-choice;
     in-out property <int> master-session-hours;
     in-out property <int> quick-hotkey;
     in-out property <int> lock-hotkey;
@@ -5254,8 +5256,17 @@ export component SettingsPage inherits Rectangle {
     in-out property <bool> guard-whole;
     in-out property <int> guard-check;
     in property <int> guard-current-check;
+    in-out property <bool> change-item-secret;
+    function confirm-guard(new-secret: bool) {
+        root.change-item-secret = new-secret;
+        root.open-dialog(3);
+    }
     // Windows Hello as another way to open the item lock on this computer.
     in-out property <bool> guard-hello;
+    in-out property <bool> guard-tpm-pin;
+    in property <bool> account-available;
+    in property <bool> pin-available;
+    property <bool> device-guard: DesktopPlatform.linux && root.guard-hello;
     in-out property <bool> browser-paired;
     in property <[BrowserConnection]> browser-connections;
     callback disconnect-browser(string);
@@ -5426,18 +5437,18 @@ export component SettingsPage inherits Rectangle {
                             maximum: 120;
                             changed => { root.settings-changed(); }
                         }
-                        if root.quick-unlock-available: HorizontalLayout {
+                        if !DesktopPlatform.linux && root.quick-unlock-available: HorizontalLayout {
                             spacing: 8px;
                             alignment: start;
                             Check {
-                                text: DesktopPlatform.linux ? @tr("Unlock with TPM PIN") : @tr("Unlock with Windows Hello");
+                                text: @tr("Unlock with Windows Hello");
                                 checked <=> root.quick-unlock-on;
                                 toggled(on) => { root.quick-unlock-toggled(on); }
                             }
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: DesktopPlatform.linux ? @tr("A separate PIN authorizes a key in this computer’s TPM. It works only after your master password has opened the vault in this run and until the session expires.") : @tr("Open this vault with your face, fingerprint or Windows PIN instead of typing the master password. The key is made inside this computer's security chip and only works here, after Windows Hello checks it's you, and only once the master password has opened the vault since the app started: the copy of the key it opens is locked with the vault itself. It works for the hours of the master password session below; then the master password is asked again, and changing the master password turns this off. Anyone who knows your Windows PIN could open the vault on this computer during the session.");
+                                    text: @tr("Open this vault with your face, fingerprint or Windows PIN instead of typing the master password. The key is made inside this computer's security chip and only works here, after Windows Hello checks it's you, and only once the master password has opened the vault since the app started: the copy of the key it opens is locked with the vault itself. It works for the hours of the master password session below; then the master password is asked again, and changing the master password turns this off. Anyone who knows your Windows PIN could open the vault on this computer during the session.");
                                 }
                             }
                         }
@@ -5510,17 +5521,94 @@ export component SettingsPage inherits Rectangle {
                         }
                     }
 
+                    if DesktopPlatform.linux && root.quick-unlock-available: SettingsCard {
+                        icon: "lock";
+                        title: @tr("Vault unlock");
+                        summary: @tr("Enter your master password once after starting Entropy. Until the session ends, you can reopen this vault with the method below.");
+                        if DesktopPlatform.linux && root.check-choice: HorizontalLayout {
+                            spacing: 12px;
+                            alignment: start;
+                            VerticalLayout {
+                                alignment: center;
+                                Text {
+                                    text: @tr("Reopen with");
+                                    font-size: Theme.body;
+                                    color: Theme.ink;
+                                }
+                            }
+                            Choice {
+                                options: [@tr("Your Linux password"), @tr("A TPM PIN")];
+                                controlled: true;
+                                selected: root.linux-tpm-pin ? 1 : 0;
+                                changed(index) => {
+                                    root.linux-tpm-pin = index == 1;
+                                    root.settings-changed();
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Hint {
+                                    text: @tr("Changing this turns off quick unlock for the open vault. Turn it on again to use the new method. The item lock stays the same.");
+                                }
+                            }
+                        }
+                        if DesktopPlatform.linux && root.quick-unlock-available: HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Check {
+                                text: DesktopPlatform.account-check ? @tr("Unlock this vault with your Linux password") : @tr("Unlock this vault with a TPM PIN");
+                                checked <=> root.quick-unlock-on;
+                                toggled(on) => { root.quick-unlock-toggled(on); }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Hint {
+                                    text: DesktopPlatform.account-check ? @tr("Your Linux password, asked in your desktop's own dialog, opens this vault instead of the master password. It works only after your master password has opened the vault in this run of the app, until the master password session ends. Anyone who knows your Linux password could open the vault on this computer during the session.") : @tr("A separate PIN authorizes a key in this computer’s TPM. It works only after your master password has opened the vault in this run and until the session expires.");
+                                }
+                            }
+                        }
+                    }
+
                     SettingsCard {
                         icon: "pin";
                         title: @tr("Item lock");
-                        summary: @tr("A second check before an open vault shows passwords, codes and hidden fields. Names, usernames and websites stay visible so you can find the account.");
-                        hint: @tr("With a PIN or another password, the locked secrets are also encrypted with a key that only that PIN or password opens: a program that reads the open vault from your computer's memory still can't read items that are locked. A 4-digit PIN has only 10,000 combinations, and such a program could try them all in a few hours, so use 8 to 12 digits or a password for real strength. With the master password as the check nothing extra is encrypted; it only stops someone at your unlocked computer. One right answer opens the locked items for one use, a minute or five minutes, as chosen below, or until you click Lock. After 2 wrong answers each next one waits, longer every time, and the wait stays after a restart; 5 wrong ones in a row lock the whole vault. A forgotten PIN is replaced here, with your master password.");
+                        summary: @tr("Choose what to protect across your devices. Each change asks for confirmation.");
+                        hint: @tr("A PIN or item password encrypts locked secrets separately. Use 8 to 12 digits or a strong password. Wrong answers start a wait after two tries and lock the vault after five. You can reset a forgotten PIN with the master password if a reset key is available.");
+                        Text { text: @tr("Unlock method"); color: Theme.ink; font-size: Theme.body; font-weight: 600; }
                         Choice {
-                            options: [@tr("Master password"), @tr("PIN"), @tr("Another password")];
+                            options: [@tr("Master password"), @tr("PIN"), @tr("Item password")];
                             selected <=> root.guard-check;
+                            changed(index) => {
+                                if (index != root.guard-current-check) {
+                                    if (index == 0) { root.guard-hello = false; }
+                                    root.confirm-guard(index != 0);
+                                }
+                            }
+                        }
+                        if root.guard-check != 0 && DesktopPlatform.linux && (root.account-available || root.pin-available): VerticalLayout {
+                            spacing: 4px;
+                            Text { text: @tr("On this computer"); color: Theme.ink; font-size: Theme.body; font-weight: 600; }
+                            Choice {
+                                options: root.account-available && root.pin-available
+                                    ? [@tr("Type it here"), @tr("Linux password"), @tr("TPM PIN")]
+                                    : root.account-available ? [@tr("Type it here"), @tr("Linux password")] : [@tr("Type it here"), @tr("TPM PIN")];
+                                controlled: true;
+                                selected: root.device-guard ? (root.guard-tpm-pin && root.account-available ? 2 : 1) : 0;
+                                changed(index) => {
+                                    let tpm = index == 2 || (index == 1 && !root.account-available);
+                                    if ((index != 0) != root.guard-hello || (index != 0 && tpm != root.guard-tpm-pin)) {
+                                        root.guard-hello = index != 0;
+                                        root.guard-tpm-pin = tpm;
+                                        root.confirm-guard(false);
+                                    }
+                                }
+                            }
                         }
                         Text {
-                            text: root.guard-check == 0 ? @tr("A check only: nothing extra is encrypted.")
+                            text: root.device-guard && root.guard-check == 2 ? @tr("This computer asks for the device check first. Your existing item password still works if the check fails or on another device.")
+                                : root.device-guard && root.guard-tpm-pin ? @tr("Use a separate TPM PIN on this computer. The item PIN is your backup if the TPM fails or you use another device.")
+                                : root.device-guard ? @tr("Linux asks for your password in its own dialog. The item PIN is your backup if that check fails or you use another device.")
+                                : root.guard-check == 0 ? @tr("A check only: nothing extra is encrypted.")
                                 : root.guard-check == 1 ? @tr("Locked secrets are encrypted, and only the PIN opens them. If you forget both the PIN and your master password, they can't be recovered, not even with your emergency kit.")
                                 : @tr("Locked secrets are encrypted, and only this password opens them. If you forget both it and your master password, they can't be recovered, not even with your emergency kit.");
                             font-size: Theme.small;
@@ -5563,35 +5651,50 @@ export component SettingsPage inherits Rectangle {
                             color: root.error-code == 60 ? Theme.ink : Theme.seal;
                             wrap: word-wrap;
                         }
-                        Check {
-                            text: @tr("Lock every secret");
-                            checked <=> root.guard-all;
+                        Rule { }
+                        Text { text: @tr("What to lock"); color: Theme.ink; font-size: Theme.body; font-weight: 600; }
+                        Choice {
+                            options: [@tr("Marked items"), @tr("Every secret"), @tr("Every item")];
+                            controlled: true;
+                            selected: root.guard-whole ? 2 : root.guard-all ? 1 : 0;
+                            changed(index) => {
+                                if (index != (root.guard-whole ? 2 : root.guard-all ? 1 : 0)) {
+                                    root.guard-all = index == 1;
+                                    root.guard-whole = index == 2;
+                                    root.confirm-guard(false);
+                                }
+                            }
                         }
-                        Check {
-                            text: @tr("Lock every item");
-                            checked <=> root.guard-whole;
+                        Text {
+                            text: root.guard-whole ? @tr("Only the item name is visible until you confirm.")
+                                : root.guard-all ? @tr("Names, usernames and websites stay visible. Passwords, codes and hidden fields require a check.")
+                                : @tr("Only items marked as locked need this check.");
+                            color: Theme.graphite;
+                            font-size: Theme.small;
+                            wrap: word-wrap;
                         }
-
-                        if root.guard-check != 0 && root.quick-unlock-available: HorizontalLayout {
+                        if !DesktopPlatform.linux && root.guard-check != 0 && root.quick-unlock-available: HorizontalLayout {
                             spacing: 8px;
                             alignment: start;
                             Check {
-                                text: DesktopPlatform.linux ? @tr("Use a separate TPM PIN for locked items") : @tr("Open locked items with Windows Hello too");
+                                text: @tr("Open locked items with Windows Hello too");
                                 checked <=> root.guard-hello;
+                                toggled => { root.confirm-guard(false); }
                             }
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: DesktopPlatform.linux ? @tr("Create a separate TPM PIN on this computer. The item lock password or PIN still works on other devices.") : @tr("Your face, fingerprint or Windows PIN opens locked items on this computer, in the app and when the browser extension fills a login. The key that does it stays in this computer's security chip, which also slows down guessing, so this is stronger than a short PIN typed by hand. The item lock's PIN or password stays as the other way in, and is what you use on other devices. Saving asks Windows Hello once.");
+                                    text: @tr("Your face, fingerprint or Windows PIN opens locked items on this computer, in the app and when the browser extension fills a login. The key that does it stays in this computer's security chip, which also slows down guessing, so this is stronger than a short PIN typed by hand. The item lock's PIN or password stays as the other way in, and is what you use on other devices. Saving asks Windows Hello once.");
                                 }
                             }
                         }
-                        HorizontalLayout {
+                        if root.guard-check != 0: HorizontalLayout {
                             alignment: start;
-                            Button {
-                                text: @tr("Save item lock…");
+                            QuietButton {
+                                text: root.guard-check == 1 ? @tr("Change item PIN") : @tr("Change item password");
+                                outlined: true;
                                 icon: "pin";
-                                clicked => { root.open-dialog(3); }
+                                clicked => { root.confirm-guard(true); }
                             }
                         }
                         Rule { }
@@ -5599,7 +5702,7 @@ export component SettingsPage inherits Rectangle {
                             spacing: 8px;
                             alignment: start;
                             Text {
-                                text: @tr("One right answer lasts");
+                                text: @tr("Remember a check in this app");
                                 font-size: Theme.body;
                                 font-weight: 600;
                                 color: Theme.ink;
@@ -5608,7 +5711,7 @@ export component SettingsPage inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 Hint {
-                                    text: DesktopPlatform.linux ? @tr("Each use asks for the item lock or the TPM PIN. The browser checks its own requests separately.") : @tr("One use: every look at a locked password, code, hidden field, card number or key, every copy of one and every auto-type asks first (Windows Hello where it is set up, or the item lock's PIN or password), so a vault left open on an unattended computer gives nothing away. The browser extension asks for every use on its own side. Turn on “Lock every secret” to require this check for secrets in every item. This choice is kept on this computer and applies right away.");
+                                    text: @tr("This applies to showing, copying and auto-typing secrets in the desktop app. Protected browser fills always need their own check.");
                                 }
                             }
                         }
@@ -5704,7 +5807,7 @@ export component SettingsPage inherits Rectangle {
                             alignment: start;
                             spacing: 8px;
                             Button {
-                                text: @tr("Apply…");
+                                text: @tr("Change protection…");
                                 clicked => { root.open-dialog(2); }
                             }
                             VerticalLayout {
@@ -5797,7 +5900,7 @@ export component SettingsPage inherits Rectangle {
                                     clicked => { root.copy-agent-pipe(); }
                                 }
                             }
-                            if !DesktopPlatform.linux && !root.ssh-agent-set-up: HorizontalLayout {
+                            if !root.ssh-agent-set-up: HorizontalLayout {
                                 spacing: 10px;
                                 alignment: start;
                                 Button {
@@ -5808,11 +5911,11 @@ export component SettingsPage inherits Rectangle {
                                 VerticalLayout {
                                     alignment: center;
                                     Hint {
-                                        text: @tr("Sets SSH_AUTH_SOCK in your Windows account's environment, so ssh, scp and Git (with Windows' OpenSSH) started from now on ask this app. Terminals already open keep what they had: open a new one. Undo takes it away again.");
+                                        text: DesktopPlatform.linux ? @tr("Adds a systemd unit to your account that sets SSH_AUTH_SOCK to this app's agent at each sign-in, after your desktop's own agent. Terminals already open keep what they had, and some desktops pass it on only after you sign in again. Undo takes it away and puts the previous value back.") : @tr("Sets SSH_AUTH_SOCK in your Windows account's environment, so ssh, scp and Git (with Windows' OpenSSH) started from now on ask this app. Terminals already open keep what they had: open a new one. Undo takes it away again.");
                                     }
                                 }
                             }
-                            if !DesktopPlatform.linux && root.ssh-agent-set-up: HorizontalLayout {
+                            if root.ssh-agent-set-up: HorizontalLayout {
                                 spacing: 12px;
                                 Text {
                                     text: @tr("Set up: new terminals use this app's agent.");
@@ -6016,13 +6119,15 @@ export component SettingsPage inherits Rectangle {
                         icon: "shield";
                         title: @tr("Secret Key on this computer");
                         summary: DesktopPlatform.linux
-                            ? (root.secret-key-kept == 1 ? @tr("The TPM protects the Secret Key stored in your Linux keyring.") : @tr("Your Linux keyring stores the Secret Key without TPM protection."))
+                            ? (root.secret-key-kept == 1 ? @tr("The TPM protects the Secret Key stored in your Linux keyring.")
+                                : root.secret-key-kept == 3 ? @tr("This computer has a TPM, but your account may not use it, so the Secret Key isn't under it. Install the current Entropy package, which lets the signed-in user use the TPM, or have an administrator add your account to the tss group. Then sign in again and unlock the vault.")
+                                : @tr("Your Linux keyring stores the Secret Key without TPM protection."))
                             : root.secret-key-kept == 1
                             ? @tr("Kept under a key in this computer's security chip (TPM), which never leaves it. A copy of this computer's disk or of your Windows profile doesn't carry it.")
                             : @tr("Kept by Windows alone: this computer has no security chip (TPM) the app can use.");
                         hint: DesktopPlatform.linux ? @tr("Programs running as you may ask for the key. Keep your emergency kit in case the keyring or TPM is lost.") : @tr("Your Secret Key and your master password together open the vault, so this computer keeps the Secret Key for you. A program running as you can still ask for it while you're signed in, as it could ask Windows; the chip stops it from being copied away and opened on another computer. If the chip is ever cleared or replaced, the vault asks once for the Secret Key from your emergency kit.");
-                        if !DesktopPlatform.linux && root.secret-key-kept == 2: Text {
-                            text: @tr("Weaker than with a chip: a copy of your Windows profile, with your Windows password, opens it on another computer.");
+                        if root.secret-key-kept >= 2: Text {
+                            text: DesktopPlatform.linux ? @tr("Weaker than with a TPM: a copy of your home folder, with your Linux password, opens it on another computer.") : @tr("Weaker than with a chip: a copy of your Windows profile, with your Windows password, opens it on another computer.");
                             font-size: Theme.small;
                             color: Theme.seal;
                             wrap: word-wrap;
@@ -6429,7 +6534,7 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
                         if root.browser-always-asks && root.browser-ask-way == 0: Text {
-                            text: DesktopPlatform.linux ? @tr("First set an item lock or enable your TPM PIN.") : @tr("Nothing here can ask yet: turn on Windows Hello, or give the item lock a PIN.");
+                            text: DesktopPlatform.account-check ? @tr("First set an item lock, or turn on unlock with your Linux password.") : DesktopPlatform.linux ? @tr("First set an item lock or enable your TPM PIN.") : @tr("Nothing here can ask yet: turn on Windows Hello, or give the item lock a PIN.");
                             font-size: Theme.small;
                             color: Theme.seal;
                             overflow: elide;
@@ -6692,6 +6797,7 @@ export component SettingsPage inherits Rectangle {
                         summary: @tr("How the app looks on this computer.");
                         Choice {
                             options: [@tr("Dark"), @tr("Light")];
+                            controlled: true;
                             selected: root.dark ? 0 : 1;
                             changed(index) => { root.appearance-changed(index == 0); }
                         }
@@ -8873,6 +8979,7 @@ export component KitPage inherits Rectangle {
                         // then changing the keys: each action says in a line what it does.
                         Choice {
                             options: [@tr("Print the keys"), @tr("Print empty boxes to fill in by hand")];
+                            controlled: true;
                             selected: root.kit-filled ? 0 : 1;
                             changed(index) => { root.kit-filled = index == 0; }
                         }

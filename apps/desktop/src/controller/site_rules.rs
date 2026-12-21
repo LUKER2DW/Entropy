@@ -33,41 +33,48 @@ impl Controller {
             .set_site_rules(ModelRc::from(Rc::new(VecModel::from(rows))));
     }
 
-    /// One switch of a site's rule (`which`: 0 never save, 1 no card, 2 never fill, 3 no
-    /// passkeys, 4 every approved card frame taken back). A rule with nothing left on stays
-    /// listed until removed, so the person sees what they just turned off.
-    pub(super) fn site_rule_toggled(&self, site: &str, which: i32, on: bool) {
-        {
-            let mut state = self.state.borrow_mut();
-            let Some(rule) = state
-                .settings
-                .site_rules
-                .iter_mut()
-                .find(|rule| rule.host == site)
-            else {
-                return;
-            };
-            match which {
-                0 => rule.never_save = on,
-                1 => rule.no_card = on,
-                2 => rule.never_fill = on,
-                3 => rule.no_passkeys = on,
-                4 => rule.card_frames.clear(),
-                _ => return,
-            }
+    /// Persist only the site rules. A browser message must never commit unrelated
+    /// edits in a settings dialog or claim success when storage rejected a write.
+    pub(super) fn save_site_rules(&self, rules: Vec<SiteRule>) -> bool {
+        let result = vault_platform::DeviceState::load().and_then(|mut state| {
+            state.settings.site_rules.clone_from(&rules);
+            state.save()
+        });
+        if let Err(err) = result {
+            self.show_site_rules();
+            self.set_error(error::FILE, &err.to_string());
+            return false;
         }
-        self.save_settings();
+        self.state.borrow_mut().settings.site_rules = rules;
         self.show_site_rules();
+        true
+    }
+
+    /// One setting at a time. A rule with nothing left on stays visible until removed.
+    pub(super) fn site_rule_toggled(&self, site: &str, which: i32, on: bool) {
+        let mut rules = self.state.borrow().settings.site_rules.clone();
+        let Some(rule) = rules.iter_mut().find(|rule| rule.host == site) else {
+            return;
+        };
+        match which {
+            0 => rule.never_save = on,
+            1 => rule.no_card = on,
+            2 => rule.never_fill = on,
+            3 => rule.no_passkeys = on,
+            4 => rule.card_frames.clear(),
+            _ => return,
+        }
+        if self.save_site_rules(rules) {
+            self.notify(notice::SITE_RULE_CHANGED, site);
+        }
     }
 
     pub(super) fn site_rule_removed(&self, site: &str) {
-        self.state
-            .borrow_mut()
-            .settings
-            .site_rules
-            .retain(|rule| rule.host != site);
-        self.save_settings();
-        self.show_site_rules();
+        let mut rules = self.state.borrow().settings.site_rules.clone();
+        rules.retain(|rule| rule.host != site);
+        if self.save_site_rules(rules) {
+            self.notify(notice::SETTINGS_SAVED, "");
+        }
     }
 
     /// "Add a site": a rule with every switch off, for the person to choose in.
@@ -76,28 +83,23 @@ impl Controller {
             self.set_error(error::SITE_RULE_ADDRESS, "");
             return;
         };
-        let full = {
-            let mut state = self.state.borrow_mut();
-            let kept = &mut state.settings.site_rules;
-            let full = kept.len() >= rules::MAX_RULES;
-            if !full && !kept.iter().any(|rule| rule.host == site) {
-                // Every switch off, for the person to choose in: listed until removed.
-                kept.push(SiteRule {
-                    host: site.clone(),
-                    ..SiteRule::default()
-                });
-                kept.sort_by(|a, b| a.host.cmp(&b.host));
-            }
-            full
-        };
-        if full {
+        let mut kept = self.state.borrow().settings.site_rules.clone();
+        if kept.len() >= rules::MAX_RULES {
             self.set_error(error::SITE_RULE_ADDRESS, "");
+            return;
+        }
+        if !kept.iter().any(|rule| rule.host == site) {
+            kept.push(SiteRule {
+                host: site.clone(),
+                ..SiteRule::default()
+            });
+            kept.sort_by(|a, b| a.host.cmp(&b.host));
+        }
+        if !self.save_site_rules(kept) {
             return;
         }
         self.app().set_site_rule_new(SharedString::new());
         self.set_error(error::NONE, "");
-        self.save_settings();
-        self.show_site_rules();
         self.notify(notice::SITE_RULE_ADDED, &site);
     }
 }

@@ -56,6 +56,13 @@ pub(super) type SiteCertificates = Arc<
     std::sync::Mutex<std::collections::HashMap<String, Option<vault_platform::site_check::Trust>>>,
 >;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SiteWarning {
+    Pending,
+    Unknown,
+    Rejected,
+}
+
 const PAIRING_WAIT: Duration = Duration::from_secs(5 * 60);
 const LOCKED: &[u8] = br#"{"type":"error","code":"locked"}"#;
 const NOT_PAIRED: &[u8] = br#"{"type":"error","code":"not_paired"}"#;
@@ -143,7 +150,6 @@ pub(super) struct PendingConnection {
 pub(super) struct Access {
     windows: window::Windows,
     generated: Vec<(String, Kept)>,
-    pub(super) verified_until: Option<Instant>,
 }
 
 pub(super) fn reseal_pairing(vault: &Vault, former: &vault_core::FormerKey) {
@@ -189,19 +195,41 @@ impl Hello {
     }
 }
 
-type BrowserPresence = (u64, bool, Hello);
+/// A confirmation can outlive a sync, a lock or a browser disconnect.
+/// Bind it to the exact encrypted item revision that was selected.
+#[derive(PartialEq, Eq)]
+struct BrowserTarget {
+    epoch: u64,
+    open_vault: Option<String>,
+    always_asks: bool,
+    item: Option<(ItemId, [u8; 32])>,
+}
+
+impl BrowserTarget {
+    fn for_request(state: &super::State, request: &[u8]) -> Self {
+        let item = state.session.as_ref().and_then(|session| {
+            let id = request_item(request)?;
+            Some((id, session.vault.item_stamp(&id)?))
+        });
+        Self {
+            epoch: state.browser_epoch,
+            open_vault: state.session.as_ref().map(|s| s.vault.id_hex()),
+            always_asks: state.settings.browser_always_asks,
+            item,
+        }
+    }
+}
+
+type BrowserPresence = (BrowserTarget, Option<Hello>);
 
 fn prompt_browser_hello(
-    (epoch, open, (verifier, key, how)): (u64, bool, HelloInputs),
-) -> Option<BrowserPresence> {
+    (target, (verifier, key, how)): (BrowserTarget, HelloInputs),
+) -> BrowserPresence {
     let answer = match how {
-        HelloUse::Secret => Hello::Secret(verifier.secret(&key).ok()?),
-        HelloUse::Presence => {
-            verifier.verify(&key).ok()?;
-            Hello::Present(key)
-        }
+        HelloUse::Secret => verifier.secret(&key).ok().map(Hello::Secret),
+        HelloUse::Presence => verifier.verify(&key).ok().map(|()| Hello::Present(key)),
     };
-    Some((epoch, open, answer))
+    (target, answer)
 }
 
 impl Controller {
@@ -210,6 +238,9 @@ impl Controller {
     pub(super) fn apply_browser_link(&self, on: bool) {
         // The browser extension add-on left out at install: never on.
         let on = on && self.state.borrow().addons.browser_extension;
+        if !on {
+            self.reset_browser_session();
+        }
         if self.state.borrow().runner == Runner::Inline {
             // Headless tests never touch the registry or open pipes; the extension's folder is
             // kept as when the link starts.
@@ -321,7 +352,7 @@ impl Controller {
                     let asked = message.clone();
                     let device = on_ui(move |c| c.browser_hello_inputs(&asked))
                         .flatten()
-                        .and_then(prompt_browser_hello);
+                        .map(prompt_browser_hello);
                     on_ui(move |c| c.browser_answer(&message, device))
                         .map_or_else(|| NOT_RUNNING.to_vec(), |answer| answer.to_vec())
                 });
@@ -351,16 +382,28 @@ impl Controller {
     /// wants a locked login opened with it. (The app's pipe does the two steps on its own
     /// thread; this is the same thing in one call.)
     pub fn browser_request(&self, message: &[u8]) -> Zeroizing<Vec<u8>> {
-        let device = self
-            .browser_hello_inputs(message)
-            .and_then(prompt_browser_hello);
+        let device = self.browser_hello_inputs(message).map(prompt_browser_hello);
         self.browser_answer(message, device)
+    }
+
+    /// Exercise the gap between a device prompt and the UI accepting its result.
+    #[cfg(test)]
+    pub(crate) fn browser_request_during_prompt(
+        &self,
+        message: &[u8],
+        during: impl FnOnce(),
+    ) -> Zeroizing<Vec<u8>> {
+        let prompt = self
+            .browser_hello_inputs(message)
+            .expect("expected a device prompt");
+        during();
+        self.browser_answer(message, Some(prompt_browser_hello(prompt)))
     }
 
     /// Whether this message asks for Windows Hello, and Hello can open the item lock here (or,
     /// with the vault locked, verify the person for one of the passwords kept for the
     /// extension).
-    fn browser_hello_inputs(&self, message: &[u8]) -> Option<(u64, bool, HelloInputs)> {
+    fn browser_hello_inputs(&self, message: &[u8]) -> Option<(BrowserTarget, HelloInputs)> {
         // Only a fresh request from this vault's own connections may bring up Windows Hello.
         let Envelope::Sealed { counter, data } = Envelope::parse(message) else {
             return None;
@@ -369,19 +412,40 @@ impl Controller {
             return None;
         }
         let (key, opened) = self.browser_open_request(counter, &data)?;
-        let state = self.state.borrow();
-        let epoch = state.browser_epoch;
-        let open = state.session.is_some();
-        drop(state);
         let asked = protocol::asked(&opened.body).ok()?;
-        let inputs = self.browser_hello_for(asked, key.id())?;
-        Some((epoch, open, inputs))
-    }
-
-    fn browser_hello_for(&self, asked: &[u8], pairing: [u8; 8]) -> Option<HelloInputs> {
         if !service::wants_hello(asked) {
             return None;
         }
+        let kind = request_type(asked);
+        if window::needs_window(&kind, asked)
+            && !self
+                .state
+                .borrow_mut()
+                .browser_access
+                .get_mut(&key.id())?
+                .windows
+                .admits(protocol::window_of(&opened.body).as_deref(), now_ms())
+        {
+            return None;
+        }
+        if let Some(url) = request_url(asked) {
+            if rules::refused(&self.state.borrow().settings.site_rules, &kind, &url) {
+                return None;
+            }
+            if let Some((_, warning)) = self.site_warning(&kind, &url)
+                && (warning == SiteWarning::Pending || !window::overrides_warning(asked))
+            {
+                return None;
+            }
+        }
+        let inputs = self.browser_hello_for(asked, key.id())?;
+        Some((
+            BrowserTarget::for_request(&self.state.borrow(), asked),
+            inputs,
+        ))
+    }
+
+    fn browser_hello_for(&self, asked: &[u8], pairing: [u8; 8]) -> Option<HelloInputs> {
         // Opening the extension's window verifies the person, and opens nothing: any key of
         // this vault's on this computer does (the item lock's, else the quick unlock's).
         if request_type(asked) == "open_window" {
@@ -408,22 +472,44 @@ impl Controller {
             let key = fill.hello_key_for(&login)?;
             return Some((state.verifier.clone()?, key, HelloUse::Presence));
         }
-        // One right answer still lasts (or the login is outside the lock): nothing to ask, and
-        // no prompt comes up for an extension whose list of logins is older than that answer.
-        if !self.browser_still_asks(asked, pairing) {
-            return None;
-        }
         let state = self.state.borrow();
         let vault = &state.session.as_ref()?.vault;
-        // An unauthorised item cannot raise a genuine Windows Hello prompt either.
-        if serde_json::from_slice::<serde_json::Value>(asked)
-            .ok()
-            .and_then(|value| value.get("id")?.as_str().and_then(ItemId::from_hex))
-            .is_some_and(|id| {
-                vault
-                    .get_item(&id)
-                    .map_or(true, |item| !vault.reaches_browser(&item, Some(pairing)))
-            })
+        let kind = request_type(asked);
+        // Never raise a device prompt for an item hidden from this pairing, or for
+        // a password that the app would send without asking. The toolbar token
+        // and the desktop's own open-item timer authorize neither action.
+        let item = request_item(asked).and_then(|id| vault.get_item(&id).ok());
+        if item
+            .as_ref()
+            .is_some_and(|item| !vault.reaches_browser(item, Some(pairing)))
+        {
+            return None;
+        }
+        if matches!(kind.as_str(), "fill" | "code" | "update") {
+            let url = request_url(asked)?;
+            let origin = vault_browser::origin::Origin::of_page(&url)
+                .ok()
+                .or_else(|| {
+                    (kind == "fill")
+                        .then(|| vault_browser::origin::Origin::of_local_http(&url))
+                        .flatten()
+                })?;
+            let login = item.as_ref()?;
+            if login.kind != vault_core::ItemKind::Login
+                || !vault_browser::origin::item_matches(&login.urls, &origin)
+            {
+                return None;
+            }
+        }
+        let guarded = item
+            .as_ref()
+            .is_some_and(|item| vault.guards(item) || item.is_locked());
+        if !kind.starts_with("passkey")
+            && (item.is_none()
+                || !(guarded
+                    || state.settings.browser_always_asks
+                    || kind == "personal_fill"
+                    || item.as_ref().is_some_and(ItemData::is_critical)))
         {
             return None;
         }
@@ -436,57 +522,11 @@ impl Controller {
                 HelloUse::Secret,
             ));
         }
-        // Every use asks, and the item lock has no Windows Hello here: the vault's quick
-        // unlock key verifies the person (its prompt is Windows Hello all the same), with a
-        // fresh challenge: the secret that opens the vault isn't made for it.
-        ((state.settings.browser_always_asks
-            || request_type(asked) == "personal_fill"
-            || asks_for_critical(vault, asked))
+        // A vault-only enrollment cannot substitute for an encrypted item lock,
+        // even if its key is already open for a desktop action.
+        ((!guarded || vault.item_guard().check == GuardCheck::Master)
             && quick_unlock::is_enrolled(&id))
         .then_some((verifier, id, HelloUse::Presence))
-    }
-
-    /// Whether the open vault would still ask the person before answering `asked`, as its
-    /// [`AppGate::locked`] decides: every use asking and not verified within "one right
-    /// answer lasts", or the item lock closed over the request's login. A passkey's request
-    /// always may: a site asking for user verification is asked each time.
-    fn browser_still_asks(&self, asked: &[u8], pairing: [u8; 8]) -> bool {
-        if request_type(asked).starts_with("passkey") {
-            return true;
-        }
-        let state = self.state.borrow();
-        let Some(session) = state.session.as_ref() else {
-            return true;
-        };
-        // A critical login (U100): every use asks.
-        if asks_for_critical(&session.vault, asked) {
-            return true;
-        }
-        if state.item_lock_open_for == vault_platform::device::ITEM_LOCK_EACH_USE {
-            return true;
-        }
-        let still_verified = state
-            .browser_access
-            .get(&pairing)
-            .and_then(|access| access.verified_until)
-            .is_some_and(|until| Instant::now() < until);
-        if (state.settings.browser_always_asks || request_type(asked) == "personal_fill")
-            && !still_verified
-        {
-            return true;
-        }
-        if state.secrets_open
-            && state
-                .browser_guard_owner
-                .is_none_or(|owner| owner == pairing)
-        {
-            return false;
-        }
-        let item = serde_json::from_slice::<serde_json::Value>(asked)
-            .ok()
-            .and_then(|value| value.get("id")?.as_str().and_then(ItemId::from_hex))
-            .and_then(|id| session.vault.get_item(&id).ok());
-        item.is_none_or(|item| item.is_locked() || session.vault.guards(&item))
     }
 
     /// What the extension can ask for when every use asks (Settings → Browser extension):
@@ -535,16 +575,23 @@ impl Controller {
                 if !self.fresh_counter(counter) {
                     return fixed(NOT_PAIRED);
                 }
-                let device = device.and_then(|(epoch, open, answer)| {
-                    let state = self.state.borrow();
-                    (state.browser_epoch == epoch && state.session.is_some() == open)
-                        .then_some(answer)
-                });
-                let verified = device.is_some();
                 let window = protocol::window_of(&request.body);
                 let asked = protocol::asked(&request.body);
+                let verified = matches!(device, Some((_, Some(_))));
                 let answer = match asked {
-                    Ok(asked) => self.trusted_answer(asked, window.as_deref(), device, key.id()),
+                    Ok(asked)
+                        if device.as_ref().is_some_and(|(target, _)| {
+                            *target != BrowserTarget::for_request(&self.state.borrow(), asked)
+                        }) =>
+                    {
+                        fixed(br#"{"type":"error","code":"changed_since"}"#)
+                    }
+                    Ok(asked) => self.trusted_answer(
+                        asked,
+                        window.as_deref(),
+                        device.and_then(|(_, answer)| answer),
+                        key.id(),
+                    ),
                     // The connected extension, but older than this app answers (an old copy
                     // put back in its folder, one loaded from elsewhere): told so, with the
                     // version this app carries, and nothing else.
@@ -661,6 +708,18 @@ impl Controller {
         {
             return Zeroizing::new(SITE_RULE.to_vec());
         }
+        // No request may override a check before its result is available.
+        if window::overrides_warning(request)
+            && matches!(
+                self.site_warning(&kind, &url),
+                Some((_, SiteWarning::Pending))
+            )
+        {
+            return Zeroizing::new(
+                br#"{"type":"error","code":"untrusted_certificate","certificate_pending":true}"#
+                    .to_vec(),
+            );
+        }
         // The same, locked or not: what the extension needs to know of the app.
         let answer = if kind == "status" {
             self.browser_status(pairing)
@@ -715,27 +774,20 @@ impl Controller {
         Zeroizing::new(br#"{"type":"shown"}"#.to_vec())
     }
 
-    /// The Windows Hello prompt that verifies the person to open the extension's window: the
-    /// item lock's key of this vault on this computer (in an open vault its answer opens the
-    /// item lock too, `verify_window_open`), else its quick unlock key, asked as the person's
-    /// presence only. Open or locked.
+    /// Opening the toolbar verifies presence only. It never needs a decryption key.
     fn window_hello_inputs(&self) -> Option<HelloInputs> {
         let id = self.window_vault_id()?;
         let verifier = self.state.borrow().verifier.clone()?;
-        let open = self.state.borrow().session.is_some();
         if quick_unlock::item_lock_enrolled(&id) {
-            let how = if open {
-                HelloUse::Secret
-            } else {
-                HelloUse::Presence
-            };
-            return Some((verifier, quick_unlock::item_lock_key_id(&id), how));
+            return Some((
+                verifier,
+                quick_unlock::item_lock_key_id(&id),
+                HelloUse::Presence,
+            ));
         }
         quick_unlock::is_enrolled(&id).then_some((verifier, id, HelloUse::Presence))
     }
 
-    /// The id of the vault the extension's window opens on: the open one, or the one this
-    /// window would unlock.
     pub(super) fn window_vault_id(&self) -> Option<String> {
         let open = self
             .state
@@ -781,7 +833,9 @@ impl Controller {
         else {
             return bad();
         };
-        let verified = hello && device.is_some();
+        let verified = hello
+            && matches!(&device, Some(Hello::Present(key))
+            if self.window_hello_inputs().is_some_and(|(_, current, _)| current == *key));
         let refused = if self.state.borrow().session.is_none() {
             drop(device);
             if !self.locked_window_has_logins() {
@@ -798,7 +852,7 @@ impl Controller {
                 return Zeroizing::new(LOCKED.to_vec());
             }
         } else {
-            self.verify_window_open(check, verified, device, pairing)
+            self.verify_window_open(check, verified, pairing)
         };
         if let Some(response) = refused {
             return Zeroizing::new(
@@ -838,6 +892,16 @@ impl Controller {
             .unwrap()
     }
 
+    /// Shortening the confirmation interval takes effect on every toolbar,
+    /// including one currently asking the operating system for verification.
+    pub(super) fn end_browser_windows(&self) {
+        let mut state = self.state.borrow_mut();
+        state.browser_epoch = state.browser_epoch.wrapping_add(1);
+        for access in state.browser_access.values_mut() {
+            access.windows.clear();
+        }
+    }
+
     /// How long a window's token outlives its window: the item lock's "one right answer lasts"
     /// for this vault on this computer (0: one use).
     fn window_keep_seconds(&self) -> u32 {
@@ -851,53 +915,34 @@ impl Controller {
         })
     }
 
-    /// The open vault's side of `open_window`: `None` once verified, else the answer (what can
-    /// verify, a wrong answer, the vault locked out). The window's check is the first right
-    /// answer of "one right answer lasts": unless that is one use, what it opened (the PIN,
-    /// the item password, Windows Hello with the item lock's key) stays open for that long,
-    /// and every use asking waits as long.
+    /// A successful check grants access to the toolbar only. A protected item
+    /// still requires a fresh answer even when this window's token is reusable.
     fn verify_window_open(
         &self,
         check: Option<Secret>,
         verified: bool,
-        device: Option<Hello>,
         pairing: [u8; 8],
     ) -> Option<protocol::Response> {
         let waiting = self.item_lock_wait() > 0;
         let presence = self.window_hello();
-        let (result, locked_out, wrong, kept_open) = {
+        let (result, locked_out, wrong, save) = {
             let mut state = self.state.borrow_mut();
             let state = &mut *state;
             let attempts_before = state.guard_attempts;
-            // What the app had open stays open; with one use, what this check opened is
-            // closed again.
-            let app_open = state.secrets_open;
             let access = state.browser_access.entry(pairing).or_default();
-            let one_use = state.item_lock_open_for == vault_platform::device::ITEM_LOCK_EACH_USE;
-            let id = state.session.as_ref().map(|s| s.vault.id_hex());
-            // Windows Hello asked with the item lock's key (`window_hello_inputs`) opens it.
-            let device = device
-                .and_then(Hello::secret)
-                .filter(|_| id.as_deref().is_some_and(quick_unlock::item_lock_enrolled))
-                .and_then(|secret| {
-                    let sealed = quick_unlock::item_lock_load(&state.session.as_ref()?.vault)?;
-                    Some((secret, sealed))
-                });
             let mut gate = AppGate {
                 attempts: &mut state.guard_attempts,
-                app_open,
-                preserve_open: app_open,
+                desktop_review: false,
+                // Opening the toolbar never opens an item or changes an open detail view.
+                verify_only: true,
                 waiting,
                 hello: false,
                 // As when every use asks: Windows Hello verifies the person, opening nothing.
-                recently_verified: false,
                 always: true,
                 critical: false,
                 presence,
                 verified,
-                device,
-                keep_open: !one_use,
-                opened: false,
+                device: None,
                 locked_out: false,
                 save: false,
                 clipboard_seconds: 0,
@@ -910,27 +955,14 @@ impl Controller {
             let session = state.session.as_mut()?;
             let result = service::verify_window(&mut session.vault, &mut gate, check, verified);
             let locked_out = gate.locked_out;
-            let kept_open = gate.keep_open && gate.opened && !locked_out && result.is_ok();
-            let save = gate.save;
-            if kept_open && !state.secrets_open {
-                state.secrets_open = true;
-                state.browser_guard_owner = Some(pairing);
-            }
-            if !one_use && result.is_ok() {
-                access.verified_until =
-                    Some(Instant::now() + Duration::from_secs(u64::from(state.item_lock_open_for)));
-            }
+            let save = gate.save && result.is_ok();
             let wrong = (state.guard_attempts > attempts_before)
                 .then_some(true)
                 .or((attempts_before > 0 && state.guard_attempts == 0).then_some(false));
-            (result, locked_out, wrong, kept_open.then_some(save))
+            (result, locked_out, wrong, save)
         };
-        if let Some(save) = kept_open {
-            self.start_relock();
-            self.secrets_changed();
-            if save {
-                self.save_vault();
-            }
+        if save {
+            self.save_vault();
         }
         match wrong {
             Some(true) => self.item_lock_failed(
@@ -966,17 +998,16 @@ impl Controller {
         let Some(site) = rules::site_key(&url) else {
             return bad();
         };
-        let now = {
-            let mut state = self.state.borrow_mut();
-            let mut kept = state.settings.site_rules.clone();
+        let (now, kept) = {
+            let mut kept = self.state.borrow().settings.site_rules.clone();
             let Ok(now) = rules::apply(&mut kept, &site, &rule) else {
                 return bad();
             };
-            state.settings.site_rules = kept;
-            now
+            (now, kept)
         };
-        self.save_settings();
-        self.show_site_rules();
+        if !self.save_site_rules(kept) {
+            return Zeroizing::new(NOT_SAVED.to_vec());
+        }
         self.notify(notice::SITE_RULE_CHANGED, &site);
         let rule = now
             .as_ref()
@@ -1092,6 +1123,23 @@ impl Controller {
         let Ok(serde_json::Value::Object(mut reply)) = serde_json::from_slice(&answer) else {
             return answer;
         };
+        // The first listing often races the network check. Never let a pending
+        // result become a cached "safe" list, or mislabel an outage as a bad cert.
+        if kind == "logins" && reply.get("type").is_some_and(|value| value == "logins") {
+            match self.site_warning(kind, url) {
+                Some((_, warning)) => {
+                    reply.insert("untrusted_certificate".into(), true.into());
+                    if warning == SiteWarning::Pending {
+                        reply.insert("certificate_pending".into(), true.into());
+                    } else if warning == SiteWarning::Unknown {
+                        reply.insert("certificate_unknown".into(), true.into());
+                    }
+                }
+                None => {
+                    reply.remove("untrusted_certificate");
+                }
+            }
+        }
         reply.insert("desktop_save_review".into(), desktop_review.into());
         if kind == "status" {
             reply.insert("agent_job_peek".into(), true.into());
@@ -1114,49 +1162,45 @@ impl Controller {
         serde_json::to_vec(&reply).map_or(answer, Zeroizing::new)
     }
 
-    /// Answers a request that may be answered (see `vault_browser::service`). A login handed
-    /// out is announced in the app, so a fill the person didn't ask for doesn't go unnoticed.
-    ///
-    /// A PIN typed in the extension's window is tried on the same count of wrong tries as in
-    /// the app: too many lock the whole vault. Whatever opened the item lock, it opens the
-    /// one login asked for and is closed again before this returns.
-    ///
-    /// A change (a login saved, a password updated, a passkey made) is answered as done only
-    /// once it is on disk. A vault file changed elsewhere refuses it before anything is
-    /// touched (the other change is kept); a write that fails puts the vault back as it was.
-    /// Either way the extension hears `not_saved` and may ask again.
-    /// The page's origin in a request that lists or fills there, when Windows refused its
-    /// certificate. A site not looked at yet is looked at now, on a thread of its own (the
-    /// answer to a page's first request doesn't wait for it; by the time the person picks a
-    /// login, it is known). Nothing while Settings turned the check off.
-    pub(super) fn untrusted_origin(&self, request: &[u8]) -> Option<String> {
+    /// Only a positive system verdict allows a silent fill. The network check
+    /// runs once per HTTPS origin, off the UI and native-message threads.
+    fn site_warning(&self, kind: &str, url: &str) -> Option<(String, SiteWarning)> {
         #[cfg(any(windows, target_os = "linux"))]
         {
             use vault_platform::site_check::Trust;
-            if !self.state.borrow().settings.browser_check_certificates {
+            if !self.state.borrow().settings.browser_check_certificates
+                || !matches!(
+                    kind,
+                    "logins"
+                        | "fill"
+                        | "personal_items"
+                        | "personal_fill"
+                        | "identity_fill"
+                        | "card_fill"
+                        | "code"
+                )
+            {
                 return None;
             }
-            let kind = request_type(request);
-            if !matches!(
-                kind.as_str(),
-                "logins" | "fill" | "personal_items" | "personal_fill" | "card_fill" | "code"
-            ) {
-                return None;
-            }
-            let url = serde_json::from_slice::<serde_json::Value>(request)
-                .ok()?
-                .get("url")?
-                .as_str()?
-                .to_owned();
-            let origin = vault_browser::origin::Origin::of_page(&url).ok()?;
-            let origin = origin.as_str().to_owned();
-            (self.check_site_certificate(&origin) == Some(Trust::Untrusted)).then_some(origin)
+            let origin = vault_browser::origin::Origin::of_page(url).ok()?;
+            let warning = match self.check_site_certificate(origin.as_str()) {
+                Some(Trust::Trusted) => return None,
+                Some(Trust::Untrusted) => SiteWarning::Rejected,
+                Some(Trust::Unknown) => SiteWarning::Unknown,
+                None => SiteWarning::Pending,
+            };
+            Some((origin.as_str().to_owned(), warning))
         }
         #[cfg(not(any(windows, target_os = "linux")))]
         {
-            let _ = request;
+            let _ = (kind, url);
             None
         }
+    }
+
+    fn untrusted_origin(&self, request: &[u8]) -> Option<String> {
+        self.site_warning(&request_type(request), &request_url(request)?)
+            .map(|(origin, _)| origin)
     }
 
     // `None` means the check is still in flight. An inconclusive result fails closed for agents.
@@ -1222,6 +1266,8 @@ impl Controller {
             .insert(origin.to_owned(), trust);
     }
 
+    /// A guarded read opens only the requested item for one action. Login and
+    /// passkey writes are acknowledged only after durable save and read-back.
     pub(super) fn browser_inner(
         &self,
         request: &[u8],
@@ -1269,60 +1315,47 @@ impl Controller {
         let untrusted = self.untrusted_origin(request);
         // Too many wrong answers: the extension's PIN isn't tried until the wait is over.
         let waiting = self.item_lock_wait() > 0;
-        let (mut answer, locked_out, save, before, wrong, kept_open) = {
+        let (mut answer, locked_out, save, before, wrong) = {
             let mut state = self.state.borrow_mut();
             let state = &mut *state;
             let id = state.session.as_ref().map(|s| s.vault.id_hex());
             let hello = state.quick_available
                 && id.as_deref().is_some_and(quick_unlock::item_lock_enrolled);
+            // A vault-only method is not an item method. If all items
+            // require their PIN, advertise it directly in the extension.
+            let every_item_encrypted = state.session.as_ref().is_some_and(|session| {
+                let guard = session.vault.item_guard();
+                guard.check != GuardCheck::Master
+                    && (guard.all_items || session.vault.settings().lock_every_item)
+            });
             let presence = state.quick_available
-                && id.as_deref().is_some_and(|id| {
-                    quick_unlock::item_lock_enrolled(id) || quick_unlock::is_enrolled(id)
-                });
-            // A critical login (U100): every use from the browser asks, whatever Settings say.
-            let critical = state
-                .session
-                .as_ref()
-                .is_some_and(|session| asks_for_critical(&session.vault, request));
-            // Windows Hello answered for this request (with whichever key it was asked).
-            let verified = device.is_some();
-            // Every use asks (`each_use.rs`): what the app opened for one use there is not
-            // open for the browser.
-            let one_use = state.item_lock_open_for == vault_platform::device::ITEM_LOCK_EACH_USE;
+                && !every_item_encrypted
+                && id.as_deref().is_some_and(quick_unlock::is_enrolled);
+            // Only a successful challenge is proof of presence. A device secret
+            // must actually open its own item lock below.
+            let verified = presence
+                && matches!(&device, Some(Hello::Present(key)) if Some(key) == id.as_ref());
             let access = state.browser_access.entry(pairing).or_default();
-            // One right answer in the browser lasts as long as one in the app (Settings → One
-            // right answer lasts): Windows Hello asked by "every use asks" is not asked again
-            // until then.
-            let still_verified = !one_use
-                && access
-                    .verified_until
-                    .is_some_and(|until| std::time::Instant::now() < until);
             let attempts_before = state.guard_attempts;
             let mut gate = AppGate {
                 attempts: &mut state.guard_attempts,
-                app_open: state.secrets_open
-                    && (!one_use || desktop_review)
-                    && state
-                        .browser_guard_owner
-                        .is_none_or(|owner| owner == pairing),
-                preserve_open: state.secrets_open && (!one_use || desktop_review),
+                desktop_review: desktop_review && state.secrets_open,
+                // A bank detail view can hold its own key without granting
+                // access to the rest of the desktop.
+                verify_only: state
+                    .session
+                    .as_ref()
+                    .is_some_and(|s| s.vault.secrets_open()),
                 waiting,
                 hello,
-                recently_verified: still_verified,
                 // Only the MCP handler can supply this, after rechecking the separate
                 // master-password consent and proving the item is outside the guard.
                 always: !agent_save_approved
                     && !desktop_review
-                    && state.settings.browser_always_asks
-                    && !still_verified,
-                presence: presence
-                    && (state.settings.browser_always_asks
-                        || critical
-                        || matches!(request_kind.as_str(), "personal_fill" | "personal_items")),
-                critical: critical && !agent_save_approved && !desktop_review,
+                    && state.settings.browser_always_asks,
+                presence,
+                critical: !agent_save_approved && !desktop_review,
                 verified,
-                keep_open: !one_use,
-                opened: false,
                 // Windows Hello asked with the item lock's key opens it (one asked as the
                 // person's presence opens nothing).
                 device: device.and_then(Hello::secret).and_then(|secret| {
@@ -1344,31 +1377,12 @@ impl Controller {
                 .flatten();
             let answer = service::answer(request, vault, &mut gate);
             let (locked_out, save) = (gate.locked_out, gate.save);
-            // A right answer in the browser, kept for as long as Settings says: the item lock
-            // stays open (the app's relock timer closes it), and every use asking waits too,
-            // whichever answered: Windows Hello, the PIN or the item password.
-            let kept_open = gate.keep_open && gate.opened && !locked_out;
-            let right = (verified || gate.opened) && !locked_out;
-            if kept_open && !state.secrets_open {
-                state.secrets_open = true;
-                state.browser_guard_owner = Some(pairing);
-            }
-            if !one_use && right {
-                access.verified_until = Some(
-                    std::time::Instant::now()
-                        + std::time::Duration::from_secs(u64::from(state.item_lock_open_for)),
-                );
-            }
             // Wrong (one more), or right after wrong ones (none left).
             let wrong = (state.guard_attempts > attempts_before)
                 .then_some(true)
                 .or((attempts_before > 0 && state.guard_attempts == 0).then_some(false));
-            (answer, locked_out, save, before, wrong, kept_open)
+            (answer, locked_out, save, before, wrong)
         };
-        if kept_open {
-            self.start_relock();
-            self.secrets_changed();
-        }
         // A wrong PIN or password typed in the extension: counted here too, for the wait.
         match wrong {
             Some(true) => self.item_lock_failed(
@@ -1595,7 +1609,6 @@ impl Controller {
         state.browser_offer = None;
         state.browser_pending = None;
         state.browser_disconnect = None;
-        state.browser_guard_owner = None;
     }
 
     /// The open vault's connections, once per unlock from the vault-sealed file.
@@ -1900,9 +1913,6 @@ impl Controller {
         connections.retain(|connection| connection.id() != id);
         if self.save_browser_connections(connections) {
             self.state.borrow_mut().browser_access.remove(&id);
-            if self.state.borrow().browser_guard_owner == Some(id) {
-                self.lock_secrets();
-            }
             self.notify(notice::BROWSER_UNPAIRED, "");
         }
     }
@@ -1914,24 +1924,21 @@ impl Controller {
         if !self.save_browser_connections(Vec::new()) {
             return false;
         }
-        let owned = self.state.borrow().browser_guard_owner.is_some();
         self.reset_browser_session();
-        if owned {
-            self.lock_secrets();
-        }
         self.show_browser_connections();
         true
     }
 }
 
-/// Whether `asked` names a critical item of `vault` (U100: every use from the browser asks the
-/// person, whatever Settings say).
-fn asks_for_critical(vault: &Vault, asked: &[u8]) -> bool {
-    serde_json::from_slice::<serde_json::Value>(asked)
-        .ok()
-        .and_then(|value| value.get("id")?.as_str().and_then(ItemId::from_hex))
-        .and_then(|id| vault.get_item(&id).ok())
-        .is_some_and(|item| item.is_critical())
+/// Inspect only the item id. A check or password in the same message must never
+/// be deserialized into a plain JSON value.
+fn request_item(asked: &[u8]) -> Option<ItemId> {
+    #[derive(serde::Deserialize)]
+    struct Target {
+        id: String,
+    }
+    let target = serde_json::from_slice::<Target>(asked).ok()?;
+    ItemId::from_hex(&target.id)
 }
 
 pub(super) fn pairing_hex(id: [u8; 8]) -> String {
@@ -1961,11 +1968,11 @@ pub(super) fn code_chars(code: &str) -> slint::ModelRc<SharedString> {
 struct AppGate<'a> {
     /// Wrong tries since the last right one (shared with the app's own lock box).
     attempts: &'a mut u32,
-    /// The lock was already opened in the app: nothing more is asked, nothing is closed
-    /// (unless every use asks).
-    app_open: bool,
-    /// The application or another paired browser already opened the item lock.
-    preserve_open: bool,
+    /// Only a pending save explicitly reviewed in the desktop may use its open item.
+    desktop_review: bool,
+    /// Verify the typed credential without changing the vault's key state.
+    /// Used for toolbar access and when a desktop view already holds the key.
+    verify_only: bool,
     /// Wrong answers wait (`each_use.rs`): a PIN or password is not tried now.
     waiting: bool,
     /// Windows Hello can open the item lock on this computer.
@@ -1975,17 +1982,12 @@ struct AppGate<'a> {
     /// The request is for a critical login (U100): it asks each time, whatever `always` and
     /// a recent right answer say.
     critical: bool,
-    recently_verified: bool,
     /// Windows Hello can verify the person here (a key of this vault on this computer).
     presence: bool,
     /// Windows Hello verified the person for this very request.
     verified: bool,
     /// What Windows Hello produced for this request, and the guard key it unwraps.
     device: Option<(Zeroizing<Vec<u8>>, Vec<u8>)>,
-    /// One right answer lasts a while here (not one use only): what it opens stays open.
-    keep_open: bool,
-    /// The item lock was opened by this request (PIN, password or Windows Hello).
-    opened: bool,
     locked_out: bool,
     /// A format v5 PIN was just turned into encryption: the vault must be saved.
     save: bool,
@@ -2032,15 +2034,11 @@ impl Gate for AppGate<'_> {
     fn locked(&self, vault: &Vault, item: &ItemData) -> bool {
         self.always
             || (self.critical && item.is_critical())
-            || (!self.app_open && vault.guards(item))
+            || (!self.desktop_review && vault.guards(item))
     }
 
     fn hello(&self, vault: &Vault) -> bool {
         (self.hello && vault.item_guard().encrypts()) || self.presence
-    }
-
-    fn recently_verified(&self) -> bool {
-        self.recently_verified
     }
 
     fn always(&self) -> bool {
@@ -2060,11 +2058,12 @@ impl Gate for AppGate<'_> {
             .unwrap_or(false);
         if opened {
             *self.attempts = 0;
-            self.opened = true;
-            // New items added while it was closed are sealed while it is open.
-            self.save |= vault.seal_pending().unwrap_or(0) > 0;
+            if !self.verify_only {
+                // New items added while it was closed are sealed while it is open.
+                self.save |= vault.seal_pending().unwrap_or(0) > 0;
+            }
         }
-        opened || verified
+        opened
     }
 
     fn open(&mut self, vault: &mut Vault, secret: &str) -> Opened {
@@ -2074,16 +2073,25 @@ impl Gate for AppGate<'_> {
             };
         }
         let legacy = vault.item_guard().is_legacy();
-        match vault.unlock_guard(secret).unwrap_or(GuardOpened::Neither) {
+        let result = if self.verify_only {
+            if vault.verify_guard(secret).unwrap_or(false) {
+                *self.attempts = 0;
+                return Opened::Yes;
+            }
+            GuardOpened::Neither
+        } else {
+            vault.unlock_guard(secret).unwrap_or(GuardOpened::Neither)
+        };
+        match result {
             GuardOpened::Own => {
                 *self.attempts = 0;
-                self.opened = true;
-                self.save = legacy || vault.seal_pending().unwrap_or(0) > 0;
+                self.save = vault.seal_pending().unwrap_or(0) > 0 || legacy;
                 return Opened::Yes;
             }
             // The PIN of a newer item lock set on another device: not a wrong try, though it
             // opens nothing here yet (the app asks for both; `close` forgets it again).
             GuardOpened::NewerOnly => {
+                self.close(vault);
                 return Opened::No {
                     left: ItemGuard::MAX_ATTEMPTS.saturating_sub(*self.attempts),
                 };
@@ -2102,8 +2110,7 @@ impl Gate for AppGate<'_> {
     }
 
     fn close(&mut self, vault: &mut Vault) {
-        // Kept open when one right answer lasts a while: the app's relock timer closes it.
-        if !self.preserve_open && !(self.keep_open && self.opened) {
+        if !self.verify_only {
             vault.lock_secrets();
         }
     }

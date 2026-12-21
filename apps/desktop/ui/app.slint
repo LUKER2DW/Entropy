@@ -807,6 +807,11 @@ export component AppWindow inherits Window {
     in-out property <bool> guard-whole;
     in-out property <int> guard-check;
     in property <int> guard-current-check;
+    in property <bool> guard-can-reset;
+    in-out property <bool> guard-reset;
+    in-out property <bool> change-item-secret;
+    private property <string> settings-credential: root.guard-current-check == 1 ? @tr("Current item PIN")
+        : root.guard-current-check == 2 ? @tr("Current item password") : @tr("Master password");
     in property <bool> guard-failed;
     callback save-guard();
     callback unlock-item();
@@ -826,6 +831,9 @@ export component AppWindow inherits Window {
     // or the vault locks.
     in property <bool> guard-typed;
     in-out property <bool> guard-hello;
+    in-out property <bool> guard-tpm-pin;
+    in property <bool> account-available;
+    in property <bool> pin-available;
     // Settings → Security → Item lock: how long one right answer lasts (each_use.rs).
     callback item-lock-open-for(int);
     callback unlock-item-hello();
@@ -1602,7 +1610,7 @@ export component AppWindow inherits Window {
             : @tr("Username access approved");
     }
     public pure function browser-notice-verified() -> string {
-        return DesktopPlatform.linux ? @tr("Verified with TPM PIN") : @tr("Verified with Windows Hello");
+        return DesktopPlatform.account-check ? @tr("Verified with your Linux password") : DesktopPlatform.linux ? @tr("Verified with TPM PIN") : @tr("Verified with Windows Hello");
     }
     public pure function leak-notice-title() -> string {
         @tr("Passwords found in a data breach")
@@ -1630,6 +1638,10 @@ export component AppWindow inherits Window {
     in-out property <bool> conceal-on-blur: true;
     // Settings → Security: screenshots and screen sharing may show the window (capture.rs).
     in-out property <bool> allow-capture;
+    // Linux: new setups confirm it's you with a TPM PIN rather than the account's password
+    // (device setting), and whether this computer offers both.
+    in-out property <bool> linux-tpm-pin;
+    in property <bool> check-choice;
     // A plain page over the whole window while it is away (the secure desktop): the frame
     // Windows shows when it comes back holds nothing (capture.rs).
     in property <bool> covered;
@@ -2172,7 +2184,7 @@ export component AppWindow inherits Window {
                 file-add => { root.file-add(); }
                 file-remove(i) => { root.file-remove(i); }
                 // Only to change an item: a new one is sealed when the item lock next opens.
-                needs-check: !root.editor-is-new && root.guard-encrypts && !root.secrets-open && (root.guard-current-all || root.ed-reprompt);
+                needs-check: !root.editor-is-new && root.guard-encrypts && !root.secrets-open && (root.guard-current-all || root.ed-reprompt) && (!DesktopPlatform.linux || !root.guard-hello-on || root.guard-typed);
                 check: root.detail-check;
                 error-code: root.error-code;
                 error-detail: root.error-detail;
@@ -2384,6 +2396,8 @@ export component AppWindow inherits Window {
                 lock-with-windows <=> root.lock-with-windows;
                 lock-on-tray <=> root.lock-on-tray;
                 conceal-on-blur <=> root.conceal-on-blur;
+                linux-tpm-pin <=> root.linux-tpm-pin;
+                check-choice: root.check-choice;
                 allow-capture <=> root.allow-capture;
                 master-session-hours <=> root.master-session-hours;
                 quick-hotkey <=> root.quick-hotkey;
@@ -2463,6 +2477,9 @@ export component AppWindow inherits Window {
                 sync-choose => { root.sync-choose(); }
                 sync-now => { root.sync-now(); }
                 guard-hello <=> root.guard-hello;
+                guard-tpm-pin <=> root.guard-tpm-pin;
+                account-available: root.account-available;
+                pin-available: root.pin-available;
                 item-lock-open-for(choice) => { root.item-lock-open-for(choice); }
                 vault-file-name: root.vault-file-name;
                 vault-name <=> root.vault-name-edit;
@@ -2492,6 +2509,7 @@ export component AppWindow inherits Window {
                 guard-whole <=> root.guard-whole;
                 guard-check <=> root.guard-check;
                 guard-current-check: root.guard-current-check;
+                change-item-secret <=> root.change-item-secret;
                 guard-open-waiting => { root.unlock-item(); }
             }
             if root.panel == Panel.authenticator: AuthenticatorPage {
@@ -2993,14 +3011,36 @@ export component AppWindow inherits Window {
     if root.in-settings && root.settings-dialog == 15: ConfirmDialog {
         width: root.width;
         height: root.height;
-        title: @tr("Set up TPM PIN unlock?");
-        text: @tr("Confirm your master password first. Anyone who knows the new PIN can reopen this vault on this computer during your session.");
+        title: DesktopPlatform.account-check ? @tr("Unlock with your Linux password?") : @tr("Set up TPM PIN unlock?");
+        text: DesktopPlatform.account-check ? @tr("Anyone who knows your Linux password can reopen this vault on this computer during your session.") : @tr("Anyone who knows the new TPM PIN can reopen this vault on this computer during your session.");
+        master-label: root.settings-credential;
         asks-master: true;
         action: @tr("Continue");
         busy: root.busy;
         error-code: root.error-code;
         error-detail: root.error-detail;
         confirmed => { root.confirm-settings(15); }
+        cancelled => { root.close-settings-dialog(); }
+    }
+    if root.in-settings && root.settings-dialog >= 16 && root.settings-dialog <= 20: ConfirmDialog {
+        width: root.width;
+        height: root.height;
+        title: root.settings-dialog == 16 ? @tr("Remember checks for one minute?")
+            : root.settings-dialog == 17 ? @tr("Remember checks for five minutes?")
+            : root.settings-dialog == 18 ? @tr("Stop verifying every browser use?")
+            : root.settings-dialog == 19 ? @tr("Stop checking site certificates?")
+            : @tr("Allow screenshots?");
+        text: root.settings-dialog == 19 ? @tr("Entropy will no longer warn about rejected certificates before filling.")
+            : root.settings-dialog == 20 ? @tr("Other apps may capture the vault window.")
+            : root.settings-dialog == 18 ? @tr("The browser can use unprotected logins without a fresh check. Locked items still require confirmation.")
+            : @tr("Anyone using this computer during that time may see or copy protected secrets in the app. Browser fills still require their own check.");
+        action: @tr("Confirm");
+        asks-master: true;
+        master-label: root.settings-credential;
+        busy: root.busy;
+        error-code: root.error-code;
+        error-detail: root.error-detail;
+        confirmed => { root.confirm-settings(root.settings-dialog); }
         cancelled => { root.close-settings-dialog(); }
     }
     if root.in-settings && root.settings-dialog == 1: MasterPasswordDialog {
@@ -3010,6 +3050,7 @@ export component AppWindow inherits Window {
         error-code: root.error-code;
         error-detail: root.error-detail;
         confirmed => { root.change-password(); }
+        forgot => { root.show-recovery(); }
         cancelled => { root.close-settings-dialog(); }
     }
     if root.in-settings && root.settings-dialog == 2: ConfirmDialog {
@@ -3017,7 +3058,7 @@ export component AppWindow inherits Window {
         height: root.height;
         title: @tr("Change the unlock protection?");
         text: @tr("The vault's password lock is written again with {}. Your items stay as they are; every device that opens the vault then needs that much memory and time per unlock. Set up quick unlock again after this change.", root.kdf-chosen);
-        action: @tr("Apply");
+        action: @tr("Change protection");
         asks-master: true;
         field: 9;
         busy: root.busy;
@@ -3031,7 +3072,12 @@ export component AppWindow inherits Window {
         height: root.height;
         check: root.guard-check;
         current-check: root.guard-current-check;
-        all: root.guard-all;
+        reset <=> root.guard-reset;
+        can-reset: root.guard-can-reset;
+        change-secret: root.change-item-secret || root.guard-check != root.guard-current-check;
+        device: DesktopPlatform.linux && root.guard-hello;
+        tpm-pin: root.guard-tpm-pin;
+        all: root.guard-all || root.guard-whole;
         busy: root.busy;
         error-code: root.error-code;
         error-detail: root.error-detail;
@@ -3078,7 +3124,8 @@ export component AppWindow inherits Window {
             : root.settings-dialog == 8 ? @tr("Remove the backup")
             : @tr("Disconnect");
         danger: root.settings-dialog != 7;
-        asks-master: root.settings-dialog != 8;
+        asks-master: true;
+        master-label: root.settings-credential;
         field: 20;
         busy: root.busy || root.sync-busy;
         error-code: root.error-code;

@@ -89,10 +89,17 @@ impl Controller {
         let Some(id) = self.log_vault_id() else {
             return;
         };
-        if let Ok(mut device) = DeviceState::load() {
+        if let Err(err) = DeviceState::load().and_then(|mut device| {
             device.set_item_lock_open_for(&id, seconds);
-            let _ = device.save();
+            device.save()
+        }) {
+            self.app()
+                .global::<ItemLock>()
+                .set_open_for(choice_of(self.state.borrow().item_lock_open_for));
+            self.set_error(super::error::FILE, &err.to_string());
+            return;
         }
+        self.notify(super::notice::SETTINGS_SAVED, "");
         let before = std::mem::replace(&mut self.state.borrow_mut().item_lock_open_for, seconds);
         self.app()
             .global::<ItemLock>()
@@ -102,8 +109,15 @@ impl Controller {
             (ITEM_LOCK_EACH_USE, _) => false,
             (before, now) => now < before,
         };
-        if shorter && self.state.borrow().secrets_open {
-            self.lock_secrets();
+        if shorter {
+            self.end_browser_windows();
+            let open = {
+                let state = self.state.borrow();
+                state.secrets_open || state.detail_guard_only || state.detail_verified.is_some()
+            };
+            if open {
+                self.lock_secrets();
+            }
         }
     }
 

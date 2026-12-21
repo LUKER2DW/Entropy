@@ -156,7 +156,14 @@ impl Controller {
         let Some(phrase) = passphrase() else {
             return;
         };
-        for target in std::iter::once(index).chain(confirm_of(index)) {
+        let repeat = if index == field::GUARD_NEW
+            && self.app().get_settings_dialog() == super::dialog::ITEM_LOCK
+        {
+            Some(field::GUARD_AGAIN)
+        } else {
+            confirm_of(index)
+        };
+        for target in std::iter::once(index).chain(repeat) {
             self.edit_secret(target as i32, |buffer| {
                 buffer.set(&phrase);
             });

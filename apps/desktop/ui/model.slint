@@ -14,6 +14,10 @@ export global DesktopPlatform {
     in property <int> desktop;
     // Linux: the compositor lets auto-type list the windows and type (vault_platform::autotype).
     in property <bool> autotype;
+    // Linux: the account's password in the desktop's authentication dialog (polkit) confirms
+    // it's you, rather than a TPM PIN: the words follow it.
+    in property <bool> account-check;
+    in property <bool> item-account-check;
 }
 export enum Panel { detail, editor, generator, settings, kit, transfer, authenticator, health }
 
@@ -733,7 +737,8 @@ export global Messages {
         if (code == 62) { return @tr("This computer couldn't keep the new Secret Key ({}), so nothing was changed.", detail); }
         if (code == 63) { return @tr("This computer couldn't keep the new Secret Key ({}), and the vault file now opens only with it: keep the new emergency kit at hand, it is asked at the next unlock.", detail); }
         if (code == 64) { return DesktopPlatform.linux ? @tr("Could not change startup settings. Check your configuration folder.") : @tr("Windows didn't take the change to starting at sign-in ({}). The check shows what Windows will do.", detail); }
-        if (code == 264) { return @tr("TPM PIN setup did not finish. The item lock was not changed."); }
+        if (code == 268) { return @tr("The two entries do not match. Type them again."); }
+        if (code == 264) { return @tr("Could not set up the selected method. The item lock was not changed."); }
         if (code == 65) { return @tr("That folder is copied to the cloud by {}: the kit's keys would leave this computer. Choose a folder on this computer or a USB drive, or print the kit. Nothing was saved.", detail); }
         if (code == 66) { return @tr("That folder already holds part {}. Keep each recovery part in a different place: two of them bring back the Secret Key, three open the vault. Nothing was saved.", detail); }
         if (code == 67) { return @tr("Another request to connect came while this one waited, so this is a new code. Connect only if the extension shows this same code; if it doesn't, refuse."); }
@@ -766,19 +771,23 @@ export global Messages {
         if (code == 32) { return @tr("This vault also needs its keyfile. Choose the file (plug in the drive it is on first)."); }
         if (code == 33) { return @tr("That file can't be used as a keyfile: {}", detail); }
         if (code == 34) { return @tr("That master password and keyfile don't open this vault. Check Caps Lock, and that it is the right file."); }
+        if (code == 266) { return @tr("Enter the current item PIN or password."); }
+        if (code == 267) { return ItemLock.wait > 0 ? Messages.lock-wait(ItemLock.wait) : @tr("You can try again now."); }
         if (code == 35) { return detail == "1" ? @tr("That isn't it. One more wrong try locks the vault.") : @tr("That isn't it. {} tries left before the vault locks.", detail); }
         if (code == 36) { return @tr("A PIN has 4 to 12 digits; an item password at least 6 characters."); }
         if (code == 41) { return @tr("Paste the setup key the site shows for its authenticator app (often under “Can't scan it?”), or an otpauth:// link."); }
         if (code == 40) { return @tr("Filling while the vault is locked uses Windows Hello: turn it on in Settings → Item lock first (with a PIN or another password)."); }
-        if (code == 39) { return DesktopPlatform.linux ? @tr("Unlock with your item PIN or password and set up the TPM PIN again.") : @tr("Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."); }
+        if (code == 39) { return DesktopPlatform.item-account-check ? @tr("Unlock with your item PIN or password and set up your Linux password for locked items again.") : DesktopPlatform.linux ? @tr("Unlock with your item PIN or password and set up the TPM PIN again.") : @tr("Windows Hello no longer opens the item lock on this computer, so it was turned off for it. Type the item lock's PIN or password, then turn Windows Hello on again in Settings → Item lock."); }
         if (code == 38) { return @tr("Entropy couldn't find its own program file, which the browsers start for the extension, so the extension can't be connected."); }
         if (code == 42) { return @tr("The browser extension can't reach this window: its channel is already in use, by another window of the app or by another program. Close the other window, then turn the extension setting off and on again."); }
         if (code == 151) { return @tr("There's no window behind Entropy to type into. Click into the program's field first, then come back here and choose Auto-type."); }
         if (code == 37) { return @tr("Locked secrets are in the way. Open the item lock first: type its PIN or password on a locked item or on the Authenticator page, then try again."); }
 
         if (code == 24) { return @tr("The vault file was changed outside this window (another window or program). Your last change was not saved: lock and unlock to load the newest version, then make it again."); }
+        if (DesktopPlatform.account-check && code == 14) { return @tr("Your Linux password wasn't confirmed. Use your master password."); }
         if (DesktopPlatform.linux && code == 14) { return @tr("The TPM refused the PIN or is locked. Use your master password."); }
         if (DesktopPlatform.linux && (code == 15 || code == 16 || code == 142)) { return @tr("Type your master password to start a new session."); }
+        if (DesktopPlatform.account-check && (code == 17 || code == 18)) { return @tr("Your Linux password can't open this vault here now. Unlock with your master password."); }
         if (DesktopPlatform.linux && (code == 17 || code == 18)) { return @tr("The TPM key is unavailable. Unlock with your master password."); }
         if (code == 14) { return @tr("Windows Hello couldn't open the vault ({}). Use your master password.", detail); }
         if (code == 15) { return @tr("The master password changed, so Windows Hello was turned off on this computer. Unlock with the master password, then turn it on again in Settings."); }
@@ -798,7 +807,7 @@ export global Messages {
         if (code == 262) { return @tr("Choose a valid password or change the generator settings and try again."); }
         if (code == 263 && detail == "") { return @tr("This key's host, user or port can't make an ssh command. Edit the item: a host is a name or an IP address, a user has no spaces."); }
         if (code == 263 && detail == "OpenSSH") { return @tr("Windows' OpenSSH client isn't installed. Add it in Settings → System → Optional features → OpenSSH Client, or copy the command."); }
-        if (code == 265) { return DesktopPlatform.linux ? @tr("The TPM PIN didn't open the item lock ({}). Type the item lock's PIN or password instead.", detail) : @tr("Windows Hello didn't answer ({}). Type the item lock's PIN or password instead.", detail); }
+        if (code == 265) { return DesktopPlatform.item-account-check ? @tr("Your Linux password didn't open the item lock ({}). Type the item lock's PIN or password instead.", detail) : DesktopPlatform.linux ? @tr("The TPM PIN didn't open the item lock ({}). Type the item lock's PIN or password instead.", detail) : @tr("Windows Hello didn't answer ({}). Type the item lock's PIN or password instead.", detail); }
         if (code == 263) { return @tr("ssh didn't start: {}", detail); }
         if (code == 258) { return @tr("This vault has 16 browser connections. Disconnect one in Settings before adding another."); }
         if (code == 259) { return @tr("Choose the browser that may access this folder."); }
@@ -890,6 +899,9 @@ export global Messages {
         if (code == 9) { return @tr("Settings saved."); }
         if (code == 10) { return @tr("Copied. The clipboard clears in {} seconds.", arg); }
         if (code == 11) { return @tr("Generated password copied. The clipboard clears in {} seconds.", arg); }
+        if (DesktopPlatform.account-check && code == 12) { return @tr("You can now unlock this vault with your Linux password during this session."); }
+        if (DesktopPlatform.account-check && (code == 13 || code == 15)) { return @tr("Unlock with your Linux password is off for this vault."); }
+        if (DesktopPlatform.account-check && code == 14) { return @tr("Could not set up unlock with your Linux password. Check that your desktop's authentication agent is running."); }
         if (DesktopPlatform.linux && code == 12) { return @tr("You can now unlock this vault with its TPM PIN during this session."); }
         if (DesktopPlatform.linux && (code == 13 || code == 15)) { return @tr("TPM PIN unlock is off for this vault."); }
         if (DesktopPlatform.linux && code == 14) { return @tr("Could not set up TPM PIN unlock. Check access to the TPM."); }
@@ -922,6 +934,7 @@ export global Messages {
         if (code == 35) { return @tr("Keyfile set: the vault now needs {} together with your master password. Keep a copy somewhere safe. Set up quick unlock again if you were using it.", arg); }
         if (code == 36) { return @tr("The vault no longer needs a keyfile. Set up quick unlock again if you were using it."); }
         if (code == 37) { return @tr("Item lock saved."); }
+        if (code == 272) { return @tr("Device verification could not be saved. Use the item PIN or password."); }
         if (code == 38) { return @tr("Too many wrong tries: the vault locked itself. Unlock it with your master password."); }
         if (code == 39) { return @tr("Secrets locked again."); }
         if (code == 40) { return @tr("“{}” was handed to the browser extension.", arg); }
@@ -996,6 +1009,7 @@ export global Messages {
         if (code == 315 && arg == "0") { return @tr("Another program changed the file of logins saved while the vault was locked, so it was made anew. Logins saved in it since the last unlock may be lost. Settings → Security → Security log has the line."); }
         if (code == 315) { return @tr("Logins saved while the vault was locked included {} that Entropy didn't write: another program on this computer added them. None of them changed a saved login; any one added stands on its own. Settings → Security → Security log has the line.", arg); }
         if (code == 316) { return @tr("Vault saved. The automatic backup could not finish."); }
+        if (code == 317) { return @tr("Quick unlock is off for this vault. Turn it on again to use the new method."); }
         if (code == 312) { return @tr("The AI agent signed in with {}.", arg); }
         if (code == 153) { return @tr("Auto-type stopped: “{}” changed or another window took the keyboard. Nothing more was typed.", arg); }
         if (code == 154) { return @tr("Auto-type stopped: Ctrl, Alt, Shift or the Windows key was held. Let go and try again."); }

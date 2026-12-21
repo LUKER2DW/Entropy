@@ -190,7 +190,10 @@ fn auto_type_types_a_login_into_the_window_shown() {
     assert!(app.get_secret_prompt(), "asks again");
     app.invoke_secret_prompt_answer(false);
     assert_eq!(app.get_autotype_title(), "");
+    app.invoke_open_settings();
     app.invoke_item_lock_open_for(2);
+    type_into(&app, 20, "2468");
+    app.invoke_confirm_settings(17);
 
     // Locking cancels a countdown.
     desktop.typed.borrow_mut().clear();

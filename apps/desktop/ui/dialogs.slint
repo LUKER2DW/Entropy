@@ -13,6 +13,7 @@ import { StrengthMeter } from "strength.slint";
 // with its own buttons or Escape), so a stray click can't throw away what was typed.
 export component Modal inherits Rectangle {
     in property <length> card-width: 480px;
+    in property <length> top-inset;
     // Off when a field inside takes the focus itself (its keys still reach Escape here).
     in property <bool> focus-on-open: true;
     callback dismissed();
@@ -28,7 +29,7 @@ export component Modal inherits Rectangle {
         }
         Rectangle {
             x: (root.width - self.width) / 2;
-            y: Math.max(24px, (root.height - self.height) / 2);
+            y: Math.max(24px, (root.height + root.top-inset - self.height) / 2);
             width: root.card-width;
             height: card.preferred-height;
             background: Theme.sheet;
@@ -1196,15 +1197,15 @@ export component PendingSavesDialog inherits Modal {
     }
     if root.selected != "" && root.locked: VerticalLayout {
         spacing: 6px;
-        SecretField {
+        if !root.hello || !DesktopPlatform.linux: SecretField {
             field: 11;
             label: root.check == 1 ? @tr("Item lock PIN") : root.check == 2 ? @tr("Item lock password") : @tr("Master password");
             accepted => { root.unlock(false); }
         }
         HorizontalLayout {
             alignment: start; spacing: 8px;
-            QuietButton { text: @tr("Unlock"); outlined: true; clicked => { root.unlock(false); } }
-            if root.hello: QuietButton { text: DesktopPlatform.linux ? @tr("Use TPM PIN") : @tr("Use Windows Hello"); outlined: true; clicked => { root.unlock(true); } }
+            if !root.hello || !DesktopPlatform.linux: QuietButton { text: @tr("Unlock"); outlined: true; clicked => { root.unlock(false); } }
+            if root.hello: QuietButton { text: DesktopPlatform.item-account-check ? @tr("Use Linux password") : DesktopPlatform.linux ? @tr("Use TPM PIN") : @tr("Use Windows Hello"); outlined: true; clicked => { root.unlock(true); } }
         }
     }
     DialogError { code: root.error-code; detail: root.error-detail; }
@@ -1371,8 +1372,27 @@ export component TakeKeyDialog inherits Modal {
     }
 }
 
+// Keep the action and any error on screen when a password review expands
+// in a short window. Reveal the warning when it appears.
+component CredentialFields inherits ScrollView {
+    in property <length> available;
+    in property <bool> warning;
+    height: Math.min(root.available, fields.preferred-height);
+    content-width: self.visible-width;
+    changed warning => {
+        root.content-y = root.warning ? Math.min(0px, root.visible-height - fields.preferred-height) : 0px;
+    }
+    fields := VerticalLayout {
+        padding-right: 10px;
+        spacing: 14px;
+        @children
+    }
+}
+
 // Settings → Security → Change master password.
 export component MasterPasswordDialog inherits Modal {
+    top-inset: 40px;
+    callback forgot();
     in property <bool> busy;
     in property <int> error-code;
     in property <string> error-detail;
@@ -1386,39 +1406,52 @@ export component MasterPasswordDialog inherits Modal {
         font-size: Theme.title;
         color: Theme.ink;
     }
-    Text {
-        text: @tr("Your items, Secret Key and recovery parts stay the same. Your other devices ask for the new one at their next unlock, once they have synced. Set up quick unlock again after this change.");
-        font-size: Theme.body;
-        color: Theme.graphite;
-        wrap: word-wrap;
+    CredentialFields {
+        available: Math.max(140px, root.height - root.top-inset - 216px - problem.height);
+        warning: NewPassword.place == 3 && NewPassword.warning != 0;
+        Text {
+            text: @tr("Your items, Secret Key and recovery parts stay the same. Your other devices ask for the new one at their next unlock, once they have synced. Set up quick unlock again after this change.");
+            font-size: Theme.body;
+            color: Theme.graphite;
+            wrap: word-wrap;
+        }
+        SecretField {
+            field: 5;
+            eye: true;
+            label: @tr("Current master password");
+            icon: "key";
+            required: true;
+            error: root.error-code == 11;
+            init => { self.focus(); }
+        }
+        HorizontalLayout {
+            alignment: start;
+            QuietButton {
+                text: @tr("Forgot your master password?");
+                icon: "lifebuoy";
+                enabled: !root.busy;
+                clicked => { root.forgot(); }
+            }
+        }
+        SecretField {
+            field: 6;
+            eye: true;
+            label: @tr("New master password");
+            required: true;
+            error: root.error-code == 4 || root.error-code == 5;
+        }
+        SecretField {
+            field: 7;
+            eye: true;
+            label: @tr("Type it again");
+            required: true;
+            error: root.error-code == 4;
+            accepted => { root.confirmed(); }
+        }
+        LeakCheckBox { }
+        PasswordReview { place: 3; field: 6; }
     }
-    SecretField {
-        field: 5;
-        eye: true;
-        label: @tr("Current master password");
-        icon: "key";
-        required: true;
-        error: root.error-code == 11;
-        init => { self.focus(); }
-    }
-    SecretField {
-        field: 6;
-        eye: true;
-        label: @tr("New master password");
-        required: true;
-        error: root.error-code == 4 || root.error-code == 5;
-    }
-    SecretField {
-        field: 7;
-        eye: true;
-        label: @tr("Type it again");
-        required: true;
-        error: root.error-code == 4;
-        accepted => { root.confirmed(); }
-    }
-    LeakCheckBox { }
-    PasswordReview { place: 3; field: 6; }
-    DialogError { code: root.error-code; detail: root.error-detail; }
+    problem := DialogError { code: root.error-code; detail: root.error-detail; }
     DialogButtons {
         action: @tr("Change master password");
         busy-text: @tr("Working…");
@@ -1428,12 +1461,17 @@ export component MasterPasswordDialog inherits Modal {
     }
 }
 
-// Settings → Security → Save item lock: the new PIN or password (when that is the check) and
-// the master password.
+// Confirm a specific change to the item lock with its existing credential.
 export component ItemLockDialog inherits Modal {
+    top-inset: 40px;
     // 0 master password, 1 PIN, 2 another password: chosen, and the one in use now.
     in property <int> check;
     in property <int> current-check;
+    in property <bool> change-secret;
+    in-out property <bool> reset;
+    in property <bool> can-reset;
+    in property <bool> device;
+    in property <bool> tpm-pin;
     in property <bool> all;
     in property <bool> busy;
     in property <int> error-code;
@@ -1444,53 +1482,73 @@ export component ItemLockDialog inherits Modal {
     focus-on-open: false;
     dismissed => { if (!root.busy) { root.cancelled(); } }
     Text {
-        text: @tr("Save the item lock?");
+        text: @tr("Confirm item lock change");
         font-size: Theme.title;
         color: Theme.ink;
     }
-    Text {
-        text: (root.check == 0 ? @tr("The master password is asked before a locked item's secrets show. Nothing extra is encrypted.")
-                : root.check == 1 ? @tr("A PIN opens locked items, and their secrets are encrypted with a key only it opens. Forget both it and your master password, and they can't be recovered.")
-                : @tr("A password of its own opens locked items, and their secrets are encrypted with a key only it opens. Forget both it and your master password, and they can't be recovered."))
-            + " " + (root.all ? @tr("Secrets in every item require verification.") : @tr("Items marked “Lock this item” require verification before their details open."));
-        font-size: Theme.body;
-        color: Theme.graphite;
-        wrap: word-wrap;
+    CredentialFields {
+        available: Math.max(140px, root.height - root.top-inset - 216px - problem.height);
+        warning: NewPassword.place == 5 && NewPassword.warning != 0;
+        Text {
+            text: root.reset ? @tr("Use your master password to set a new PIN or item password.")
+                : root.device ? @tr("Your device check applies on this computer. The item PIN or password remains available as a backup.")
+                : root.all ? @tr("This change applies to every item and syncs to your other devices.")
+                : @tr("This change applies to items marked as locked and syncs to your other devices.");
+            font-size: Theme.body;
+            color: Theme.graphite;
+            wrap: word-wrap;
+        }
+        master := SecretField {
+            field: 13;
+            eye: true;
+            label: root.reset || root.current-check == 0 ? @tr("Current master password")
+                : root.current-check == 1 ? @tr("Current item PIN") : @tr("Current item password");
+            icon: "key";
+            required: true;
+            error: root.error-code == 11 || root.error-code == 34 || root.error-code == 35 || root.error-code == 266;
+            accepted => { if (!root.busy && (root.check == 0 || !root.change-secret)) { root.confirmed(); } }
+        }
+        if root.check != 0 && root.change-secret: SecretField {
+            field: 12;
+            eye: true;
+            label: root.check == 1 ? @tr("New PIN, 4 to 12 digits") : @tr("New item password, at least 6 characters");
+            icon: "pin";
+            required: true;
+            error: root.error-code == 36 || root.error-code == 268;
+        }
+        if root.check != 0 && root.change-secret: SecretField {
+            field: 28;
+            eye: true;
+            label: @tr("Type it again");
+            required: true;
+            error: root.error-code == 268;
+            accepted => { if (!root.busy) { root.confirmed(); } }
+        }
+        if root.change-secret: PasswordReview { place: 5; field: 12; }
+        if root.check != 0 && root.change-secret && !root.reset && root.can-reset: HorizontalLayout {
+            alignment: start;
+            QuietButton {
+                text: root.current-check == 1 ? @tr("Forgot your item PIN?") : @tr("Forgot your item password?");
+                enabled: !root.busy;
+                clicked => {
+                    Secrets.clear(13);
+                    Secrets.clear(12);
+                    Secrets.clear(28);
+                    root.reset = true;
+                    master.focus();
+                }
+            }
+        }
     }
-    if root.check != 0: SecretField {
-        field: 12;
-        eye: true;
-        label: root.check == 1
-            ? (root.current-check == 1 ? @tr("New PIN (leave empty to keep the current one)") : @tr("PIN: 4 to 12 digits"))
-            : (root.current-check == 2 ? @tr("New item password (leave empty to keep the current one)") : @tr("Item password: at least 6 characters"));
-        icon: "pin";
-        required: root.check != root.current-check;
-        error: root.error-code == 36;
-        init => { self.focus(); }
-    }
-    PasswordReview { place: 5; field: 12; }
-    master := SecretField {
-        field: 13;
-        eye: true;
-        label: @tr("Current master password");
-        icon: "key";
-        required: true;
-        error: root.error-code == 11 || root.error-code == 34;
-        accepted => { root.confirmed(); }
-    }
-    DialogError { code: root.error-code; detail: root.error-detail; }
+    problem := DialogError { code: root.error-code; detail: root.error-detail; }
     DialogButtons {
-        action: @tr("Save item lock");
+        action: @tr("Confirm");
         busy-text: @tr("Working…");
         busy: root.busy;
         confirmed => { root.confirmed(); }
         cancelled => { root.cancelled(); }
     }
-    init => {
-        if (root.check == 0) {
-            master.focus();
-        }
-    }
+    init => { master.focus(); }
 }
 
 // Settings → Sync → Use a server: its address, its certificate's pin when it has its own

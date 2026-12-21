@@ -37,6 +37,8 @@ pub struct LockedLogin {
     pub title: String,
     pub username: String,
     pub urls: Vec<String>,
+    /// A whole-item lock leaves only the title visible before the fill.
+    pub hide_details: bool,
     /// Its password was kept for filling while locked.
     pub fillable: bool,
 }
@@ -144,6 +146,7 @@ pub fn wants_password(
         Request::Fill {
             url,
             id,
+            stamp: None,
             hello: true,
             anyway,
             ..
@@ -262,8 +265,9 @@ pub fn answer_locked(message: &[u8], logins: &[LockedLogin], gate: &mut dyn Lock
                 .filter(|login| item_matches(&login.urls, &origin))
                 .map(|login| LoginEntry {
                     id: login.id.clone(),
+                    stamp: None,
                     title: login.title.clone(),
-                    username: login.username.clone(),
+                    username: if login.hide_details { String::new() } else { login.username.clone() },
                     locked: true,
                     has_code: false,
                 })
@@ -291,6 +295,8 @@ pub fn answer_locked(message: &[u8], logins: &[LockedLogin], gate: &mut dyn Lock
                 None,
             )
         }
+        // An open-vault selection must not become a locked-fill request.
+        Request::Fill { stamp: Some(_), .. } => finish(error(ErrorCode::ChangedSince), None, None),
         Request::Fill {
             url,
             id,
@@ -336,8 +342,8 @@ pub fn answer_locked(message: &[u8], logins: &[LockedLogin], gate: &mut dyn Lock
                 .map(|login| VaultEntry {
                     id: login.id.clone(),
                     title: login.title.clone(),
-                    username: login.username.clone(),
-                    site: login.urls.first().cloned().unwrap_or_default(),
+                    username: if login.hide_details { String::new() } else { login.username.clone() },
+                    site: if login.hide_details { String::new() } else { login.urls.first().cloned().unwrap_or_default() },
                     locked: true,
                     has_password: login.fillable,
                     has_code: false,
@@ -385,6 +391,7 @@ pub fn answer_locked(message: &[u8], logins: &[LockedLogin], gate: &mut dyn Lock
                 return finish(error(ErrorCode::NoMatch), None, None);
             };
             let value = match what {
+                CopyWhat::Username if login.hide_details => None,
                 CopyWhat::Username => Some(Zeroizing::new(login.username.clone())),
                 CopyWhat::Password => match hello.then(|| gate.password(&login.id)).flatten() {
                     Some(password) => Some(password),
@@ -488,6 +495,7 @@ mod tests {
                 title: "GitHub".into(),
                 username: "octocat".into(),
                 urls: vec!["https://github.com/login".into()],
+                hide_details: false,
                 fillable: true,
             },
             LockedLogin {
@@ -495,6 +503,7 @@ mod tests {
                 title: "Bank".into(),
                 username: "me".into(),
                 urls: vec!["bank.example".into()],
+                hide_details: false,
                 fillable: false,
             },
         ]

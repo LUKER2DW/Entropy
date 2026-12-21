@@ -112,6 +112,9 @@ pub enum Request {
     Fill {
         url: String,
         id: String,
+        /// The selected version when the app supplied one with the listing.
+        #[serde(default)]
+        stamp: Option<String>,
         #[serde(default)]
         check: Option<Secret>,
         /// Ask the app to open a locked login with the device's user verification (Windows
@@ -130,6 +133,9 @@ pub enum Request {
     Code {
         url: String,
         id: String,
+        /// The selected version when the app supplied one with the listing.
+        #[serde(default)]
+        stamp: Option<String>,
         #[serde(default)]
         check: Option<Secret>,
         #[serde(default)]
@@ -753,6 +759,9 @@ pub enum Response {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LoginEntry {
     pub id: String,
+    /// Identifies the selected encrypted version, without authorizing a read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stamp: Option<String>,
     pub title: String,
     pub username: String,
     /// Behind the item lock: its PIN or password is asked before it is filled.

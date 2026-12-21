@@ -41,6 +41,8 @@ pub fn needs_window(kind: &str, request: &[u8]) -> bool {
     match kind {
         "vault" | "reveal" | "copy" | "icons" | "show_item" | "close_window" => true,
         "site_rule" => !card_frame_only(request),
+        // A certificate exception is only offered in the verified toolbar.
+        "fill" | "code" | "card_fill" if overrides_warning(request) => true,
         "logins" | "fill" => match serde_json::from_slice::<crate::protocol::Request>(request) {
             Ok(crate::protocol::Request::Logins { url })
             | Ok(crate::protocol::Request::Fill { url, .. }) => {
@@ -50,6 +52,17 @@ pub fn needs_window(kind: &str, request: &[u8]) -> bool {
         },
         _ => false,
     }
+}
+
+/// Only explicit, supported fill requests can override a site warning.
+pub fn overrides_warning(request: &[u8]) -> bool {
+    use crate::protocol::Request;
+    matches!(
+        serde_json::from_slice(request),
+        Ok(Request::Fill { anyway: true, .. }
+            | Request::Code { anyway: true, .. }
+            | Request::CardFill { anyway: true, .. })
+    )
 }
 
 /// Whether a `site_rule` request only allows a frame's site to get cards.
@@ -252,6 +265,16 @@ mod tests {
             assert!(needs_window("site_rule", rule(other).as_bytes()), "{other}");
         }
         assert!(needs_window("site_rule", b"not json"));
+    }
+
+    #[test]
+    fn only_a_verified_toolbar_can_override_a_certificate_warning() {
+        for kind in ["fill", "code", "card_fill"] {
+            for anyway in [false, true] {
+                let body = serde_json::json!({"type": kind, "url":"https://test.example", "id":"a1", "anyway":anyway});
+                assert_eq!(needs_window(kind, body.to_string().as_bytes()), anyway);
+            }
+        }
     }
 
     #[test]

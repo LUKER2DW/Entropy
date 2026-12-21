@@ -115,11 +115,6 @@ pub trait Gate {
     fn open(&mut self, vault: &mut Vault, secret: &str) -> Opened;
     /// Called after a login opened by [`Gate::open`] was read: lock again what that opened.
     fn close(&mut self, vault: &mut Vault);
-    /// The browser verification is still within the configured reuse interval.
-    fn recently_verified(&self) -> bool {
-        false
-    }
-
     /// Whether every use currently needs a fresh check.
     fn always(&self) -> bool {
         false
@@ -492,8 +487,8 @@ fn verify_for(
 
 /// Verifies the person to open the extension's window ([`crate::window`]): Windows Hello when
 /// it answered for this request (`hello`), else the item lock's PIN or password typed there
-/// (`check`), tried on the item lock's count of wrong answers, the lock opened and closed again
-/// at once. `Ok(())` when verified. Otherwise what can verify ([`Response::Verify`]: nothing
+/// (`check`), tried on the item lock's count of wrong answers. A successful check grants
+/// no item access. Otherwise what can verify ([`Response::Verify`]: nothing
 /// was given, or Hello didn't answer), a wrong answer (`wrong_check`, the tries left), the
 /// vault locked out, or nothing that can verify in the browser at all (`unsupported`).
 pub fn verify_window(
@@ -625,6 +620,7 @@ fn with_item<R>(
 /// •••• 4242") is the one a locked card keeps readable, or made the same way.
 fn card_entry(vault: &Vault, gate: &dyn Gate, id: &ItemId, item: &ItemData) -> CardEntry {
     let details = CardDetails::from_item(item);
+    let hidden = vault.guards_details(item);
     let (hint, brand) = match &item.sealed {
         Some(sealed) => (sealed.card_hint.clone(), sealed.card_brand),
         None if details.number.is_empty() => (String::new(), card::Brand::Unknown),
@@ -641,10 +637,22 @@ fn card_entry(vault: &Vault, gate: &dyn Gate, id: &ItemId, item: &ItemData) -> C
     CardEntry {
         id: id.to_hex(),
         title: item.title.clone(),
-        holder: item.username.clone(),
-        hint,
-        brand: brand.name().to_owned(),
-        expiry: expiry.map(card::format_expiry).unwrap_or_default(),
+        holder: if hidden {
+            String::new()
+        } else {
+            item.username.clone()
+        },
+        hint: if hidden { String::new() } else { hint },
+        brand: if hidden {
+            String::new()
+        } else {
+            brand.name().to_owned()
+        },
+        expiry: if hidden {
+            String::new()
+        } else {
+            expiry.map(card::format_expiry).unwrap_or_default()
+        },
         expired,
         locked: item.is_locked() || gate.locked(vault, item),
     }
@@ -827,6 +835,25 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
     let Some(vault) = vault else {
         return error(ErrorCode::Locked).into();
     };
+    // A PIN can take time to type. Never charge a try or fill the
+    // replacement account after an edit, a sync or a change of lock.
+    if let Request::Fill {
+        id,
+        stamp: Some(version),
+        ..
+    }
+    | Request::Code {
+        id,
+        stamp: Some(version),
+        ..
+    } = &request
+        && ItemId::from_hex(id)
+            .and_then(|id| stamp_of(vault, &id))
+            .as_ref()
+            != Some(version)
+    {
+        return error(ErrorCode::ChangedSince).into();
+    }
     match (request, origin) {
         (Request::Logins { .. }, Some(origin)) => {
             let mut items: Vec<LoginEntry> = Vec::new();
@@ -836,8 +863,13 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
                 if item_matches(&item.urls, &origin) {
                     items.push(LoginEntry {
                         id: id.to_hex(),
+                        stamp: stamp_of(vault, &id),
                         title: item.title.clone(),
-                        username: item.username.clone(),
+                        username: if vault.guards_details(&item) {
+                            String::new()
+                        } else {
+                            item.username.clone()
+                        },
                         locked: item.is_locked() || gate.locked(vault, &item),
                         has_code: !origin.is_http()
                             && item
@@ -1138,7 +1170,7 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
             if gate.untrusted(origin.as_str()) {
                 return error(ErrorCode::UntrustedCertificate).into();
             }
-            let verify = (!gate.recently_verified()).then_some(UserVerification::Required);
+            let verify = Some(UserVerification::Required);
             match with_item(
                 vault,
                 gate,
@@ -1185,8 +1217,16 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
                         return None;
                     }
                     if let Some(field) = address {
+                        // A suggestion for a guarded field must never include
+                        // its value. Keep distinct accounts selectable by title.
                         if item.is_locked() || vault.guards(&item) {
-                            return None;
+                            return Some(IdentityEntry {
+                                id: id.to_hex(),
+                                title: item.title.clone(),
+                                name: String::new(),
+                                summary: String::new(),
+                                locked: true,
+                            });
                         }
                         let value = address_field(&item, field);
                         return (!value.trim().is_empty()).then(|| IdentityEntry {
@@ -1197,28 +1237,30 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
                             locked: gate.locked(vault, &item),
                         });
                     }
+                    let hidden = personal || vault.guards_details(&item);
                     Some(IdentityEntry {
                         id: id.to_hex(),
                         title: item.title.clone(),
-                        name: if personal {
+                        name: if hidden {
                             String::new()
                         } else {
                             item.username.clone()
                         },
-                        summary: if personal {
+                        summary: if hidden {
                             String::new()
                         } else {
                             identity::summary(&item)
                         },
-                        locked: (personal && !gate.recently_verified())
-                            || item.is_locked()
-                            || gate.locked(vault, &item),
+                        locked: personal || item.is_locked() || gate.locked(vault, &item),
                     })
                 })
                 .collect();
             if address.is_some() {
                 items.sort_by_key(|entry| (entry.name.trim().to_lowercase(), entry.locked));
-                items.dedup_by(|a, b| a.name.trim().to_lowercase() == b.name.trim().to_lowercase());
+                items.dedup_by(|a, b| {
+                    !a.name.is_empty()
+                        && a.name.trim().to_lowercase() == b.name.trim().to_lowercase()
+                });
             } else {
                 items.sort_by_key(|entry| entry.title.to_lowercase());
             }
@@ -1241,6 +1283,9 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
             },
             Some(origin),
         ) => {
+            if gate.untrusted(origin.as_str()) {
+                return error(ErrorCode::UntrustedCertificate).into();
+            }
             let read = with_item(
                 vault,
                 gate,
@@ -1400,11 +1445,20 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
                 })
                 .map(|(id, item)| {
                     let sealed = item.sealed.as_ref();
+                    let hidden = vault.guards_details(&item);
                     VaultEntry {
                         id: id.to_hex(),
                         title: item.title.clone(),
-                        username: item.username.clone(),
-                        site: item.urls.first().cloned().unwrap_or_default(),
+                        username: if hidden {
+                            String::new()
+                        } else {
+                            item.username.clone()
+                        },
+                        site: if hidden {
+                            String::new()
+                        } else {
+                            item.urls.first().cloned().unwrap_or_default()
+                        },
                         locked: item.is_locked() || gate.locked(vault, &item),
                         has_password: sealed
                             .map_or(!item.password.is_empty(), |sealed| sealed.has_password),
@@ -1483,11 +1537,14 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
             },
             _,
         ) => {
-            // A username is shown even while locked: nothing to open.
+            // Only a username that is already listed may be copied directly.
+            // A hidden account is available only through a confirmed fill.
             let item = ItemId::from_hex(&id)
                 .and_then(|id| vault.get_item(&id).ok())
                 .filter(|item| {
-                    item.kind == ItemKind::Login && vault.reaches_browser(item, gate.pairing())
+                    item.kind == ItemKind::Login
+                        && vault.reaches_browser(item, gate.pairing())
+                        && !vault.guards_details(item)
                 });
             match item {
                 Some(item) => Outcome {
@@ -1599,12 +1656,21 @@ fn respond(request: Request, vault: Option<&mut Vault>, gate: &mut dyn Gate) -> 
                 for passkey in item.passkeys.iter().filter(|p| {
                     p.rp_id == rp_id && (list.is_empty() || allow.contains(&p.credential_id))
                 }) {
+                    let hidden = vault.guards_details(&item);
                     items.push(PasskeyEntry {
                         id: id.to_hex(),
                         credential: URL_SAFE_NO_PAD.encode(&passkey.credential_id),
                         title: item.title.clone(),
-                        user_name: passkey.user_name.clone(),
-                        display_name: passkey.display_name.clone(),
+                        user_name: if hidden {
+                            String::new()
+                        } else {
+                            passkey.user_name.clone()
+                        },
+                        display_name: if hidden {
+                            String::new()
+                        } else {
+                            passkey.display_name.clone()
+                        },
                         locked,
                     });
                 }
@@ -1984,7 +2050,6 @@ mod tests {
         hello: bool,
         /// Every use asks (Settings → Browser extension).
         always: bool,
-        recent: bool,
         held: Vec<(String, Zeroizing<String>, String)>,
         /// The window may list the whole vault; the pairing the requests come through.
         whole: bool,
@@ -2002,7 +2067,6 @@ mod tests {
                 closed: 0,
                 hello: false,
                 always: false,
-                recent: false,
                 held: Vec::new(),
                 whole: true,
                 pairing: None,
@@ -2012,9 +2076,6 @@ mod tests {
     }
 
     impl Gate for TestGate {
-        fn recently_verified(&self) -> bool {
-            self.recent
-        }
         fn whole_vault(&self) -> bool {
             self.whole
         }
@@ -2027,8 +2088,8 @@ mod tests {
         fn check(&self, _vault: &Vault) -> Check {
             self.kind
         }
-        fn locked(&self, _vault: &Vault, item: &ItemData) -> bool {
-            (self.always || item.reprompt) && !self.open
+        fn locked(&self, vault: &Vault, item: &ItemData) -> bool {
+            (self.always || vault.guards(item)) && !self.open
         }
         fn always(&self) -> bool {
             self.always
@@ -2779,6 +2840,36 @@ mod tests {
     }
 
     #[test]
+    fn a_fill_or_code_for_a_replaced_account_checks_no_pin() {
+        let (mut vault, _, work) = vault();
+        let url = "https://github.com/";
+        let id = ItemId::from_hex(&work).unwrap();
+        let stamp = stamp_of(&vault, &id).unwrap();
+        let mut item = vault.get_item(&id).unwrap();
+        item.username = "different".into();
+        vault.update_item(&id, &item).unwrap();
+        let mut gate = TestGate::new(Check::Pin);
+        for kind in ["fill", "code"] {
+            let (reply, _) = ask_with(
+                Some(&mut vault),
+                &mut gate,
+                json!({"type":kind, "url":url, "id":work, "stamp":stamp, "check":"0000"}),
+            );
+            assert_eq!(reply["code"], "changed_since");
+            assert_eq!(gate.tries, 0);
+        }
+        let current = stamp_of(&vault, &id).unwrap();
+        let (reply, _) = ask_with(
+            Some(&mut vault),
+            &mut gate,
+            json!({
+                "type":"fill", "url":url, "id":work, "stamp":current, "check":"4821"
+            }),
+        );
+        assert_eq!(reply["username"], "different");
+    }
+
+    #[test]
     fn logins_are_listed_for_the_exact_site_without_passwords() {
         let (mut vault, github, work) = vault();
         let (reply, filled) = ask(
@@ -2789,8 +2880,8 @@ mod tests {
         assert_eq!(
             reply,
             json!({"type": "logins", "origin": "https://github.com", "check": "app", "hello": false, "always_asks": false, "items": [
-                {"id": github, "title": "GitHub", "username": "octocat", "locked": false, "has_code": false},
-                {"id": work, "title": "GitHub (work)", "username": "hubot", "locked": true, "has_code": false},
+                {"id": github, "title": "GitHub", "username": "octocat", "locked": false, "has_code": false, "stamp": stamp_of(&vault, &ItemId::from_hex(&github).unwrap())},
+                {"id": work, "title": "GitHub (work)", "username": "", "locked": true, "has_code": false, "stamp": stamp_of(&vault, &ItemId::from_hex(&work).unwrap())},
             ]})
         );
         assert!(!reply.to_string().contains("secret"));
@@ -3030,8 +3121,8 @@ mod tests {
         assert_eq!(titles, ["Bank", "GitHub", "GitHub (work)"]);
         assert_eq!(
             listed["items"][2],
-            json!({"id": work, "title": "GitHub (work)", "username": "hubot",
-                   "site": "github.com", "locked": true, "has_password": true, "has_code": false})
+            json!({"id": work, "title": "GitHub (work)", "username": "",
+                   "site": "", "locked": true, "has_password": true, "has_code": false})
         );
         assert!(!listed.to_string().contains("secret"));
 
@@ -3065,10 +3156,10 @@ mod tests {
         let copied = answer.copy.unwrap();
         assert_eq!(copied.what, CopyWhat::Password);
         assert_eq!(copied.value.as_str(), "gh-secret");
-        // A username needs no check even on a locked login.
+        // A hidden username cannot be copied out of a locked listing.
         let copy = json!({"type": "copy", "id": work, "what": "username"});
         let answer = super::answer(copy.to_string().as_bytes(), Some(&mut vault), &mut gate);
-        assert_eq!(answer.copy.unwrap().value.as_str(), "hubot");
+        assert!(answer.copy.is_none());
         // No one-time code saved: nothing to copy.
         let (reply, _) = ask_with(
             Some(&mut vault),
@@ -3753,6 +3844,47 @@ mod tests {
     }
 
     #[test]
+    fn whole_item_lists_hide_account_details_and_a_confirmed_fill_still_works() {
+        let (mut vault, github, _) = vault();
+        with_cards(&mut vault);
+        for title in ["Home", "Work"] {
+            let mut person = identity::new(title);
+            identity::set(&mut person, identity::EMAIL, "test@example.invalid");
+            vault.add_item(&person).unwrap();
+        }
+        let mut settings = vault.settings().clone();
+        settings.lock_every_item = true;
+        vault.set_settings(settings).unwrap();
+        let mut gate = TestGate::new(Check::Pin);
+        let url = "https://github.com/";
+        for listing in [
+            json!({"type":"logins","url":url}),
+            json!({"type":"vault","url":url}),
+            json!({"type":"cards","url":url}),
+            json!({"type":"identities","url":url,"field":"email"}),
+        ] {
+            let (reply, _) = ask_with(Some(&mut vault), &mut gate, listing);
+            let rows = reply["items"].as_array().unwrap();
+            assert!(rows.len() >= 2);
+            for row in rows {
+                assert_eq!(row["locked"], true);
+                for key in [
+                    "username", "site", "hint", "holder", "name", "summary", "expiry",
+                ] {
+                    assert!(row[key].as_str().is_none_or(str::is_empty), "{key}");
+                }
+            }
+        }
+        let (reply, _) = ask_with(
+            Some(&mut vault),
+            &mut gate,
+            json!({"type":"fill","url":url,"id":github,"check":"4821"}),
+        );
+        assert_eq!(reply["username"], "octocat");
+        assert_eq!(reply["password"], "gh-secret");
+    }
+
+    #[test]
     fn cards_are_listed_without_their_numbers_and_filled_through_the_lock() {
         let (mut vault, _, _) = vault();
         let (open, locked) = with_cards(&mut vault);
@@ -3947,7 +4079,6 @@ mod tests {
         vault_core::bank::set(&mut bank, vault_core::bank::IBAN, "DE89370400440532013000");
         let id = vault.add_item(&bank).unwrap();
         let mut gate = TestGate::new(Check::Pin);
-        gate.recent = true;
         let url = "https://shop.example/pay";
         let (listed, _) = ask_with(
             Some(&mut vault),

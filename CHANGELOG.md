@@ -4,14 +4,69 @@ What each release brought, newest first. A version's section is the text of its 
 release (`.github/workflows/release.yml`), so write it for the people who install it. Alpha:
 never use the apps with real passwords yet.
 
-## Unreleased
+## [0.9.0] - 2026-12-20
+
+Android can now fill protected logins and codes. The browser extension asks again
+for each protected action, even when you have already opened the item on your
+computer. This release keeps the signing keys and vault format from 0.8.0.
+
+On Ubuntu 24.04 (amd64), verify and install the new desktop preview package
+manually once to get the update service. See [the Linux guide](https://github.com/LUKER2DW/Entropy/blob/v0.9.0/docs/LINUX.md).
+The project is still in alpha. Use disposable test vaults only.
 
 ### Added
+- Two Debian packages: `vault-desktop-preview_0.9.0_amd64.deb` (the desktop app, the
+  `entropy` command and the update service) and `…_amd64-mcp.deb` (the same, with the MCP
+  server for AI agents and the command's link to the app).
+- The Linux update service (`vault-updater.service`): it looks for a newer release, takes
+  its package only when the release's manifest is signed by the project's key and the size,
+  SHA-256 and package fields match, and installs it with apt once no copy of Entropy runs.
+  Its downloads run as an unprivileged user; only an administrator changes its choices, in
+  `/etc/vault-updater.conf`.
+- With the `-mcp` package, AI agents (`vault-mcp`) and the `entropy` command ask the open
+  desktop app on Linux. Each side proves to the other with the kernel's credentials that it
+  is the installed program, and each request is approved in the app (the command's with the
+  master password).
+- On GNOME, the optional Entropy Recording Block extension stops all recording, screen
+  sharing and remote access while Entropy windows are open, beside the screenshot extension.
 - Android can check for updates and new password leaks while Entropy is closed.
   Both options start off. Choose them separately in Settings → Notifications.
-  Leak checks require master password confirmation. The phone keeps a hardware-sealed
+  Enabling leak checks requires confirmation. The phone keeps a hardware-sealed
   file of partial fingerprints for strong passwords and removes it when you turn off
   the feature or after 14 days without opening the app. Alerts omit login and site names.
+- On Linux, choose your account password or a TPM PIN where available. Quick
+  unlock and item verification have separate settings on this computer.
+- Android shows download progress and the verification step before installation.
+
+### Changed
+- Choose whether to lock marked items, every secret or whole items. Use the
+  current item PIN or item password to confirm sensitive settings. The first
+  setup still requires your master password. If you forget your master password,
+  open emergency kit recovery directly from the password change screen.
+- On Android, use **When to confirm** to choose how long a check lasts in the
+  app. Autofill always requires confirmation. To use a fingerprint, face or
+  screen lock for encrypted items, enable **Use the phone to unlock items**.
+- Security controls fit narrow screens. Settings show a confirmation after saving.
+
+### Fixed
+- The browser distinguishes HTTP, rejected certificates and checks that could
+  not finish. If the browser blocks **Review in Entropy**, the warning explains
+  how to open the toolbar manually.
+- Clicking or tapping inside a long password now places the cursor at the
+  visible character boundary on desktop and Android.
+- Android offers protected accounts without showing their names to the keyboard.
+  Cancelling a check leaves the form unchanged.
+
+### Security
+- A verified toolbar window or a recent in-app check no longer authorizes a
+  protected browser fill. Entropy checks the selected account and destination
+  again before filling. Items excluded from autofill stay excluded.
+- Keys the apps keep in memory between uses are sealed, and opened only while used. On
+  Linux the desktop app and the `entropy` command refuse to start without their memory
+  protections (no core dumps or debugging by other programs, secret pages locked in RAM), and
+  the MCP server without the first.
+- The `entropy` agent on Linux counts suspend in its idle time and ends on the session's
+  events from logind, such as a lock.
 
 ## [0.8.0] - 2026-12-15
 

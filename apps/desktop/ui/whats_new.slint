@@ -37,6 +37,14 @@ export global WhatsNew {
     }
     out property <[DesktopNotes]> releases: [
         {
+            version: "0.9.0",
+            summary: @tr("Protected browser fills ask again. You can confirm settings with your item PIN or password."),
+            points: "• " + @tr("Choose what to lock in Security. If you forget your master password, start recovery from the password change screen.")
+                + "\n• " + @tr("The extension explains certificate warnings and how to review a site if the browser blocks the popup.")
+                + "\n• " + @tr("On Linux, choose your account password or a TPM PIN where available. The Ubuntu packages include the entropy command and signed updates.")
+                + "\n• " + @tr("The optional Linux integrations package connects the command and AI agents to the app. On GNOME you can also block recording while Entropy is open."),
+        },
+        {
             version: "0.8.0",
             summary: @tr("Vault is now Entropy, with Entropy Rewind for backups and a preview for Linux."),
             points: "• " + @tr("Entropy Rewind keeps your files, settings and the names of your apps in one encrypted file, and restores them on any computer. Choose it in the installer, or take its one file from the release.")

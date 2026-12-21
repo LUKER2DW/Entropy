@@ -1,6 +1,6 @@
 [package]
 name = "vault-desktop"
-version = "0.8.0"
+version = "0.9.0"
 description = "Desktop app for Windows and experimental Linux builds, built with Slint"
 edition.workspace = true
 rust-version.workspace = true

@@ -55,7 +55,7 @@ pub use website_icons::{MAX_WEBSITE_ICON_BYTES, MAX_WEBSITE_ICONS};
 
 pub mod card;
 pub use error::Error;
-pub use guard::{GuardCheck, GuardOpened, ItemGuard};
+pub use guard::{GuardCheck, GuardOpened, GuardScope, ItemGuard};
 pub use item::{
     Attachment, CustomField, Folder, FolderBrowser, FolderId, ItemData, ItemId, ItemKind,
     ItemSummary, ItemVersion, PasswordChange, RecoveryCode, SealedSecrets, VaultSettings,

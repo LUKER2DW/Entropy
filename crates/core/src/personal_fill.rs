@@ -2,10 +2,10 @@
 //! the item kind and the validator. No banking password or card PIN has a field here.
 
 use crate::{ItemData, ItemKind, bank, identity};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PersonalField {
     Cpf,

@@ -52,6 +52,48 @@ fn every_hash_method_opens_its_vault_and_can_be_switched() {
 }
 
 #[test]
+fn the_three_item_scopes_preserve_the_pin_and_roll_back_a_failed_change() {
+    use vault_core::{GuardCheck, GuardScope};
+    let key = SecretKey::generate().unwrap();
+    let mut vault = Vault::create("test", &key, None, KdfParams::minimum().unwrap()).unwrap();
+    let login = ItemData::login("Test", "demo", "test-only-value", "https://example.test");
+    let id = vault.add_item(&login).unwrap();
+    vault
+        .set_item_lock(
+            GuardScope::EverySecret,
+            GuardCheck::Pin,
+            Some("4821"),
+            Some("test"),
+        )
+        .unwrap();
+    assert!(vault.guards(&login) && !vault.guards_details(&login));
+    assert_eq!(GuardScope::from_flags(true, true), GuardScope::WholeItem);
+    vault.lock_secrets();
+    assert!(
+        vault
+            .set_item_lock(GuardScope::WholeItem, GuardCheck::Pin, None, None)
+            .is_err()
+    );
+    assert!(vault.item_lock_matches(GuardCheck::Pin, GuardScope::EverySecret));
+    assert!(!vault.guards_details(&login));
+    assert!(vault.unlock_secrets("4821").unwrap());
+    vault
+        .set_item_lock(GuardScope::WholeItem, GuardCheck::Pin, None, None)
+        .unwrap();
+    assert!(vault.guards(&login) && vault.guards_details(&login));
+    assert!(!vault.item_guard().all_items);
+    vault.lock_secrets();
+    assert!(vault.get_item(&id).unwrap().is_locked());
+    assert!(vault.unlock_secrets("4821").unwrap());
+    vault
+        .set_item_lock(GuardScope::Marked, GuardCheck::Pin, None, None)
+        .unwrap();
+    vault.lock_secrets();
+    assert_eq!(vault.get_item(&id).unwrap().password, "test-only-value");
+    assert!(vault.unlock_secrets_with_master("test").unwrap());
+}
+
+#[test]
 fn guarded_secrets_are_encrypted_under_the_pin() {
     use vault_core::{CustomField, GuardCheck, RecoveryCode};
     let secret_key = SecretKey::generate().unwrap();
@@ -92,8 +134,15 @@ fn guarded_secrets_are_encrypted_under_the_pin() {
         .set_item_guard(false, GuardCheck::Pin, Some("4821"), Some("pw"))
         .unwrap();
     assert!(vault.item_guard().encrypts() && vault.secrets_open());
+    assert!(!vault.verify_guard("0000").unwrap());
     assert_eq!(vault.get_item(&bank_id).unwrap().password, "s3cret");
     vault.lock_secrets();
+    assert!(vault.verify_guard("4821").unwrap());
+    assert!(
+        !vault.verify_guard("pw").unwrap(),
+        "the reset slot cannot approve an action"
+    );
+    assert!(!vault.secrets_open());
 
     let locked = vault.get_item(&bank_id).unwrap();
     assert!(locked.is_locked());

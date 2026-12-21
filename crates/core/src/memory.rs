@@ -142,6 +142,29 @@ impl<const N: usize> Shielded<N> {
     }
 }
 
+/// A 32-byte secret an app keeps in memory between uses (a device secret that a presence
+/// check releases), kept encrypted by the installed shield as the vault's own keys are.
+#[derive(Clone)]
+pub struct KeptSecret(ShieldedKey);
+
+impl KeptSecret {
+    /// Takes `secret` in (the caller's copy is wiped with it).
+    pub fn new(secret: Zeroizing<[u8; aead::KEY_LEN]>) -> Self {
+        Self(Shielded::new(secret))
+    }
+
+    /// Opens into a short-lived copy, wiped when dropped.
+    pub fn open(&self) -> Zeroizing<[u8; aead::KEY_LEN]> {
+        self.0.open()
+    }
+}
+
+impl fmt::Debug for KeptSecret {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("KeptSecret(<redacted>)")
+    }
+}
+
 impl<const N: usize> fmt::Debug for Shielded<N> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("Shielded(<redacted>)")
@@ -151,6 +174,14 @@ impl<const N: usize> fmt::Debug for Shielded<N> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_kept_secret_opens_to_what_was_kept_and_hides_in_debug() {
+        let kept = KeptSecret::new(Zeroizing::new([0x5a; aead::KEY_LEN]));
+        assert_eq!(*kept.open(), [0x5a; aead::KEY_LEN]);
+        assert_eq!(*kept.clone().open(), [0x5a; aead::KEY_LEN]);
+        assert_eq!(format!("{kept:?}"), "KeptSecret(<redacted>)");
+    }
 
     #[test]
     fn sealed_key_authenticates_every_copy() {

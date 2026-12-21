@@ -12,7 +12,7 @@ use crate::{
         VaultBodyV2, VaultBodyV3, VaultBodyV4, VaultBodyV5, VaultBodyV6, VaultBodyV10,
         VaultBodyV11, VaultBodyV12, VaultBodyV14, VaultBodyV15, VaultBodyV17, VaultHeader,
     },
-    guard::{GuardKeySlots, GuardOpened, GuardSlot, WrappedGuardKey},
+    guard::{GuardKeySlots, GuardOpened, GuardScope, GuardSlot, WrappedGuardKey},
     item::{
         FolderBrowser, FolderV1, FolderV3, FolderV10, ItemDataV0, ItemDataV1, ItemDataV2,
         ItemDataV3, ItemDataV5, ItemDataV8, ItemDataV9, ItemDataV10, ItemDataV11, ItemSecrets,
@@ -648,6 +648,43 @@ impl Vault {
         &self.guard
     }
 
+    /// Whether the selected lock method and scope already apply. Use before
+    /// opening the guard so a legacy PIN upgrade still gets saved. Changing
+    /// the local device enrollment alone must not rewrite or sync every item.
+    pub fn item_lock_matches(&self, check: GuardCheck, scope: GuardScope) -> bool {
+        !self.guard.is_legacy()
+            && self.guard.check == check
+            && GuardScope::from_flags(self.guard.all_items, self.settings.lock_every_item) == scope
+    }
+
+    /// Apply the UI's single scope together with its item credential.
+    /// Re-sealing uses the new scope. Only a successful change to the
+    /// whole-item flag advances the separate vault settings clock.
+    /// Credential and reset-slot handling follow [`Self::set_item_guard`].
+    pub fn set_item_lock(
+        &mut self,
+        scope: GuardScope,
+        check: GuardCheck,
+        secret: Option<&str>,
+        master_password: Option<&str>,
+    ) -> Result<()> {
+        let whole = scope == GuardScope::WholeItem;
+        let previous = std::mem::replace(&mut self.settings.lock_every_item, whole);
+        if let Err(err) = self.set_item_guard(
+            scope == GuardScope::EverySecret,
+            check,
+            secret,
+            master_password,
+        ) {
+            self.settings.lock_every_item = previous;
+            return Err(err);
+        }
+        if whole != previous {
+            self.sync.settings_changed_at = later(self.sync.settings_changed_at);
+        }
+        Ok(())
+    }
+
     /// Changes the item guard: which items it covers and what is typed to pass it.
     ///
     /// `secret` is the new PIN or password (`None` keeps the current one when the kind is
@@ -747,6 +784,19 @@ impl Vault {
                 self.incoming_guard = previous_incoming;
                 Err(err)
             }
+        }
+    }
+
+    /// Checks the current item PIN or password without opening or closing any
+    /// secrets. This never accepts a master password slot or a pending sync lock.
+    /// Callers must apply the same attempt limits as for an item unlock.
+    pub fn verify_guard(&self, secret: &str) -> Result<bool> {
+        match &self.guard.key {
+            Some(slots) => Ok(slots
+                .check
+                .unwrap(secret, &self.header.vault_id, GuardSlot::Check)?
+                .is_some()),
+            None => self.guard.verify_legacy(secret),
         }
     }
 
@@ -943,7 +993,13 @@ impl Vault {
 
     /// Whether this item's secrets wait for the guard's check.
     pub fn guards(&self, item: &ItemData) -> bool {
-        self.guard.all_items || self.settings.lock_every_item || item.reprompt
+        self.guard.all_items || self.guards_details(item)
+    }
+
+    /// Whether the item's account details, too, should stay hidden until a
+    /// fresh check. The "every secret" policy alone leaves these labels visible.
+    pub fn guards_details(&self, item: &ItemData) -> bool {
+        self.settings.lock_every_item || item.reprompt
     }
 
     // ---- folders ----

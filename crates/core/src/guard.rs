@@ -22,6 +22,27 @@ use zeroize::Zeroizing;
 
 use crate::{Error, KdfParams, KdfStrength, Result, aead, kdf, keys};
 
+/// The UI presents one scope. The vault keeps its existing two flags so
+/// older files still open, including ones with both protections selected.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GuardScope {
+    Marked,
+    EverySecret,
+    WholeItem,
+}
+
+impl GuardScope {
+    pub fn from_flags(all_secrets: bool, whole_items: bool) -> Self {
+        if whole_items {
+            Self::WholeItem
+        } else if all_secrets {
+            Self::EverySecret
+        } else {
+            Self::Marked
+        }
+    }
+}
+
 /// What the person types to open a guarded item.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GuardCheck {

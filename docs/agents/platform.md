@@ -16,11 +16,19 @@ kernel credential checks with SO_PEERCRED and SCM_CREDENTIALS (THREAT_MODEL §2.
 download folder, running copies, package control fields) and what the app asks it.
 `secure_memory.rs` installs a Linux sealing key in a locked slot with dump/fork
 controls. Linux desktop startup requires it and `process.rs` dump protection. `clipboard.rs` marks
-secret copies for history exclusion. `site_check.rs` uses the OS verifier on both desktops.
+secret copies for history exclusion. `site_check.rs` uses the OS verifier on both desktops and distinguishes a rejected
+TLS handshake from an unavailable site, including wrapped Rustls errors.
 `locale.rs` uses localtime_r for Linux's current UTC offset, including daylight saving.
 `quick_unlock/linux.rs` implements the separate PIN-authorized TPM credential and
-fresh verification challenge. `secure_desktop/wayland_screen.rs` (feature `linux-prompt`) is
-the master password's secure screen: an overlay layer surface on every output with the
+fresh verification challenge. `quick_unlock/account.rs` is the account's password through
+polkit (`org.entropy.vault.confirm-user`, refused where polkit wouldn't ask) and `Either`,
+which routes each enrolled key independently. `DeviceVerifier::enroll_with` selects the
+provider for either the vault or its item lock. `device::Settings::linux_tpm_pin` is the
+preference for vault unlock.
+`ssh_agent::openssh_setup` is the Linux "Set it up for me" (a systemd user unit).
+`secret_store::chip_refused` tells a TPM the account may not open. `secure_desktop/wayland_screen.rs` (feature `linux-prompt`) is
+the master password's secure screen: an overlay layer surface on every output (the prompt on
+the primary one, from `kde_output_order_v1` where Plasma offers it, the others black) with the
 keyboard exclusively, on a Wayland connection of its own, ended as `SwitchedAway` when the
 keyboard leaves, and full-screen windows where there is no layer shell (GNOME;
 `VAULT_SECURE_SCREEN=window` forces them in debug builds, for tests);
@@ -93,9 +101,11 @@ secure wiping (`files.rs`), app paths (`paths.rs`), local rotating encrypted vau
 (`backups.rs`), the apps' updates from GitHub's releases
 (`updates.rs`: the release list, taken only with its manifest signed, GitHub's redirect for
 a renamed repository followed only within api.github.com; the phone's package
-and the extension's zip checked against that manifest; `self_update.rs`: the desktop app's
-program downloaded, checked against that manifest and swapped in place of the running one,
-undone if that fails; `os_notice.rs`: Windows notifications with separate icon IDs for
+and the extension's zip checked against that manifest. The phone and
+`sync/server.rs` share the bounded `read_download` reader with byte progress.
+`self_update.rs` downloads the desktop app, checks it against the manifest and swaps
+it in place of the running one, undoing the swap on failure.
+`os_notice.rs` handles Windows notifications with separate icon IDs for
 each pending alert, and a browser-use banner with a local icon in `os_notice/browser.rs`), how this copy runs
 (`install_mode.rs`: installed, portable with its `data\` folder and a folder per computer, or loose;
 the add-ons the installer recorded or that lie next to the app, and the MCP server and the app

@@ -353,7 +353,10 @@ publisher identity. After installation the administrator and OS must protect the
 binaries and their dependencies.
 
 Other processes running as this user may ask Secret
-Service for credentials and use an accessible TPM. The TPM binding protects a stolen copy.
+Service for credentials and use an accessible TPM. The Debian package grants the signed-in
+seat user access to `/dev/tpmrm0` through udev's `uaccess` tag rather than the `tss` group;
+any process of that user can then use the TPM's resource manager, as it could with the
+group. The TPM binding protects a stolen copy.
 That storage operation is silent. The separate device-unlock credential requires the TPM
 PIN for every private operation ([CRYPTO §3.1.2](spec/CRYPTO.md)). The TPM's dictionary
 attack state is shared. An attacker may deliberately cause lockout. Resetting the chip
@@ -389,7 +392,17 @@ this control.
 The app cannot attest that a script or extension is loaded,
 that a compositor honors it or that every recorder uses the same path. Privileged
 capture, a disabled rule and a malicious compositor remain outside this protection.
-The SSH socket verifies UID alone. Any local
+The default presence check is the account's password through polkit (an
+`auth_self` action, never retained). Entropy refuses it when a non-interactive check is
+already authorized or polkit would not challenge. The password is checked by PAM in
+polkit's helper; the authentication agent that shows the dialog belongs to the session, so
+a compromised agent or a same-user program that knows the password can approve it. The
+answer releases only a device secret that is sealed with the vault key and held in the
+process after a master-password unlock in that run, so it adds no access for a program that
+cannot read the app's memory. It protects against an unattended unlocked session, not
+against malware with the password.
+The SSH socket verifies UID alone. **Set it up for me** writes a user systemd unit that
+exports `SSH_AUTH_SOCK` into the user manager; any same-user program could change it again. Any local
 program under this account may request a signature and the app always asks for approval.
 
 Native messaging checks the peer's UID in both directions. Another process of that user
@@ -637,25 +650,35 @@ On top of that:
   on every use. Implemented as the item lock: the master password (re-derived against the
   file), a PIN or another password, with the vault locking after five wrong tries. A PIN or
   password also encrypts the locked secrets under its own key (format v6), which keeps them
-  from malware that reads an unlocked vault until the user opens them; Windows
-  Hello or a hardware-key touch as the check comes later. Adding a new item asks for nothing,
+  from malware that reads an unlocked vault until the user opens them. A separate
+  enrollment can wrap this key for Windows Hello, a Linux account or TPM PIN,
+  or Android Keystore authentication. Adding a new item asks for nothing,
   so saving a login stays one click: the new item is sealed under the item lock's key the
   next time the lock is opened, and until then a program reading the unlocked vault's memory
   could read that one item.
-- **Every use asks** (Settings → Security → Item lock → "One right answer lasts", kept per
+- **Every use asks** (Settings → Security → Item lock → "Remember a check in this app", kept per
   computer; one use for vaults made from this version on, 5 minutes for older ones, 1 minute
   in between): with one use, a right answer (Windows Hello where it is set up, else the PIN,
   the item password or the master password) opens the locked items for one look, one copy or
   one auto-type, and they close again right after it (a shown secret when it is hidden, at
   the latest 30 seconds after the answer). Someone who sits down at an unlocked, unattended
-  computer then gets names and usernames, never a locked secret. With one use, what the app
-  opened is not open for the browser extension, which asks for each use on its own side.
-  Otherwise one right answer in the browser (Windows Hello, the PIN or the item password, the
-  one that opens the extension's window included) lasts as long as one in the app: until the
-  period runs out, Lock is pressed or the period is shortened, the app answers the extension
-  without asking and brings up no Windows Hello prompt; the decision is the app's, never the
-  extension's. A passkey's sign-in still asks each time the site asks for user verification,
-  period or not: that is a promise to the site about that sign-in.
+  computer then gets names and usernames, never a locked secret. Browser secret use
+  has a separate lifetime. Opening its toolbar authenticates access to the window.
+  Each protected fill, reveal, copy and update needs its own check even if the
+  desktop is showing a secret. The browser's verification setting extends that
+  requirement to ordinary items. A passkey still honors the site's verification
+  requirement. A response to a device prompt is discarded if the vault session or
+  selected encrypted item changed. The browser worker can finish a device-confirmed
+  toolbar fill after focus loss, targeting the same active tab, address and browser
+  document where document IDs are supported. No password is sent to the inline frame.
+  For an HTTPS login or code selected in the frame, a typed check can complete
+  that action in the toolbar without requesting a window token. The worker holds
+  the original connection, tab, address, document, field offer, item and action
+  in memory for up to a minute. Only the toolbar may submit the check. The worker
+  rejects changed targets and agent-driven pages and sends no credentials back.
+  The app compares the selected encrypted revision before trying a PIN when
+  the listing supplied a stamp. A whole-item policy hides account details from
+  listings even while a desktop detail view is open.
   Wrong answers wait: from the third in a row 30 s, doubling up to 15 min, counted in the
   device state (no secret: a count and two clocks, as for unlocks) so that neither locking
   the vault nor restarting the app clears it, and enforced by the app, not only on screen;
@@ -663,12 +686,17 @@ On top of that:
   written to the security log. Residual risk: what is open is open; a program reading the
   app's memory during that one use reads that secret, and the item lock with the master
   password as its check is a rule of the app, not encryption.
-- A site whose certificate Windows refuses (self-signed, expired, another name; the app looks
-  once per site and run, `vault_platform::site_check`, on by default): the extension warns,
-  and the app gives no password, card or one-time code for that page until the person says
-  "Fill anyway" in the extension's own window (for that window only). The code is held back
-  too: a page in the middle relays a code as it is typed, so it is worth as much as the
-  password while it lasts.
+- **Certificate checks on Windows and Linux** are on by default. The desktop
+  checks the HTTPS origin once per run against system trust. The first listing
+  can indicate a pending check. Only that listing is refreshed while the result
+  is pending. A connection failure is identified separately from a rejected
+  certificate. Neither result permits an automatic fill. A one-window exception
+  for a password, code or payment card requires the verified toolbar token and
+  a completed check. Addresses and single personal fields have no exception.
+  Agent jobs require a positive result whenever checking is enabled. The separate
+  connection cannot prove that the browser saw exactly the same certificate.
+  Plain HTTP has no certificate. Only an explicit toolbar password fill to a
+  matching local HTTP origin is eligible, with the existing form restrictions.
 - The browser extension stores no secrets; it asks the native app for each credential. The
   app decides whether the page's origin is the login's, and announces every fill. Logins are
   picked in the extension's own window or in a small frame under a sign-in field.
@@ -747,9 +775,10 @@ On top of that:
   storage (memory only, never on disk, closed to content scripts), and lasts:
   - a minute to be claimed (the popup closes as soon as the Hello prompt takes the focus, so
     the worker keeps the answer for the window opened next);
-  - after its last request, as long as the item lock's "one right answer lasts" (a minute or
+  - after its last request, for the interval under "Remember a check in this app" (a minute or
     five); with one use, until the window that holds it closes (the worker sees its port
-    close and ends it in the app), or five idle minutes;
+    close and ends it in the app), or five idle minutes. Decreasing the interval
+    expires all existing window tokens immediately.
   - 30 minutes at most, and never past a lock of the vault, a new connection or the app's
     restart.
   What still works without it, as before: the card under a sign-in field (the logins of that
@@ -1194,8 +1223,8 @@ On top of that:
   and a clock moved back counts as too long ago. Guesses are rate-limited by the phone's secure hardware, but a 4-digit
   PIN is weaker than a master password. It is the person's choice in Settings, Security, and
   the master password always works.
-- **Every use asks on the phone** (Settings, Security, "Ask for the fingerprint or screen lock
-  every time", on by default): while the vault is open, each password shown or copied, each
+- **Every use asks on the phone** (Settings → Security → When to confirm,
+  Every use by default): while the vault is open, each password shown or copied, each
   one-time code shown or copied (a code shows only until it runs out, then goes back to
   dots), a card's number or security code, a secure note, an attached file, the editor (which
   shows every field) and the generator's history ask Android's own prompt (a strong
@@ -1209,11 +1238,24 @@ On top of that:
   rate-limited by Android); a code shown stays readable until it runs out (its period,
   usually 30 seconds; a counter-based one until Next), and a secret already shown stays on
   screen until hidden or the item is left, as one copied stays on the clipboard until it is
-  cleared; the item lock's own PIN still guards the items it covers (the phone's check never
-  opens it); malware with root or a debugger reads the open vault's memory, which this prompt
-  doesn't change. It is the system's prompt, not a Keystore key: the secrets are already
-  decrypted in the open vault, so a key would release nothing the app needs, and the
-  prompt's answer comes from Android, which another app can't forge.
+  cleared. The one-minute and five-minute choices reuse an in-app check only
+  within the current session. Switching intervals invalidates the previous check.
+  A presence check alone cannot decrypt a PIN-protected item. Its optional
+  Keystore enrollment requires a separate cryptographic operation.
+- **Android autofill with a protected item**. Public suggestions use one generic
+  row for matching protected accounts. Saved quick-unlock labels omit those accounts.
+  The private picker gets labels after authentication. Each selected item is checked
+  against the current vault, encrypted revision, eligibility, verified recipient and
+  requested field. A stored account label without a revision is discarded.
+  Android's authenticated activity checks the original caller, signature, site and
+  field IDs again before returning an ephemeral dataset. Quick unlock and item
+  unlock have distinct Keystore aliases. A PIN or item password can replace the
+  item key prompt, never the vault key. A master-password-only item policy accepts
+  Android confirmation, as in the app. The selected secret is read once and the
+  lock restored. Selection never grants the app an unlock interval. An explicit
+  website choice for a signed native app is also bound to the app facet. Remembering
+  it requires a separate choice and a successful save from the open vault.
+  The private PIN pad and account picker are protected by `FLAG_SECURE`.
 - **Passkeys on the phone** (Android 14+, once the person turns Vault on as a passkey
   provider in the phone's settings): Android's Credential Manager asks the app, and the app
   answers only after a fingerprint or the phone's lock. A web page's origin counts only when
@@ -1287,7 +1329,8 @@ On top of that:
   and asks for a password keyboard in the secret fields, so a keyboard that follows Android's
   rules keeps no titles, usernames, notes, card numbers or codes to suggest elsewhere.
   Residual risk: a keyboard app that ignores the flags, or sends what is typed away, gets it
-  all; the item lock's PIN is typed on the app's own pad, never the keyboard.
+  all. The autofill PIN uses its own pad. A typed item password uses a protected
+  input with personalized learning, suggestions, view-state saving and autofill disabled.
 - **Other apps on the phone** (installed by the person, with no root): one with the "display
   over other apps" permission can't draw over the app's windows (Android hides every such
   overlay while they show), so it can't lay a false unlock screen or button over them or pass
@@ -1309,7 +1352,7 @@ On top of that:
   works only while the phone is unlocked, so a phone taken locked or a copy of its storage
   reads nothing; it goes with its key when the switch or the leak watch is turned off, the
   vault leaves the phone, or 14 days pass without the app being opened, and turning it on
-  asks the master password. Notifications name no login, site or vault and show a generic
+  requires a fresh settings check. Notifications name no login, site or vault and show a generic
   line on a locked screen. Residual risk: code running as the app on an unlocked phone can
   read which of the strong passwords were found in a breach, and for those (whose full hash
   the breach service publishes) look up the hash and, where a breach list has it, the
@@ -1354,10 +1397,26 @@ On top of that:
   breaches first (a box, off by default; the CLI's `--check-leaks`), by the leak check's
   k-anonymous query. Residual risk: zxcvbn is an estimate; a password built from personal
   facts it doesn't know passes it.
-- **Sensitive changes on an unlocked phone** (adding or removing a device, stopping sync,
-  removing the backup server, removing the vault from the phone) ask for the master password
-  again, checked against the vault file: someone who picks up the phone while the vault is
-  open can read it until it locks, but can't change who syncs it.
+- **Settings confirmation**. A configured item PIN or item password authorizes
+  changes to the item lock, sync membership and other settings that previously
+  rechecked the master password, including Linux device enrollment and the phone's
+  closed-app watch. With no separate credential, the master password is used.
+  Enabling capture, increasing the reuse interval or disabling browser verification
+  or certificate checks requires the configured item credential when present.
+  Settings do not inherit a recent unlock. The authenticated file must still match.
+  A person who knows a short PIN can therefore change these settings in an open
+  vault. Use a longer PIN or a strong item password. Failed typed checks share
+  the item's local limits, including autofill and settings. On the phone the
+  counters and clock readings live in `item-attempts-<vault id>.json` outside
+  the vault, independently of failed master-password unlocks and automatic removal.
+  The first item credential and explicit reset use the master password. Reset is
+  available only when that key slot exists. A PIN-confirmed change preserves
+  the existing master reset slot. Both clients keep device-only enrollment
+  changes out of the synced vault. A late Android enrollment response after a
+  lock cannot enable a verifier in the next session. Recovery with the kit starts from a locked
+  session and does not replace a forgotten item credential. Changing the master
+  password, rewrapping the vault, exporting secrets and deleting a local phone
+  vault still need their own master-password checks.
 - **SSH keys with a passphrase** are opened once, with the passphrase typed in the app (a
   secure field, never kept), and kept without it, as other managers keep them: the vault is
   their protection, and a key copied out of the app works without a passphrase. Whoever
@@ -1410,9 +1469,9 @@ On top of that:
   and, with the extension's connection key from the browser's data, saving through the app
   as the extension does.
 - **Filling while the vault is locked** (setting, on by default; needs Windows Hello): the
-  passwords of the logins it may fill (never a critical one, U100: marked so, or a bank's;
-  the phone's autofill fills none while locked either) are taken from the open vault and kept in the app's
-  memory only (CRYPTO.md §3.4), each encrypted under a random key of this run held by the key
+  passwords of eligible logins are taken from the open vault and kept in the app's
+  memory only (CRYPTO.md §3.4). Both platforms exclude critical and bank items.
+  Each eligible password is encrypted under a random key of this run held by the key
   shield and bound to its vault, its login and the version of the login; nothing of it is
   written to disk. Windows Hello is asked as the person's presence, with a fresh challenge,
   for each password, and only for a request that would give one; its fixed answer opens
@@ -1638,16 +1697,16 @@ layers, the first that is there (`vault_platform::secure_desktop::ask_in_order`)
 
 **Document and banking fields.** The extension offers these through its own window or its
 visibility-checked inline frame. A selection releases one validated value. The desktop checks
-the HTTPS origin, site rule, item kind, browser sharing policy and verification, including
-the configured lifetime of a successful check. The content script binds the selection to
+the HTTPS origin, site rule, item kind, browser sharing policy and fresh verification. The content script binds the selection to
 the original empty control, document, form and submission destinations. It checks these
 again before writing. A site can still read a value the person chooses to give it.
 
 On Android, the system confirmation names the recipient. The service accepts native hints
 for cards and addresses, and exact field names for documents and banking only in HTTPS web
 controls. The activity checks the signed caller, the selected control and its web origin
-again. Guarded items and items excluded from autofill are omitted. The app supplies neither
-a banking password nor a saved card security code.
+again. Guarded items require their own verification. Critical items, bank accounts and
+items excluded from autofill stay out. The app supplies neither a banking password nor a
+saved card security code.
 
 ## 4. Out of scope
 

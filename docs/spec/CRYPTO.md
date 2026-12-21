@@ -492,6 +492,31 @@ master password. Item enrollment follows the authenticated item lock change.
   Key renewal removes the vault credential and reseals the item credential. No vault
   header, item or sync bytes change. The Linux preview does not offer §3.4.
 
+### 3.1.3 Linux desktop device unlock with the account's password
+
+The default where the Debian package installed its polkit action
+(`org.entropy.vault.confirm-user`, `auth_self`, never retained). Keys are derived and
+wrapped as in §3.1.2; only how the device secret is kept and released differs.
+
+- The device secret is 32 random bytes from the OS, made after polkit confirmed the
+  person at enrollment. The local record is `seal_local(purpose, "VAD1" ‖ secret)`, in
+  `device-account-<vault id>.bin` (`linux-account-unlock`) and
+  `device-account-<vault id>-items.bin` (`linux-account-items`), bounded to 4096 bytes. The
+  app reads the record back and compares it before using it.
+- The record is opened only with the open vault, after a master password unlock in this
+  run; the secret is then kept in memory under the key shield (`memory::KeptSecret`), as
+  the vault's own keys are. Each use (`secret`, `verify`) first asks polkit with
+  interaction allowed for this process (`unix-process`: pid, start time, uid). The app
+  refuses when a check without interaction is already authorized or polkit would not
+  challenge.
+- The polkit answer is not cryptographic: it gates a secret the process already holds.
+  It adds a check of the person at the computer, as Windows Hello's prompt does, not a
+  protection against a reader of the process's memory (§2.5 of the threat model).
+- The vault and item lock can use different providers on the same device. Each enrollment
+  replaces only the other provider's credential for that exact id. The item PIN or password
+  still wraps the item key for fallback and other devices. Key renewal deletes the vault record and reseals the item
+  record. No vault header, item or sync bytes change.
+
 ### 3.5 Saving from the browser while the vault is locked (drop box)
 
 Kept **outside** the vault file, per vault, in `<app dir>/browser-drop-<vault id>.bin`, made at

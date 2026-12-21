@@ -15,7 +15,7 @@ approved sessions. Session and rotation deadlines include suspend.
 
 | File | Role |
 |---|---|
-| `src/controller/device_prompt.rs` | The Linux TPM PIN prompt. Fields 26–27 reject paste and reveal, and clear on timeout, focus loss, cancellation, lock and vault switch. The master password's Linux secure screen goes through `security.rs` as Windows' secure desktop does (`vault_platform::secure_desktop`; `DesktopPlatform.secure-screen` where the compositor can show it, its font set in `main.rs`) |
+| `src/controller/device_prompt.rs` | The Linux presence check: `desktop_verifier` (`refresh_quick_available` probes polkit and the TPM separately, `check_method_changed` resets vault unlock only, `guard-tpm-pin` selects the separate item method on save) and the TPM PIN prompt. Fields 26–27 reject paste and reveal, and clear on timeout, focus loss, cancellation, lock and vault switch. The master password's Linux secure screen goes through `security.rs` as Windows' secure desktop does (`vault_platform::secure_desktop`; `DesktopPlatform.secure-screen` where the compositor can show it, its font set in `main.rs`) |
 | `src/tray_linux.rs` | StatusNotifierItem menu and panel-loss recovery. No vault details are sent to the shell |
 | `linux/capture/`, `examples/linux_capture.rs` | KWin capture exclusion for the main window and its process's Wayland prompt. Exercise both in a virtual session with `tools/test-linux-plasma.py` |
 | `linux/check-elf.sh` | Reject desktop or MCP binaries lacking the required ELF hardening before packaging |
@@ -25,9 +25,9 @@ approved sessions. Session and rotation deadlines include suspend.
 | `src/controller.rs` | Wires every callback, background jobs, timers, state, and synced site and signed Android app icons. Verifies staged vault saves and records automatic encrypted backups from the normal save path |
 | `src/controller/features.rs` | Generator, password history, health, vault-wide and unsaved-password leak checks, import review, vault settings, unlock protection (hash method and level) |
 | `src/controller/folders.rs` | Folder dialog (create, settings, picture preview, delete) and reordering |
-| `src/controller/protection.rs` | Keyfile (unlock, set, remove), the item lock, and fresh checks for identity and bank-account detail visits. Windows Hello that doesn't open the item lock (closed, failed, key gone) leaves its PIN or password to type, never a dead end (`item_hello_failed`, `guard-typed`) |
+| `src/controller/protection.rs` | Keyfile (unlock, set, remove), changing the item lock with the current PIN or password, explicit master reset, and fresh checks for identity and bank-account detail visits. Windows Hello that doesn't open the item lock (closed, failed, key gone) leaves its PIN or password to type, never a dead end (`item_hello_failed`, `guard-typed`) |
 | `src/controller/secret_action.rs` | Item checks at reveal or copy, bound to the selected revision or generated password. |
-| `src/controller/browser.rs` | The browser extension's link: listens on the pipe, answers from the open vault |
+| `src/controller/browser.rs` | The local browser link, per-action item checks, request and revision binding, system certificate verdicts and protected toolbar exceptions on Linux and Windows |
 | `src/controller/browser/pairings.rs` | The active vault's browser connections, legacy key migration and the DPAPI copy used while locked |
 | `src/controller/browser/hello_ask.rs` | After a browser request succeeds with Windows Hello, a native notification names the action, account and site without bringing the app forward |
 | `src/controller/extension.rs` | The extension: its files built into the app (`build.rs`), a newer release's taken when the app looks for updates, or the person's folder; Settings → Browser extension → Add to a browser; the folder kept as written while the link runs; the version the `status` and `logins` answers name |
@@ -49,14 +49,14 @@ approved sessions. Session and rotation deadlines include suspend.
 | `src/controller/passwords.rs` | A new password's review: the one-factor floor's warnings, the breach check of a new master password, the protected export's refusal (`ui/review.slint`) |
 | `src/controller/attempts.rs` | Unlock attempts: counted in the device state, the wait enforced and counted down, told once at the next unlock |
 | `src/controller/editor.rs` | The editor's sections: the setup key (secret field 22) and its live code, the fresh check for a saved key, a QR code read into it (the clipboard's picture or a file), an identity's own details in their places and the CEP looked up off the UI thread (a stand-in in tests), an SSH key's host and port and its private key shown in its field to edit, Connect on its page (Windows' own `ssh.exe` by its full path in a console of its own, the arguments checked by `ssh::connect_args`, no shell), an authenticator linked to a login (its code goes into the login) |
-| `src/controller/each_use.rs` | Every use asks: how long one right answer to the item lock lasts on this computer (one use, 1 or 5 minutes; device state), the lock closed again after a look, a copy or an auto-type, the wait after wrong answers (kept in the device state, counted down) and their lines in the security log |
+| `src/controller/each_use.rs` | In-app checks only. How long one right answer to the item lock lasts on this computer (one use, 1 or 5 minutes; device state), the lock closed again after a look, a copy or an auto-type, the wait after wrong answers (kept in the device state, counted down) and their lines in the security log |
 | `src/controller/capture.rs` | Screen capture (kept out unless Settings allows it, and out again while a secret shows) and the window leaving the screen (secrets hidden, eyes closed, a frame drawn first; covered for the secure desktop) |
 | `src/controller/updates.rs` | Updates: GitHub's newest release, looked for every hour (Settings → About → Look for updates by itself) and on Check for updates; a newer one installs itself (Install updates by itself, or Install now: `vault_platform::self_update`), each step shown in the title bar and About, then Restart now or Later |
 | `src/controller/backup.rs`, `ui/backup.slint` | Separate `--backup` invocation (and the one-file Rewind, `src/rewind.rs`, the package's second program `vault-rewind`), secure password fields, file and folder pickers, review and confirmation, worker progress and idle expiry. Opened from Settings → About or the Start menu. See [backup.md](backup.md). |
 | `src/controller/distribution.rs` | How this copy runs (`vault_platform::install_mode`): an installed one asks the update service (`vault_platform::update_service`: status, Check, Install now, the computer's two switches, Close and install), a portable one installs only on a click, keeps its registrations per computer (the browser link, `.vault` files on a switch) and is told once what that means, a loose one is told once of the installer; Settings → About shows installed add-ons and opens the installer download page; what's new after an update (the alert, Windows' notification, the card) |
 | `src/controller/toolbar.rs` | The title bar's toolbar: the sidebar hidden or shown (device setting), search from anywhere (Ctrl+F), the vault's name and its icon (in the vault since format v12, last seen per file in device state for the vault menu while locked; an older per-computer icon moved into the vault at the first unlock), the alerts (marked as read for a week, by count, in device state) and Windows' own notification of new leaks |
 | `src/controller/security.rs` | The security log (what is recorded, Settings → Security → Security log) and the unlock screen's secure desktop |
-| `src/controller/site_rules.rs` | Settings → Browser extension → Site rules |
+| `src/controller/site_rules.rs` | Settings → Browser extension → Site rules. Persist an extension rule separately from settings drafts and acknowledge it only after saving |
 | `src/controller/change.rs` | "Change password": a strong password made for a login, offered by the extension on its site's change page |
 | `src/controller/confirm.rs` | The yes/no question before replacing a saved password, removing a passkey, a file or a hidden field, clearing a history; with the item lock's check in it before a hidden field is shown in clear or an SSH key's private key is shown or copied (every time) |
 | `src/controller/weigh.rs` | A new password weighed: reused in the vault, or known leaked (leak watch on) |
@@ -68,9 +68,10 @@ approved sessions. Session and rotation deadlines include suspend.
 | `src/qr.rs` | QR codes read from images (`rqrr`), including authenticator keys and backup server invitations |
 | `src/sketch.rs` | Hand-drawn strokes generated in Rust |
 | `src/tests.rs` | Headless end-to-end test of the whole app |
+| `tests/secret_field.rs` | Pointer placement on desktop and phone fields with masked and revealed text |
 | `tests/linux_mcp.rs`, `tests/linux_cli.rs` | Headless desktop with the installed MCP, then with the installed `entropy` command, in a private namespace (`tools/test-linux-mcp.sh`) |
-| `tests/linux_browser.rs`, `tests/linux_extension.rs` | Native host invocations and the optional Linux browser test with the modules installed by Settings, including pairing and reconnection |
-| `examples/screenshots.rs` | Renders every screen to PNG for visual review |
+| `tests/linux_browser.rs`, `tests/linux_extension.rs` | Native host invocations and the optional Linux browser test with the modules installed by Settings, including pairing, a protected fill, PIN refusal, a second check and reconnection |
+| `examples/screenshots.rs` | Renders every screen to PNG for visual review, including both Linux device checks in Settings → Security → Item lock |
 | `ui/Cargo.toml`, `ui/lib.rs`, `ui/build.rs` | `vault-desktop-ui`: the generated Slint code as a crate of its own, so controller changes don't recompile it (re-exported as `vault_desktop::ui`) |
 | `ui/theme.slint` | Design tokens, `Secrets` bridge for secure fields |
 | `ui/model.slint` | Structs shared with Rust and **every user-facing message** |

@@ -4,6 +4,23 @@
 > layout, milestones, and the definition of done for each one. Status markers: ✅ done,
 > 🚧 in progress, ⬜ not started.
 
+## Item protection and settings
+
+- [x] Use the current item PIN or password for settings confirmation when configured.
+  Preserve master-password recovery slots and expose emergency-kit recovery from
+  the password-change forms. Apply the same attempt limits to typed checks.
+- [x] Combine secret and whole-item protection into one scope. Show in-app confirmation
+  frequency separately. Use full-width phone choices and confirm successful saves.
+  Changing a local device verifier keeps the existing vault file and sync revision.
+  Keep the confirmation field and actions reachable in small windows.
+- [x] Align shared password-field hit testing with the visible cells. Show signed
+  package download progress for both Android update sources.
+- [x] Android autofill supports protected accounts through fresh Keystore or item
+  checks. Revalidate the recipient, field and item revision after confirmation.
+- [x] Require fresh checks on protected browser actions. The verified toolbar
+  handles HTTP and certificate review. A typed check for a selected HTTPS field
+  can complete that one fill without unlocking the toolbar.
+
 ## Portable desktop backup add-on
 
 - [x] Optional Windows installer task and Start menu entry. Standalone desktop recovery
@@ -316,15 +333,16 @@ suggestions show the network and last four digits.
   extension's origin, it only relays), so the desktop app is one file
 - ✅ Extension (Manifest V3, plain JavaScript, no packages) with no secrets
 - ✅ Fill with the login chosen in the extension's own window; strict origin matching in the
-  app (scheme + host + port, https only, top frame only); the item lock is respected; each fill
+  app (scheme, host and port, HTTPS or the reviewed local HTTP exception for passwords,
+  top frame only). The item lock is respected and each fill
   is announced in the app
 - ✅ Tests: origin matching and address tricks, the protocol against a vault, the pipe, the
   relay, the page-side fill function (`node --test`), a manual clickjacking page
 - ✅ Pairing: the extension is connected once, with a code allowed in the app; every request
   is signed, replayed or unsigned ones are refused; Settings can disconnect it
-- ✅ Locked logins: opened for one fill by Windows Hello (the item lock can now be opened by
-  Hello in the app too, with its guard key wrapped by the security chip) or by the PIN typed
-  in the extension's window; Ctrl+Shift+L opens the extension
+- ✅ A protected login needs its own check on every fill. The local method can be
+  Windows Hello, the Linux account password or the TPM PIN. The extension window
+  also accepts an item PIN or item password. Ctrl+Shift+L opens the extension.
 - ✅ `*.example.com` as a login's website covers the site and its subdomains
 - ⬜ Checked by hand in Chrome and Edge with a test vault
 - ✅ Connecting is confirmed in the app: Connect in the extension brings the app forward,
@@ -620,7 +638,13 @@ Plan, screens and security decisions: [MOBILE.md](MOBILE.md).
   Native messaging uses a private Unix socket and the existing sealed pairing protocol.
   Linux TPM 2.0 wrapping is tested against swtpm. Session events use logind. The desktop
   requests private files, locked memory and clipboard history exclusion. A distinct TPM
-  credential with a PIN opens the vault or item lock and answers fresh challenges.
+  credential with a PIN opens the vault or item lock and answers fresh challenges. The
+  account's password through polkit (the package's `auth_self` action) is the default
+  choice for vault unlock where installed. Vault unlock and Item lock can independently
+  use the Linux password or a TPM PIN. A failed device check leaves the encrypted item
+  lock's own PIN or password as a fallback. Cancellation stops the request. The package's
+  udev rule gives the seat user the TPM. The secure screen shows its prompt on
+  the primary output only. Settings sets `SSH_AUTH_SOCK` through a systemd user unit.
   The master password's secure screen (an overlay layer surface with the keyboard held
   exclusively, drawn as the Windows secure desktop, tested in a disposable niri session),
   optional niri capture rules, XDG launchers, notifications,
@@ -987,9 +1011,9 @@ committed by area. Items marked (owner) need the maintainer's own accounts or ke
   site than the page around it (`autofill::same_site`, the registrable domain) gets no offer
   and saves nothing; the fields filled are only those of the origin the login is for (already
   so: one form per origin). The account oracle doesn't apply: an app that isn't a known
-  browser sees only its own logins, and a locked vault offers the same single line to every
-  app. Within one origin all of a page's fields are one form, which crosses no boundary (the
-  page reads them all anyway). ⬜ Tried on a device with the paper's test pages.
+  browser sees only its verified matches. A locked vault can show public account labels
+  for that recipient with fresh quick unlock. Protected items use a generic offer.
+  The selection is bound to the original form and field. ⬜ Tried on a device with the paper's test pages.
 - ✅ S23. Android's keyboard learns nothing typed in the vault's fields: every text field asks
   it not to (`IME_FLAG_NO_PERSONALIZED_LEARNING`), through Slint's Android backend built from
   `vendor/` with that one line added (Slint's Java side has no way to set it), a test failing
@@ -2071,14 +2095,23 @@ The maintainer's follow-ups to the linking, for 0.6.0 (2026-11-29). No format ch
   The Authenticator list can reveal or copy a guarded code after its item check. It restores
   a lock opened just for that use, keeps only the current revealed code, and can draw the
   timer when it knows the code's period.
-- ⬜ U95. Review the browser extension with the desktop vault locked. Map what the app and
+  Protected suggestions now use a generic row and a private picker for logins, codes
+  and supported personal fields. Verified a signed native test form on an Android 15
+  emulator with the vault open and with device quick unlock. Cancellation and a wrong
+  PIN released nothing. Typed PIN and a separately enrolled item key both filled the
+  test form. Physical biometrics and other keyboards still need device coverage.
+- 🚧 U95. Review the browser extension with the desktop vault locked. Map what the app and
   extension allow while the vault is open or locked and while the app is closed or the
   extension is disconnected. Cover login discovery and metadata, password fill and copy,
   one-time codes, passkeys, cards, identities and the save/update queue. Check the toolbar
   window, suggestions under fields, native messaging and agent mode. Compare the observed
   behavior with [THREAT_MODEL.md](THREAT_MODEL.md) §3 and list findings with evidence, impact
   and proposed fixes. Coordinate with U93 for the Windows Hello keys and on-disk data.
-- ⬜ U96. Harden browser autofill across lock transitions. Use U95 to decide which approvals
+  The Windows and Linux controller now treats a pending certificate check separately
+  from refusal and network failure. Verified the loopback handshake, the sealed link
+  and a disposable Chrome for Testing profile on Linux. The toolbar only accepts a
+  certificate exception after verification. Windows Hello still needs native testing.
+- 🚧 U96. Harden browser autofill across lock transitions. Use U95 to decide which approvals
   and requests should expire when the vault locks, the app disconnects, the Windows session
   locks or the destination changes. Evaluate a one-use approval scoped to the selected
   login and the intended tab, document and origin, with the destination checked again
@@ -2086,6 +2119,10 @@ The maintainer's follow-ups to the linking, for 0.6.0 (2026-11-29). No format ch
   requests. Add regression tests for stale approvals, same-origin navigation, tab changes,
   frames, reconnects and agent requests that overlap a lock. Verify the approved flows in
   Chrome, Edge and Firefox with a test vault.
+  Browser actions no longer inherit the desktop or toolbar unlock interval.
+  The desktop rechecks the item revision after the device prompt. On browsers with
+  document IDs, the worker can finish a device-confirmed toolbar login or code on
+  the original active document. Tests cover changed tabs, refusal and stale sessions.
 - ⬜ U97. Design controls for using the extension with the vault locked. Evaluate a mode that
   requires unlocking the app, a mode that offers fill only from the toolbar, and a per-site
   or per-login policy for fills while locked. Compare how much account information each

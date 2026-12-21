@@ -36,7 +36,7 @@ and in docs/PRIVACY.md (what each app sends).
    On Android, Settings → Notifications has two separate switches, both off by default.
    With the app closed, the phone can check GitHub for a signed update twice a day or
    use the same padded range requests to check strong saved passwords on the selected
-   schedule. The latter requires the leak watch and master password confirmation.
+   schedule. The latter requires the leak watch and a fresh settings check with the configured item credential or master password.
    Nothing is sent to a
    third-party service for icons. Links handed to the OS to open are `http(s)` only
    (`vault_platform::browsers::web_link`). The browser extension's link is local only (a

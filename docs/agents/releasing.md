@@ -27,6 +27,9 @@
   id in its test: changing them is a release of its own, signed with a key the apps already
   take (docs/CODE_SIGNING.md, "Changing the keys"). A test never uses them: tests sign with
   keys of their own (`releases::testing`, the `test-signing` feature).
+- The Version job checks both browser manifests, all app versions and the changelog
+  and in-app entries before packaging. Changes to the MCP application, vendored
+  sources and shared Windows version metadata also trigger release builds.
 - The Ubuntu desktop job tests both .deb files with a disposable manifest key before
   uploading them. The signing job checks both against the actual signed manifest
   with `vault-release verify --deb`. For installation use `--copy-to` with a fresh

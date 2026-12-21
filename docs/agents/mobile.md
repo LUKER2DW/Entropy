@@ -16,8 +16,9 @@ removals when it starts again.
 look right in both apps' screenshots. The controller's submodules are `attempts.rs` (failed
 unlocks, the wait, removing the copy after 10 when chosen), `passwords.rs` (a new master
 password's review, the export's floor), `syncing.rs` (sync on
-the phone, updates from the server), `settings.rs` (vaults on the phone, fingerprint unlock,
-import, "Check this password"), `filling.rs` (autofill and device-local quick-unlock account labels),
+the phone, progress and stale-job checks for updates from either source), `settings.rs`
+(vaults on the phone, fresh settings checks, PIN changes and fingerprint unlock,
+import, "Check this password"), `filling.rs` (autofill, authenticated selections and device-local quick-unlock account labels),
 `apps.rs` (linked packages and explicit app opening), `attachments.rs` (files and SSH keys), `preview.rs` (previews of attached pictures, text and
 PDFs), `icons.rs` (verified Android app icons, website icons from the sealed vault and local cache, and the preset
 `glyph:` icons), `each_use.rs` (every use of a
@@ -34,7 +35,12 @@ for other apps from the open vault), `security.rs` (the security log on the phon
 phone's own settings file, `bio.rs` a vault's fingerprint unlock file and the item lock's fingerprint copy (`item-lock-<vault id>.json`, its own hardware key; Settings → Security → Item lock, saved by `settings.rs`), `autofill.rs` which
 logins belong to the app or site asking, including SHA-256 and SHA-512 signed app addresses
 from password exports.
-It also handles logins saved while locked and the one-time code offered to a code's field.
+It also handles logins saved while locked. `autofill/selection.rs` binds a private
+selection to the vault, encrypted item revision, recipient and exact field. A locked
+label snapshot containing only bare item IDs is ignored until the app can rebuild it
+at unlock. Protected accounts are never in that snapshot.
+`guard_attempts.rs` shares the item PIN and password rate limit across the UI, settings
+and autofill, including an Android process started for autofill alone.
 The drop box removes only entries committed to stable item IDs, so a retry preserves both
 committed entries and later submissions.
 `background.rs` is what Android's job asks while the app is closed (a new version on GitHub,
@@ -54,7 +60,8 @@ provider. Its locked-vault cache binds a held key to the signed caller, challeng
 client-data hash and actively expires it. The background job calls `src/background.rs`. The Java side is in
 `java/org/passwordvault/phone/`: `VaultActivity` (Android's `NativeActivity` plus the file
 picker, "save as", Back, screenshots, updates), `AppIcons` (drawing a verified installed app's icon), `Biometrics` (the Keystore key behind the
-fingerprint), `VaultAutofillService`, `AutofillActivity`, `Autofill`, `Fields` and `Place`
+fingerprint), `VaultAutofillService`, `AutofillActivity`, `ItemCheck` (private PIN pad or item
+password), `Autofill`, `Fields` and `Place`
 (autofill, the Android save prompt, same-recipient two-screen logins, and who would receive a login),
 `FormScope` (the local group around a focused field when logins compete), `PasswordFields`
 (credential roles and separate targets for login, generation and saving), `AutofillAccounts` (local

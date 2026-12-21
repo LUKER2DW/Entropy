@@ -12,11 +12,12 @@ filesystem policy** beyond atomic writes.
 | `kdf.rs` | Password hashing (Argon2id; scrypt and PBKDF2-SHA-256 by choice) with a hard floor and ceiling on parameters |
 | `keys.rs` | Secret Key, recovery parts (and the Recovery Key of older kits), keyfile, vault key, subkeys, device KEK |
 | `kit_password.rs` | The password of the emergency kit's PDFs (four words), derived from the vault key, the Secret Key and the kit (CRYPTO.md §3.10) |
-| `guard.rs` | Item guard: which items ask for a second check, and the guard key wrapped by the PIN or password |
+| `guard.rs` | Item guard, the UI's three choices (`GuardScope`), and the guard key wrapped by the PIN or password |
 | `encoding.rs` | Crockford Base32 for the printed keys |
 | `padding.rs` | Length-hiding padding for items and body |
 | `format.rs` | File envelope, header, body, and the layouts of older versions |
-| `vault.rs` | `Vault`: open, create, items, folders, settings, history, save; checking a copy against the current serialized state (`check_saved_copy`); renewing the vault key and taking a renewed one (`renew_key`, `adopt_key`, CRYPTO.md §3.8) |
+| `vault.rs` | Vault creation, opening, items, folders, settings, history, saving and read-back (`check_saved_copy`), key renewal (`renew_key`, `adopt_key`, CRYPTO.md §3.8), credential verification without holding an item key (`verify_guard`), account visibility (`guards_details`) and changes to the synced lock and scope (`set_item_lock`) |
+| `personal_fill.rs` | Allowed document and transfer fields, with serialized field names for Android's per-request recipient and field checks |
 | `vault/merge.rs` | Folding another device's copy into this one (`Vault::merge`; `merge_from` for a copy found under a device's name, which the sync rounds use; SYNC.md §4) |
 | `vault/fields.rs` | Per-field edit clocks and deterministic field selection (format v16) |
 | `vault/similar.rs` | Logins a new one would repeat (`Vault::similar_logins`: same username and a site in common, or same name without a site), asked about before the apps save a copy |
@@ -41,4 +42,4 @@ filesystem policy** beyond atomic writes.
 | `totp.rs` | RFC 6238 one-time codes, RFC 4226 counter-based ones (`otpauth://hotp/`), five-character codes (`encoder=steam`), links made from an export's parts (`LinkParts`) |
 | `storage.rs` | Verified file staging and atomic backups. Vault creation preserves occupied destinations. Conditional replacement uses a directory lock and compares the previous fingerprint. `write_vault_before_commit` lets recovery verify the kept key after staging and before retiring the kit |
 | `random.rs` | OS randomness |
-| `memory.rs` | Keys in memory: the in-place `KeyShield` or Linux AEAD with a locked wrapping key (the vault key, the guard key, the Secret Key and the keyfile kept encrypted between uses), and `clear_stack`, called after a key is hashed and when the vault locks |
+| `memory.rs` | Keys in memory: the in-place `KeyShield` or Linux AEAD with a locked wrapping key (the vault key, the guard key, the Secret Key and the keyfile kept encrypted between uses; `KeptSecret` for an app's device secret), and `clear_stack`, called after a key is hashed and when the vault locks |

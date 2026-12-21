@@ -230,11 +230,47 @@ the engine and its separate launcher in an x64 Debian preview build, run
 - Confirm clipboard clearing in the actual desktop, including a user copy made before the
   timer expires. History exclusion is a request and a clipboard manager can ignore it.
 
-## Device PIN on Wayland
+## Linux password or device PIN
 
-An available TPM and a native Wayland window enable **Settings → Security → Unlock with
-TPM PIN**. Enter the master password and choose a unique PIN of 4 to 12 digits. This PIN
-is specific to the vault and device. An encrypted item lock has its own optional TPM PIN.
+On Wayland, **Settings → Security** offers two independent choices. Each lists only
+the methods available on this computer.
+
+- **Item lock** has a vault-wide method and scope. For a PIN or item password,
+  **On this computer** selects typing it, your Linux password or a TPM PIN.
+  Each change asks for confirmation. Set the first item PIN with the master
+  password. Later changes use the current item credential. Select **Change item PIN**
+  to change it or use the explicit reset option when a reset key is available.
+  Linux asks for the account password in the system dialog. A TPM PIN is entered
+  in Entropy. These methods are local to this computer.
+- **Vault unlock** has its own method and enrollment. Confirm with the item
+  credential when configured, otherwise the master password.
+  The master password starts a session each time Entropy starts and is required again
+  when the session expires. Changing the method disables quick unlock for the open
+  vault until you enable it again. It does not change the item lock.
+
+How each method works:
+
+- **Your Linux password** (the default where the Debian package installed its polkit action,
+  `/usr/share/polkit-1/actions/org.entropy.vault.policy`). The desktop's own authentication
+  agent asks for the account's password; PAM checks it in polkit's helper, outside Entropy.
+  The action is `auth_self` and never kept, so each use asks. Entropy refuses it where a
+  polkit rule would answer yes without asking. What it releases is a random device secret,
+  kept in a file sealed with the vault key and read only after the master password opened
+  the vault in this run (`quick_unlock/account.rs`). A program running as you that knows
+  your Linux password could ask the same dialog to be approved, so this guards against
+  someone at an unattended computer, not against malware that already has your password.
+- **A TPM PIN**, below.
+
+The Debian package also tags the TPM's resource manager (`/dev/tpmrm0`) for the signed-in
+user (`70-vault-desktop-tpm.rules`, udev's `uaccess`), so the Secret Key can be kept under the
+TPM without joining the `tss` group. Without that access, Settings → Security says so.
+
+### Device PIN on Wayland
+
+An available TPM and a native Wayland window enable **Settings → Security → Vault unlock →
+Unlock this vault with a TPM PIN** when the TPM PIN is chosen. Confirm the change
+and choose a unique PIN of 4 to 12 digits. This PIN is specific to the vault and device.
+An encrypted item lock has its own optional TPM PIN.
 Keep the original item password or item PIN for recovery. Never enter a TPM PIN on a web
 page or in the extension. Where the compositor can show the secure screen (below), the PIN
 is typed there, as the master password is; elsewhere the desktop asks in its own dialog and
@@ -258,7 +294,8 @@ to the unlock screen, as the secure desktop does on Windows, and it looks the sa
 monospaced font, the field a line of dots, the eye (or F8) to show what is typed, Caps Lock's
 warning, Enter to unlock, and Esc, the Super key or two minutes to go back. It is a layer
 surface on the compositor's overlay layer over every output (namespace
-`vault-secure-screen`), holding the keyboard exclusively, drawn through a Wayland connection
+`vault-secure-screen`), the prompt on the primary one (Plasma's output order, else the output
+at the desktop's origin) and the others black, holding the keyboard exclusively, drawn through a Wayland connection
 of its own: the app's window, Slint, input methods and the accessibility tree never see the
 keys, and each key goes straight into a locked buffer that is wiped. If something else takes
 the keyboard (a lock screen, another program's exclusive surface), the prompt ends, keeps
@@ -340,13 +377,18 @@ On other desktops stop sharing your screen before opening a vault.
 ## Desktop integration
 
 - **Settings → Appearance** offers XDG autostart and an optional Open With entry for
-  `.vault`. Neither changes system-wide defaults. Re-enable them if the executable moves.
+  `.vault` (`vault-desktop-open.desktop`, hidden from menus). Neither changes system-wide
+  defaults. Re-enable them if the executable moves. Folders writable by the owner's private
+  group (umask 002) are accepted; any other group or world write is refused.
 - A StatusNotifierItem panel provides Open, Lock and Quit. If there is no panel, closing
   quits. Losing the panel while hidden brings the window back locked. Leak and update
   notifications use the freedesktop notification service and may remain in its history.
 - Assign shortcuts in the desktop's keyboard settings to the absolute program path
   followed by `--search` or `--lock`. The commands use separate per-user sockets.
-- Enable the SSH agent in Security. Use `export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/vault/ssh-agent.sock"`
+- Enable the SSH agent in Security. **Set it up for me** adds a systemd user unit
+  (`~/.config/systemd/user/entropy-ssh-agent.service`) that points `SSH_AUTH_SOCK` at
+  Entropy's socket at each sign-in, after the desktop's own agent; **Undo** removes it and
+  restores the previous value. Or use `export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/vault/ssh-agent.sock"`
   in the terminal for the commands that should use Entropy. Any program running as you
   can ask for a signature. Every use needs approval. No approval is remembered by program
   on Linux. Locked keys must be opened in the app first. Connect requires OpenSSH and a

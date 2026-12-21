@@ -67,11 +67,12 @@ Keyfile [optional] ────────────────────�
 - **Quick unlock** is another wrapping of the same Entropy Key, done by a hardware-held key:
   - Windows ✅: Windows Hello (IR face, fingerprint or PIN), key in the TPM
     (`crates/platform/src/quick_unlock.rs`, CRYPTO.md §3.1).
-  - Android ⬜: Keystore/StrongBox + `BiometricPrompt` Class 3.
+  - Android ✅ Keystore or StrongBox with a strong biometric or screen lock.
+    A second, independently enrolled key can unlock an item for autofill.
   - Any platform ⬜: YubiKey touch (`hmac-secret`).
   - Policy: Windows Hello stands in for the master password only within the master password
-    session (12 hours by default, 1 to 24) after it was last typed; the phone asks every 14
-    days; changing it revokes every device unlock; failed attempts are rate-limited by Windows Hello / the TPM itself.
+    session (12 hours by default, 1 to 24) after it was last typed. The phone uses
+    the same session range. A password change revokes quick unlock.
 - **Secure desktop** (Windows, opt-in): the master password typed in a native window on a
   desktop of the app's own, out of reach of the normal desktop's keyboard hooks and screen
   capture (`crates/platform/src/secure_desktop.rs`, THREAT_MODEL §3).
@@ -128,7 +129,7 @@ with HPKE and a hybrid X25519 + ML-KEM-768 KEM against "harvest now, decrypt lat
 
 ## 5. Browser and autofill
 
-- WebExtension (`apps/extension/`, Manifest V3) with **no secrets and no crypto**, in plain
+- WebExtension (`apps/extension/`, Manifest V3) with no stored vault credentials, in plain
   JavaScript with no build step and no packages: what is reviewed is what the browser runs. It
   talks to the desktop app over **Native Messaging** (local process, no network).
 - Path of a request: extension window → native host (the desktop app's own executable,
@@ -140,7 +141,10 @@ with HPKE and a hybrid X25519 + ML-KEM-768 KEM against "harvest now, decrypt lat
 - A content script on https pages (top frame) notices sign-in fields and submitted forms; a
   background worker relays to the app. When a sign-in field is focused and the app has a
   login for the site, a small frame (the extension's own page, `inline.html`, in a
-  cross-origin iframe) lists usernames; on a new-password field it offers a password made by
+  cross-origin iframe) lists account labels or just the title for whole-item locks.
+  A selected HTTPS login or code can request a typed check in the toolbar without
+  opening the vault list. The worker validates the original field and document
+  again. On a new-password field the extension offers a password made by
   the app's generator, fitted to the field's `maxlength`, `minlength`, `pattern` and
   `passwordrules`; after a sign-in it offers to save the login. Clicks in the frame count only
   while the browser reports it fully visible (IntersectionObserver v2), against extension
@@ -149,7 +153,7 @@ with HPKE and a hybrid X25519 + ML-KEM-768 KEM against "harvest now, decrypt lat
   generator and a form for a new login. The app announces each fill.
 - Copying from the extension is done by the app (`copy` request): the value never reaches the
   browser, and the clipboard copy is kept out of Windows clipboard history.
-- With the vault locked the app still answers, from what it kept in its own memory since the
+- With the vault locked the Windows app can still answer from its own memory since the
   vault was opened in this run (`vault_core::locked_fill`, `vault_browser::locked`; nothing on
   disk): logins are listed, and one password leaves per Windows Hello answer, within the master
   password session; a login behind the item lock only with the item lock's own Windows Hello.
@@ -157,7 +161,8 @@ with HPKE and a hybrid X25519 + ML-KEM-768 KEM against "harvest now, decrypt lat
   cards wait for the vault to be unlocked. See CRYPTO.md §3.4; logins saved meanwhile go to a
   drop box (§3.5).
 - Exact origin matching (scheme + host + port), decided by the app with the WHATWG URL rules
-  (`crates/browser/src/origin.rs`); the top frame only; no filling over plain HTTP. A password
+  (`crates/browser/src/origin.rs`). Only the verified toolbar can approve a local
+  HTTP password fill or override a completed HTTPS certificate warning. A password
   leaves the app only for the one login picked, and only for a page of its origin.
 - **Pairing:** the first time, the extension asks to be connected: it and the app agree on a
   key by ECDH (the key never travels), both show an eight-character code computed from the
@@ -166,9 +171,9 @@ with HPKE and a hybrid X25519 + ML-KEM-768 KEM against "harvest now, decrypt lat
   with keys derived from it (AES-256-GCM, each answer bound to its request; CRYPTO.md §3.9),
   so a program that merely starts the native host gets nothing, and one put between the
   browser and the app reads nothing and can't forge an answer.
-- A login behind the item lock is opened for one fill only: by **Windows Hello** (the app
-  shows the system's prompt) or by the item lock's **PIN**, typed in the extension's own
-  window and counted with the app's wrong tries.
+- Each protected browser action needs its own verification using Windows Hello,
+  the Linux account or TPM prompt, or the configured item PIN or password. Neither
+  the toolbar token nor the desktop reuse interval authorizes a protected fill.
 - A login is used on more sites only by choice: every website saved in it counts, and
   `*.example.com` covers that site and everything under it.
 - On Android: the Autofill Service for logins and the Credential Manager for passkeys

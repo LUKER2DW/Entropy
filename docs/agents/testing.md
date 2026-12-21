@@ -30,6 +30,9 @@
   folders, history, health, generator, import, export, kit, second vault). Slow work runs inline
   there (`Runner::Inline`); dialogs and network are skipped. The desktop and phone tests use
   a per-thread test clipboard so copying and clearing do not touch the session clipboard.
+- `apps/desktop/tests/secret_field.rs` clicks the shared masked and revealed secret field
+  using the desktop and phone metrics. Run the loopback test with
+  `cargo test -p vault-platform --test site_certificate -- --ignored` where OpenSSL is available.
 - `apps/desktop/tests/linux_browser.rs` — a sealed request and bound reply through the actual
   Linux native host for Chromium and Firefox invocations. See [LINUX.md](../LINUX.md) for
   the Linux CI checks and `tools/test-linux-tpm.sh` for the isolated swtpm test.
@@ -72,7 +75,14 @@
   are never found in the clear, what is on screen only while it is, and after the lock no
   piece of any secret (UTF-8, UTF-16, 16-byte pieces). Windows only; also a step of its own
   in CI.
-- `apps/mobile/src/tests.rs` — the phone app headless, including sync against a running server.
+- `apps/mobile/src/tests.rs` — the phone app headless, including sync against a running server,
+  update delivery, changes with the current item credential and the recovery entry point.
+  `apps/mobile/src/autofill/tests.rs` covers selection, fresh item checks, wrong recipients,
+  stale revisions, field substitution, folder exclusions, typed attempts and separate device keys.
+  `apps/mobile/src/guard_attempts.rs` tests the per-vault waits and storage failures.
+- `apps/extension/test/preferences.test.mjs` checks saved settings, storage errors and
+  the dedicated typed-check form. The background tests cover the worker's document and
+  field checks, a cancelled request, a wrong PIN, stale revisions and the review fallback.
 - `apps/server/tests/sync.rs` — two devices through a real server; strangers, replays and
   altered requests refused.
 - `fuzz/` — cargo-fuzz targets for what the apps read from someone else (a copy merged into an
@@ -115,7 +125,12 @@ node --test apps/extension/test/*.test.mjs
 
 ## What `tools/ci-local.ps1` and CI check
 
+The Android job runs Clippy for `aarch64-linux-android` with the release NDK, then
+compiles the Java and resource layer and runs the Java tests. The release build
+also links the library and checks the JNI exports. Security checks the workspace
+and the separate fuzz lockfile with the same advisory and license policy.
 The Linux desktop job runs `VAULT_TEST_PIPEWIRE=1 bash tools/test-linux.sh --integration`
+including the loopback self-signed certificate test with OpenSSL,
 and the installed MCP test where the runner allows subordinate IDs and private namespaces.
 See [LINUX.md](../LINUX.md) for dependencies and the optional browser run.
 All four must pass before a commit. Clippy runs with `-D warnings`. `tools/ci-local.ps1` runs

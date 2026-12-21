@@ -4,7 +4,7 @@
 
 
 The extension holds no secrets. Entropy is the user-visible name. Keep the native host ID and extension keys stable on upgrades. `popup/asks.js` maps the device-check labels to Linux
-wording, with the TPM PIN entered only in the app. The existing protocol still calls
+wording for the Linux account check and TPM PIN, both outside the browser. The existing protocol still calls
 device verification `hello`. `origin.rs` decides which saved website belongs to which page
 (exact scheme, host and port; HTTPS, plus explicit local HTTP password fills in the verified
 toolbar) and which site a page may use passkeys for,
@@ -18,14 +18,21 @@ the app, answers with no field for a secret), `resources.rs` where a site change
 app (and the oldest extension the app answers, `MIN_EXTENSION_VERSION`: every sealed request
 names the extension's version), `pairing.rs` is the connection key and the sealing of every
 request and answer, `service.rs` answers
-from an open vault (with the item lock as a `Gate`), `window.rs` the token that opens the extension's window
+from an open vault (with the item lock as a `Gate` and an optional item stamp for login and code selections),
+`locked.rs` handles the Windows locked-fill index and hides whole-item account details,
+`window.rs` the token that opens the extension's window
 for the person (Windows Hello or the item lock's answer first), `host.rs` is the native host's relay
 between the browser and the app's Windows pipe or Linux socket (`browser_link::native`),
 run by the desktop app's own executable when a browser
 starts it with the extension's origin (`apps/desktop/src/main.rs`). In `apps/extension/`,
 `manifest.json` is the Chromium browsers' manifest and `manifest.firefox.json` Firefox's (the app
 writes each into a folder of its own), `popup.js` is the extension's window (its views and their
-rules in `popup/`; `popup/window.js` and `window-worker.js` its verify view and token), `link.js`
+rules in `popup/`; `popup/window.js` and `window-worker.js` its verify view and token,
+`popup/guard.js` routes device-confirmed login and code fills to `background.js`
+for completion on the original document after popup focus loss. It can also finish
+a typed item check for a specific field without claiming toolbar access.
+`popup/prefs.js` reports persisted settings and calls `app.js`'s `applySaving`
+for the browser's password-saving preference), `link.js`
 its per-vault connection keys (agreed with the app by ECDH), pending key, and message sealing, and
 `fill.js` the functions injected to type a login or code into a page (`fillChange`: an agent's
 change of password into a change form). Login fill gives explicit autocomplete roles priority
@@ -46,10 +53,12 @@ its own tab offers. With the MCP add-on on, `stage_agent_save` sends a submitted
 the desktop for review. A `generate` job fills approved new-password fields for the
 origin and leaves submission to the person. The worker tracks the job, tab and origin to
 clear its own fills when the session ends or changes),
-`inline.html`/`inline.js` the frame shown under a field (and its warnings), `background.js`
+`inline.html`/`inline.js` the frame shown under a field (including HTTP and
+certificate review with a manual toolbar fallback), `background.js`
 the worker between them and the app, `generator.js` the
 reading of a site's password rules, `app.js` the native messaging calls and active-vault
-discovery through sealed status requests, `update.js` the
+discovery through sealed status requests and bounded read-only list refreshes
+during a certificate check, `update.js` the
 extension reloading itself into the newer version the app wrote into its folder. Passkeys:
 `passkeys-page.js` (in the page's own world, in front of `navigator.credentials`), `passkeys.js`
 (the relay, which tells the content script when a conditional request starts or ends),

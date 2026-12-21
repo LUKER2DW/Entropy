@@ -8,6 +8,19 @@
   "actionTitle": {
     "message": "Open your vault"
   },
+  "prefsSaved": {"message": "Setting saved."},
+  "prefsNotSaved": {"message": "Could not save this setting. Try again."},
+  "prefsUnreadable": {"message": "Could not read the settings. Reopen the extension."},
+  "prefsBrowserFailed": {"message": "Preference saved. Check the browser’s own password-saving setting."},
+  "finishInToolbar": {"message": "Confirm in the Entropy toolbar window"},
+  "inlineLogin": {"message": "Fill the login you selected"},
+  "inlineCode": {"message": "Fill the code you selected"},
+  "reviewManually": {"message": "Open Entropy from the browser toolbar or press Ctrl+Shift+L to review this site."},
+  "unverifiedCertTitle": {"message": "Certificate could not be verified"},
+  "unverifiedCertText": {"message": "Entropy could not check $ONE$. Verify the address and your connection before filling.", "placeholders": {"one": {"content": "$1"}}},
+  "certificateWarning": {"message": "The system rejected the certificate for $ONE$. Someone may be intercepting this connection.", "placeholders": {"one": {"content": "$1"}}},
+  "retryCertificate": {"message": "Check again"},
+  "httpBlocked": {"message": "$ONE$ uses HTTP. Entropy only fills over HTTP on local addresses, after review.", "placeholders": {"one": {"content": "$1"}}},
   "httpTitle": { "message": "Unencrypted connection" },
   "httpText": { "message": "$1 uses HTTP. Someone on the network could read the password. Saved logins match the exact address and port." },
   "httpTrust": { "message": "Allow this address" },
@@ -115,7 +128,7 @@
     "message": "No username"
   },
   "lockedItem": {
-    "message": "Open it in the app"
+    "message": "Set up an item PIN or device verification"
   },
   "asksHello": {
     "message": "Windows Hello"
@@ -174,7 +187,7 @@
     "message": "Start over"
   },
   "itemLockedText": {
-    "message": "This login is behind the item lock, which asks for your master password. Open it in the app, then try again. To open logins from here, choose a PIN in the app's Settings → Item lock."
+    "message": "Set up an item PIN or device verification in Entropy to use this login in the browser. Your master password stays in the app."
   },
   "pageChanged": {
     "message": "The page changed before it was filled. Nothing was typed."
@@ -559,7 +572,7 @@
     "message": "Use Windows Hello"
   },
   "passkeyOpenInApp": {
-    "message": "This login is locked. Open it in the app, then choose it here again."
+    "message": "Set up an item PIN or device verification in Entropy to use this passkey here."
   },
   "passkeyPageChanged": {
     "message": "The page changed meanwhile, so nothing was sent to it."
@@ -647,7 +660,7 @@
     "message": "Filling asks for your item password, each time."
   },
   "siteAsksApp": {
-    "message": "These logins are behind the item lock, which only your master password opens, in Entropy."
+    "message": "To use these logins in the browser, set up an item PIN or device verification in Entropy."
   },
   "vaultAsksHello": {
     "message": "Showing, copying or filling a password asks for Windows Hello, each time."
@@ -659,7 +672,7 @@
     "message": "Showing, copying or filling a password asks for your item password, each time."
   },
   "vaultAsksApp": {
-    "message": "These logins are behind the item lock, which only your master password opens, in Entropy."
+    "message": "To use these logins in the browser, set up an item PIN or device verification in Entropy."
   },
   "someAskHello": {
     "message": "Logins with a fingerprint ask for Windows Hello first."
@@ -671,7 +684,7 @@
     "message": "Logins with a padlock ask for your item password first."
   },
   "someAskApp": {
-    "message": "Logins with a padlock are behind the item lock: open them in Entropy first."
+    "message": "Locked logins need an item PIN or device verification set up in Entropy."
   },
   "entryAsksHello": {
     "message": "Showing, copying or filling asks for Windows Hello, each time."
@@ -826,7 +839,7 @@
     "message": "Showing, copying or filling a code asks for your item password, each time."
   },
   "codesAsksApp": {
-    "message": "These logins are behind the item lock, which only your master password opens, in Entropy."
+    "message": "To use these logins in the browser, set up an item PIN or device verification in Entropy."
   },
   "untrustedTitle": {
     "message": "This site's certificate isn't trusted"
@@ -1268,10 +1281,10 @@
     "message": "Pix key"
   },
   "devicePin": {
-    "message": "TPM PIN"
+    "message": "Device verification"
   },
   "devicePinInApp": {
-    "message": "Confirm with your TPM PIN in the Entropy app."
+    "message": "Confirm with your Linux password or TPM PIN in Entropy."
   },
   "devicePinButton": {
     "message": "Verify in Entropy"
@@ -1280,7 +1293,7 @@
     "message": "Set up verification in Entropy"
   },
   "deviceSetupText": {
-    "message": "Set up the item lock or a TPM PIN in Entropy before using the extension."
+    "message": "Set up the item lock, your Linux password or a TPM PIN in Entropy before using the extension."
   },
   "linuxLocked": {
     "message": "Unlock the vault in the app and reopen this window."
@@ -1292,7 +1305,7 @@
     "message": "Try again and confirm in the desktop app."
   },
   "deviceEveryUse": {
-    "message": "Confirm each use with the TPM PIN in Entropy."
+    "message": "Confirm each use in Entropy with your Linux password or TPM PIN."
   },
   "deviceSome": {
     "message": "Protected logins require verification in Entropy."

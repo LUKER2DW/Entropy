@@ -316,7 +316,7 @@ class VouchingEntry {
  */
 async function contentScript(
   inputs,
-  { focused = null, saves = true, held = false, vouches = true, waiting, worker, webdriver = false, agent = false } = {},
+  { focused = null, saves = true, held = false, vouches = true, waiting, worker, webdriver = false, agent = false, protocol = "https:" } = {},
 ) {
   const listeners = {};
   const toWorker = [];
@@ -349,7 +349,7 @@ async function contentScript(
   const sandbox = {
     Element,
     URL,
-    location: { href: "https://login.example.com/" },
+    location: { href: protocol + "//login.example.com/", protocol },
     document: {
       baseURI: "https://login.example.com/",
       addEventListener: (type, listener) => (listeners[type] ||= []).push(listener),
@@ -848,4 +848,30 @@ test("a username already focused when the content script loads offers its logins
   page.fire("pointerdown", { target: user });
   await settle();
   assert.equal(page.appended.length, 2, "clicking the same field reopens its offer");
+});
+
+test("HTTP review can be opened again on a second field, without sending a password", async () => {
+  const { inputs, user, password } = signIn();
+  const content = await contentScript(inputs, { protocol: "http:" });
+  for (const field of [user, password]) {
+    content.sandbox.document.activeElement = field;
+    content.fire("focusin", { target: field });
+    await settle();
+    assert.match(content.appended.at(-1).src, /inline[.]html#warn(:up)?[|]normal[|]http$/);
+    content.tell({ kind: "close", which: "logins", offer: "http" });
+  }
+  assert.equal(content.appended.length, 2);
+  assert.ok(!content.toWorker.some((message) => message.password || message.kind === "field-focused"));
+});
+
+test("a certificate warning is drawn instead of a login offer", async () => {
+  const { inputs, user } = signIn();
+  const content = await contentScript(inputs, {
+    worker: (message) => message.kind === "field-focused" ? { show: "certificate" } : undefined,
+  });
+  content.sandbox.document.activeElement = user;
+  content.fire("focusin", { target: user });
+  await settle();
+  assert.match(content.appended[0].src, /inline[.]html#warn(:up)?[|]normal[|]certificate$/);
+  assert.equal(content.sandbox.VaultOffer, undefined);
 });

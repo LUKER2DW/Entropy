@@ -131,7 +131,7 @@ export function showEntry(entry, listing, back) {
   };
 
   // ---- fill, when this login belongs to the page in front (the app decides that) ----
-  const fits = here.site?.items.some((item) => item.id === entry.id);
+  const fits = !(here.httpOrigin && here.httpChoice === "deny") && here.site?.items.some((item) => item.id === entry.id);
   const fillButton = $("entry-fill");
   fillButton.hidden = !fits;
   fillButton.disabled = false;
@@ -141,7 +141,7 @@ export function showEntry(entry, listing, back) {
     fill(entry, again);
   };
   const codeButton = $("entry-fill-code");
-  codeButton.hidden = !fits || !entry.has_code;
+  codeButton.hidden = !fits || !entry.has_code || Boolean(here.httpOrigin);
   codeButton.textContent = t("fillCode");
   codeButton.onclick = () => fillTheCode(entry, again);
   $("entry-actions").hidden = fillButton.hidden && codeButton.hidden;

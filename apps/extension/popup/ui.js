@@ -93,6 +93,9 @@ export function explain(code) {
     case "locked":
       // The generator still works: the app makes passwords without opening the vault.
       return say(t("lockedTitle"), t(forPlatform("lockedText")), { chrome: true, mark: "lock" });
+    case "untrusted_certificate":
+      here.trustAnyway = false;
+      return routes.refresh();
     case "insecure_page":
       return say(t("insecureTitle"), t("insecureText"), connected);
     case "not_a_website":

@@ -7,11 +7,39 @@ each message over a Windows pipe or a Linux Unix socket and shows nothing itself
 
 In the [Linux preview](../../docs/LINUX.md), keep the app open and the vault unlocked.
 The Linux app reads the connection keys only from the open vault. When device verification
-is available, the desktop asks for the TPM PIN in its own window. Never enter that PIN
-in the browser. The features below that use a locked vault remain Windows-only.
+is available, the system asks for the Linux account password or the app asks for
+the TPM PIN. Never enter either credential in the browser. The features below that use a locked vault remain Windows-only.
 
 Status: alpha, like the rest of the project (added from the desktop app and loaded unpacked;
 not in a store yet). Test with a test vault.
+
+## How filling works
+
+The toolbar check grants access to the window. Every protected fill, copy or reveal
+needs its own check, even during the desktop app's one-minute or five-minute interval.
+The browser verification setting extends that rule to unprotected logins. A PIN or
+item password is entered only in the extension window. A system check can close the
+popup. For a login or code the worker can finish the approved fill in the original
+document on browsers with document IDs. Changing the active tab or address cancels it.
+
+When you pick an HTTPS login or code under a field, the toolbar can ask for the
+item PIN or password just for that fill. This leaves the vault list closed. The
+request expires after a minute and stops if the document or selected field changes.
+Whole-item protection hides account names and saved addresses from the listing.
+The selected login still fills its username after verification.
+
+On both desktop systems the app checks the HTTPS certificate when that setting is on.
+Suggestions wait for the result. A rejected certificate and an inconclusive network
+check have separate warnings. **Review in Entropy** opens the toolbar. If the browser
+blocks that action, use the toolbar button or **Ctrl+Shift+L**. Inspect the origin before
+approving an exception. The exception lasts only in that window. A pending check cannot
+be bypassed. Ordinary HTTP sites get no passwords. For a local HTTP origin the verified
+toolbar offers a choice for that specific address and port. An item check still applies.
+
+The item editor's **Keep out of the browser and AI agents** excludes an item. The
+desktop also enforces folder restrictions, including folders assigned to only one
+pairing. **Never fill** blocks the site. **No card under fields** hides the suggestion
+under a field. A site rule never makes an excluded item eligible.
 
 ## What it does
 
@@ -59,9 +87,9 @@ not in a store yet). Test with a test vault.
   item page in the app you see a login's passkeys; the editor takes one out. Turn it off in
   the extension's Settings: "Entropy keeps passkeys, not the browser".
 - **Its window** (the toolbar button or Ctrl+Shift+L) opens for you only: before Entropy shows
-  anything there, Windows Hello asks (its prompt comes up at once and in front), or you type
+  the vault list, the desktop asks for device verification or you type
   the item lock's PIN or password in the window. One right answer keeps the window open for
-  as long as the app's Settings → Item lock → "One right answer lasts" says once you close it
+  as long as Settings → Item lock → "Remember a check in this app" allows once you close it
   (one use: until it closes; a minute; five minutes), 30 minutes at most, and never past a
   lock of the vault. The generator works without it. Down its left side, as the app's index:
   - *This site*: the logins for the page in front, to fill; *Code* fills a login's one-time
@@ -489,9 +517,9 @@ is exactly what the browser runs.
 ### Document and bank fields
 
 Choose **Fill with documents** or **Fill with bank account** under a recognised empty field
-or beside that field in the extension window. The app verifies with Windows Hello or the
-item lock's PIN or password, subject to **One right answer lasts**. Each choice fills one
-field. The new sealed requests are `personal_items` for a list of titles and `personal_fill`
+or beside that field in the extension window. The app verifies each request with a
+device check or the item lock's PIN or password. Each choice fills one field.
+The vault's bank and item exclusions still apply. The new sealed requests are `personal_items` for a list of titles and `personal_fill`
 for the selected field's value. Their addition leaves the minimum extension version at
 0.6.0. Older extensions continue to use `identity_fill` for addresses.
 A Pix field uses the account's first Pix key. No banking passwords are offered.

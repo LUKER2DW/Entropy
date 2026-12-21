@@ -6,9 +6,53 @@
 // `chrome.storage.local` until turned off, since a browser an agent drives is usually one kept
 // for it). Back goes to where the person was.
 
-import { dropPendingSaves, vaultSaves } from "../app.js";
+import { applySaving, dropPendingSaves } from "../app.js";
 import { here } from "./state.js";
-import { $, mark, t, view } from "./ui.js";
+import { $, mark, t, toast, view } from "./ui.js";
+
+/** Keep the switch at the last persisted value if the write fails. A
+ * second change waits until the browser has finished applying the first. */
+async function preference(id, key, initial, after) {
+  const box = $(id);
+  if (box.disabled && box.onchange) return;
+  box.disabled = true;
+  box.onchange = null;
+  let saved;
+  try {
+    const current = (await chrome.storage.local.get(key))[key];
+    saved = current === undefined ? initial : current === true;
+  } catch {
+    toast(t("prefsUnreadable"));
+    return;
+  }
+  box.checked = saved;
+  box.onchange = async () => {
+    if (box.disabled) return;
+    box.disabled = true;
+    const value = box.checked;
+    try {
+      await chrome.storage.local.set({ [key]: value });
+      saved = value;
+      if (after) await after(value);
+      toast(t("prefsSaved"));
+    } catch {
+      // If only the browser's own switch failed, the local choice remains
+      // in effect. Do not silently re-enable saving after a refusal.
+      toast(t(saved === value ? "prefsBrowserFailed" : "prefsNotSaved"));
+    } finally {
+      box.checked = saved;
+      box.disabled = false;
+    }
+  };
+  box.disabled = false;
+}
+
+function savingStatus(level) {
+  $("prefs-saving-state").textContent =
+    ["controllable_by_this_extension", "controlled_by_this_extension"].includes(level)
+      ? ""
+      : t(level === "not_controllable" ? "prefsSavingPolicy" : "prefsSavingOther");
+}
 
 /** The settings: a place of the rail (its gear), with no tab of its own marked. */
 export async function showPrefs() {
@@ -20,49 +64,26 @@ export async function showPrefs() {
   $("prefs-passkeys-hint").textContent = t("prefsPasskeysHint");
   $("prefs-app").textContent = t("prefsInApp");
   $("prefs-version").textContent = t("prefsVersion", chrome.runtime.getManifest().version);
-  const passkeys = $("prefs-passkeys");
-  chrome.storage.local.get("vaultPasskeys").then(({ vaultPasskeys = true }) => {
-    passkeys.checked = vaultPasskeys;
-  });
-  passkeys.onchange = () => chrome.storage.local.set({ vaultPasskeys: passkeys.checked });
   $("prefs-agent-label").textContent = t("prefsAgent");
   $("prefs-agent-hint").textContent = t("prefsAgentHint");
-  const agent = $("prefs-agent");
-  chrome.storage.local.get("vaultAgent").then(({ vaultAgent = false }) => {
-    agent.checked = vaultAgent === true;
-  });
-  agent.onchange = () => chrome.storage.local.set({ vaultAgent: agent.checked });
-  // The browser's own word that a program drives it counts whatever the box says.
-  const detection = await chrome.runtime.sendMessage({ kind: "agent-mode-status" }).catch(() => undefined);
-  $("prefs-agent-state").textContent = detection?.active
-    ? t("prefsAgentMcp")
-    : globalThis.navigator?.webdriver === true ? t("prefsAgentAutomated") : "";
-  const box = $("prefs-saving");
-  const state = $("prefs-saving-state");
-  const saving = chrome.privacy.services.passwordSavingEnabled;
-  const mine = (details) =>
-    ["controllable_by_this_extension", "controlled_by_this_extension"].includes(details.levelOfControl);
-  // The box is what Vault does with what is typed into sign-in forms, whoever holds the
-  // browser's own setting; the line under it says when that one isn't Vault's to turn off.
-  const refresh = async () => {
-    const details = await saving.get({});
-    box.checked = await vaultSaves();
-    state.textContent = mine(details)
-      ? ""
-      : t(details.levelOfControl === "not_controllable" ? "prefsSavingPolicy" : "prefsSavingOther");
-  };
-  box.onchange = async () => {
-    await chrome.storage.local.set({ vaultSaves: box.checked });
-    if (!box.checked) {
-      // Off: an offer still waiting goes, here and in the page.
-      here.pending = undefined;
-      await dropPendingSaves();
-    }
-    if (mine(await saving.get({}))) {
-      if (box.checked) await saving.set({ value: false });
-      else await saving.clear({});
-    }
-    await refresh();
-  };
-  await refresh();
+  await Promise.all([
+    preference("prefs-passkeys", "vaultPasskeys", true),
+    preference("prefs-agent", "vaultAgent", false),
+    preference("prefs-saving", "vaultSaves", true, async (on) => {
+      if (!on) {
+        here.pending = undefined;
+        await dropPendingSaves();
+      }
+      savingStatus(await applySaving());
+    }),
+    chrome.runtime.sendMessage({ kind: "agent-mode-status" }).catch(() => undefined).then((detection) => {
+      $("prefs-agent-state").textContent = detection?.active
+        ? t("prefsAgentMcp")
+        : globalThis.navigator?.webdriver === true ? t("prefsAgentAutomated") : "";
+    }),
+    chrome.privacy.services.passwordSavingEnabled.get({}).then(
+      (details) => savingStatus(details.levelOfControl),
+      () => { $("prefs-saving-state").textContent = t("prefsUnreadable"); },
+    ),
+  ]);
 }

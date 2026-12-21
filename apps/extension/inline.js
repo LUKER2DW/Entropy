@@ -277,13 +277,19 @@ async function showLogins() {
     row.addEventListener("click", async (event) => {
       if (!genuine(event)) return;
       for (const other of rows) other.disabled = true;
-      await say({ kind: codes ? "frame-code" : "frame-fill", id: entry.id, offer, connection: listed.connection });
+      const result = await say({ kind: codes ? "frame-code" : "frame-fill", id: entry.id, stamp: entry.stamp, offer, connection: listed.connection });
+      if (result?.checking) {
+        $("manage-text").textContent = t(result.popup ? "finishInToolbar" : "reviewManually");
+        fit();
+      } else {
+        for (const other of rows) other.disabled = false;
+      }
     });
     rows.push(row);
   }
   $("list").replaceChildren(...rows);
   $("manage-text").textContent = t("managePasswords");
-  $("manage").onclick = (event) => genuine(event) && say({ kind: "frame-manage" });
+  $("manage").onclick = (event) => genuine(event) && manage($("manage-text"));
   fit();
 }
 
@@ -675,10 +681,26 @@ async function redraw() {
 
 // ---- a warning ----
 
+/** No action in a page grants an exception. Only the toolbar can do that. */
+async function manage(feedback) {
+  const result = await say({ kind: "frame-manage", offer });
+  if (!result?.popup) {
+    feedback.hidden = false;
+    feedback.textContent = t("reviewManually");
+    fit();
+  }
+}
+
 /** The words of the warning about `about`, from what the worker says of it; none for nothing. */
 function warningWords(about, info) {
   if (about === "http" && info?.page?.startsWith("http://")) {
     return { title: t("httpTitle"), text: t("httpText", info.page) };
+  }
+  if (about === "certificate" && info?.page?.startsWith("https://")) {
+    return {
+      title: t(info.unknown ? "unverifiedCertTitle" : "untrustedTitle"),
+      text: t(info.unknown ? "unverifiedCertText" : "certificateWarning", info.page),
+    };
   }
   if (info?.kit) {
     return { title: t("kitTitle"), text: t(about === "kit-typed" ? "kitTypedText" : "kitText") };
@@ -713,12 +735,22 @@ async function showWarning() {
   // The same click check as everywhere in this frame: a page that draws over the warning can't
   // have it dismissed by a click meant for the page.
   const ok = $("warn-ok");
-  ok.textContent = t(about === "http" ? "httpReview" : about === "pasted" ? "pastedKeep" : "warnOk");
-  ok.onclick = (event) => genuine(event) && (about === "http" ? say({ kind: "frame-manage" }) : close());
+  const review = about === "http" || about === "certificate";
+  ok.textContent = t(review ? "httpReview" : about === "pasted" ? "pastedKeep" : "warnOk");
+  ok.onclick = (event) => {
+    if (genuine(event)) return review ? manage($("warn-status")) : close();
+    // An early click never authorizes a request. Show a safe way to
+    // reach the review even when the browser cannot verify visibility.
+    if (review && event.isTrusted && !driven()) {
+      $("warn-status").hidden = false;
+      $("warn-status").textContent = t("reviewManually");
+      fit();
+    }
+  };
   const remove = $("warn-other");
-  remove.hidden = about !== "pasted";
-  remove.textContent = t("pastedRemove");
-  remove.onclick = (event) => genuine(event) && say({ kind: "frame-warn-clear" });
+  remove.hidden = !review && about !== "pasted";
+  remove.textContent = t(review ? "warnOk" : "pastedRemove");
+  remove.onclick = (event) => genuine(event) && (review ? close() : say({ kind: "frame-warn-clear" }));
   fit();
 }
 

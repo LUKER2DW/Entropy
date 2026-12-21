@@ -1547,7 +1547,9 @@ label.search:focus-within {
 
 #toast {
   position: fixed;
-  left: 84px;
+  max-width: calc(100% - 100px);
+  overflow-wrap: anywhere;
+  pointer-events: none;
   right: 16px;
   bottom: 14px;
   z-index: 2;
@@ -1560,7 +1562,7 @@ label.search:focus-within {
 }
 
 body.bare #toast {
-  left: 16px;
+  max-width: calc(100% - 32px);
 }
 
 /* ---- the site's rules (popup/rules.js): a fold under its logins ---- */

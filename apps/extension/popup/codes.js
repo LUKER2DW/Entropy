@@ -93,7 +93,7 @@ function codeRow(entry, listing) {
   copy.append(icon("copy"));
   acts.append(codeClockElement(), eye, copy);
   // Fill, when this login belongs to the page in front (the app decides that).
-  if (here.site?.items.some((item) => item.id === entry.id)) {
+  if (!here.httpOrigin && here.site?.items.some((item) => item.id === entry.id)) {
     const fill = document.createElement("button");
     fill.type = "button";
     fill.className = "plain small";

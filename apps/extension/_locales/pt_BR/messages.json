@@ -8,6 +8,19 @@
   "actionTitle": {
     "message": "Abrir o seu cofre"
   },
+  "prefsSaved": {"message": "Configuração salva."},
+  "prefsNotSaved": {"message": "Não foi possível salvar. Tente de novo."},
+  "prefsUnreadable": {"message": "Não foi possível ler as configurações. Reabra a extensão."},
+  "prefsBrowserFailed": {"message": "Preferência salva. Confira a opção de salvar senhas do próprio navegador."},
+  "finishInToolbar": {"message": "Confirme na janela da extensão"},
+  "inlineLogin": {"message": "Preencher o login escolhido"},
+  "inlineCode": {"message": "Preencher o código escolhido"},
+  "reviewManually": {"message": "Abra o Entropy na barra do navegador ou pressione Ctrl+Shift+L para revisar este site."},
+  "unverifiedCertTitle": {"message": "Não foi possível verificar o certificado"},
+  "unverifiedCertText": {"message": "O Entropy não conseguiu verificar $ONE$. Confira o endereço e a conexão antes de preencher.", "placeholders": {"one": {"content": "$1"}}},
+  "certificateWarning": {"message": "O sistema rejeitou o certificado de $ONE$. Alguém pode estar interceptando a conexão.", "placeholders": {"one": {"content": "$1"}}},
+  "retryCertificate": {"message": "Verificar de novo"},
+  "httpBlocked": {"message": "$ONE$ usa HTTP. Por HTTP, o Entropy só preenche em endereços locais e após sua revisão.", "placeholders": {"one": {"content": "$1"}}},
   "httpTitle": { "message": "Conexão sem criptografia" },
   "httpText": { "message": "$1 usa HTTP. Alguém na rede pode ler a senha. O login precisa estar salvo para o endereço e a porta exatos." },
   "httpTrust": { "message": "Permitir neste endereço" },
@@ -115,7 +128,7 @@
     "message": "Sem nome de usuário"
   },
   "lockedItem": {
-    "message": "Abra-o no app"
+    "message": "Configure um PIN de itens ou a verificação do dispositivo"
   },
   "asksHello": {
     "message": "Windows Hello"
@@ -174,7 +187,7 @@
     "message": "Recomeçar"
   },
   "itemLockedText": {
-    "message": "Este login está atrás da trava de itens, que pede a senha mestra. Abra-o no app e tente de novo. Para abrir logins daqui, escolha um PIN em Configurações → Trava de itens no app."
+    "message": "Configure um PIN de itens ou a verificação do dispositivo no Entropy para usar este login no navegador. A senha mestra fica no aplicativo."
   },
   "pageChanged": {
     "message": "A página mudou antes do preenchimento. Nada foi digitado."
@@ -559,7 +572,7 @@
     "message": "Usar o Windows Hello"
   },
   "passkeyOpenInApp": {
-    "message": "Este login está trancado. Abra-o no app e escolha-o aqui de novo."
+    "message": "Configure um PIN de itens ou a verificação do dispositivo no Entropy para usar esta chave de acesso aqui."
   },
   "passkeyPageChanged": {
     "message": "A página mudou enquanto isso, então nada foi enviado a ela."
@@ -647,7 +660,7 @@
     "message": "Preencher pede a senha do item, toda vez."
   },
   "siteAsksApp": {
-    "message": "Estes logins estão atrás da trava de itens, que só a senha mestra abre, no Entropy."
+    "message": "Para usar estes logins no navegador, configure um PIN de itens ou a verificação do dispositivo no Entropy."
   },
   "vaultAsksHello": {
     "message": "Mostrar, copiar ou preencher uma senha pede o Windows Hello, toda vez."
@@ -659,7 +672,7 @@
     "message": "Mostrar, copiar ou preencher uma senha pede a senha do item, toda vez."
   },
   "vaultAsksApp": {
-    "message": "Estes logins estão atrás da trava de itens, que só a senha mestra abre, no Entropy."
+    "message": "Para usar estes logins no navegador, configure um PIN de itens ou a verificação do dispositivo no Entropy."
   },
   "someAskHello": {
     "message": "Logins com uma digital pedem o Windows Hello antes."
@@ -671,7 +684,7 @@
     "message": "Logins com um cadeado pedem a senha do item antes."
   },
   "someAskApp": {
-    "message": "Logins com um cadeado estão atrás da trava de itens: abra-os no Entropy antes."
+    "message": "Os logins bloqueados precisam de um PIN de itens ou da verificação do dispositivo no Entropy."
   },
   "entryAsksHello": {
     "message": "Mostrar, copiar ou preencher pede o Windows Hello, toda vez."
@@ -826,7 +839,7 @@
     "message": "Mostrar, copiar ou preencher um código pede a senha do item, toda vez."
   },
   "codesAsksApp": {
-    "message": "Estes logins estão atrás da trava de itens, que só a senha mestra abre, no Entropy."
+    "message": "Para usar estes logins no navegador, configure um PIN de itens ou a verificação do dispositivo no Entropy."
   },
   "untrustedTitle": {
     "message": "O certificado deste site não é confiável"
@@ -1268,10 +1281,10 @@
     "message": "Chave Pix"
   },
   "devicePin": {
-    "message": "PIN do TPM"
+    "message": "Verificação do dispositivo"
   },
   "devicePinInApp": {
-    "message": "Confirme com o PIN do TPM no aplicativo do cofre."
+    "message": "Confirme no Entropy com a senha do Linux ou o PIN do TPM."
   },
   "devicePinButton": {
     "message": "Verificar no aplicativo"
@@ -1280,7 +1293,7 @@
     "message": "Configure a verificação no aplicativo"
   },
   "deviceSetupText": {
-    "message": "Configure a trava de itens ou um PIN do TPM no aplicativo antes de usar a extensão."
+    "message": "Configure a trava de itens, a senha do Linux ou o PIN do TPM no Entropy antes de usar a extensão."
   },
   "linuxLocked": {
     "message": "Abra o cofre no aplicativo e reabra esta janela."
@@ -1292,7 +1305,7 @@
     "message": "Tente de novo e confirme no aplicativo para computador."
   },
   "deviceEveryUse": {
-    "message": "Confirme cada uso com o PIN do TPM no aplicativo."
+    "message": "Confirme cada uso no Entropy com sua senha do Linux ou o PIN do TPM."
   },
   "deviceSome": {
     "message": "Logins protegidos exigem verificação no aplicativo."

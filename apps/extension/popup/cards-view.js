@@ -30,8 +30,9 @@ async function pageAsksAddress(tabId) {
  */
 export async function showCardsHere(back) {
   const box = $("site-cards");
-  if (!box || !here.site || !here.tab?.url) return;
+  if (!box) return;
   box.hidden = true;
+  if (!here.site || !here.tab?.url || here.httpOrigin || (here.site.untrusted_certificate && !here.trustAnyway)) return;
   const tab = here.tab;
   const [payment, address, probe] = await Promise.all([
     cardFrames(tab.id), pageAsksAddress(tab.id),
@@ -66,7 +67,7 @@ export async function showCardsHere(back) {
   });
   // As the app lists them: the card's name, its network's mark, then which card and until when.
   const rows = items.map((entry) => {
-    const shown = { ...entry, title: entry.hint || t("cardRow"), username: "", site: "" };
+    const shown = { ...entry, title: entry.hint || entry.title || t("cardRow"), username: "", site: "" };
     return loginRow(shown, listed, {
       detail: "",
       site: "",

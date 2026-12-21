@@ -101,7 +101,6 @@
   const dismissed = new WeakSet();
   // The lookalike warning comes once per page, under the first sign-in field focused.
   let lookalikeShown = false;
-  let httpWarned = false;
   /** Whether the frame under a field is a warning: it stays until dismissed. */
   const warning = () => about.get(frames.logins)?.which === "warn";
 
@@ -239,8 +238,7 @@
     if (dismissed.has(field)) return;
     if (plainHttp) {
       const all = inputs();
-      if (httpWarned || driven() || (!isSignInField(field, all) && !isNewPasswordField(field, all))) return;
-      httpWarned = true;
+      if (driven() || (!isSignInField(field, all) && !isNewPasswordField(field, all))) return;
       if (framed) warnUnder(field, "http");
       else await say({ kind: "http-warning" });
       return;
@@ -280,6 +278,7 @@
     });
     if (!answer?.show || !framed || driven() || request !== fieldRequest || document.activeElement !== field ||
         (passkey && passkey.id !== globalThis.VaultPasskeys?.waiting()?.id)) return;
+    if (answer.show === "certificate") return warnUnder(field, "certificate");
     if (answer.show === "lookalike") return showLookalike(field);
     close("logins");
     anchor = field;

@@ -20,7 +20,7 @@ export function fromWindow(sender, popupUrl) {
     sender?.id === globalThis.chrome?.runtime?.id &&
     !sender.tab &&
     typeof sender.url === "string" &&
-    sender.url.startsWith(popupUrl)
+    sender.url.split(/[?#]/, 1)[0] === popupUrl
   );
 }
 

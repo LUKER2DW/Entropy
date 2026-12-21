@@ -108,7 +108,16 @@ export async function ask(request, { window: token = windowToken, via = send, co
     }
   }
   if (!selected) return NOT_PAIRED;
-  const reply = await exchange(selected.key, request, via, token);
+  let reply = await exchange(selected.key, request, via, token);
+  // Only refresh the read-only list on the original connection. A certificate
+  // check runs off the UI thread and can take up to six seconds. Never retry a
+  // fill, a PIN, or any other action while waiting for it.
+  if (request.type === "logins") {
+    for (let attempt = 0; reply.type === "logins" && reply.certificate_pending === true && attempt < 12; attempt++) {
+      await new Promise((done) => setTimeout(done, Math.min(100 * 2 ** attempt, 600)));
+      reply = await exchange(selected.key, request, via, token);
+    }
+  }
   if (reply.code === "not_paired" && active.get(via)?.ref === selected.ref) active.delete(via);
   if (request.type === "status" && reply.type === "status" && !statusMatches(selected, reply)) return BAD_ANSWER;
   return heard(reply);
@@ -169,6 +178,19 @@ const PENDING_FOR_MS = 2 * 60 * 1000;
 export async function vaultSaves() {
   const { vaultSaves: on = true } = await chrome.storage.local.get("vaultSaves");
   return on === true;
+}
+
+/** Synchronize the browser's own password-saving switch only when it is
+ * under this extension's control. An organization or another extension may
+ * have the final say even when Entropy's own preference can be changed. */
+export async function applySaving() {
+  const saving = chrome.privacy.services.passwordSavingEnabled;
+  const { levelOfControl } = await saving.get({});
+  if (["controllable_by_this_extension", "controlled_by_this_extension"].includes(levelOfControl)) {
+    if (await vaultSaves()) await saving.set({ value: false });
+    else await saving.clear({});
+  }
+  return levelOfControl;
 }
 
 // The app's warnings about other sites (Settings → Browser extension): a password pasted or

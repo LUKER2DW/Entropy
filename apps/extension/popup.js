@@ -22,6 +22,7 @@ import { ask, originOf, pendingSave, selectConnection, setWindowConnection } fro
 import { browserName, waitingConnection } from "./link.js";
 import { showCodes } from "./popup/codes.js";
 import { showEntry } from "./popup/entry.js";
+import { showInlineCheck } from "./popup/guard.js";
 import { showGenerator } from "./popup/generator.js";
 import { drawIcons, icon, ICONS } from "./popup/icons.js";
 import { showNewLogin } from "./popup/new-login.js";
@@ -181,6 +182,9 @@ async function open({ reuse = false } = {}) {
     const next = await selectConnection();
     if (here.connection !== next.connection) {
       here.warnings = undefined;
+      here.trustAnyway = false;
+      here.httpOrigin = undefined;
+      here.httpChoice = undefined;
       here.vault = undefined;
       here.site = undefined;
       here.pending = undefined;
@@ -189,6 +193,7 @@ async function open({ reuse = false } = {}) {
     setWindowConnection(here.connection);
     if (!here.connection) return next.status.code === "not_paired" ? offerPairing() : explain(next.status.code);
     here.status = next.status;
+    if (await showInlineCheck()) return;
   }
   await claimWindow();
   const vault = await load();
@@ -197,7 +202,7 @@ async function open({ reuse = false } = {}) {
     return explain(vault.code);
   }
   // On a page with nothing to fill, the vault itself is the useful place to land.
-  if (here.site?.items.length || here.pending || here.httpOrigin) showSite();
+  if (here.site?.items.length || here.site?.untrusted_certificate || here.site?.lookalike || here.pending || here.httpOrigin || here.warnings?.kit || here.warnings?.pasted || here.warnings?.sent) showSite();
   else showVault();
 }
 

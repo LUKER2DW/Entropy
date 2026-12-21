@@ -118,7 +118,7 @@ let nextTab = 1;
 /** A tab on the sign-in page; messages from its page and from the extension's frame in it. */
 function tab(path = "/sign-in") {
   const id = nextTab++;
-  tabs.set(id, { id, url: `${ORIGIN}${path}` });
+  tabs.set(id, { id, url: `${ORIGIN}${path}`, active: true });
   const send = (message, sender) =>
     new Promise((resolve) => {
       onMessage(message, { id: "vault-extension", tab: tabs.get(id), ...sender }, resolve);
@@ -392,6 +392,45 @@ test("a sign-in that leads to another host is saved for the address it was typed
   assert.equal(save.password, "pw3");
 });
 
+test("a hidden username still allows the app to distinguish an update from a new login", async () => {
+  const t = tab();
+  answers = {
+    logins: { ...LOGINS, items: [{ ...LOGINS.items[0], username: "", locked: true }] },
+    changed: { type: "changed", id: "item-1", changed: null, stamp: "version" },
+  };
+  await t.page({ kind: "submitted", username: "account", password: "test-value" });
+  const existing = await t.frame({ kind: "frame-save-info" });
+  assert.equal(existing.update, true);
+  answers.changed = { type: "error", code: "no_match" };
+  await t.page({ kind: "submitted", username: "new", password: "test-value" });
+  const added = await t.frame({ kind: "frame-save-info" });
+  assert.equal(added.update, false);
+  assert.equal(added.username, "new");
+});
+
+test("a login suggestion keeps the version selected, and a prompt cannot target another tab", async () => {
+  const t = tab();
+  const page = tabs.get(t.id);
+  const login = { ...LOGINS.items[0], stamp: "one", locked: true };
+  answers = {
+    logins: { ...LOGINS, items: [login], hello: true },
+    fill: () => {
+      page.active = false;
+      return { type: "fill", origin: ORIGIN, username: "sample", password: "test-value" };
+    },
+  };
+  scripted.length = 0;
+  const shown = await t.frame({ kind: "frame-logins", offer: "picked" });
+  assert.equal(shown.items[0].stamp, "one");
+  asked.length = 0;
+  const selection = { kind: "frame-fill", offer: "picked", id: login.id };
+  await t.frame({ ...selection, stamp: "stale" });
+  assert.equal(asked.length, 0);
+  assert.equal((await t.frame({ ...selection, stamp: "one" })).done, false);
+  assert.equal(asked[0].stamp, "one");
+  assert.equal(scripted.length, 0);
+});
+
 test("an update is for the version of the login the app compared, and its username", async () => {
   answers = {
     logins: LOGINS,
@@ -488,7 +527,7 @@ const AGENT_SCRIPT = readFileSync(new URL("../agent.js", import.meta.url), "utf8
  * inline.js as the save card, with the worker's replies from `replies` (by message kind).
  * `webdriver`: the browser says a program drives it; `agent`: the person said so (agent.js).
  */
-async function saveCard(replies, { webdriver = false, agent = false, detected = false } = {}) {
+async function saveCard(replies, { webdriver = false, agent = false, detected = false, hash = "#save|normal|" } = {}) {
   const elements = new Map();
   const element = () => ({
     hidden: false,
@@ -507,7 +546,7 @@ async function saveCard(replies, { webdriver = false, agent = false, detected = 
   let observe;
   let now = 1000;
   const sandbox = {
-    location: { hash: "#save|normal|", ancestorOrigins: [ORIGIN] },
+    location: { hash, ancestorOrigins: [ORIGIN] },
     document: {
       getElementById: (id) => {
         if (!elements.has(id)) elements.set(id, element());
@@ -997,4 +1036,213 @@ test("only the extension's window opens itself, and a token of one use ends with
   assert.equal(asked.at(-1).type, "close_window");
   assert.equal(windows.at(-1), TOKEN, "named with the token");
   assert.equal(session.vaultWindow, undefined);
+});
+
+test("the first refused certificate interrupts suggestions, including when there are no logins", async () => {
+  let count = 0;
+  answers = { logins: () => ({
+    ...LOGINS, items: [], certificate_pending: ++count === 1, untrusted_certificate: true,
+  }) };
+  const t = tab();
+  assert.deepEqual(await t.page({ kind: "field-focused", fresh: true }), { show: "certificate" });
+  assert.equal(count, 2);
+  assert.deepEqual(await t.frame({ kind: "frame-warning", about: "certificate" }), { page: ORIGIN, unknown: false });
+  assert.equal(count, 2, "only the final result is cached");
+  await t.page({ kind: "field-focused", framed: false });
+  assert.deepEqual(badges.at(-1), { tabId: t.id, text: "!" });
+  assert.deepEqual(await t.frame({ kind: "frame-warning", about: "http" }), {});
+  const unknown = tab();
+  answers = { logins: { ...LOGINS, certificate_unknown: true, untrusted_certificate: true } };
+  assert.deepEqual(await unknown.frame({ kind: "frame-warning", about: "certificate" }), { page: ORIGIN, unknown: true });
+});
+
+test("HTTP review keeps the card and marks the toolbar when opening the popup fails", async () => {
+  const t = tab();
+  Object.assign(tabs.get(t.id), { url: "http://localhost:8080/signin", windowId: 12, active: true });
+  const real = chrome.action.openPopup;
+  told.length = 0;
+  try {
+    chrome.action.openPopup = async () => { throw Error("denied"); };
+    assert.deepEqual(await t.frame({ kind: "frame-manage", offer: "http" }), { popup: false });
+    assert.deepEqual(badges.at(-1), { tabId: t.id, text: "!" });
+    assert.deepEqual(told, []);
+    let options;
+    chrome.action.openPopup = async (opts) => { options = opts; };
+    assert.deepEqual(await t.frame({ kind: "frame-manage", offer: "http" }), { popup: true });
+    assert.deepEqual(options, { windowId: 12 });
+    assert.deepEqual(told.at(-1).message, { kind: "close", which: "logins", offer: "http" });
+    assert.equal(await t.page({ kind: "frame-manage" }), undefined);
+  } finally {
+    chrome.action.openPopup = real;
+  }
+});
+
+test("site review waits for a visible click and offers the toolbar shortcut if blocked", async () => {
+  for (const [about, page, title] of [["http", "http://localhost", "httpTitle"], ["certificate", ORIGIN, "untrustedTitle"]]) {
+    const card = await saveCard({ "frame-warning": { page }, "frame-manage": { popup: false } }, { hash: "#warn|normal|" + about });
+    assert.equal(card.$("warn-title").textContent, title);
+    const original = card.$("warn-text").textContent;
+    card.$("warn-ok").onclick({ isTrusted: false });
+    assert.equal(card.$("warn-text").textContent, original);
+    await card.press("warn-ok");
+    assert.equal(card.$("warn-text").textContent, original);
+    assert.equal(card.$("warn-status").textContent, "reviewManually");
+    assert.ok(!card.sent.some((message) => message.kind === "frame-manage"));
+    card.seen();
+    await card.press("warn-ok");
+    assert.equal(card.$("warn-text").textContent, original);
+    assert.equal(card.$("warn-status").textContent, "reviewManually");
+    assert.equal(card.sent.find((message) => message.kind === "frame-manage").offer, about);
+  }
+});
+
+test("toolbar device checks complete in the worker on the chosen document only", async () => {
+  const t = tab();
+  const current = tabs.get(t.id);
+  current.active = true;
+  const message = { kind: "window-fill", tabId: t.id, connection, url: current.url, id: "item-1", type: "fill" };
+  const sender = { id: chrome.runtime.id, url: chrome.runtime.getURL("popup.html") };
+  const send = (message, sender) => new Promise(resolve => onMessage(message, sender, resolve));
+  const original = chrome.scripting.executeScript;
+  const actions = [];
+  const previous = session.vaultWindow;
+  session.vaultWindow = { token: "11".repeat(16), connection };
+  try {
+    answers = { fill: { type: "fill", origin: ORIGIN, username: "test", password: "test-value" } };
+    chrome.scripting.executeScript = async (details) => {
+      if (details.target.frameIds) return [{ result: true, documentId: "original-document" }];
+      actions.push(details);
+      return [{ result: "both" }];
+    };
+    assert.equal(await t.frame(message), undefined);
+    assert.equal(await t.page(message), undefined);
+    assert.equal(await send(message, { ...sender, url: sender.url + ".spoof" }), undefined);
+    assert.equal((await send({ ...message, connection: "other" }, sender)).code, "unverified");
+    assert.equal((await send({ ...message, url: ORIGIN + "/changed" }, sender)).result, "wrong_page");
+    assert.equal(actions.length, 0);
+    assert.deepEqual(await send(message, sender), { type: "window_fill", result: "both" });
+    assert.deepEqual(actions[0].target, { tabId: t.id, documentIds: ["original-document"] });
+    assert.equal(asked.at(-1).hello, true);
+    assert.equal(windows.at(-1), session.vaultWindow.token);
+    answers = { code: () => {
+      current.active = false;
+      return { type: "code", origin: ORIGIN, code: "123456" };
+    } };
+    assert.deepEqual(await send({ ...message, type: "code" }, sender), { type: "window_fill", result: "wrong_page" });
+    assert.equal(actions.length, 1);
+    current.active = true;
+    answers = { fill: { type: "error", code: "item_locked", check: "pin" } };
+    const rejected = await send(message, sender);
+    assert.equal(rejected.check, "pin");
+    assert.equal(actions.length, 1);
+  } finally {
+    chrome.scripting.executeScript = original;
+    session.vaultWindow = previous;
+  }
+});
+
+test("a login or code chosen in a frame uses one typed check with no toolbar grant", async () => {
+  const original = chrome.scripting.executeScript;
+  const popup = { id: chrome.runtime.id, url: chrome.runtime.getURL("popup.html") };
+  const applied = [];
+  const savedWindow = session.vaultWindow;
+  const send = (message) => new Promise(resolve => onMessage(message, popup, resolve));
+  try {
+    chrome.scripting.executeScript = async details => {
+      if (details.target.frameIds) return [{ result: true, documentId: "original" }];
+      applied.push(details);
+      return [{ result: details.args.length === 4 ? "both" : "filled" }];
+    };
+    for (const type of ["fill", "code"]) {
+      const t = tab();
+      tabs.get(t.id).active = true;
+      const offer = "chosen-field-" + type;
+      const selected = { kind: "frame-" + type, id: "item-1", offer };
+      answers = {
+        logins: { ...LOGINS, items: [{ ...LOGINS.items[0], locked: true, has_code: true }] },
+        [type]: (request) => {
+          if (!request.check) return { type: "error", code: "item_locked", check: "pin" };
+          if (request.check !== "4821") return { type: "error", code: "wrong_check", left: 4 };
+          return type === "fill" ? { type, origin: ORIGIN, username: "tester", password: "example-value" }
+            : { type, origin: ORIGIN, code: "123456" };
+        },
+      };
+      const before = applied.length;
+      assert.deepEqual(await t.frame(selected), { done: false, popup: true, checking: true });
+      const claim = { kind: "inline-check", action: "claim", tabId: t.id, connection };
+      assert.equal(await t.frame(claim), undefined);
+      assert.equal(await t.page(claim), undefined);
+      assert.equal(await send({ ...claim, connection: "other" }), undefined);
+      const offered = await send(claim);
+      assert.deepEqual(Object.keys(offered).sort(), ["check", "fill", "origin", "ticket", "type"]);
+      assert.equal(offered.origin, ORIGIN);
+      assert.equal(offered.fill, type);
+      assert.equal(await send(claim), undefined, "claimed once");
+      const confirm = { ...claim, ticket: offered.ticket, action: "confirm", check: "4821" };
+      assert.equal(await t.frame(confirm), undefined, "never accepts a PIN from a frame");
+      assert.equal(await send({ ...confirm, ticket: "stale" }), undefined);
+      assert.deepEqual(await send({ ...confirm, check: "0000" }), { type: "error", code: "wrong_check", left: 4 });
+      assert.equal(applied.length, before);
+      const result = await send({ ...confirm, id: "other", url: "https://wrong.example/", anyway: true });
+      assert.deepEqual(result, { type: "window_fill", result: type === "fill" ? "both" : "filled" });
+      assert.deepEqual(asked.at(-1), { type, url: ORIGIN + "/sign-in", id: "item-1", check: "4821" });
+      assert.equal(windows.at(-1), undefined);
+      assert.equal(session.vaultWindow, savedWindow);
+      assert.deepEqual(applied.at(-1).target, { tabId: t.id, documentIds: ["original"] });
+      assert.equal(applied.at(-1).args.at(-1), offer);
+      assert.equal(await send(confirm), undefined, "spent");
+      assert.equal(applied.length, before + 1);
+    }
+  } finally {
+    chrome.scripting.executeScript = original;
+  }
+});
+
+test("a pending typed check ends on cancellation, a new form or document, agent mode or a tab change", async () => {
+  const original = chrome.scripting.executeScript;
+  const sender = { id: chrome.runtime.id, url: chrome.runtime.getURL("popup.html") };
+  const send = message => new Promise(resolve => onMessage(message, sender, resolve));
+  try {
+    for (const reason of ["cancel", "document", "field", "agent", "tab", "before"]) {
+      const t = tab();
+      const page = tabs.get(t.id);
+      page.active = true;
+      let documentId = "first";
+      let sameField = true;
+      let submitted = 0;
+      let writes = 0;
+      chrome.scripting.executeScript = async details => {
+        if (details.target.documentIds) writes++;
+        return [{ result: sameField, documentId }];
+      };
+      answers = {
+        logins: { ...LOGINS, items: [{ ...LOGINS.items[0], locked: true }] },
+        fill: (request) => {
+          if (!request.check) return { type: "error", code: "item_locked", check: "password" };
+          submitted++;
+          if (reason === "document") documentId = "new";
+          if (reason === "field") sameField = false;
+          if (reason === "tab") page.active = false;
+          if (reason === "agent") local.vaultAgent = true;
+          return { type: "fill", origin: ORIGIN, username: "test", password: "fixture" };
+        },
+      };
+      const result = await t.frame({ kind: "frame-fill", id: "item-1", offer: "selected" });
+      assert.equal(result.checking, true);
+      const claim = { kind: "inline-check", action: "claim", tabId: t.id, connection };
+      const offered = await send(claim);
+      assert.equal(offered.check, "password");
+      if (reason === "cancel") await send({ ...claim, action: "cancel", ticket: offered.ticket });
+      if (reason === "before") page.pendingUrl = page.url;
+      const reply = await send({ ...claim, action: "confirm", ticket: offered.ticket, check: "test-only" });
+      assert.equal(submitted, ["cancel", "before"].includes(reason) ? 0 : 1);
+      assert.ok(!reply || reply.result === "wrong_page");
+      assert.equal(writes, 0);
+      assert.equal(await send(claim), undefined);
+      delete local.vaultAgent;
+    }
+  } finally {
+    delete local.vaultAgent;
+    chrome.scripting.executeScript = original;
+  }
 });

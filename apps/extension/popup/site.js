@@ -81,7 +81,7 @@ export function showSite() {
   const rows = reply.items.map((entry) => {
     const full = { ...entry, site: reply.origin, has_password: true };
     const extra = [];
-    if (entry.has_code) {
+    if (entry.has_code && !here.httpOrigin) {
       extra.push(
         sideButton(t("fillCodeRow"), {
           text: t("codeShort"),
@@ -105,11 +105,11 @@ export function showSite() {
     });
   });
   $("list").replaceChildren(...rows);
-  if (!here.pending) $("list").querySelector("button.login:enabled")?.focus();
+  if (!here.pending && $("site-untrusted").hidden) $("list").querySelector("button.login:enabled")?.focus();
 }
 
 /**
- * Windows doesn't trust the site's certificate (self-signed, expired, another name): the
+ * The system doesn't trust the site's certificate (self-signed, expired, another name): the
  * browser's warning may have been clicked past. Said above the logins; nothing is filled until
  * the person says "Fill anyway" (for this window only).
  */
@@ -123,10 +123,17 @@ function showUntrusted(reply) {
   for (const id of ["site-http-ask", "site-http-deny", "site-http-generator"]) $(id).hidden = true;
   box.hidden = !untrusted;
   if (!untrusted) return;
-  $("site-untrusted-title").textContent = t("untrustedTitle");
-  $("site-untrusted-text").textContent = t("untrustedText", siteName(reply.origin));
+  const unknown = reply.certificate_unknown || reply.certificate_pending;
+  $("site-untrusted-title").textContent = t(unknown ? "unverifiedCertTitle" : "untrustedTitle");
+  $("site-untrusted-text").textContent = t(unknown ? "unverifiedCertText" : "untrustedText", reply.origin);
   const anyway = $("site-untrusted-anyway");
   anyway.hidden = false;
+  anyway.disabled = false;
+  if (reply.certificate_pending) {
+    anyway.textContent = t("retryCertificate");
+    anyway.onclick = () => routes.refresh();
+    return;
+  }
   anyway.textContent = t("untrustedAnyway");
   anyway.onclick = () => {
     here.trustAnyway = true;
@@ -138,7 +145,7 @@ function showHttpWarning(box) {
   const origin = here.httpOrigin;
   box.hidden = false;
   $("site-untrusted-title").textContent = t("httpTitle");
-  $("site-untrusted-text").textContent = t("httpText", origin);
+  $("site-untrusted-text").textContent = t(here.site?.origin === origin ? "httpText" : "httpBlocked", origin);
   const choice = (id, text, value) => {
     const button = $(id);
     button.hidden = here.site?.origin !== origin;
@@ -148,10 +155,15 @@ function showHttpWarning(box) {
       const stored = { choice: value };
       const savedIcon = value === "trust" ? await cachedPng(origin, here.tab?.url) : undefined;
       if (savedIcon) stored.icon = savedIcon;
-      await chrome.storage.local.set({ [`vault-http:${origin}`]: stored });
+      try {
+        await chrome.storage.local.set({ [`vault-http:${origin}`]: stored });
+      } catch {
+        return toast(t("ruleNotChanged"));
+      }
       if (here.httpOrigin !== origin) return;
       here.httpChoice = value;
       showSite();
+      toast(t("ruleChanged", origin));
     };
   };
   choice("site-untrusted-anyway", "httpTrust", "trust");
@@ -180,21 +192,24 @@ export async function fill(entry, back) {
     $("site-untrusted-anyway")?.focus();
     return showSite();
   }
-  const request = { type: "fill", url: tab.url, id: entry.id };
+  const stamp = here.site?.items.find((row) => row.id === entry.id)?.stamp;
+  const request = { type: "fill", url: tab.url, id: entry.id, stamp };
   if (here.trustAnyway || here.httpOrigin) request.anyway = true;
   const reply = await guarded(entry, here.site, request, t("fillButton"), back);
   if (!reply) return;
   if (reply.code === "untrusted_certificate") {
-    here.site = { ...here.site, untrusted_certificate: true };
+    here.trustAnyway = false;
+    here.site = { ...here.site, untrusted_certificate: true, certificate_pending: reply.certificate_pending };
     return showSite();
   }
+  if (reply.type === "window_fill") return loginResult(reply.result);
   if (reply.type !== "fill") return explainRefusal(reply, here.site);
   // The tab may have navigated while the app answered: look again, and let the page-side
   // function check once more where it really runs.
-  const now = await chrome.tabs.get(tab.id);
-  if (originOf(now.url) !== reply.origin) return outcome("pageChanged");
   let result = "none";
   try {
+    const now = await chrome.tabs.get(tab.id);
+    if (!now.active || now.url !== tab.url || now.pendingUrl || originOf(now.url) !== reply.origin) return outcome("pageChanged");
     const [ran] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: fillLogin,
@@ -205,8 +220,13 @@ export async function fill(entry, back) {
     result = ran?.result ?? "none";
   } catch {
     result = "failed";
+  } finally {
+    reply.password = "";
   }
-  reply.password = "";
+  return loginResult(result);
+}
+
+function loginResult(result) {
   switch (result) {
     case "both":
     case "password":
@@ -229,22 +249,27 @@ export async function fill(entry, back) {
 /** Types the current one-time code of `entry` into the page in front. */
 export async function fillTheCode(entry, back) {
   const tab = here.tab;
-  // As for a password: on a site whose certificate Windows refused, only after "Fill anyway"
+  // The HTTP exception is limited to local logins. No one-time codes.
+  if (here.httpOrigin || !tab?.url?.startsWith("https://")) return explain("insecure_page");
+  // As for a password: on a site whose certificate the system refused, only after "Fill anyway"
   // (a page in the middle relays a code as it is typed).
   if (here.site?.untrusted_certificate === true && !here.trustAnyway) return showSite();
-  const request = { type: "code", url: tab.url, id: entry.id };
+  const stamp = here.site?.items.find((row) => row.id === entry.id)?.stamp;
+  const request = { type: "code", url: tab.url, id: entry.id, stamp };
   if (here.trustAnyway) request.anyway = true;
   const reply = await guarded(entry, here.site, request, t("fillCode"), back);
   if (!reply) return;
   if (reply.code === "untrusted_certificate") {
-    here.site = { ...here.site, untrusted_certificate: true };
+    here.trustAnyway = false;
+    here.site = { ...here.site, untrusted_certificate: true, certificate_pending: reply.certificate_pending };
     return showSite();
   }
+  if (reply.type === "window_fill") return codeResult(reply.result);
   if (reply.type !== "code") return explainRefusal(reply, here.site);
-  const now = await chrome.tabs.get(tab.id);
-  if (originOf(now.url) !== reply.origin) return outcome("pageChanged");
   let result = "none";
   try {
+    const now = await chrome.tabs.get(tab.id);
+    if (!now.active || now.url !== tab.url || now.pendingUrl || originOf(now.url) !== reply.origin) return outcome("pageChanged");
     const [ran] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: fillCode,
@@ -253,8 +278,13 @@ export async function fillTheCode(entry, back) {
     result = ran?.result ?? "none";
   } catch {
     result = "failed";
+  } finally {
+    reply.code = "";
   }
-  reply.code = "";
+  return codeResult(result);
+}
+
+function codeResult(result) {
   if (result === "filled") return window.close();
   if (result === "wrong_page") return outcome("pageChanged");
   if (result === "choose_field") return outcome("chooseCodeField");

@@ -22,6 +22,7 @@
 //   approved in the app (agent-jobs.js).
 
 import {
+  applySaving,
   ask,
   dropPendingSave,
   dropPendingSaves,
@@ -55,7 +56,7 @@ import {
   cardUnavailable,
 } from "./passkey-worker.js";
 import { applyUpdate, checkForUpdate } from "./update.js";
-import { fromWindow, openWindow, watchWindow } from "./window-worker.js";
+import { fromWindow, openWindow, watchWindow, WINDOW_KEY } from "./window-worker.js";
 
 /**
  * Whether `url` is the extension's frame in pages (inline.html). Its address in a page is the
@@ -86,18 +87,6 @@ const LAYOUT = new Set(["frame-size", "frame-dismiss"]);
 // nothing typed into sign-in forms (`vaultSaves` in app.js): what the page sends is not read,
 // an offer already waiting is dropped, and Save refuses. The `privacy` permission is used for
 // this one setting only.
-
-/** Applies the setting to Chrome's own, when this extension may control it. */
-export async function applySaving() {
-  const saving = chrome.privacy.services.passwordSavingEnabled;
-  const details = await saving.get({});
-  if (!["controllable_by_this_extension", "controlled_by_this_extension"].includes(details.levelOfControl)) {
-    return details.levelOfControl;
-  }
-  if (await vaultSaves()) await saving.set({ value: false });
-  else await saving.clear({});
-  return details.levelOfControl;
-}
 
 chrome.runtime.onInstalled.addListener(() => applySaving().catch(() => {}));
 chrome.runtime.onStartup.addListener(() => applySaving().catch(() => {}));
@@ -193,7 +182,7 @@ async function listingFor(tab, type, cache, connection) {
   const cached = cache.get(tab.id);
   if (cached?.connection === connection && cached.url === tab.url && Date.now() - cached.at < KNOWN_FOR_MS) return cached.reply;
   const reply = { ...await ask({ type, url: tab.url }, { connection }), connection };
-  if (reply.type === type) cache.set(tab.id, { url: tab.url, at: Date.now(), connection, reply });
+  if (reply.type === type && !reply.certificate_pending) cache.set(tab.id, { url: tab.url, at: Date.now(), connection, reply });
   return reply;
 }
 
@@ -204,13 +193,118 @@ function tell(tabId, message) {
   chrome.tabs.sendMessage(tabId, message, { frameId: 0 }).catch(() => {});
 }
 
-/** Stores what the person must finish in the extension's window, and opens it. */
-async function continueInPopup() {
+/** Keep the card available if the browser refuses a programmatic popup. */
+async function continueInPopup(tab) {
   try {
-    await chrome.action.openPopup();
+    const current = await chrome.tabs.get(tab.id);
+    if (!current || current.active === false || current.url !== tab.url) return false;
+    await chrome.action.openPopup(Number.isInteger(current.windowId) ? { windowId: current.windowId } : {});
     return true;
   } catch {
+    markWarning(tab.id);
     return false;
+  }
+}
+
+// A login chosen under a field can need a typed check. The extension's
+// own toolbar collects it once for that one HTTPS action, without opening
+// the vault window. Nothing here contains a password, a PIN or a username.
+const inlineChecks = new Map();
+const INLINE_CHECK_MS = 60_000;
+
+async function sameTab(tabId, url) {
+  const tab = await chrome.tabs.get(tabId).catch(() => undefined);
+  return tab?.active === true && tab.url === url && !tab.pendingUrl;
+}
+
+async function offerDocument(tabId, url, offer) {
+  if (!offer || !url.startsWith("https://") || !(await sameTab(tabId, url)) || await agentChosen()) return;
+  const [top] = await chrome.scripting.executeScript({
+    target: { tabId, frameIds: [0] },
+    func: (id, at) => window === window.top && window.origin === at && location.origin === at &&
+      globalThis.VaultOffer?.id === id && globalThis.VaultAgent?.driven() === false,
+    args: [offer, originOf(url)],
+  }).catch(() => []);
+  if (top?.result === true) return top.documentId;
+}
+
+async function continueFill(tab, type, id, offer, connection, reply, stamp) {
+  if (reply.code === "item_locked" && ["pin", "password"].includes(reply.check)) {
+    const documentId = await offerDocument(tab.id, tab.url, offer);
+    if (documentId) {
+      const pending = {
+        ticket: crypto.randomUUID(), at: performance.now(), url: tab.url, type, id,
+        offer, connection, documentId, check: reply.check, stamp,
+      };
+      clearTimeout(inlineChecks.get(tab.id)?.timer);
+      inlineChecks.set(tab.id, pending);
+      // This expires even if the worker stays alive. A stopped worker
+      // loses the selection automatically.
+      pending.timer = setTimeout(() => dropInlineCheck(tab.id, pending), INLINE_CHECK_MS);
+      return { done: false, checking: true, popup: await continueInPopup(tab) };
+    }
+  }
+  // No supported document id, no method, or an origin that needs review.
+  const popup = (reply.code === "item_locked" || reply.code === "untrusted_certificate") && await continueInPopup(tab);
+  return { done: false, popup };
+}
+
+function dropInlineCheck(tabId, pending) {
+  if (inlineChecks.get(tabId) !== pending) return;
+  clearTimeout(pending.timer);
+  inlineChecks.delete(tabId);
+  tell(tabId, { kind: "close", which: "logins", offer: pending.offer });
+}
+
+/** Only the toolbar can claim or answer a pending check. It never chooses
+ * the item or target, receives credentials or gets a reusable window token. */
+async function inlineCheck(message) {
+  const { tabId, connection, action, ticket } = message;
+  const pending = inlineChecks.get(tabId);
+  const changed = { type: "window_fill", result: "wrong_page" };
+  if (!pending || pending.connection !== connection) return;
+  if (action !== "claim" && ticket !== pending.ticket) return;
+  if (action === "cancel") return dropInlineCheck(tabId, pending);
+  const { url, documentId, offer, type, id, stamp } = pending;
+  const current = async () => await offerDocument(tabId, url, offer) === documentId &&
+    inlineChecks.get(tabId) === pending && performance.now() - pending.at < INLINE_CHECK_MS;
+  if (!(await current())) {
+    dropInlineCheck(tabId, pending);
+    return changed;
+  }
+  if (action === "claim") {
+    if (pending.claimed) return;
+    pending.claimed = true;
+    return { type: "inline_check", ticket: pending.ticket, check: pending.check, origin: originOf(url), fill: type };
+  }
+  if (action !== "confirm" || !pending.claimed || pending.sending ||
+      typeof message.check !== "string" || !message.check || message.check.length > 256) return;
+  pending.sending = true;
+  let retry = false;
+  try {
+    const reply = await ask({ type, url, id, stamp, check: message.check }, { connection });
+    try {
+      if (!(await current())) return changed;
+      if (reply.code === "wrong_check") {
+        retry = true;
+        return { type: "error", code: reply.code, left: reply.left };
+      }
+      if (reply.code === "changed_since") known.delete(tabId);
+      if (reply.type !== type) return { type: "error", code: reply.code || "failed" };
+      if (reply.origin !== originOf(url)) return changed;
+      const [applied] = await chrome.scripting.executeScript({
+        target: { tabId, documentIds: [documentId] },
+        func: type === "fill" ? fillLogin : fillCode,
+        args: type === "fill" ? [reply.origin, reply.username, reply.password, offer] : [reply.origin, reply.code, offer],
+      }).catch(() => []);
+      return { type: "window_fill", result: applied?.result || "failed" };
+    } finally {
+      reply.password = "";
+      reply.code = "";
+    }
+  } finally {
+    pending.sending = false;
+    if (!retry) dropInlineCheck(tabId, pending);
   }
 }
 
@@ -240,56 +334,37 @@ async function suggestFor(tab, rules, connection) {
   return undefined;
 }
 
-async function fillFromFrame(tab, id, offer, connection) {
+/** The frame selected one login or code for the field that created its
+ * offer. Recheck the active page after any operating system prompt. */
+async function fillFromFrame(tab, message) {
+  const { id, connection = null, offer = "" } = message;
+  const code = message.kind === "frame-code";
+  const type = code ? "code" : "fill";
   const listed = await loginsFor(tab, connection);
   const entry = listed.type === "logins" ? listed.items.find((item) => item.id === id) : undefined;
-  if (!entry) return { done: false };
-  const reply = await ask({ type: "fill", url: tab.url, id, hello: entry.locked && listed.hello }, { connection });
-  if (reply.type !== "fill") {
-    // Windows Hello is not set up, or was closed: the PIN is typed in the extension's own
-    // window, never inside a page.
-    const popup = (reply.code === "item_locked" || reply.code === "untrusted_certificate") && (await continueInPopup());
-    return { done: false, popup };
-  }
-  const now = await chrome.tabs.get(tab.id);
-  if (originOf(now.url) !== reply.origin) return { done: false };
-  try {
-    const [result] = await chrome.scripting.executeScript({
-      target: { tabId: tab.id, frameIds: [0] },
-      func: fillLogin,
-      // The card's offer: only the field it was shown under, and that field's form, get it.
-      args: [reply.origin, reply.username, reply.password, offer],
-    });
-    return { done: ["both", "password", "username"].includes(result?.result) };
-  } catch {
+  if (!entry || (code && !entry.has_code) || (message.stamp && message.stamp !== entry.stamp)) {
     return { done: false };
   }
-}
-
-/** Types the current one-time code of login `id` into the page's code field. */
-async function codeFromFrame(tab, id, offer, connection) {
-  const listed = await loginsFor(tab, connection);
-  const entry =
-    listed.type === "logins" ? listed.items.find((item) => item.id === id && item.has_code) : undefined;
-  if (!entry) return { done: false };
-  const reply = await ask({ type: "code", url: tab.url, id, hello: entry.locked && listed.hello }, { connection });
-  if (reply.type !== "code") {
-    // The PIN, or "Fill anyway" on a site whose certificate Windows refused: decided in the
-    // extension's own window, never inside a page.
-    const popup = (reply.code === "item_locked" || reply.code === "untrusted_certificate") && (await continueInPopup());
-    return { done: false, popup };
+  const url = tab.url;
+  const reply = await ask({ type, url, id, stamp: entry.stamp, hello: Boolean(entry.locked && listed.hello) }, { connection });
+  if (reply.type !== type) {
+    if (reply.code === "changed_since") known.delete(tab.id);
+    return continueFill(tab, type, id, offer, connection, reply, entry.stamp);
   }
-  const now = await chrome.tabs.get(tab.id);
-  if (originOf(now.url) !== reply.origin) return { done: false };
   try {
+    if (!(await sameTab(tab.id, url)) || originOf(url) !== reply.origin || await agentChosen()) return { done: false };
     const [result] = await chrome.scripting.executeScript({
       target: { tabId: tab.id, frameIds: [0] },
-      func: fillCode,
-      args: [reply.origin, reply.code, offer],
+      func: code ? fillCode : fillLogin,
+      // Only the selected field and its original form may receive it.
+      args: code ? [reply.origin, reply.code, offer] : [reply.origin, reply.username, reply.password, offer],
     });
-    return { done: result?.result === "filled" };
+    return { done: code ? result?.result === "filled" : ["both", "password", "username"].includes(result?.result) };
   } catch {
     return { done: false };
+  } finally {
+    reply.password = "";
+    reply.code = "";
   }
 }
 
@@ -308,7 +383,7 @@ async function identityFromFrame(tab, id, connection) {
   if (!entry) return { done: false };
   const reply = await ask({ type: "identity_fill", url: tab.url, id, hello: Boolean(entry.locked && identities.hello) }, { connection });
   if (reply.type !== "identity_fill") {
-    const popup = reply.code === "item_locked" && (await continueInPopup());
+    const popup = (reply.code === "item_locked" || reply.code === "untrusted_certificate") && (await continueInPopup(tab));
     return { done: false, popup };
   }
   const now = await chrome.tabs.get(tab.id);
@@ -344,7 +419,7 @@ async function cardFromFrame(tab, id, connection, offerId) {
   // The PIN, a card's security code (typed to confirm it, never in a page) or a certificate
   // Windows doesn't trust: asked in the extension's window.
   const asks = ["item_locked", "security_code_needed", "untrusted_certificate"];
-  if (asks.includes(outcome.reply?.code)) return { done: false, popup: await continueInPopup() };
+  if (asks.includes(outcome.reply?.code)) return { done: false, popup: await continueInPopup(tab) };
   return { done: outcome.done, waiting: outcome.waiting };
 }
 
@@ -418,9 +493,13 @@ async function submitted(tab, message) {
   const origin =
     listed.type === "logins" ? listed.origin : listed.code === "locked" && page.startsWith("https://") ? page : "";
   if (!origin) return;
-  const saved = listed.type === "logins" && listed.items.find((item) => item.username === username);
+  const accounts = listed.type === "logins" ? listed.items : [];
+  const saved = accounts.find((item) => item.username === username);
+  // A whole-item lock redacts the username in a listing. Only the app
+  // can tell a new account from an update in that case.
+  const mayBeHidden = accounts.some((item) => item.locked && !item.username);
   let update;
-  if (saved) {
+  if (saved || mayBeHidden) {
     // Already saved: offered again only as an update, when the app says the password typed is
     // another one (or can't tell, for a locked login).
     //
@@ -434,11 +513,13 @@ async function submitted(tab, message) {
     // page script asks for is trusted too), and a login behind the item lock is never
     // compared (the app answers "can't tell", and the card always comes).
     const reply = await ask({ type: "changed", url: tab.url, username, password }, { connection });
-    if (reply.type !== "changed" || reply.changed === false) return;
-    // The stamp names the version of the login the app compared: the update the card offers
-    // is for that version only (`updateRequest`).
-    const stamp = typeof reply.stamp === "string" && reply.stamp.length <= 128 ? reply.stamp : "";
-    update = { id: reply.id, locked: reply.changed === null || saved.locked, stamp };
+    if (reply.type === "changed" && reply.changed !== false) {
+      // The update the card offers is for that version only.
+      const stamp = typeof reply.stamp === "string" && reply.stamp.length <= 128 ? reply.stamp : "";
+      update = { id: reply.id, locked: reply.changed === null || saved?.locked === true, stamp };
+    } else if (!mayBeHidden || reply.code !== "no_match") {
+      return;
+    }
   }
   // Each offer has an id: the card says which login it shows, and Save acts on that one only,
   // never on a later offer of the same tab (another sign-in, another page) it didn't show.
@@ -490,7 +571,7 @@ async function saveFromFrame(tab, offer) {
       known.delete(tab.id);
       return { done: false, changed: true };
     }
-    const popup = reply.code === "item_locked" && (await continueInPopup());
+    const popup = reply.code === "item_locked" && (await continueInPopup(tab));
     return { done: false, popup };
   }
   const reply = await ask({
@@ -505,7 +586,7 @@ async function saveFromFrame(tab, offer) {
     // Queued: the vault is locked; the frame says so before it closes.
     return { done: true, queued: Boolean(reply.queued) };
   }
-  const popup = reply.code === "item_locked" && (await continueInPopup());
+  const popup = reply.code === "item_locked" && (await continueInPopup(tab));
   return { done: false, popup };
 }
 
@@ -534,6 +615,55 @@ async function takeWarnings(tabId) {
   return shown;
 }
 
+// A system check can take focus away from the toolbar and destroy the
+// popup. The worker owns that one fill until it has been applied or refused.
+// Bind to the exact live top document before asking the app. Do not put the
+// credentials, or the token, in a runtime message or session storage.
+async function fillFromWindow(message) {
+  const { tabId, url, connection, id, type } = message;
+  const refused = { type: "error", code: "unverified" };
+  const changed = { type: "window_fill", result: "wrong_page" };
+  if (!Number.isInteger(tabId) || typeof url !== "string" || typeof id !== "string"
+      || !["fill", "code"].includes(type)) return refused;
+  const origin = originOf(url);
+  const http = origin.startsWith("http://");
+  if (!origin.startsWith("https://") && !(http && type === "fill" && message.anyway === true)) return refused;
+  const kept = (await chrome.storage.session.get(WINDOW_KEY))[WINDOW_KEY];
+  if (!kept?.token || kept.connection !== connection) return refused;
+  const active = () => sameTab(tabId, url);
+  if (!(await active())) return changed;
+  const [probe] = await chrome.scripting.executeScript({
+    target: { tabId, frameIds: [0] },
+    func: (at) => window === window.top && window.origin === at && location.origin === at,
+    args: [origin],
+  }).catch(() => []);
+  if (probe?.result !== true) return changed;
+  // Browsers without documentIds use the original popup path, before any
+  // device check. There is no retry of an already authorized operation.
+  if (!probe.documentId) return { type: "no_document_id" };
+  const request = { type, url, id, stamp: message.stamp, hello: true };
+  if (message.anyway === true) request.anyway = true;
+  const reply = await ask(request, { connection, window: kept.token });
+  if (reply.type !== type) {
+    if (reply.type !== "error") return refused;
+    return { type: "error", code: reply.code, check: reply.check, certificate_pending: reply.certificate_pending };
+  }
+  try {
+    if (reply.origin !== origin || !(await active())) return changed;
+    const [applied] = await chrome.scripting.executeScript({
+      target: { tabId, documentIds: [probe.documentId] },
+      func: type === "fill" ? fillLogin : fillCode,
+      args: type === "code" ? [origin, reply.code] : http
+        ? [origin, reply.username, reply.password, null, null, null, true]
+        : [origin, reply.username, reply.password],
+    }).catch(() => []);
+    return { type: "window_fill", result: applied?.result || "failed" };
+  } finally {
+    reply.password = "";
+    reply.code = "";
+  }
+}
+
 async function handle(message, sender) {
   const tab = sender.tab;
   if (sender.id !== chrome.runtime.id || typeof message?.kind !== "string") return undefined;
@@ -547,6 +677,12 @@ async function handle(message, sender) {
   // The extension's window, opened for the person: Windows Hello or the item lock's answer,
   // asked of the app here so the token outlives a popup the Hello prompt closed
   // (window-worker.js).
+  if (message.kind === "inline-check") {
+    return fromWindow(sender, chrome.runtime.getURL("popup.html")) ? inlineCheck(message) : undefined;
+  }
+  if (message.kind === "window-fill") {
+    return fromWindow(sender, chrome.runtime.getURL("popup.html")) ? fillFromWindow(message) : undefined;
+  }
   if (message.kind === "open-window") {
     return fromWindow(sender, chrome.runtime.getURL("popup.html")) ? openWindow(message, ask) : undefined;
   }
@@ -593,8 +729,13 @@ async function handle(message, sender) {
       case "field-focused": {
         const listed = await loginsFor(tab);
         const connection = listed.connection ?? null;
-        // Where no card can be clicked (content.js): only whether the page looks like a
-        // saved site it isn't.
+        // Warn before offering a login, code, generated password or personal
+        // details, even when the vault has no login saved for this origin.
+        if (listed.type === "logins" && listed.untrusted_certificate && listed.origin === originOf(tab.url)) {
+          if (message.framed === false) markWarning(tab.id);
+          return { show: "certificate" };
+        }
+        // Where no card can be clicked (content.js), mark a lookalike in the toolbar.
         if (message.framed === false) {
           const looks = Boolean(lookalikeOf(listed));
           if (looks) markWarning(tab.id);
@@ -706,8 +847,9 @@ async function handle(message, sender) {
         connection: listed.connection,
         hello: listed.hello,
         check: listed.check,
-        items: listed.items.map(({ id, title, username, locked, has_code }) => ({
+        items: listed.items.map(({ id, stamp, title, username, locked, has_code }) => ({
           id,
+          ...(stamp ? { stamp } : {}),
           title,
           username,
           locked,
@@ -725,8 +867,9 @@ async function handle(message, sender) {
         connection: cards.connection,
         hello: cards.hello,
         check: cards.check,
-        items: cards.items.map(({ id, hint, brand, locked }) => ({
+        items: cards.items.map(({ id, title, hint, brand, locked }) => ({
           id,
+          ...(hint || !title ? {} : { title }),
           hint,
           brand,
           locked,
@@ -755,8 +898,8 @@ async function handle(message, sender) {
           func: (id, origin, token, field, value) => globalThis.VaultOffer?.id === id &&
             globalThis.VaultPersonal?.fill(origin, token, field, value),
           args: [message.offer, reply.origin, chosen.token, chosen.field, reply.value]});
-      } else if (reply.code === "item_locked") {
-        await continueInPopup();
+      } else if (reply.code === "item_locked" || reply.code === "untrusted_certificate") {
+        await continueInPopup(tab);
       }
       tell(tab.id, { kind: "close", which: "logins" });
       return;
@@ -809,14 +952,11 @@ async function handle(message, sender) {
       tell(tab.id, { kind: "close", which: "logins", offer: message.fieldOffer });
       return outcome;
     }
-    case "frame-fill": {
-      const outcome = await fillFromFrame(tab, String(message.id), String(message.offer ?? ""), message.connection ?? null);
-      tell(tab.id, { kind: "close", which: "logins" });
-      return outcome;
-    }
+    case "frame-fill":
     case "frame-code": {
-      const outcome = await codeFromFrame(tab, String(message.id), String(message.offer ?? ""), message.connection ?? null);
-      tell(tab.id, { kind: "close", which: "logins" });
+      const outcome = await fillFromFrame(tab, message);
+      // The offer must survive while the toolbar verifies the selection.
+      if (!outcome.checking) tell(tab.id, { kind: "close", which: "logins", offer: message.offer });
       return outcome;
     }
     case "frame-suggest": {
@@ -861,6 +1001,11 @@ async function handle(message, sender) {
       // What a warning frame shows: names of sites, never a password.
       const about = String(message.about ?? "");
       if (about === "http" && originOf(tab.url)?.startsWith("http://")) return { page: originOf(tab.url) };
+      if (about === "certificate") {
+        const listed = await loginsFor(tab);
+        if (!listed.untrusted_certificate || listed.origin !== originOf(tab.url) || !listed.origin?.startsWith("https://")) return {};
+        return { page: listed.origin, unknown: !!(listed.certificate_unknown || listed.certificate_pending) };
+      }
       if (about === "kit" || about === "kit-typed") return { kit: true };
       if (about === "lookalike") {
         const found = lookalikeOf(await loginsFor(tab));
@@ -882,10 +1027,11 @@ async function handle(message, sender) {
       return outcome;
     }
     case "frame-manage": {
-      // The extension's own window, on the logins of this site.
-      tell(tab.id, { kind: "close", which: "logins" });
-      await continueInPopup();
-      return undefined;
+      const popup = await continueInPopup(tab);
+      if (popup && inlineChecks.get(tab.id)?.offer !== message.offer) {
+        tell(tab.id, { kind: "close", which: "logins", offer: message.offer });
+      }
+      return { popup };
     }
     case "frame-dismiss":
       // A warning in the corner sits where the save card does, and offers nothing to drop.
@@ -949,6 +1095,8 @@ checkForUpdate().catch(() => {});
 watchAgentJobs();
 
 chrome.tabs.onRemoved.addListener((tabId) => {
+  clearTimeout(inlineChecks.get(tabId)?.timer);
+  inlineChecks.delete(tabId);
   known.delete(tabId);
   cardsKnown.delete(tabId);
   identitiesKnown.delete(tabId);

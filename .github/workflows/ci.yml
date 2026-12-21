@@ -105,26 +105,46 @@ jobs:
         run: node --test apps/extension/test/*.test.mjs
 
   android:
-    name: Phone app's resources and Java
+    name: Android (Rust, Java and resources)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: read
     env:
       BUILD_TOOLS: 36.0.0
+      NDK_VERSION: 30.0.16248370
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Android platform and build tools
+      - name: Android SDK and NDK
         run: |
           sdkmanager="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           yes | "$sdkmanager" --licenses > /dev/null || true
           for attempt in 1 2 3; do
-            "$sdkmanager" --install "platforms;android-35" "build-tools;$BUILD_TOOLS" > /dev/null && break
+            "$sdkmanager" --install "ndk;$NDK_VERSION" "platforms;android-35" "build-tools;$BUILD_TOOLS" > /dev/null && break
             if [ "$attempt" = 3 ]; then exit 1; fi
             sleep 30
           done
+      # Host builds leave the Android crate empty. Check the same ABI and
+      # minimum platform as the APK before changes reach the release branch.
+      - name: Rust toolchain for Android
+        run: rustup target add aarch64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Android Rust and JNI
+        run: |
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:?Missing Android SDK on runner}"
+          export JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME_17_X64}"
+          export ANDROID_PLATFORM=android-35
+          export ANDROID_BUILD_TOOLS_VERSION="$BUILD_TOOLS"
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK_VERSION"
+          bin="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC_aarch64_linux_android="$bin/aarch64-linux-android31-clang"
+          export AR_aarch64_linux_android="$bin/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$bin/aarch64-linux-android31-clang"
+          cargo clippy --locked -p vault-mobile-android --target aarch64-linux-android -- -D warnings
       # What Gradle compiles of the phone app besides the Rust library (release.yml builds the
       # whole APK): res/ (an apostrophe left unescaped in strings.xml once broke a release) and
       # java/.
@@ -215,7 +235,7 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             libtss2-dev libtss2-tcti-swtpm0t64 swtpm swtpm-tools tpm2-tools libfontconfig1-dev libxkbcommon-dev \
-            openssh-client desktop-file-utils shared-mime-info xvfb xauth dbus-daemon \
+            openssl openssh-client desktop-file-utils shared-mime-info xvfb xauth dbus-daemon \
             python3-dbus python3-gi python3-pil python3-xlib libxkbcommon-x11-0 uidmap \
             gnome-shell libgl1-mesa-dri pipewire-bin gstreamer1.0-pipewire \
             gstreamer1.0-plugins-base gir1.2-gstreamer-1.0

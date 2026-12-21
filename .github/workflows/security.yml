@@ -47,7 +47,9 @@ jobs:
       - name: Toolchain
         run: rustup show active-toolchain
       - name: Advisories and licences
-        run: '"$RUNNER_TEMP/cargo-deny" --locked check advisories licenses'
+        run: |
+          "$RUNNER_TEMP/cargo-deny" --locked check advisories licenses
+          "$RUNNER_TEMP/cargo-deny" --manifest-path fuzz/Cargo.toml --locked check advisories licenses
 
   secrets:
     name: Secrets in the history (gitleaks)

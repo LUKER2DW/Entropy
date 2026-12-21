@@ -4,6 +4,11 @@ unit=vault-updater.service
 if [ -d /run/systemd/system ]; then
     systemctl --system daemon-reload >/dev/null || true
 fi
+# The TPM rule is gone: the device's access as udev gives it otherwise.
+if [ "$1" = remove ] && command -v udevadm >/dev/null 2>&1 && [ -d /run/udev ]; then
+    udevadm control --reload >/dev/null 2>&1 || true
+    udevadm trigger --subsystem-match=tpmrm --action=change >/dev/null 2>&1 || true
+fi
 helper=true
 command -v deb-systemd-helper >/dev/null 2>&1 && helper=deb-systemd-helper
 case "$1" in

@@ -122,6 +122,8 @@ try {
             Remove-Item -Force $archive
         }
         & $exe --locked check advisories licenses; Assert-Exit "cargo deny check advisories licenses"
+        & $exe --manifest-path fuzz/Cargo.toml --locked check advisories licenses
+        Assert-Exit "cargo deny check advisories licenses (fuzz)"
     }
     Invoke-Check "Workflows (actionlint)" {
         if (-not (Get-Command actionlint -ErrorAction SilentlyContinue)) {

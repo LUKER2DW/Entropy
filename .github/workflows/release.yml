@@ -59,11 +59,14 @@ on:
       - "apps/cli/**"
       - "apps/desktop/**"
       - "apps/extension/**"
+      - "apps/mcp/**"
       - "apps/mobile/**"
       - "apps/mobile-android/**"
       - "apps/server/**"
       - "apps/updater/**"
       - "crates/**"
+      - "vendor/**"
+      - "apps/windows-version-info.rs"
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"
@@ -133,6 +136,17 @@ jobs:
               exit 1
             fi
           done
+          # Catch missing notes before building artifacts or asking for signing approval.
+          if ! grep -Fq "## [$version] -" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::Missing release notes for $version"
+            exit 1
+          fi
+          for file in apps/mobile/ui/app.slint apps/desktop/ui/whats_new.slint; do
+            if ! grep -Fq "version: \"$version\"" "$file"; then
+              echo "::error file=$file::Missing in-app release notes for $version"
+              exit 1
+            fi
+          done
           tag="v$version"
           publish=false
           if [ "$GITHUB_REF" = refs/heads/main ]; then
@@ -189,6 +203,9 @@ jobs:
       - name: Rust library
         run: |
           export ANDROID_HOME="${ANDROID_SDK_ROOT:?Missing Android SDK on runner}"
+          export JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME_17_X64}"
+          export ANDROID_PLATFORM=android-35
+          export ANDROID_BUILD_TOOLS_VERSION="$BUILD_TOOLS"
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK_VERSION"
           bin="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
           export CC_aarch64_linux_android="$bin/aarch64-linux-android31-clang"

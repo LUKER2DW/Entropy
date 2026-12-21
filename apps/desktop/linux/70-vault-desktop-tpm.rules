@@ -1,0 +1,5 @@
+# Entropy keeps each vault's Secret Key under a key in the TPM. The kernel's resource
+# manager (/dev/tpmrm0) is otherwise only for the tss group: this gives the user of the
+# active local session access to it, as logind gives them the sound card or a camera.
+# The raw device (/dev/tpm0) stays as it was.
+SUBSYSTEM=="tpmrm", KERNEL=="tpmrm[0-9]*", TAG+="uaccess"

@@ -34,6 +34,7 @@ if [[ ${VAULT_TEST_UPDATER:-} == 1 ]]; then
 fi
 
 if [[ ${1:-} == --integration ]]; then
+    cargo test --locked -p vault-platform --test site_certificate -- --ignored
     VAULT_TEST_XVFB=1 xvfb-run -a cargo test --locked -p vault-platform --features linux-tpm \
         --lib isolated_clipboard_preserves_a_later_copy -- --ignored
     VAULT_TEST_XVFB=1 xvfb-run -a /usr/bin/python3 tools/test-linux-memory.py

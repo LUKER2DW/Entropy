@@ -44,6 +44,12 @@ strip --strip-unneeded "$updater"
 bash apps/desktop/linux/check-elf.sh "$updater"
 install -Dm644 apps/desktop/linux/updater/vault-updater.service \
     "$pkg/usr/lib/systemd/system/vault-updater.service"
+# The TPM's resource manager for the signed-in user (before 73-seat-late.rules applies it).
+install -Dm644 apps/desktop/linux/70-vault-desktop-tpm.rules \
+    "$pkg/usr/lib/udev/rules.d/70-vault-desktop-tpm.rules"
+# The account password as the presence check (quick_unlock/account.rs), asked by polkit.
+install -Dm644 apps/desktop/linux/org.entropy.vault.policy \
+    "$pkg/usr/share/polkit-1/actions/org.entropy.vault.policy"
 for script in postinst prerm postrm; do
     install -m755 "apps/desktop/linux/updater/$script" "$pkg/DEBIAN/$script"
 done
@@ -110,7 +116,7 @@ Maintainer: Entropy developers <maintainers@example.invalid>
 Section: utils
 Priority: optional
 Depends: $dependencies$extra, init-system-helpers, libtss2-tcti-device0t64, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libxcb1, libgl1, libegl1, xdg-utils, desktop-file-utils, shared-mime-info
-Recommends: gnome-keyring | org.freedesktop.secrets, openssh-client, xdg-desktop-portal
+Recommends: gnome-keyring | org.freedesktop.secrets, openssh-client, xdg-desktop-portal, polkitd
 Description: Entropy password manager for Linux (experimental)
  A local-first desktop preview for disposable test vaults, with the entropy
  command and an update service that installs only releases signed by the
@@ -130,6 +136,8 @@ for extension in vault-capture vault-recording; do
     relative="usr/share/gnome-shell/extensions/$extension@entropy.local"
     diff -r "$pkg/$relative" "$stage/check/$relative"
 done
+cmp "$root"/apps/desktop/linux/org.entropy.vault.policy "$stage/check/usr/share/polkit-1/actions/org.entropy.vault.policy"
+cmp "$root"/apps/desktop/linux/70-vault-desktop-tpm.rules "$stage/check/usr/lib/udev/rules.d/70-vault-desktop-tpm.rules"
 cmp "$cli" "$stage/check/usr/bin/entropy"
 cmp "$updater" "$stage/check/usr/lib/vault-desktop-preview/vault-updater"
 [[ "$(cat "$stage/check/usr/lib/vault-desktop-preview/variant")" == "$variant" ]]

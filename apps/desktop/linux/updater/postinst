@@ -11,6 +11,11 @@ if [ -e "$setup" ]; then
     [ "$(stat -c '%u:%a' "$setup")" = 0:755 ]
     "$setup" "$1"
 fi
+# The TPM rule takes effect now for the session already signed in.
+if command -v udevadm >/dev/null 2>&1 && [ -d /run/udev ]; then
+    udevadm control --reload >/dev/null 2>&1 || true
+    udevadm trigger --subsystem-match=tpmrm --action=change >/dev/null 2>&1 || true
+fi
 unit=vault-updater.service
 deb-systemd-helper unmask "$unit" >/dev/null || true
 # Enabled on the first installation; a later upgrade keeps what the administrator chose.

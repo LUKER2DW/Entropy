@@ -7,13 +7,10 @@ use std::rc::Rc;
 
 use slint::{ModelRc, VecModel};
 use vault_core::{ItemId, Vault, VaultSnapshot};
-use zeroize::Zeroizing;
 
 use crate::{
     asset_links::{Cached, Checked},
-    autofill::{
-        self, Arrival, Code, DropLink, Kept, LinkOffer, Linked, Login, LoginLabel, Recipient,
-    },
+    autofill::{self, Arrival, DropLink, Kept, LinkOffer, Linked, LoginLabel, Recipient},
     ui::LinkChoiceRow,
 };
 
@@ -29,12 +26,7 @@ fn fetcher() -> crate::asset_links::Offline {
     crate::asset_links::Offline
 }
 
-/// Seconds since 1970, for a code.
-fn now_seconds() -> u64 {
-    web_time::SystemTime::now()
-        .duration_since(web_time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
-}
+use crate::autofill::selection::{Answer, Field, Refused, Request};
 
 use super::{Controller, notice};
 
@@ -122,128 +114,62 @@ impl Controller {
         Some(LoginLabel::for_recipient(&kept.labels, to, code))
     }
 
-    pub fn autofill_choices(&self, field: autofill::FormField) -> Option<Vec<String>> {
-        Some(field.choices(self.state.borrow().vault.as_ref()?))
-    }
-
-    pub fn autofill_value(
-        &self,
-        field: autofill::FormField,
-        id: &str,
-        to: &Recipient,
-    ) -> Option<Zeroizing<String>> {
-        let (title, value) = field.read(self.state.borrow().vault.as_ref()?, id)?;
-        self.log_event(
-            super::security::kind::AUTOFILL_GAVE,
-            to.name(),
-            &title,
-            "personal",
-        );
-        Some(value)
-    }
-
-    /// The logins of the open vault saved for `to`; `None` while the vault is locked.
-    pub fn autofill_logins(&self, to: &Recipient) -> Option<Vec<Login>> {
-        let state = self.state.borrow();
-        let vault = state.vault.as_ref()?;
-        Some(autofill::logins_for(vault, to))
-    }
-
-    pub fn autofill_has_protected_login(&self, to: &Recipient) -> bool {
-        self.state
-            .borrow()
-            .vault
-            .as_ref()
-            .is_some_and(|vault| autofill::has_protected_login(vault, to))
-    }
-
-    /// The app's private website picker, reached after Android authenticated the user.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn autofill_website(
+    /// The keyboard gets only public rows. The private picker runs after Android
+    /// confirmed the person and never receives passwords or live codes.
+    pub fn autofill_offers(
         &self,
         to: &Recipient,
-        choice: Option<&str>,
-        remember: bool,
+        field: Field,
+        private: bool,
     ) -> Option<Vec<String>> {
-        let mut state = self.state.borrow_mut();
-        let vault = state.vault.as_mut()?;
-        let Some(choice) = choice else {
-            return Some(autofill::website_choices(vault, to));
-        };
-        let (id, login, facet) = autofill::chosen_website(vault, to, choice)?;
-        if remember {
-            let mut item = vault.get_item(&id).ok()?;
-            if !item.urls.iter().any(|url| {
-                vault_core::app_address::signed_identity(url)
-                    == vault_core::app_address::signed_identity(&facet)
-            }) {
-                let before = vault.snapshot();
-                item.urls.push(facet);
-                vault.update_item(&id, &item).ok()?;
-                drop(state);
-                if !self.save() {
-                    self.take_out_again(before);
-                    return None;
-                }
-                self.refresh_list();
-            } else {
-                drop(state);
-            }
-        } else {
-            drop(state);
-        }
-        self.log_event(
-            super::security::kind::AUTOFILL_GAVE,
-            to.name(),
-            &login.title,
-            super::security::gave::LOGIN,
-        );
-        Some(vec![login.username.clone(), login.password.to_string()])
-    }
-
-    /// One login of the open vault by its id, only while it still belongs to `to`.
-    pub fn autofill_login(&self, id: &str, to: &Recipient) -> Option<Login> {
-        let login = {
-            let state = self.state.borrow();
-            let vault = state.vault.as_ref()?;
-            autofill::login_by_id(vault, id, to)?
-        };
-        self.log_event(
-            super::security::kind::AUTOFILL_GAVE,
-            to.name(),
-            &login.title,
-            super::security::gave::LOGIN,
-        );
-        Some(login)
-    }
-
-    /// The logins of the open vault saved for `to` with a time-based code (no code in them:
-    /// an offer); `None` while the vault is locked.
-    pub fn autofill_codes(&self, to: &Recipient) -> Option<Vec<Code>> {
         let state = self.state.borrow();
-        let vault = state.vault.as_ref()?;
-        let mut codes = autofill::codes_for(vault, to, now_seconds());
-        for code in &mut codes {
-            code.code = Zeroizing::new(String::new());
-        }
-        Some(codes)
+        Some(field.choices(state.vault.as_ref()?, to, private))
     }
 
-    /// The current code of one login of the open vault, only while it still belongs to `to`
-    /// (the shell confirmed with the phone's check first). Filled, never copied.
-    pub fn autofill_code(&self, id: &str, to: &Recipient) -> Option<Code> {
-        let code = {
-            let state = self.state.borrow();
-            let vault = state.vault.as_ref()?;
-            autofill::code_by_id(vault, id, to, now_seconds())?
+    /// Read just the selected value. This check never extends the UI grace period.
+    pub fn autofill_select(&self, request: Request) -> Result<Answer, Refused> {
+        let site = request.to.name().to_owned();
+        let what = match request.field {
+            Field::Login => super::security::gave::LOGIN,
+            #[cfg(not(target_arch = "wasm32"))]
+            Field::Website { .. } => super::security::gave::LOGIN,
+            Field::Code => super::security::gave::CODE,
+            Field::Personal(_) => "personal",
         };
-        self.log_event(
-            super::security::kind::AUTOFILL_GAVE,
-            to.name(),
-            &code.title,
-            super::security::gave::CODE,
-        );
-        Some(code)
+        let folder = self.folder();
+        let clock = self.clock();
+        #[cfg(not(target_arch = "wasm32"))]
+        let before = request
+            .field
+            .remember()
+            .then(|| self.state.borrow().vault.as_ref().map(Vault::snapshot))
+            .flatten();
+        let result = {
+            let mut state = self.state.borrow_mut();
+            let vault = state.vault.as_mut().ok_or(Refused::Unavailable)?;
+            request.answer(vault, &folder, clock)
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(before) = before
+            && result.is_ok()
+        {
+            if !self.save() {
+                self.take_out_again(before);
+                return Err(Refused::Unavailable);
+            }
+            self.refresh_list();
+        }
+        match &result {
+            Ok(answer) => self.log_event(
+                super::security::kind::AUTOFILL_GAVE,
+                &site,
+                &answer.title,
+                what,
+            ),
+            Err(Refused::Lock) => self.lock(),
+            _ => {}
+        }
+        result
     }
 
     /// "Save to Vault?" from another app, with the vault open: the login is added (or its
@@ -413,7 +339,7 @@ impl Controller {
             return;
         }
         let folder = self.folder();
-        let now = i64::try_from(now_seconds()).unwrap_or(i64::MAX);
+        let now = crate::view::now_unix();
         let (proven, unknown): (Vec<_>, Vec<_>) = links.into_iter().partition(|(_, link)| {
             link.proven(&Cached {
                 folder: &folder,

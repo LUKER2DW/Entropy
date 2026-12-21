@@ -196,7 +196,7 @@ export global Words {
         if (code == 10) { return @tr("That isn't a setup key for one-time codes. Paste the key the site shows under “Can't scan it?”."); }
         if (code == 11) { return @tr("Pick at least one kind of character."); }
         if (code == 13) { return @tr("That isn't the current master password."); }
-        if (code == 14) { return @tr("The two new passwords are different. Type them again."); }
+        if (code == 14) { return @tr("The two entries do not match. Type them again."); }
         if (code == 15) { return @tr("Use at least 12 characters. A few random words are easiest."); }
         if (code == 16) { return @tr("The copy didn't pass its check, so it was deleted ({}). Try another place.", detail); }
         if (code == 17) { return @tr("That card number doesn't check out. Look at the digits again."); }
@@ -238,7 +238,10 @@ export global Words {
         if (code == 46) { return @tr("That password is too easy to guess to guard the file on its own: whoever gets the file can try guesses for as long as they like. Use a generated passphrase, or a longer password that isn't made of common words."); }
         if (code == 47) { return @tr("Too many failed tries in a row: wait until the countdown ends, then try again."); }
         if (code == 48) { return @tr("A PIN is 4 to 12 digits, an item password at least 6 characters."); }
-        if (code == 49) { return @tr("The item lock is closed: type its current PIN or password too."); }
+        if (code == 49) { return @tr("Enter the current item PIN or password."); }
+        if (code == 50) { return @tr("Wait {} seconds before trying again.", detail); }
+        if (code == 51) { return @tr("Too many incorrect answers. Unlock the vault again."); }
+        if (code == 52) { return @tr("Could not verify this change. Reopen the vault and try again."); }
         if (code == 227) { return @tr("That isn't an Android app's package name. Type it as the app's page in the store shows it after id=, for example com.example.app."); }
         if (code == 235) { return @tr("Couldn't open the Android app. Check that it is installed and matches the saved app."); }
         if (code == 228) { return @tr("A bank code is three digits, such as 341."); }
@@ -280,7 +283,11 @@ export global Words {
         if (kind == 19) { return @tr("Use the renewed vault key"); }
         if (kind == 21) { return @tr("Remove this phone's copy after 10 failed tries?"); }
         if (kind == 26) { return @tr("Watch for leaks while the app is closed?"); }
-        if (kind == 24) { return @tr("Save the item lock?"); }
+        if (kind == 24) { return @tr("Confirm item lock changes"); }
+        if (kind == 27) { return @tr("Remember checks for one minute?"); }
+        if (kind == 28) { return @tr("Remember checks for five minutes?"); }
+        if (kind == 29) { return @tr("Stop asking on every use?"); }
+        if (kind == 30) { return @tr("Allow screenshots?"); }
         if (kind == 23) { return @tr("Replace the code in “{}”?", arg); }
         if (kind == 25) { return @tr("“{}” is already saved", arg); }
         if (kind == 250) { return arg == "" ? @tr("Remove this field?") : @tr("Remove the field “{}”?", arg); }
@@ -313,7 +320,9 @@ export global Words {
         if (kind == 251) { return @tr("It stops being hidden: its value shows on the item's page for anyone who looks at the screen, and copies without a check. The phone asks it's you first."); }
         if (kind == 21) { return @tr("After 10 failed tries in a row to unlock this vault here, this phone deletes its copy of the vault file, its unlock with the phone and the key in the phone's secure hardware behind it, the Secret Key kept on this phone, and this phone's sync key for the vault. Nothing is sent to your sync server: its copies stay, and your other devices keep the vault. To use it here again, join it again with an invite from another device."); }
         if (kind == 26) { return @tr("For each strong login password, this phone keeps 13 characters of its SHA-1 fingerprint and how often it was found in breaches, outside the vault, sealed by its secure hardware. Nothing says which login it belongs to. While the app is closed, Android checks them against new breaches and Entropy tells you if one turns up. Turning it off deletes that file, and so do 14 days without opening the app."); }
-        if (kind == 24) { return @tr("Your master password confirms the change. Every device that syncs this vault takes the new item lock at its next sync."); }
+        if (kind >= 27 && kind <= 29) { return @tr("Anyone using this open vault may see or copy secrets without a new check. Item locks and autofill still require confirmation."); }
+        if (kind == 30) { return @tr("Other apps may capture this screen. Entropy will still hide visible passwords from screenshots."); }
+        if (kind == 24) { return @tr("The lock applies to all synced devices. Fingerprint and screen lock settings stay on this phone."); }
         return "";
     }
     pure public function confirm-action(kind: int) -> string {
@@ -339,7 +348,7 @@ export global Words {
         if (kind == 19) { return @tr("Use the new key"); }
         if (kind == 21) { return @tr("Turn it on"); }
         if (kind == 26) { return @tr("Turn it on"); }
-        if (kind == 24) { return @tr("Save"); }
+        if (kind == 24 || (kind >= 27 && kind <= 30)) { return @tr("Confirm"); }
         if (kind == 23) { return @tr("Replace"); }
         if (kind == 25) { return @tr("Save anyway"); }
         if (kind == 250) { return @tr("Remove"); }
@@ -428,7 +437,7 @@ export global Words {
         if (code == 23) { return arg == "1" ? @tr("This phone uses the renewed vault key now and syncs again. Unlock with the phone is off until you turn it on again.") : @tr("This phone uses the renewed vault key now and syncs again."); }
         if (code == 24) { return @tr("The vault key was renewed on another device. Settings, Sync asks once for the new Secret Key, from the new emergency kit."); }
         if (code == 25) { return @tr("A passkey for “{}” was saved.", arg); }
-        if (code == 26) { return @tr("Nothing was shown or copied: this phone has no screen lock to ask. Set one in Android's settings, or turn off “Ask for the fingerprint or screen lock every time” in Settings, Security."); }
+        if (code == 26) { return @tr("Nothing was shown or copied. Set up a screen lock in Android or an item PIN in Settings → Security."); }
         if (code == 27) { return @tr("Nothing was shown or copied: the phone's check didn't pass ({}).", arg); }
         if (code == 29) { return @tr("This phone's copy of “{}” was removed after 10 failed tries to unlock it. The vault is still on your other devices and your sync server: join again with an invite to use it here.", arg); }
         if (code == 30) { return @tr("“{}” is in the trash: deleted for good after 30 days. The Trash filter brings it back.", arg); }
@@ -443,8 +452,10 @@ export global Words {
         if (code == 37) { return @tr("The leak check couldn't be made ({}).", arg); }
         if (code == 38) { return arg == "1" ? @tr("Leak check: one locked login wasn't checked, because the item lock keeps its password closed. None of the others is in a known breach. Open the item lock, then check again.") : @tr("Leak check: {} locked logins weren't checked, because the item lock keeps their passwords closed. None of the others is in a known breach. Open the item lock, then check again.", arg); }
         if (code == 39) { return @tr("Leak check done: {} found in known breaches. Change them first. Locked logins weren't checked: open the item lock, then check again.", arg); }
-        if (code == 38) { return @tr("Vault saved. The automatic backup could not finish."); }
-        if (code == 39) { return @tr("Some local backups could not be removed."); }
+        if (code == 224) { return @tr("Vault saved. The automatic backup could not finish."); }
+        if (code == 225) { return @tr("Some local backups could not be removed."); }
+        if (code == 226) { return @tr("Settings saved."); }
+        if (code == 227) { return @tr("Item lock saved. Use your item PIN or password until you enable the phone check."); }
         if (code == 40) { return @tr("Only the first {} pages are shown: the rest would take too much of the phone's memory. Save the file to see all of it.", arg); }
         if (code == 41) { return @tr("This PDF's pages are too large to show here. Save the file to see it."); }
         return "";
@@ -844,6 +855,73 @@ component SetRow inherits Rectangle {
         }
     }
     touch := TouchArea { clicked => { root.tap(); } }
+}
+
+// Long method names use the full row on narrow phones. Only the current
+// choice is visible until the person opens its list.
+component SettingPicker inherits VerticalLayout {
+    in property <string> icon;
+    in property <string> label;
+    in property <[string]> options;
+    in property <int> selected;
+    private property <bool> expanded;
+    callback picked(int);
+    SetRow {
+        icon: root.icon;
+        text: root.label;
+        detail: root.options[root.selected];
+        chevron: true;
+        clicked => { root.expanded = !root.expanded; }
+    }
+    Fold {
+        open: root.expanded;
+        VerticalLayout {
+            padding-bottom: 8px;
+            for option[i] in root.options: Rectangle {
+                min-height: 48px;
+                border-radius: Theme.radius;
+                background: hit.pressed ? Theme.hover : i == root.selected ? Theme.selected : transparent;
+                accessible-role: radio-button;
+                accessible-label: option;
+                accessible-checked: i == root.selected;
+                function pick() {
+                    root.expanded = false;
+                    if (i != root.selected) { root.picked(i); }
+                }
+                accessible-action-default => { self.pick(); }
+                HorizontalLayout {
+                    padding: 10px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 16px;
+                            height: 16px;
+                            border-radius: 8px;
+                            border-width: 1.5px;
+                            border-color: i == root.selected ? Theme.accent-stroke : Theme.graphite;
+                            if i == root.selected: Rectangle {
+                                width: 8px;
+                                height: 8px;
+                                border-radius: 4px;
+                                background: Theme.accent-stroke;
+                            }
+                        }
+                    }
+                    Text {
+                        text: option;
+                        min-width: 0px;
+                        horizontal-stretch: 1;
+                        font-size: Theme.body;
+                        vertical-alignment: center;
+                        color: Theme.ink;
+                        wrap: word-wrap;
+                    }
+                }
+                hit := TouchArea { clicked => { parent.pick(); } }
+            }
+        }
+    }
 }
 
 // A choice of line icons (the folder dialog's on the desktop), eight to a row; the chosen
@@ -1278,6 +1356,8 @@ component PasswordWarning inherits Fold {
 }
 
 component ConfirmSheet inherits Rectangle {
+    in property <string> alternative;
+    callback use-alternative();
     in property <string> title;
     in property <string> text;
     in property <string> action;
@@ -1309,23 +1389,38 @@ component ConfirmSheet inherits Rectangle {
         // With the keyboard up, a tall sheet scrolls inside the room that is left.
         property <length> room: parent.height - root.inset-top - 12px;
         y: parent.height - self.height;
-        height: Math.min(sheet.preferred-height, self.room);
+        height: Math.min(sheet.preferred-height + root.inset-bottom, self.room);
         border-radius: 18px;
         background: Theme.sheet;
         border-width: 1px;
         border-color: Theme.rule;
         // Taps on the sheet itself stay on it.
         TouchArea { }
-        Flickable {
+        scroll := Flickable {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: Math.max(1px, parent.height - root.inset-bottom);
+            content-width: self.width;
             content-height: sheet.preferred-height;
-            interactive: sheet.preferred-height > parent.height;
-            // Kept at its end (the buttons and the field being typed) when it is cut.
-            content-y: Math.min(0px, parent.height - sheet.preferred-height);
+            interactive: !Gesture.holding && sheet.preferred-height > self.height;
+            property <length> end: Math.min(0px, self.height - self.content-height);
+            property <string> feedback: root.error + root.warning;
+            changed end => { self.content-y = Math.clamp(self.content-y, self.end, 0px); }
+            changed feedback => {
+                if (self.feedback != "") { self.content-y = self.end; }
+            }
+            // Bring the active field above a newly opened system keyboard.
+            // Keep the title visible when the first field already fits.
+            function reveal(top: length, bottom: length) {
+                self.content-y = Math.clamp(self.content-y,
+                    Math.max(self.end, -top), Math.min(0px, self.height - bottom));
+            }
             sheet := VerticalLayout {
-                width: parent.width;
+                width: scroll.width;
+                min-width: 0px;
                 height: self.preferred-height;
-                padding: 22px;
-                padding-bottom: 22px + root.inset-bottom;
+                padding: root.width < 360px ? 16px : 22px;
                 spacing: 12px;
                 Text {
                     text: root.title;
@@ -1346,12 +1441,25 @@ component ConfirmSheet inherits Rectangle {
                     label: f.label;
                     icon: f.icon;
                     error: f.error;
+                    property <bool> active-field: Secrets.focused == f.field;
+                    property <length> viewport: scroll.height;
+                    function follow() {
+                        if (self.active-field) { scroll.reveal(self.y - 8px, self.y + self.height + 12px); }
+                    }
+                    changed active-field => { self.follow(); }
+                    changed viewport => { self.follow(); }
                     init => {
                         if (i == 0 && !root.read-first) { self.focus(); }
                     }
                     accepted => {
                         if (i == root.fields.length - 1 && !root.busy) { root.confirmed(); }
                     }
+                }
+                if root.alternative != "": QuietButton {
+                    min-width: 0px;
+                    text: root.alternative;
+                    enabled: !root.busy;
+                    clicked => { root.use-alternative(); }
                 }
                 // No spacing between these: what isn't shown takes no room at all.
                 VerticalLayout {
@@ -1401,6 +1509,7 @@ component ConfirmSheet inherits Rectangle {
                         padding-top: 8px;
                         spacing: 10px;
                         QuietButton {
+                            min-width: 0px;
                             horizontal-stretch: 1;
                             text: @tr("Cancel");
                             outlined: true;
@@ -1408,7 +1517,8 @@ component ConfirmSheet inherits Rectangle {
                             clicked => { root.cancelled(); }
                         }
                         Button {
-                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            horizontal-stretch: 1.5;
                             text: root.action;
                             danger: root.danger;
                             busy: root.busy;
@@ -1543,6 +1653,14 @@ component TopBar inherits Rectangle {
     in property <string> icon;
     in property <color> icon-tint: FieldColors.of(root.icon);
     in property <string> back;          // "" = no way back
+    // Reserve room for longer section titles. The icon keeps its accessible name.
+    private property <bool> compact-back: root.width < 380px || title-size.preferred-width + 230px > root.width;
+    title-size := Text {
+        visible: false;
+        text: root.title;
+        font-size: Theme.title;
+        font-weight: 300;
+    }
     in property <string> action;        // "" = none
     in property <string> action-icon;
     // The action as the page's yellow button (adding something), not an outlined one.
@@ -1560,7 +1678,7 @@ component TopBar inherits Rectangle {
         padding-right: 20px;
         spacing: 4px;
         if root.back != "": Rectangle {
-            width: back-label.preferred-width + 44px;
+            width: root.compact-back ? 44px : back-label.preferred-width + 44px;
             border-radius: Theme.radius;
             background: back-touch.pressed ? Theme.hover : transparent;
             accessible-role: button;
@@ -1574,6 +1692,7 @@ component TopBar inherits Rectangle {
                 tint: Theme.ink;
             }
             back-label := Text {
+                visible: !root.compact-back;
                 x: 34px;
                 text: root.back;
                 font-size: Theme.body;
@@ -1887,6 +2006,10 @@ component Minimum inherits HorizontalLayout {
 // A confirmation, just above the places.
 component Toast inherits Rectangle {
     in property <string> text;
+    preferred-width: label.preferred-width + 32px;
+    drop-shadow-blur: 14px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: #00000050;
     height: label.preferred-height + 22px;
     border-radius: Theme.radius;
     background: Theme.dark ? #2B3645 : #1F2A3D;
@@ -2863,7 +2986,7 @@ export component PhoneWindow inherits Window {
     callback toggle-password();
     callback copy(int);                 // 0 username, 1 password, 2 code, 3 website, 4 public key, 7 notes
     callback unlock-item();
-    // Settings, Security: the item lock chosen there, saved after the master password (`ask(24)`).
+    // The item lock chosen in Settings, confirmed in the secure sheet (`ask(24)`).
     callback save-guard();
     callback request-item-access();
     // "Check this password": its strength (worked out here) and the leak check (asked of the
@@ -3209,6 +3332,7 @@ export component PhoneWindow inherits Window {
     callback folder-delete();
     // About: the versions and what each brought (the newest first).
     property <[Release]> releases: [
+        { version: "0.9.0", notes: @tr("Autofill now works with every secret locked. Choose what to protect and when to confirm in Security. Your item PIN or password can confirm settings. Password recovery is available on the password change screen. Updates show download progress. Choose background update and leak checks in Notifications.") },
         { version: "0.8.0", notes: @tr("Vault is now Entropy. Looking for updates works again: it had stopped when the project's page on GitHub was renamed. The item lock's PIN can have 4 to 12 digits, and connections use post-quantum key exchange where the other side offers it.") },
         { version: "0.7.4", notes: @tr("Wrong passwords typed into a vault file opened from another app no longer remove this phone's copy. Updated libraries, with their latest security fixes.") },
         { version: "0.7.3", notes: @tr("Autofill recognizes Android apps from Google imports and offers matching accounts in the keyboard. Turn on system notifications in Settings → Appearance. Entropy blocks screenshots while secrets are visible and keeps the last measured password strength for protected logins.") },
@@ -3311,9 +3435,8 @@ export component PhoneWindow inherits Window {
     // 2 the item password, 3 no screen lock and nothing to ask (secrets wait), 4 nothing on
     // this device can ask.
     in-out property <bool> ask-each-use: true;
-    callback ask-each-use-changed(bool);
     in property <int> ask-each-use-state;
-    // "One right answer lasts": 0 one use, 1 a minute, 2 five minutes (the phone's prefs).
+    // Confirmation duration for enabled checks: 0 one use, 1 a minute, 2 five minutes.
     in-out property <int> check-lasts;
     callback check-lasts-changed(int);
     // The sheet that asks the item lock's PIN (2) or password (3) for one use, on a phone with
@@ -3326,7 +3449,7 @@ export component PhoneWindow inherits Window {
     callback use-checked();
     out property <string> use-pin: @tr("Use the PIN");
     out property <string> use-item-password: @tr("Use the item password");
-    out property <string> guard-bio-title: @tr("Open locked items with the fingerprint");
+    out property <string> guard-bio-title: @tr("Use the phone to unlock items");
     // Settings, Security: the item lock (the desktop's card). The check chosen (0 master
     // password, 1 PIN, 2 another password) and the saved one, every secret and every item
     // behind it, and the fingerprint as another way to open a PIN or password lock here.
@@ -3335,6 +3458,13 @@ export component PhoneWindow inherits Window {
     in-out property <bool> guard-all;
     in-out property <bool> guard-whole;
     in-out property <bool> guard-bio;
+    in property <bool> guard-can-reset;
+    in-out property <bool> guard-reset;
+    in-out property <bool> change-item-secret;
+    function confirm-guard(new-secret: bool) {
+        root.change-item-secret = new-secret;
+        root.ask(24);
+    }
     // The vault locked by itself: the seconds left before it does (0 when not soon), and on
     // the unlock screen, after how many minutes without use it did (0: it didn't).
     in property <int> lock-in;
@@ -3403,6 +3533,11 @@ export component PhoneWindow inherits Window {
     // update-checks is off.
     in property <bool> updates-available;
     in property <int> update-state;
+    // Negative while the source is contacted. Percentages use the signed size.
+    in property <int> update-percent: -1;
+    private property <string> download-label: root.update-percent < 0 ? @tr("Checking the signed release…")
+        : root.update-percent >= 100 ? @tr("Verifying the package…")
+        : @tr("Downloading version {} · {}%", root.update-version, root.update-percent);
     in property <string> update-version;
     in-out property <int> update-source;
     in property <bool> update-servers;
@@ -3522,8 +3657,8 @@ export component PhoneWindow inherits Window {
         if (!root.asks-password(kind)) {
             root.confirming = 0;
         }
-        // Checked against the master password first, then made by the app.
-        if ((kind >= 1 && kind <= 4) || kind == 16 || kind == 21 || kind == 26) { root.check-master(kind); }
+        // The controller verifies the current credential before applying the change.
+        if ((kind >= 1 && kind <= 4) || kind == 16 || kind == 21 || (kind >= 26 && kind <= 30)) { root.check-master(kind); }
         if (kind == 5) { root.delete-item(); }
         if (kind == 14) { root.gen-history-clear(); }
         if (kind == 22) { root.security-log-clear(); }
@@ -3558,17 +3693,19 @@ export component PhoneWindow inherits Window {
         if (kind != 0) { root.sheet-closed(kind); }
     }
     pure function asks-password(kind: int) -> bool {
-        return (kind >= 1 && kind <= 4) || (kind >= 6 && kind <= 8) || (kind >= 11 && kind <= 13) || kind == 16 || kind == 17 || kind == 19 || kind == 20 || kind == 21 || kind == 24 || kind == 26;
+        return (kind >= 1 && kind <= 4) || (kind >= 6 && kind <= 8) || (kind >= 11 && kind <= 13) || kind == 16 || kind == 17 || kind == 19 || kind == 20 || kind == 21 || kind == 24 || (kind >= 26 && kind <= 30);
     }
     // The secure fields of each sheet that asks for a password.
     property <SheetField> master-field: { field: 10, label: @tr("Your master password"), icon: "lock", error: root.error-code == 13 };
-    // The item lock's sheet (`ask(24)`): its current PIN or password while it is closed and the
-    // master password can't reset it, then the new one twice.
-    in property <bool> guard-needs-current;
+    // A reset is an explicit operation, never a fallback after a wrong PIN.
+    out property <bool> guard-needs-current: root.guard-current-check != 0 && !root.guard-reset;
+    property <SheetField> settings-field: root.guard-current-check != 0 ? root.guard-current-field : root.master-field;
+    property <SheetField> lock-field: root.guard-needs-current ? root.guard-current-field : root.master-field;
     property <SheetField> guard-current-field: { field: 2, label: root.guard-current-check == 1 ? @tr("Current PIN") : @tr("Current item password"), icon: "lock", error: root.error-code == 7 || root.error-code == 49 };
-    property <SheetField> guard-new-field: { field: 18, label: root.guard-check == 1 ? (root.guard-current-check == 1 ? @tr("New PIN, or empty to keep it") : @tr("New PIN, 4 to 12 digits")) : (root.guard-current-check == 2 ? @tr("New item password, or empty to keep it") : @tr("New item password")), icon: "pin", error: root.error-code == 14 || root.error-code == 48 };
+    property <SheetField> guard-new-field: { field: 18, label: root.guard-check == 1 ? @tr("New PIN, 4 to 12 digits") : @tr("New item password"), icon: "pin", error: root.error-code == 14 || root.error-code == 48 };
     property <SheetField> guard-again-field: { field: 19, label: @tr("Type it again"), icon: "pin", error: root.error-code == 14 };
-    property <[SheetField]> sheet-fields: root.confirming == 6 || root.confirming == 8 || (root.confirming >= 1 && root.confirming <= 4) || root.confirming == 16 || root.confirming == 21 || root.confirming == 26 ? [root.master-field]
+    property <[SheetField]> sheet-fields: root.confirming == 6 || root.confirming == 8 || root.confirming == 1 ? [root.master-field]
+        : (root.confirming >= 2 && root.confirming <= 4) || root.confirming == 16 || root.confirming == 21 || (root.confirming >= 26 && root.confirming <= 30) ? [root.settings-field]
         : root.confirming == 7 ? [root.master-field, { field: 9, label: @tr("A password for the export"), icon: "key", error: root.error-code == 30 || root.error-code == 46 }]
         : root.confirming == 11 ? [{ field: 8, label: @tr("The file's password"), icon: "key", error: root.error-code == 26 }]
         : root.confirming == 12 ? [
@@ -3578,10 +3715,8 @@ export component PhoneWindow inherits Window {
         ]
         : root.confirming == 13 ? [{ field: 2, label: root.d-check == 1 ? @tr("Master password") : root.d-check == 2 ? @tr("Item PIN") : @tr("Item password"), icon: "lock", error: root.error-code == 7 }]
         : root.confirming == 20 ? [{ field: 2, label: root.use-check == 1 ? @tr("Master password") : root.use-check == 2 ? @tr("Item PIN") : @tr("Item password"), icon: "lock", error: root.error-code == 7 }]
-        : root.confirming == 24 && root.guard-check == 0 && !root.guard-needs-current ? [root.master-field]
-        : root.confirming == 24 && root.guard-check == 0 ? [root.master-field, root.guard-current-field]
-        : root.confirming == 24 && !root.guard-needs-current ? [root.master-field, root.guard-new-field, root.guard-again-field]
-        : root.confirming == 24 ? [root.master-field, root.guard-current-field, root.guard-new-field, root.guard-again-field]
+        : root.confirming == 24 && (root.change-item-secret || root.guard-reset || root.guard-check != root.guard-current-check) && root.guard-check != 0 ? [root.lock-field, root.guard-new-field, root.guard-again-field]
+        : root.confirming == 24 ? [root.lock-field]
         : root.confirming == 17 ? [{ field: 11, label: @tr("The key's passphrase"), icon: "key", error: root.error-code == 35 }]
         : root.confirming == 19 ? [
             { field: 1, label: @tr("New Secret Key"), icon: "key", error: root.error-code == 3 || root.error-code == 43 },
@@ -5248,7 +5383,10 @@ export component PhoneWindow inherits Window {
                                             SetRow {
                                                 icon: "lifebuoy";
                                                 text: root.section-names[6];
-                                                detail: root.update-state == 3 ? @tr("Version {} is ready to install", root.update-version) : @tr("Version {}", root.app-version);
+                                                detail: root.update-state == 3 ? @tr("Version {} is ready to install", root.update-version)
+                                                    : root.update-state == 1 ? @tr("Checking for updates…")
+                                                    : root.update-state == 4 ? root.download-label
+                                                    : @tr("Version {}", root.app-version);
                                                 chevron: true;
                                                 clicked => { root.settings-section = 6; }
                                             }
@@ -5312,47 +5450,47 @@ export component PhoneWindow inherits Window {
                                         if root.error-code == 24: ErrorLine { text: Words.error(root.error-code, root.error-detail); }
                                         Section {
                                             title: @tr("Item lock");
-                                            note: root.guard-check == 0 ? @tr("A second check before an open vault shows passwords, codes and hidden fields; names, usernames and websites stay visible. With the master password as the check nothing extra is encrypted.")
-                                                : root.guard-check == 1 ? @tr("Locked secrets are encrypted, and only the PIN opens them (or your fingerprint, where it is turned on below). If you forget both the PIN and your master password, they can't be recovered, not even with your emergency kit.")
-                                                : @tr("Locked secrets are encrypted, and only this password opens them (or your fingerprint, where it is turned on below). If you forget both it and your master password, they can't be recovered, not even with your emergency kit.");
-                                            VerticalLayout {
-                                                padding-top: 12px;
-                                                padding-bottom: 12px;
-                                                Choice {
-                                                    options: [@tr("Master password"), @tr("PIN"), @tr("Item password")];
-                                                    selected <=> root.guard-check;
+                                            note: root.guard-check == 0
+                                                ? @tr("A phone check can confirm your identity. A separate PIN or item password also encrypts the protected secrets.")
+                                                : @tr("The PIN or item password encrypts protected secrets. If you lose it and your master password, the emergency kit cannot recover those secrets.");
+                                            SettingPicker {
+                                                icon: "key";
+                                                label: @tr("Unlock method");
+                                                options: [@tr("Master password"), @tr("PIN"), @tr("Item password")];
+                                                selected: root.guard-check;
+                                                picked(i) => {
+                                                    root.guard-check = i;
+                                                    if (i == 0) { root.guard-bio = false; }
+                                                    root.confirm-guard(i != 0);
                                                 }
                                             }
                                             RowRule { }
-                                            SetRow {
-                                                icon: "key";
-                                                text: @tr("Lock every secret");
-                                                detail: @tr("Passwords, codes and hidden fields of every item ask first");
-                                                switch: true;
-                                                checked <=> root.guard-all;
-                                            }
-                                            RowRule { }
-                                            SetRow {
+                                            SettingPicker {
                                                 icon: "lock";
-                                                text: @tr("Lock every item");
-                                                detail: @tr("Every item shows only its name until the check");
-                                                switch: true;
-                                                checked <=> root.guard-whole;
+                                                label: @tr("What to lock");
+                                                options: [@tr("Only items marked as locked"), @tr("Every secret, with account details visible"), @tr("Every item, with only its name visible")];
+                                                selected: root.guard-whole ? 2 : root.guard-all ? 1 : 0;
+                                                picked(i) => {
+                                                    root.guard-whole = i == 2;
+                                                    root.guard-all = i == 1;
+                                                    root.confirm-guard(false);
+                                                }
                                             }
                                             if root.guard-check != 0 && root.bio-available: RowRule { }
                                             if root.guard-check != 0 && root.bio-available: SetRow {
                                                 icon: "fingerprint";
-                                                text: @tr("Open locked items with the fingerprint too");
-                                                detail: @tr("Asked first on this phone; the PIN or password stays the other way in");
+                                                text: @tr("Use the phone to unlock items");
+                                                detail: @tr("Use a fingerprint, face or screen lock instead of typing the item PIN or password, including for autofill.");
                                                 switch: true;
                                                 checked <=> root.guard-bio;
+                                                toggled(_) => { root.confirm-guard(false); }
                                             }
-                                            RowRule { }
-                                            SetRow {
+                                            if root.guard-check != 0: RowRule { }
+                                            if root.guard-check != 0: SetRow {
                                                 icon: "pin";
-                                                text: @tr("Save item lock");
+                                                text: root.guard-check == 1 ? @tr("Change item PIN") : @tr("Change item password");
                                                 chevron: true;
-                                                clicked => { root.ask(24); }
+                                                clicked => { root.confirm-guard(true); }
                                             }
                                         }
                                         // Only while the vault syncs: its copies live elsewhere too.
@@ -5364,7 +5502,7 @@ export component PhoneWindow inherits Window {
                                                 SetRow {
                                                     icon: "shield";
                                                     text: @tr("Remove this phone's copy after 10 failed tries");
-                                                    detail: @tr("Asks for the master password to turn on");
+                                                    detail: @tr("Requires confirmation to turn on");
                                                     switch: true;
                                                     checked <=> root.remove-after;
                                                     toggled(on) => { root.remove-after-toggled(on); }
@@ -5372,47 +5510,27 @@ export component PhoneWindow inherits Window {
                                             }
                                         }
                                         Section {
-                                            title: @tr("Each password");
-                                            note: !root.ask-each-use ? @tr("Off: a password, a code or a card shows and copies with a tap while the vault is open.")
-                                                : root.ask-each-use-state == 0 && root.check-lasts == 0 ? @tr("Before a password, a one-time code, a card's number or code, a secure note or a file shows or is copied, and before an item opens in the editor, the phone asks for your fingerprint, face or screen lock. Each time: nothing is remembered in between.")
-                                                : root.ask-each-use-state == 0 ? @tr("Before a password, a one-time code, a card's number or code, a secure note or a file shows or is copied, and before an item opens in the editor, the phone asks for your fingerprint, face or screen lock. One right answer lasts for the uses after it, for the time chosen below; an SSH private key asks every time.")
-                                                : root.ask-each-use-state == 1 ? @tr("This phone has no screen lock, so the item PIN is asked each time instead. Set a screen lock in Android's settings to use the fingerprint.")
-                                                : root.ask-each-use-state == 2 ? @tr("This phone has no screen lock, so the item password is asked each time instead. Set a screen lock in Android's settings to use the fingerprint.")
-                                                : root.ask-each-use-state == 3 ? @tr("This phone has no screen lock, so nothing can ask for you: passwords, codes and cards don't show or copy until you set one in Android's settings, or turn this off.")
-                                                : @tr("Nothing on this device can ask for a fingerprint or a screen lock, so nothing is asked here.");
-                                            SetRow {
+                                            title: @tr("Using secrets on this phone");
+                                            note: !root.ask-each-use ? @tr("The item lock still applies. Autofill always asks for confirmation.")
+                                                : root.ask-each-use-state == 1 ? @tr("Without a screen lock, the item PIN confirms each use.")
+                                                : root.ask-each-use-state == 2 ? @tr("Without a screen lock, the item password confirms each use.")
+                                                : root.ask-each-use-state == 3 ? @tr("Set a screen lock or an item PIN to use secrets on this phone.")
+                                                : @tr("Applies when showing, copying or editing secrets. Autofill and SSH private keys always require a fresh check.");
+                                            SettingPicker {
                                                 icon: "fingerprint";
-                                                text: @tr("Ask for the fingerprint or screen lock every time");
-                                                detail: @tr("Before each password shows or is copied");
-                                                switch: true;
-                                                checked <=> root.ask-each-use;
-                                                toggled(on) => { root.ask-each-use-changed(on); }
-                                            }
-                                            if root.ask-each-use && root.ask-each-use-state <= 2: RowRule { }
-                                            if root.ask-each-use && root.ask-each-use-state <= 2: VerticalLayout {
-                                                padding-top: 12px;
-                                                padding-bottom: 12px;
-                                                spacing: 8px;
-                                                Text { text: @tr("One right answer lasts"); font-size: Theme.body; color: Theme.ink; }
-                                                Choice {
-                                                    options: [@tr("One use"), @tr("1 minute"), @tr("5 minutes")];
-                                                    selected <=> root.check-lasts;
-                                                    changed(index) => { root.check-lasts-changed(index); }
-                                                }
+                                                label: @tr("When to confirm");
+                                                options: [@tr("Every use"), @tr("After 1 minute"), @tr("After 5 minutes"), @tr("Only when the item is locked")];
+                                                selected: !root.ask-each-use ? 3 : root.check-lasts;
+                                                picked(i) => { root.check-lasts-changed(i); }
                                             }
                                         }
                                         Section {
                                             title: @tr("Locking");
-                                            VerticalLayout {
-                                                padding-top: 12px;
-                                                padding-bottom: 12px;
-                                                spacing: 8px;
-                                                Text { text: @tr("Lock by itself after"); font-size: Theme.body; color: Theme.ink; }
-                                                Choice {
-                                                    options: [@tr("1 minute"), @tr("5 minutes"), @tr("15 minutes")];
-                                                    selected <=> root.lock-choice;
-                                                    changed(index) => { root.lock-choice-changed(index); }
-                                                }
+                                            SettingPicker {
+                                                label: @tr("Lock by itself after");
+                                                options: [@tr("1 minute"), @tr("5 minutes"), @tr("15 minutes")];
+                                                selected: root.lock-choice;
+                                                picked(index) => { root.lock-choice = index; root.lock-choice-changed(index); }
                                             }
                                             RowRule { }
                                             SetRow {
@@ -5424,29 +5542,16 @@ export component PhoneWindow inherits Window {
                                         }
                                         Section {
                                             title: @tr("Clipboard");
-                                            VerticalLayout {
-                                                padding-top: 12px;
-                                                padding-bottom: 12px;
-                                                spacing: 8px;
-                                                Text { text: @tr("Clear a copied secret after"); font-size: Theme.body; color: Theme.ink; wrap: word-wrap; }
-                                                Choice {
-                                                    options: [@tr("15 seconds"), @tr("30 seconds"), @tr("1 minute")];
-                                                    selected <=> root.clipboard-choice;
-                                                    changed(index) => { root.clipboard-choice-changed(index); }
-                                                }
+                                            SettingPicker {
+                                                label: @tr("Clear a copied secret after");
+                                                options: [@tr("15 seconds"), @tr("30 seconds"), @tr("1 minute")];
+                                                selected: root.clipboard-choice;
+                                                picked(index) => { root.clipboard-choice = index; root.clipboard-choice-changed(index); }
                                             }
                                         }
                                         Section {
                                             title: @tr("Privacy");
-                                            note: @tr("The leak check sends only the first 5 characters of each password's SHA-1 fingerprint to Have I Been Pwned, never a password. Screenshots off keeps the app out of screenshots, recordings and the recent apps view.");
-                                            SetRow {
-                                                text: @tr("Watch for leaked passwords every day");
-                                                detail: @tr("New leaks are told and marked in the list");
-                                                switch: true;
-                                                checked <=> root.leak-watch;
-                                                toggled(on) => { root.leak-watch-changed(on); }
-                                            }
-                                            RowRule { }
+                                            note: @tr("Keep screenshots off to hide the vault in recordings and recent apps.");
                                             SetRow {
                                                 text: @tr("Allow screenshots");
                                                 switch: true;
@@ -6314,24 +6419,6 @@ export component PhoneWindow inherits Window {
                                     padding-bottom: 28px;
                                     alignment: start;
                                         spacing: 22px;
-                                        if root.native-notifications-available: Section {
-                                            title: @tr("Notifications");
-                                            note: root.android-notifications && !root.android-notifications-allowed
-                                                ? @tr("Allow Entropy notifications in Android settings.")
-                                                : @tr("Show sync, app updates and new breach alerts in Android's notification panel.");
-                                            SetRow {
-                                                icon: "bell";
-                                                text: @tr("Android notifications");
-                                                switch: true;
-                                                checked <=> root.android-notifications;
-                                                toggled(on) => { root.android-notifications-changed(on); }
-                                            }
-                                            SetRow {
-                                                icon: "settings";
-                                                text: @tr("Open Android notification settings");
-                                                clicked => { root.open-notification-settings(); }
-                                            }
-                                        }
                                         Section {
                                             title: @tr("Theme");
                                             VerticalLayout {
@@ -6339,6 +6426,7 @@ export component PhoneWindow inherits Window {
                                                 padding-bottom: 12px;
                                                 Choice {
                                                     options: [@tr("Dark"), @tr("Light")];
+                                                    controlled: true;
                                                     selected: Theme.dark ? 0 : 1;
                                                     changed(index) => { root.theme-changed(index == 0); }
                                                 }
@@ -6452,18 +6540,13 @@ export component PhoneWindow inherits Window {
                                         if root.updates-available: Section {
                                             title: @tr("Updates");
                                             note: root.update-source == 0
-                                                ? @tr("Updates come from the project's releases on GitHub, and the file is taken only if it matches the SHA-256 GitHub lists for it. Android installs one only if it is signed with the same key as the app already here, and asks you first.")
+                                                ? @tr("Entropy verifies the signed release and the downloaded package. Android checks the app signature and asks before installing.")
                                                 : @tr("Updates come from your own vault server: what it fetched from the project's releases, or what a computer put there (vault-server publish-app). Android installs one only if it is signed with the same key as the app already here, and asks you first.");
-                                            VerticalLayout {
-                                                padding-top: 12px;
-                                                padding-bottom: 12px;
-                                                spacing: 8px;
-                                                Text { text: @tr("Get updates from"); font-size: Theme.body; color: Theme.ink; }
-                                                Choice {
-                                                    options: [@tr("GitHub"), @tr("My vault server")];
-                                                    selected <=> root.update-source;
-                                                    changed(index) => { root.update-source-changed(index); }
-                                                }
+                                            SettingPicker {
+                                                label: @tr("Get updates from");
+                                                options: [@tr("GitHub"), @tr("My vault server")];
+                                                selected: root.update-source;
+                                                picked(index) => { root.update-source-changed(index); }
                                             }
                                             RowRule { }
                                             SetRow {
@@ -6483,7 +6566,7 @@ export component PhoneWindow inherits Window {
                                             if root.update-state != 3: SetRow {
                                                 icon: "refresh";
                                                 text: root.update-state == 1 ? (root.update-source == 0 ? @tr("Asking GitHub…") : @tr("Asking your vault server…"))
-                                                    : root.update-state == 4 ? @tr("Fetching version {}…", root.update-version)
+                                                    : root.update-state == 4 ? root.download-label
                                                     : @tr("Check for updates");
                                                 detail: root.update-source == 1 && !root.update-servers ? @tr("This vault doesn't sync through a server. Choose GitHub, or set up sync in Settings, Sync.")
                                                     : root.update-state == 2 && root.update-source == 0 ? @tr("The newest release is version {}: nothing newer than this one.", root.update-version)
@@ -6492,8 +6575,27 @@ export component PhoneWindow inherits Window {
                                                     : root.update-state == 6 ? @tr("Android asks you to confirm the update. The vault stays as it is.")
                                                     : "";
                                                 enabled: root.update-state != 1 && root.update-state != 4 && (root.update-source == 0 || root.update-servers);
-                                                chevron: true;
+                                                chevron: self.enabled;
                                                 clicked => { root.check-update(); }
+                                            }
+                                            if root.update-state == 1 || root.update-state == 4: VerticalLayout {
+                                                padding-bottom: 14px;
+                                                Rectangle {
+                                                    height: 5px;
+                                                    border-radius: 2.5px;
+                                                    background: Theme.rule;
+                                                    clip: true;
+                                                    accessible-role: progress-indicator;
+                                                    accessible-label: root.update-state == 1 ? @tr("Checking for updates…") : root.download-label;
+                                                    accessible-value: root.update-percent < 0 ? "" : @tr("{}%", root.update-percent);
+                                                    Rectangle {
+                                                        property <bool> moving: root.update-state == 1 || root.update-percent < 0;
+                                                        width: self.moving ? parent.width * 0.32 : parent.width * Math.clamp(root.update-percent, 0, 100) / 100;
+                                                        x: self.moving ? (parent.width - self.width) * (1 - Math.abs(Math.mod(animation-tick() / 900ms, 2) - 1)) : 0px;
+                                                        background: Theme.marker;
+                                                        border-radius: 2.5px;
+                                                    }
+                                                }
                                             }
                                         }
                                         if root.update-state == 5: ErrorLine { text: Words.error(27, root.error-detail); }
@@ -6946,13 +7048,31 @@ export component PhoneWindow inherits Window {
                                     padding-bottom: 28px;
                                     alignment: start;
                                         spacing: 22px;
+                                        if root.native-notifications-available: Section {
+                                            title: @tr("Notifications");
+                                            note: root.android-notifications && !root.android-notifications-allowed
+                                                ? @tr("Allow Entropy notifications in Android settings.")
+                                                : @tr("Show sync, app updates and new breach alerts in Android's notification panel.");
+                                            SetRow {
+                                                icon: "bell";
+                                                text: @tr("Android notifications");
+                                                switch: true;
+                                                checked <=> root.android-notifications;
+                                                toggled(on) => { root.android-notifications-changed(on); }
+                                            }
+                                            SetRow {
+                                                icon: "settings";
+                                                text: @tr("Open Android notification settings");
+                                                clicked => { root.open-notification-settings(); }
+                                            }
+                                        }
                                         Text {
-                                            text: @tr("With the app closed and the vault locked, Android lets Entropy look about once an hour, when the phone has a network and the battery isn't low. Notifications say what happened, never which login or site.");
+                                            text: @tr("While the app is closed, Android runs the checks below when the network and battery allow it. Notifications never name a login or site.");
                                             font-size: Theme.small;
                                             color: Theme.graphite;
                                             wrap: word-wrap;
                                         }
-                                        if !root.notify-allowed && (root.notify-updates || root.notify-leaks): Section {
+                                        if !root.notify-allowed && !root.native-notifications-available && (root.notify-updates || root.notify-leaks): Section {
                                             title: @tr("Notifications are off for Entropy");
                                             note: @tr("Android doesn't let Entropy show them. Allow them in the app's settings, under Notifications.");
                                             SetRow {
@@ -6992,7 +7112,7 @@ export component PhoneWindow inherits Window {
                                                 icon: "leaked";
                                                 text: @tr("A saved password is in a new leak");
                                                 detail: !root.leak-watch ? @tr("Needs the daily leak watch")
-                                                    : !root.notify-leaks ? @tr("Asks for the master password")
+                                                    : !root.notify-leaks ? @tr("Requires confirmation to turn on")
                                                     : root.closed-watched == -2 ? @tr("This phone can't keep it sealed: nothing is watched")
                                                     : root.closed-watched < 0 ? @tr("On")
                                                     : @tr("{n} strong password watched" | "{n} strong passwords watched" % root.closed-watched);
@@ -7001,7 +7121,7 @@ export component PhoneWindow inherits Window {
                                                 checked <=> root.notify-leaks;
                                                 toggled(on) => {
                                                     if (on) {
-                                                        // Turned on once the master password is checked.
+                                                        // The current credential must confirm this change.
                                                         root.notify-leaks = false;
                                                         root.ask(26);
                                                     } else {
@@ -7009,16 +7129,11 @@ export component PhoneWindow inherits Window {
                                                     }
                                                 }
                                             }
-                                            if root.notify-leaks: VerticalLayout {
-                                                padding-top: 12px;
-                                                padding-bottom: 12px;
-                                                spacing: 8px;
-                                                Text { text: @tr("Check every password"); font-size: Theme.body; color: Theme.ink; }
-                                                Choice {
-                                                    options: [@tr("Twice a day"), @tr("Daily"), @tr("Weekly")];
-                                                    selected <=> root.leak-every;
-                                                    changed(index) => { root.leak-every-changed(index); }
-                                                }
+                                            if root.notify-leaks: SettingPicker {
+                                                label: @tr("Check every password");
+                                                options: [@tr("Twice a day"), @tr("Daily"), @tr("Weekly")];
+                                                selected: root.leak-every;
+                                                picked(index) => { root.leak-every-changed(index); }
                                             }
                                         }
                                         Section {
@@ -8698,8 +8813,8 @@ export component PhoneWindow inherits Window {
                 text: @tr("Locks in {} s without use. Touch the app to keep it open.", root.lock-in);
             }
             if root.notice-code != 0: Toast {
-                x: root.gutter;
-                width: parent.width - 2 * root.gutter;
+                x: parent.width - self.width - root.gutter;
+                width: Math.min(self.preferred-width, parent.width - 2 * root.gutter);
                 y: parent.height - self.height - 12px - root.bottom-bar;
                 text: root.notice-code == 28 ? Words.failed-unlocks(root.notice-count, root.notice-arg)
                     : Words.notice(root.notice-code, root.notice-arg);
@@ -8947,6 +9062,16 @@ export component PhoneWindow inherits Window {
         action: self.setup ? @tr("Continue") : root.confirming == 20 ? @tr("Confirm") : Words.confirm-action(root.confirming);
         danger: root.confirming <= 5 || root.confirming == 9 || root.confirming == 14 || root.confirming == 15 || root.confirming == 22 || root.confirming == 23 || root.confirming == 250;
         fields: root.sheet-fields;
+        alternative: root.confirming == 12 ? @tr("Forgot your master password?")
+            : root.confirming == 24 && root.guard-can-reset && root.guard-check != 0 && root.change-item-secret && !root.guard-reset
+                ? (root.guard-current-check == 1 ? @tr("Forgot your item PIN?") : @tr("Forgot your item password?")) : "";
+        use-alternative => {
+            if (root.confirming == 12) { root.start-recovery(0); }
+            else if (root.confirming == 24) {
+                root.sheet-opened(24);
+                root.guard-reset = true;
+            }
+        }
         read-first: root.confirming >= 6 && root.confirming <= 8;
         asks-leak-check: root.confirming == 12;
         leak-check <=> root.check-new-leaks;

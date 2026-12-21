@@ -1,7 +1,6 @@
-//! Settings → Security → "Ask for the fingerprint or screen lock every time" (on by default):
-//! each use of a secret asks the phone's own check first, in that very action. "One right
-//! answer lasts" (one use by default, a minute or five, as the desktop's item lock) says how
-//! long a passed check stands for the uses after it, in the same session; with one use nothing
+//! Settings → Security → "When to confirm": each use of a secret can ask
+//! the phone's own check, remember it for one or five minutes in the same
+//! session, or defer to each item's lock. With the default "Every use" nothing
 //! is remembered between two uses. A use is showing or copying a password (a card's PIN, an SSH
 //! private key), showing or copying a one-time code (shown only until that code runs out),
 //! showing or copying a card's number or its security code (each with its own eye), showing a
@@ -34,7 +33,7 @@ use super::{
 use crate::{bio, prefs::CHECK_LASTS, system::PromptWords, ui::Words, view};
 use zeroize::Zeroizing;
 
-/// Settings' choice for "One right answer lasts" (0 one use, 1 a minute, 2 five minutes).
+/// Timed choices for "When to confirm" (0 each use, 1 a minute, 2 five minutes).
 pub(super) fn check_lasts_choice(seconds: u32) -> i32 {
     CHECK_LASTS
         .iter()
@@ -383,12 +382,33 @@ impl Controller {
         }
     }
 
-    pub(super) fn ask_each_use_changed(&self, on: bool) {
-        self.change_prefs(|prefs| prefs.ask_each_use = on);
-        self.refresh_each_use();
-        // What waited for a check before it shows (a secure note's text) shows or waits now.
-        if self.state.borrow().selected.is_some() {
-            self.show_item();
+    pub(super) fn has_item_credential(&self) -> bool {
+        self.state
+            .borrow()
+            .vault
+            .as_ref()
+            .and_then(typed_check)
+            .is_some()
+    }
+
+    /// Asking less often requires the configured credential. The current
+    /// setting stays in force until the sheet is confirmed.
+    pub(super) fn request_frequency(&self, choice: i32) {
+        if !(0..=3).contains(&choice) {
+            return;
+        }
+        let current = {
+            let state = self.state.borrow();
+            if state.prefs.ask_each_use {
+                check_lasts_choice(state.prefs.check_lasts)
+            } else {
+                3
+            }
+        };
+        if choice > current && self.has_item_credential() {
+            self.app().invoke_ask(sheet::REMEMBER_MINUTE + choice - 1);
+        } else {
+            self.check_lasts_changed(choice);
         }
     }
 
@@ -489,18 +509,26 @@ impl Controller {
     }
 
     /// Settings → Security → "One right answer lasts" (0 one use, 1 a minute, 2 five minutes).
-    /// A shorter time forgets the check that passed.
+    /// Changing the interval never extends a previous check.
     pub(super) fn check_lasts_changed(&self, choice: i32) {
         let seconds = usize::try_from(choice)
             .ok()
             .and_then(|i| CHECK_LASTS.get(i).copied())
             .unwrap_or(0);
-        let before = self.state.borrow().prefs.check_lasts;
-        self.change_prefs(|prefs| prefs.check_lasts = seconds);
-        if seconds < before {
+        // The single frequency control also has an "Off" choice.
+        let on = choice != 3;
+        if self.save_preference(|prefs| {
+            prefs.check_lasts = seconds;
+            prefs.ask_each_use = on;
+        }) {
             self.state.borrow_mut().checked_at = None;
         }
-        self.app().set_check_lasts(check_lasts_choice(seconds));
+        self.app()
+            .set_check_lasts(check_lasts_choice(self.state.borrow().prefs.check_lasts));
+        self.refresh_each_use();
+        if self.state.borrow().selected.is_some() {
+            self.show_item();
+        }
     }
 
     fn wait_for_check(&self, act: Use) {
@@ -642,7 +670,7 @@ impl Controller {
             if was_open {
                 self.show_item();
             }
-            return self.set_error(error::WRONG_CHECK, "");
+            return;
         }
         self.set_error(error::NONE, "");
         self.close_sheet(sheet::USE_CHECK);
@@ -937,6 +965,7 @@ impl Controller {
         if !opened {
             return self.ask_lock_check(waiting.act, check);
         }
+        crate::guard_attempts::forget(&self.folder(), id);
         self.state.borrow_mut().each_use = None;
         self.lock_opened();
         if !waiting.act.fresh() {

@@ -56,7 +56,10 @@ impl Controller {
 
     /// Settings → Notifications → "A new version is out".
     pub(super) fn notify_updates_changed(&self, on: bool) {
-        self.change_prefs(|prefs| prefs.notify_updates = on);
+        if !self.save_preference(|prefs| prefs.notify_updates = on) {
+            self.publish_notifications();
+            return;
+        }
         if on {
             self.ask_notifications_if_needed();
         }
@@ -66,14 +69,16 @@ impl Controller {
     /// Settings → Notifications → "New leaks of saved passwords", turned off: the file and its
     /// key go at once.
     pub(super) fn notify_leaks_off(&self) {
-        self.change_prefs(|prefs| prefs.notify_leaks = false);
+        self.save_preference(|prefs| prefs.notify_leaks = false);
         self.background_changed();
     }
 
-    /// The same switch turned on, once the master password was checked (`check_master_then`):
+    /// The same switch turned on, after a fresh settings check (`check_settings_then`):
     /// the closed-app leak watch is written now.
     pub(super) fn notify_leaks_on(&self) {
-        self.change_prefs(|prefs| prefs.notify_leaks = true);
+        if !self.save_preference(|prefs| prefs.notify_leaks = true) {
+            return;
+        }
         self.ask_notifications_if_needed();
         self.background_changed();
         self.refresh_closed_watch();
@@ -82,7 +87,7 @@ impl Controller {
     /// How often the closed-app watch goes over every password: twice a day, daily, weekly.
     pub(super) fn leak_every_changed(&self, index: i32) {
         let every = u8::try_from(index.clamp(0, 2)).unwrap_or(1);
-        self.change_prefs(|prefs| prefs.leak_every = every);
+        self.save_preference(|prefs| prefs.leak_every = every);
         self.publish_notifications();
     }
 

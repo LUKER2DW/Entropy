@@ -12,15 +12,16 @@
 //! - Which logins belong there: the website's exact domain (or everything under a saved
 //!   `*.example.com`), or an app by the `androidapp://<certificate>@<package>` address saved in
 //!   the login.
-//! - A login behind the item lock is neither offered nor changed ([`behind_lock`]).
+//! - Guarded items have a generic offer. Only a freshly confirmed selection
+//!   can open one ([`selection`]). Saving never changes a guarded item.
 //! - Before anything is filled, the person confirms with a fingerprint or the phone's own lock
 //!   (the Java side asks). With the vault locked, fingerprint unlock opens the vault file here
 //!   just long enough to read the logins for that place.
 //! - A login saved from another app while the vault is locked is sealed to the vault's drop box
 //!   (CRYPTO.md §3.5: only the open vault reads it) and added at the next unlock.
-//! - A critical item (format v17, U100: marked so, or a bank's) is never filled while the vault
-//!   is locked: neither offered among the labels kept after the lock nor read from the vault
-//!   the fingerprint opens for one fill ([`unlocked_only`]); only from the open vault.
+//! - Excluded items and folders stay out, also after quick unlock.
+
+pub mod selection;
 
 use std::path::{Path, PathBuf};
 
@@ -35,24 +36,6 @@ use vault_core::{
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 use crate::{asset_links::Links, bio, platform::files, prefs};
-
-/// A login offered to a form.
-#[derive(Clone)]
-pub struct Login {
-    /// The item's id (hex).
-    pub id: String,
-    pub title: String,
-    pub username: String,
-    pub password: Zeroizing<String>,
-}
-
-impl std::fmt::Debug for Login {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Login")
-            .field("title", &self.title)
-            .finish_non_exhaustive()
-    }
-}
 
 // ---- who asks ----
 
@@ -520,15 +503,15 @@ fn legacy_package(url: &str) -> Option<&str> {
 /// check (a PIN, a password, the master password), sealed already or not yet
 /// ([`Vault::pending_seal`]), and whether or not that check was just passed on the item's page.
 ///
-/// The one rule of autofill, both ways: such a login is not offered to another app, and its
-/// password isn't changed from one. Only the app itself does that, after the item's check.
+/// Public account labels and unverified reads exclude such logins. A fresh
+/// check can authorize a single fill, never a password change from another app.
 pub(crate) fn behind_lock(vault: &Vault, item: &ItemData) -> bool {
     item.is_locked() || vault.guards(item)
 }
 
 /// One field requested by Android. The Java service supplies native hints for contact and
 /// cards. Only an HTTPS web control can select a document or banking field.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Serialize)]
 pub enum FormField {
     Personal(vault_core::personal_fill::PersonalField),
     Address(&'static str),
@@ -585,32 +568,6 @@ impl FormField {
         }
     }
 
-    fn available(self, vault: &Vault, item: &ItemData) -> bool {
-        item.kind == self.kind() && vault.reaches_browser(item, None) && !behind_lock(vault, item)
-    }
-
-    pub fn choices(self, vault: &Vault) -> Vec<String> {
-        let mut result = Vec::new();
-        for id in vault.item_ids() {
-            if let Ok(item) = vault.get_item(&id)
-                && self.available(vault, &item)
-                && self.value(&item).is_some()
-            {
-                result.extend([id.to_hex(), item.title.clone()]);
-            }
-        }
-        result
-    }
-
-    /// Re-read after device confirmation and re-apply the item's sharing and lock rules.
-    pub fn read(self, vault: &Vault, id: &str) -> Option<(String, Zeroizing<String>)> {
-        let item = vault.get_item(&ItemId::from_hex(id)?).ok()?;
-        if !self.available(vault, &item) {
-            return None;
-        }
-        Some((item.title.clone(), self.value(&item)?))
-    }
-
     fn value(self, item: &ItemData) -> Option<Zeroizing<String>> {
         use vault_core::{card, identity};
         let value = match self {
@@ -644,25 +601,6 @@ impl FormField {
     }
 }
 
-/// The logins of `vault` saved for `to`, by title. None behind the item lock.
-pub fn logins_for(vault: &Vault, to: &Recipient) -> Vec<Login> {
-    let mut found: Vec<Login> = vault
-        .item_ids()
-        .filter_map(|id| {
-            let item = vault.get_item(&id).ok()?;
-            let usable = offerable_login(vault, &item) && to.0.fits(&item);
-            usable.then(|| Login {
-                id: id.to_hex(),
-                title: item.title.clone(),
-                username: item.username.clone(),
-                password: Zeroizing::new(item.password.clone()),
-            })
-        })
-        .collect();
-    found.sort_by_key(|login| login.title.to_lowercase());
-    found
-}
-
 /// A web login or a saved app entry whose declared package is the verified caller's.
 #[cfg(not(target_arch = "wasm32"))]
 fn manual_choice_title(item: &ItemData, app: &App) -> Option<String> {
@@ -679,141 +617,16 @@ fn manual_choice_title(item: &ItemData, app: &App) -> Option<String> {
         })
 }
 
-/// Website or app choices are available only inside Vault's authenticated selector for a signed
-/// native app. They are never used as automatic matches, persisted labels or IME suggestions.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn website_choices(vault: &Vault, to: &Recipient) -> Vec<String> {
-    let Some(app) = to.0.app() else {
-        return Vec::new();
-    };
-    let mut choices = Vec::new();
-    for id in vault.item_ids() {
-        let Ok(item) = vault.get_item(&id) else {
-            continue;
-        };
-        if !offerable_login(vault, &item) || item.password.is_empty() {
-            continue;
-        }
-        let Some(origin) = manual_choice_title(&item, app) else {
-            continue;
-        };
-        let Some(stamp) = vault.item_stamp(&id) else {
-            continue;
-        };
-        choices.push((
-            origin,
-            item.username.clone(),
-            format!(
-                "{}:{}:{}:{}",
-                vault.id_hex(),
-                id.to_hex(),
-                certificate_hex(&stamp),
-                app.address()
-            ),
-        ));
-    }
-    choices.sort();
-    choices
-        .into_iter()
-        .flat_map(|(origin, user, choice)| [choice, origin, user])
-        .collect()
-}
-
-/// Recheck the vault, selected revision, eligibility and signed recipient after confirmation.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn chosen_website(
-    vault: &Vault,
-    to: &Recipient,
-    choice: &str,
-) -> Option<(ItemId, Login, String)> {
-    let app = to.0.app()?;
-    let mut parts = choice.splitn(4, ':');
-    if parts.next()? != vault.id_hex() {
-        return None;
-    }
-    let id = ItemId::from_hex(parts.next()?)?;
-    if parts.next()? != certificate_hex(&vault.item_stamp(&id)?) || parts.next()? != app.address() {
-        return None;
-    }
-    let item = vault.get_item(&id).ok()?;
-    if !offerable_login(vault, &item)
-        || item.password.is_empty()
-        || manual_choice_title(&item, app).is_none()
-    {
-        return None;
-    }
-    Some((
-        id,
-        Login {
-            id: id.to_hex(),
-            title: item.title.clone(),
-            username: item.username.clone(),
-            password: Zeroizing::new(item.password.clone()),
-        },
-        app.address(),
-    ))
-}
-
-/// Matching account labels after quick unlock, including when no label snapshot was cached.
-pub fn account_choices_with_secret(
-    home: &Path,
-    secret: &[u8],
-    now: i64,
-    to: &Recipient,
-) -> Option<Vec<String>> {
-    let vault = open_locked(home, secret, now)?;
-    Some(LoginLabel::for_recipient(
-        &LoginLabel::snapshot(&vault),
-        to,
-        false,
-    ))
-}
-
-/// A device-authenticated quick unlock for the selection dialog. Listing returns labels only.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn website_with_secret(
-    home: &Path,
-    secret: &[u8],
-    now: i64,
-    to: &Recipient,
-    choice: Option<&str>,
-) -> Option<Vec<String>> {
-    let vault = open_locked(home, secret, now)?;
-    if let Some(choice) = choice {
-        let (_, login, _) = chosen_website(&vault, to, choice)?;
-        Some(vec![login.username.clone(), login.password.to_string()])
-    } else {
-        Some(website_choices(&vault, to))
-    }
-}
-
-fn offerable_login(vault: &Vault, item: &ItemData) -> bool {
-    eligible_account(vault, item) && (!item.password.is_empty() || !item.username.is_empty())
-}
-
 fn eligible_account(vault: &Vault, item: &ItemData) -> bool {
-    item.kind == ItemKind::Login
-        && item.is_active()
-        && !item.is_critical()
-        && !behind_lock(vault, item)
-}
-
-/// An exact account match that Vault's item policy excludes from automatic fill.
-pub fn has_protected_login(vault: &Vault, to: &Recipient) -> bool {
-    vault.item_ids().any(|id| {
-        vault.get_item(&id).is_ok_and(|item| {
-            item.kind == ItemKind::Login
-                && item.is_active()
-                && (item.is_critical() || behind_lock(vault, &item))
-                && to.0.fits(&item)
-        })
-    })
+    item.kind == ItemKind::Login && vault.reaches_browser(item, None) && !behind_lock(vault, item)
 }
 
 /// Login labels left in the running app after lock, empty of passwords and setup keys.
 #[derive(Deserialize, Serialize, ZeroizeOnDrop)]
 pub(crate) struct LoginLabel {
-    pub(crate) id: String,
+    // A former cache only had a bare id. Reject it and rebuild from the vault
+    // at the next unlock so a stale offer never selects a different revision.
+    selection: String,
     pub(crate) title: String,
     pub(crate) username: String,
     urls: Vec<String>,
@@ -898,8 +711,9 @@ impl LoginLabel {
                     .iter()
                     .filter_map(|url| label_address(url))
                     .collect();
+                let selection = selection::item_key(vault, &id, &item)?;
                 (!urls.is_empty()).then(|| Self {
-                    id: id.to_hex(),
+                    selection,
                     title: item.title.clone(),
                     username: item.username.clone(),
                     urls,
@@ -913,6 +727,14 @@ impl LoginLabel {
     }
 
     pub(crate) fn for_recipient(labels: &[Self], to: &Recipient, code: bool) -> Vec<String> {
+        let field = if code {
+            selection::Field::Code
+        } else {
+            selection::Field::Login
+        };
+        let Some(scope) = field.scope(to) else {
+            return Vec::new();
+        };
         labels
             .iter()
             .filter(|label| {
@@ -924,7 +746,7 @@ impl LoginLabel {
             })
             .flat_map(|label| {
                 [
-                    label.id.clone(),
+                    format!("{}:{scope}", label.selection),
                     label.title.clone(),
                     label.username.clone(),
                 ]
@@ -949,39 +771,6 @@ fn label_address(url: &str) -> Option<String> {
     plain_host(&host)
 }
 
-/// One login of `vault` by its id, only if it still belongs to `to`.
-pub fn login_by_id(vault: &Vault, id: &str, to: &Recipient) -> Option<Login> {
-    let id = ItemId::from_hex(id)?;
-    let item = vault.get_item(&id).ok()?;
-    (offerable_login(vault, &item) && to.0.fits(&item)).then(|| Login {
-        id: id.to_hex(),
-        title: item.title.clone(),
-        username: item.username.clone(),
-        password: Zeroizing::new(item.password.clone()),
-    })
-}
-
-// ---- one-time codes ----
-
-/// A one-time code offered to a code field: whose it is, and (once chosen) the code.
-#[derive(Clone)]
-pub struct Code {
-    /// The login's id (hex).
-    pub id: String,
-    pub title: String,
-    pub username: String,
-    /// The current code; empty in an offer.
-    pub code: Zeroizing<String>,
-}
-
-impl std::fmt::Debug for Code {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Code")
-            .field("title", &self.title)
-            .finish_non_exhaustive()
-    }
-}
-
 /// The time-based key a login has (its own, or the authenticator's linked into it). A
 /// counter-based one isn't offered: each code moves its counter on, which only the app saves.
 fn time_key(item: &ItemData) -> Option<Totp> {
@@ -991,39 +780,6 @@ fn time_key(item: &ItemData) -> Option<Totp> {
     Totp::parse(&item.totp)
         .ok()
         .filter(|totp| !totp.is_counter_based())
-}
-
-/// The logins of `vault` saved for `to` with a time-based code, by title, their codes at
-/// `now` (seconds since 1970). The same rules as [`logins_for`]: none behind the item lock,
-/// none kept out of autofill.
-pub fn codes_for(vault: &Vault, to: &Recipient, now: u64) -> Vec<Code> {
-    let mut found: Vec<Code> = vault
-        .item_ids()
-        .filter_map(|id| {
-            let item = vault.get_item(&id).ok()?;
-            let usable = eligible_account(vault, &item) && to.0.fits(&item);
-            if !usable {
-                return None;
-            }
-            let key = time_key(&item)?;
-            Some(Code {
-                id: id.to_hex(),
-                title: item.title.clone(),
-                username: item.username.clone(),
-                code: key.code_at(now),
-            })
-        })
-        .collect();
-    found.sort_by_key(|code| code.title.to_lowercase());
-    found
-}
-
-/// The current code of one login by its id, only if it still belongs to `to`.
-pub fn code_by_id(vault: &Vault, id: &str, to: &Recipient, now: u64) -> Option<Code> {
-    let id = ItemId::from_hex(id)?;
-    codes_for(vault, to, now)
-        .into_iter()
-        .find(|code| ItemId::from_hex(&code.id) == Some(id))
 }
 
 /// Whether a form's text field takes a one-time code, from what the app or page says of it:
@@ -1100,14 +856,6 @@ pub fn suggest() -> Option<Zeroizing<String>> {
 
 // ---- the locked app ----
 
-/// Whether item `id` of `vault` may be filled only from the open vault: a critical item (U100),
-/// never filled while the vault is locked.
-fn unlocked_only(vault: &Vault, id: &str) -> bool {
-    ItemId::from_hex(id)
-        .and_then(|id| vault.get_item(&id).ok())
-        .is_some_and(|item| item.is_critical())
-}
-
 /// The current vault file and the phone's master password session duration.
 fn current_vault(home: &Path) -> (PathBuf, u32) {
     let prefs = prefs::Prefs::load(&prefs::path_for(&home.join(prefs::FIRST_VAULT)));
@@ -1140,81 +888,6 @@ pub fn locked_unlock(home: &Path, now: i64) -> Option<(String, Vec<u8>)> {
     let id = Vault::inspect(&bytes).ok()?.id_hex;
     let unlock = bio::read(home, &id).filter(|b| b.fresh(now, hours))?;
     Some((id, unlock.hardware))
-}
-
-/// Reads the selected login's code after device authentication, checking its recipient again.
-pub fn code_with_secret(
-    home: &Path,
-    secret: &[u8],
-    to: &Recipient,
-    id: &str,
-    now: i64,
-) -> Option<Code> {
-    let vault = open_locked(home, secret, now)?;
-    code_by_id(&vault, id, to, u64::try_from(now).ok()?)
-        .filter(|code| !unlocked_only(&vault, &code.id))
-}
-
-/// Opens that vault with the device secret the fingerprint released and reads the logins for
-/// `to`. The vault leaves memory when this returns.
-pub fn open_with_secret(
-    home: &Path,
-    secret: &[u8],
-    to: &Recipient,
-    now: i64,
-) -> Option<Vec<Login>> {
-    let vault = open_locked(home, secret, now)?;
-    let mut logins = logins_for(&vault, to);
-    logins.retain(|login| !unlocked_only(&vault, &login.id));
-    Some(logins)
-}
-
-/// Called only after a device-authenticated unlock returned no eligible login.
-pub fn has_protected_login_after_unlock(
-    home: &Path,
-    secret: &[u8],
-    to: &Recipient,
-    now: i64,
-) -> bool {
-    open_locked(home, secret, now).is_some_and(|vault| has_protected_login(&vault, to))
-}
-
-/// Reads a single named login after device authentication, checking its recipient again.
-pub fn login_with_secret(
-    home: &Path,
-    secret: &[u8],
-    to: &Recipient,
-    id: &str,
-    now: i64,
-) -> Option<Login> {
-    let vault = open_locked(home, secret, now)?;
-    login_by_id(&vault, id, to).filter(|login| !unlocked_only(&vault, &login.id))
-}
-
-/// Lists choices or reads the selected field from a vault opened for this fill only.
-pub fn personal_with_secret(
-    home: &Path,
-    secret: &[u8],
-    field: FormField,
-    item: Option<&str>,
-    now: i64,
-) -> Option<Vec<Zeroizing<String>>> {
-    let vault = open_locked(home, secret, now)?;
-    match item {
-        Some(id) if unlocked_only(&vault, id) => None,
-        Some(id) => Some(vec![field.read(&vault, id)?.1]),
-        // Choices come as (id, title) pairs.
-        None => Some(
-            field
-                .choices(&vault)
-                .chunks(2)
-                .filter(|pair| !unlocked_only(&vault, &pair[0]))
-                .flatten()
-                .cloned()
-                .map(Zeroizing::new)
-                .collect(),
-        ),
-    }
 }
 
 /// The vault the app opened last, opened with the device secret its fingerprint unlock

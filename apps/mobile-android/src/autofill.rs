@@ -26,6 +26,7 @@ use jni::{
     objects::{JByteArray, JClass, JObject, JString, JValue},
     sys::{jboolean, jbyteArray, jint, jobjectArray, jstring},
 };
+use vault_mobile::autofill::selection::{self, Field, Proof, Refused, Request};
 use vault_mobile::{
     Controller,
     asset_links::{self, Cached, Checked, Links, NoLinks, Online},
@@ -139,37 +140,170 @@ fn recipient(
     kept_links(now(), |links| Recipient::of_linked(&asker, links))
 }
 
-/// Read only labels for the authenticated account sheet.
+/// Parse the field against the actual caller again. A native app cannot
+/// request an HTTPS-only document field by forging an item id.
+fn fill_target(asker: &Asker, personal: Option<String>, code: bool) -> Option<(Recipient, Field)> {
+    let field = if let Some(name) = personal {
+        if code {
+            return None;
+        }
+        let https_web = asker.domain.is_some() && asker.scheme.as_deref() == Some("https");
+        Field::Personal(autofill::FormField::parse(&name, https_web)?)
+    } else if code {
+        Field::Code
+    } else {
+        Field::Login
+    };
+    let to = if matches!(field, Field::Personal(_)) {
+        Recipient::of(asker)?
+    } else {
+        kept_links(now(), |links| Recipient::of_linked(asker, links))?
+    };
+    Some((to, field))
+}
+
+/// Label-only rows for the keyboard or the private, authenticated picker.
 #[allow(unsafe_code)]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_org_passwordvault_phone_Autofill_accountChoices<'local>(
+pub extern "system" fn Java_org_passwordvault_phone_Autofill_choices<'local>(
     mut env: JNIEnv<'local>,
     _class: JClass<'local>,
     home: JString<'local>,
     secret: JByteArray<'local>,
+    private: jboolean,
+    personal: JString<'local>,
+    code: jboolean,
     app: JString<'local>,
     signers: JByteArray<'local>,
     browser: jboolean,
     domain: JString<'local>,
     scheme: JString<'local>,
 ) -> jobjectArray {
-    let Some(to) = recipient(&mut env, &app, &signers, browser, &domain, &scheme) else {
-        return ptr::null_mut();
+    let from = asker(&mut env, &app, &signers, browser, &domain, &scheme);
+    let Some((to, field)) = fill_target(&from, string(&mut env, &personal), code != 0) else {
+        return strings(&mut env, &[]);
     };
-    let Some(key) = bytes(&mut env, &secret).map(Zeroizing::new) else {
-        return ptr::null_mut();
+    let rows = if secret.is_null() {
+        ask_app(move |c| c.autofill_offers(&to, field, private != 0))
+    } else {
+        let Some(key) = bytes(&mut env, &secret).map(Zeroizing::new) else {
+            return ptr::null_mut();
+        };
+        let Some(home) = string(&mut env, &home).filter(|_| private != 0) else {
+            return ptr::null_mut();
+        };
+        field.quick_choices(Path::new(&home), &key, &to, now())
     };
-    let Some(home) = string(&mut env, &home) else {
-        return ptr::null_mut();
-    };
-    let Some(labels) = autofill::account_choices_with_secret(Path::new(&home), &key, now(), &to)
-    else {
+    let Some(rows) = rows.map(Zeroizing::new) else {
         return ptr::null_mut();
     };
     strings(
         &mut env,
-        &labels.iter().map(String::as_str).collect::<Vec<_>>(),
+        &rows.iter().map(String::as_str).collect::<Vec<_>>(),
     )
+}
+
+/// The item lock has a distinct Keystore alias. Never use the vault unlock
+/// secret as an item key, even for a previously authenticated activity.
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_passwordvault_phone_Autofill_itemHardware<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    home: JString<'local>,
+    id: JString<'local>,
+) -> jbyteArray {
+    let Some(home) = string(&mut env, &home) else {
+        return ptr::null_mut();
+    };
+    let Some(id) = string(&mut env, &id) else {
+        return ptr::null_mut();
+    };
+    selection::hardware(Path::new(&home), &id)
+        .and_then(|sealed| env.byte_array_from_slice(&sealed).ok())
+        .map_or(ptr::null_mut(), JByteArray::into_raw)
+}
+
+/// One request, checked at the time the value leaves. The first array element
+/// is a status code, never part of a login or a reason copied from a secret.
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_passwordvault_phone_Autofill_selected<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    home: JString<'local>,
+    secret: JByteArray<'local>,
+    choice: JString<'local>,
+    device: JByteArray<'local>,
+    typed: JByteArray<'local>,
+    personal: JString<'local>,
+    code: jboolean,
+    website: jboolean,
+    remember: jboolean,
+    app: JString<'local>,
+    signers: JByteArray<'local>,
+    browser: jboolean,
+    domain: JString<'local>,
+    scheme: JString<'local>,
+) -> jobjectArray {
+    let from = asker(&mut env, &app, &signers, browser, &domain, &scheme);
+    let Some((to, field)) = fill_target(&from, string(&mut env, &personal), code != 0) else {
+        return ptr::null_mut();
+    };
+    let Some(choice) = string(&mut env, &choice) else {
+        return ptr::null_mut();
+    };
+    let field = if website != 0 {
+        if !matches!(field, Field::Login) || browser != 0 || (remember != 0 && !secret.is_null()) {
+            return ptr::null_mut();
+        }
+        Field::Website {
+            remember: remember != 0,
+        }
+    } else {
+        field
+    };
+    let proof = if !typed.is_null() {
+        let Some(text) = bytes(&mut env, &typed) else {
+            return ptr::null_mut();
+        };
+        Proof::Typed(Zeroizing::new(text))
+    } else if !device.is_null() {
+        let Some(key) = bytes(&mut env, &device) else {
+            return ptr::null_mut();
+        };
+        Proof::Device(Zeroizing::new(key))
+    } else {
+        Proof::Presence
+    };
+    let request = Request {
+        to,
+        field,
+        choice,
+        proof,
+    };
+    let result = if secret.is_null() {
+        ask_app(move |c| Some(c.autofill_select(request))).unwrap_or(Err(Refused::Unavailable))
+    } else {
+        let Some(key) = bytes(&mut env, &secret).map(Zeroizing::new) else {
+            return ptr::null_mut();
+        };
+        let Some(home) = string(&mut env, &home) else {
+            return ptr::null_mut();
+        };
+        request.quick(Path::new(&home), &key, now())
+    };
+    match result {
+        Ok(answer) => {
+            let mut fields = vec!["ok"];
+            fields.extend(answer.values.iter().map(String::as_str));
+            strings(&mut env, &fields)
+        }
+        Err(Refused::Wait(seconds)) => strings(&mut env, &["wait", &seconds.to_string()]),
+        Err(Refused::Wrong) => strings(&mut env, &["wrong"]),
+        Err(Refused::Lock) => strings(&mut env, &["locked"]),
+        Err(Refused::Unavailable) => ptr::null_mut(),
+    }
 }
 
 /// An explicit choice made inside the authenticated Android activity.
@@ -180,8 +314,6 @@ pub extern "system" fn Java_org_passwordvault_phone_Autofill_website<'local>(
     _class: JClass<'local>,
     home: JString<'local>,
     secret: JByteArray<'local>,
-    choice: JString<'local>,
-    remember: jboolean,
     app: JString<'local>,
     signers: JByteArray<'local>,
     browser: jboolean,
@@ -191,9 +323,12 @@ pub extern "system" fn Java_org_passwordvault_phone_Autofill_website<'local>(
     let Some(to) = recipient(&mut env, &app, &signers, browser, &domain, &scheme) else {
         return ptr::null_mut();
     };
-    let choice = string(&mut env, &choice);
+    if browser != 0 {
+        return ptr::null_mut();
+    }
+    let field = Field::Website { remember: false };
     let values = if secret.is_null() {
-        ask_app(move |c| c.autofill_website(&to, choice.as_deref(), remember != 0))
+        ask_app(move |c| c.autofill_offers(&to, field, true))
     } else {
         let Some(key) = bytes(&mut env, &secret).map(Zeroizing::new) else {
             return ptr::null_mut();
@@ -201,7 +336,7 @@ pub extern "system" fn Java_org_passwordvault_phone_Autofill_website<'local>(
         let Some(home) = string(&mut env, &home) else {
             return ptr::null_mut();
         };
-        autofill::website_with_secret(Path::new(&home), &key, now(), &to, choice.as_deref())
+        field.quick_choices(Path::new(&home), &key, &to, now())
     };
     let Some(values) = values.map(Zeroizing::new) else {
         return ptr::null_mut();
@@ -273,38 +408,6 @@ pub extern "system" fn Java_org_passwordvault_phone_Autofill_recipient<'local>(
         Some(to) => text(&mut env, to.name()),
         None => ptr::null_mut(),
     }
-}
-
-/// `Autofill.openLogins`: id, title, username of each login for the place, from the open vault.
-#[allow(unsafe_code)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_passwordvault_phone_Autofill_openLogins<'local>(
-    mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
-    app: JString<'local>,
-    signers: JByteArray<'local>,
-    browser: jboolean,
-    domain: JString<'local>,
-    scheme: JString<'local>,
-) -> jobjectArray {
-    let Some(to) = recipient(&mut env, &app, &signers, browser, &domain, &scheme) else {
-        return ptr::null_mut();
-    };
-    let Some((logins, protected)) = ask_app(move |c| {
-        let logins = c.autofill_logins(&to)?;
-        let protected = logins.is_empty() && c.autofill_has_protected_login(&to);
-        Some((logins, protected))
-    }) else {
-        return ptr::null_mut();
-    };
-    if protected {
-        return strings(&mut env, &["protected_login"]);
-    }
-    let flat: Vec<&str> = logins
-        .iter()
-        .flat_map(|l| [l.id.as_str(), l.title.as_str(), l.username.as_str()])
-        .collect();
-    strings(&mut env, &flat)
 }
 
 /// The locked vault's labels, scoped to this signed app or verified website.
@@ -407,176 +510,6 @@ pub extern "system" fn Java_org_passwordvault_phone_Autofill_websiteIcon<'local>
         .map_or(ptr::null_mut(), JByteArray::into_raw)
 }
 
-/// `Autofill.openLogin`: username and password of one login of the open vault, after the
-/// person confirmed (the activity asked).
-#[allow(unsafe_code)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_passwordvault_phone_Autofill_openLogin<'local>(
-    mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
-    item: JString<'local>,
-    app: JString<'local>,
-    signers: JByteArray<'local>,
-    browser: jboolean,
-    domain: JString<'local>,
-    scheme: JString<'local>,
-) -> jobjectArray {
-    let item = string(&mut env, &item).unwrap_or_default();
-    let Some(to) = recipient(&mut env, &app, &signers, browser, &domain, &scheme) else {
-        return ptr::null_mut();
-    };
-    let Some(login) = ask_app(move |c| c.autofill_login(&item, &to)) else {
-        return ptr::null_mut();
-    };
-    strings(
-        &mut env,
-        &[login.username.as_str(), login.password.as_str()],
-    )
-}
-
-/// The field is limited by its origin again here, even for an old pending offer.
-#[allow(unsafe_code)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_passwordvault_phone_Autofill_personal<'local>(
-    mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
-    field: JString<'local>,
-    item: JString<'local>,
-    home: JString<'local>,
-    secret: JByteArray<'local>,
-    app: JString<'local>,
-    signers: JByteArray<'local>,
-    browser: jboolean,
-    domain: JString<'local>,
-    scheme: JString<'local>,
-) -> jobjectArray {
-    let asker = asker(&mut env, &app, &signers, browser, &domain, &scheme);
-    let Some(to) = Recipient::of(&asker) else {
-        return ptr::null_mut();
-    };
-    let https_web = asker.domain.is_some() && asker.scheme.as_deref() == Some("https");
-    let name = string(&mut env, &field).unwrap_or_default();
-    let Some(field) = autofill::FormField::parse(&name, https_web) else {
-        return strings(&mut env, &[]);
-    };
-    if !secret.is_null() {
-        let Some(secret) = bytes(&mut env, &secret).map(Zeroizing::new) else {
-            return ptr::null_mut();
-        };
-        let Some(home) = string(&mut env, &home).filter(|home| !home.is_empty()) else {
-            return ptr::null_mut();
-        };
-        let id = string(&mut env, &item);
-        let Some(found) = autofill::personal_with_secret(
-            &PathBuf::from(home),
-            &secret,
-            field,
-            id.as_deref(),
-            now(),
-        ) else {
-            return ptr::null_mut();
-        };
-        return strings(
-            &mut env,
-            &found.iter().map(|value| value.as_str()).collect::<Vec<_>>(),
-        );
-    }
-    if item.is_null() {
-        let Some(choices) = ask_app(move |c| c.autofill_choices(field)) else {
-            return ptr::null_mut();
-        };
-        strings(
-            &mut env,
-            &choices.iter().map(String::as_str).collect::<Vec<_>>(),
-        )
-    } else {
-        let id = string(&mut env, &item).unwrap_or_default();
-        let Some(value) = ask_app(move |c| c.autofill_value(field, &id, &to)) else {
-            return ptr::null_mut();
-        };
-        strings(&mut env, &[value.as_str()])
-    }
-}
-
-/// `Autofill.openCodes`: id, title, username of each login for the place with a time-based
-/// code, from the open vault; null when locked.
-#[allow(unsafe_code)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_passwordvault_phone_Autofill_openCodes<'local>(
-    mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
-    app: JString<'local>,
-    signers: JByteArray<'local>,
-    browser: jboolean,
-    domain: JString<'local>,
-    scheme: JString<'local>,
-) -> jobjectArray {
-    let Some(to) = recipient(&mut env, &app, &signers, browser, &domain, &scheme) else {
-        return ptr::null_mut();
-    };
-    let Some(codes) = ask_app(move |c| c.autofill_codes(&to)) else {
-        return ptr::null_mut();
-    };
-    let flat: Vec<&str> = codes
-        .iter()
-        .flat_map(|c| [c.id.as_str(), c.title.as_str(), c.username.as_str()])
-        .collect();
-    strings(&mut env, &flat)
-}
-
-/// `Autofill.openCode`: the current code of one login of the open vault, after the person
-/// confirmed (the activity asked).
-#[allow(unsafe_code)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_passwordvault_phone_Autofill_openCode<'local>(
-    mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
-    item: JString<'local>,
-    app: JString<'local>,
-    signers: JByteArray<'local>,
-    browser: jboolean,
-    domain: JString<'local>,
-    scheme: JString<'local>,
-) -> jstring {
-    let item = string(&mut env, &item).unwrap_or_default();
-    let Some(to) = recipient(&mut env, &app, &signers, browser, &domain, &scheme) else {
-        return ptr::null_mut();
-    };
-    match ask_app(move |c| c.autofill_code(&item, &to)) {
-        Some(code) => text(&mut env, &code.code),
-        None => ptr::null_mut(),
-    }
-}
-
-/// `Autofill.codeWithSecret`: the chosen login's code after the device releases its secret.
-#[allow(unsafe_code)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_passwordvault_phone_Autofill_codeWithSecret<'local>(
-    mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
-    home: JString<'local>,
-    secret: JByteArray<'local>,
-    item: JString<'local>,
-    app: JString<'local>,
-    signers: JByteArray<'local>,
-    browser: jboolean,
-    domain: JString<'local>,
-    scheme: JString<'local>,
-) -> jstring {
-    let home = PathBuf::from(string(&mut env, &home).unwrap_or_default());
-    let item = string(&mut env, &item).unwrap_or_default();
-    let Some(secret) = bytes(&mut env, &secret).map(Zeroizing::new) else {
-        return ptr::null_mut();
-    };
-    let Some(to) = recipient(&mut env, &app, &signers, browser, &domain, &scheme) else {
-        return ptr::null_mut();
-    };
-    let Some(code) = autofill::code_with_secret(&home, &secret, &to, &item, now()) else {
-        return ptr::null_mut();
-    };
-    text(&mut env, &code.code)
-}
-
 /// `Autofill.isCodeField`: whether a text field takes a one-time code
 /// (`autofill::is_code_field`).
 #[allow(unsafe_code)]
@@ -630,51 +563,6 @@ pub extern "system" fn Java_org_passwordvault_phone_Autofill_lockedSealed<'local
             .map_or(ptr::null_mut(), JByteArray::into_raw),
         None => ptr::null_mut(),
     }
-}
-
-/// `Autofill.openWithSecret`: title, username, password for an authenticated request. A named
-/// offer reads that account; a generic offer supplies the matches for the picker.
-#[allow(unsafe_code)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_passwordvault_phone_Autofill_openWithSecret<'local>(
-    mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
-    home: JString<'local>,
-    secret: JByteArray<'local>,
-    item: JString<'local>,
-    app: JString<'local>,
-    signers: JByteArray<'local>,
-    browser: jboolean,
-    domain: JString<'local>,
-    scheme: JString<'local>,
-) -> jobjectArray {
-    let home = PathBuf::from(string(&mut env, &home).unwrap_or_default());
-    let Some(secret) = bytes(&mut env, &secret).map(Zeroizing::new) else {
-        return ptr::null_mut();
-    };
-    let Some(to) = recipient(&mut env, &app, &signers, browser, &domain, &scheme) else {
-        return ptr::null_mut();
-    };
-    if let Some(id) = string(&mut env, &item) {
-        return match autofill::login_with_secret(&home, &secret, &to, &id, now()) {
-            Some(login) => strings(
-                &mut env,
-                &[&login.title, &login.username, login.password.as_str()],
-            ),
-            None => strings(&mut env, &[]),
-        };
-    }
-    let Some(logins) = autofill::open_with_secret(&home, &secret, &to, now()) else {
-        return ptr::null_mut();
-    };
-    if logins.is_empty() && autofill::has_protected_login_after_unlock(&home, &secret, &to, now()) {
-        return strings(&mut env, &["protected_login"]);
-    }
-    let flat: Vec<&str> = logins
-        .iter()
-        .flat_map(|l| [l.title.as_str(), l.username.as_str(), l.password.as_str()])
-        .collect();
-    strings(&mut env, &flat)
 }
 
 /// `Autofill.suggest`: a strong password from the app's generator.

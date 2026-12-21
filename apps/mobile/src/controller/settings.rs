@@ -8,10 +8,67 @@ use std::{
 };
 
 use slint::{ModelRc, SharedString, VecModel};
-use vault_core::{Error as CoreError, GuardCheck, ItemGuard, SecretKey, Unlock, Vault};
+use vault_core::{Error as CoreError, GuardCheck, GuardScope, ItemGuard, SecretKey, Unlock, Vault};
 use zeroize::Zeroizing;
 
 use super::{Controller, Opened, error, field, fingerprint, notice, scan, sheet};
+use crate::guard_attempts::{self, Refused};
+
+pub(super) fn item_error(reason: Refused) -> (i32, String) {
+    match reason {
+        Refused::Wrong => (error::WRONG_CHECK, String::new()),
+        Refused::Wait(seconds) => (error::GUARD_WAIT, seconds.to_string()),
+        Refused::Lock => (error::GUARD_LOCKED, String::new()),
+        Refused::Unavailable => (error::GUARD_UNAVAILABLE, String::new()),
+    }
+}
+
+/// A settings check is bound to the current file. A PIN never becomes the
+/// master reset slot of an item key and a failed attempt never tries both.
+struct Confirmation {
+    path: PathBuf,
+    hash: Option<[u8; 32]>,
+    clock: (i64, Option<i64>),
+    typed: Zeroizing<String>,
+    item: bool,
+}
+
+impl Confirmation {
+    fn verify(&self, vault: &mut Vault, key: &SecretKey, open: bool) -> Result<(), (i32, String)> {
+        let bytes = files::read(&self.path).map_err(|e| (error::UNREADABLE, e.to_string()))?;
+        if self.hash != Some(fingerprint(&bytes)) {
+            return Err((error::GUARD_UNAVAILABLE, String::new()));
+        }
+        if self.item {
+            let folder = self
+                .path
+                .parent()
+                .ok_or((error::GUARD_UNAVAILABLE, String::new()))?;
+            guard_attempts::check(folder, &vault.id_hex(), self.clock, || {
+                if open {
+                    vault.unlock_secrets(&self.typed)
+                } else {
+                    vault.verify_guard(&self.typed)
+                }
+                .unwrap_or(false)
+            })
+            .map_err(item_error)
+        } else {
+            Vault::open(
+                &bytes,
+                Unlock::Password {
+                    password: &self.typed,
+                    secret_key: key,
+                },
+            )
+            .map(drop)
+            .map_err(|err| match err {
+                CoreError::DecryptionFailed => (error::WRONG_CURRENT, String::new()),
+                other => (error::UNREADABLE, other.to_string()),
+            })
+        }
+    }
+}
 use crate::{
     bio::{self, BioUnlock},
     i18n,
@@ -180,12 +237,15 @@ impl Controller {
     // ---- settings that are only a switch ----
 
     pub(super) fn lock_on_leave_changed(&self, on: bool) {
-        self.change_prefs(|prefs| prefs.lock_on_leave = on);
+        self.save_preference(|prefs| prefs.lock_on_leave = on);
+        self.app()
+            .set_lock_on_leave(self.state.borrow().prefs.lock_on_leave);
     }
 
     pub(super) fn allow_capture_changed(&self, on: bool) {
-        self.change_prefs(|prefs| prefs.allow_capture = on);
-        self.app().set_allow_capture(on);
+        self.save_preference(|prefs| prefs.allow_capture = on);
+        self.app()
+            .set_allow_capture(self.state.borrow().prefs.allow_capture);
         self.system()
             .keep_off_screenshots(self.app().get_capture_blocked());
     }
@@ -251,8 +311,9 @@ impl Controller {
 
     pub(super) fn language_changed(&self, index: i32) {
         let language = i18n::setting_of(index);
-        self.change_prefs(|prefs| prefs.language = language.to_owned());
-        self.apply_language(language);
+        self.save_preference(|prefs| prefs.language = language.to_owned());
+        let saved = self.state.borrow().prefs.language.clone();
+        self.apply_language(&saved);
     }
 
     /// Shows the app in `setting`'s language ("" = the phone's): the Settings choice and every
@@ -647,78 +708,98 @@ impl Controller {
         Ok(ExportCounts::default())
     }
 
-    /// A sensitive change confirmed in the sheet with the master password (app.slint `ask`):
-    /// removing the vault from the phone, stopping sync, removing a device or the backup
-    /// server, adding a device. As for an export, the password is checked against the vault
-    /// file first; then the sheet closes and the change is made.
-    pub(super) fn check_master_then(&self, kind: i32) {
-        if self.app().get_busy() {
-            return;
+    pub(super) fn settings_error(&self, (code, detail): (i32, String)) {
+        if code == error::GUARD_LOCKED {
+            self.lock();
         }
-        let master = self.secret(field::EXPORT_MASTER);
-        if master.is_empty() {
-            return self.set_error(error::WRONG_CURRENT, "");
+        self.set_error(code, &detail);
+    }
+
+    fn confirmation(&self, kind: i32) -> Option<Confirmation> {
+        if self.app().get_busy() || self.app().get_confirming() != kind {
+            return None;
+        }
+        let reset = kind == sheet::ITEM_LOCK && self.app().get_guard_reset();
+        let (item, path, hash) = {
+            let state = self.state.borrow();
+            let guard = state.vault.as_ref()?.item_guard();
+            if reset && !guard.master_can_reset() {
+                return None;
+            }
+            let item = kind != sheet::REMOVE_VAULT && !reset && guard.check != GuardCheck::Master;
+            (item, state.path.clone(), state.file_hash)
+        };
+        let typed = self.secret(if item {
+            field::ITEM_CHECK
+        } else {
+            field::EXPORT_MASTER
+        });
+        self.clear_fields(&[field::ITEM_CHECK, field::EXPORT_MASTER]);
+        if typed.is_empty() {
+            self.set_error(
+                if item {
+                    error::GUARD_CLOSED
+                } else {
+                    error::WRONG_CURRENT
+                },
+                "",
+            );
+            return None;
         }
         self.set_error(error::NONE, "");
-        let Some((vault, secret_key, session)) = self.lend_vault() else {
+        Some(Confirmation {
+            path,
+            hash,
+            clock: self.clock(),
+            typed,
+            item,
+        })
+    }
+
+    /// Only the active sheet can apply its change. The master password still
+    /// confirms deletion of the local vault, and is the fallback without an item lock.
+    pub(super) fn check_settings_then(&self, kind: i32) {
+        let Some(check) = self.confirmation(kind) else {
             return;
         };
-        let path = self.state.borrow().path.clone();
-        struct Checked {
-            vault: Vault,
-            secret_key: SecretKey,
-            kind: i32,
-            outcome: Result<(), (i32, String)>,
-        }
+        let Some((mut vault, secret_key, session)) = self.lend_vault() else {
+            return;
+        };
+        let removing = self.app().get_sync_removing();
         self.run(
             move || {
-                let outcome = files::read(&path)
-                    .map_err(|e| (error::UNREADABLE, e.to_string()))
-                    .and_then(|bytes| {
-                        Vault::open(
-                            &bytes,
-                            Unlock::Password {
-                                password: &master,
-                                secret_key: &secret_key,
-                            },
-                        )
-                        .map(drop)
-                        .map_err(|err| match err {
-                            CoreError::DecryptionFailed => (error::WRONG_CURRENT, String::new()),
-                            other => (error::UNREADABLE, other.to_string()),
-                        })
-                    });
-                Checked {
-                    vault,
-                    secret_key,
-                    kind,
-                    outcome,
-                }
+                let result = check.verify(&mut vault, &secret_key, false);
+                (vault, secret_key, result)
             },
-            move |c, checked| {
-                // Locked meanwhile (the app was left): it stays locked, and the change waits
-                // for a new confirmation.
-                if !c.take_back(checked.vault, checked.secret_key, session) {
+            move |c, (vault, secret_key, result)| {
+                if !c.take_back(vault, secret_key, session) {
                     return;
                 }
-                c.clear_fields(&[field::EXPORT_MASTER]);
-                if let Err((code, detail)) = checked.outcome {
-                    return c.set_error(code, &detail);
+                if let Err(problem) = result {
+                    return c.settings_error(problem);
                 }
-                c.close_sheet(checked.kind);
                 let app = c.app();
-                match checked.kind {
+                if app.get_confirming() != kind
+                    || (kind == sheet::REMOVE_DEVICE && app.get_sync_removing() != removing)
+                {
+                    return;
+                }
+                c.close_sheet(kind);
+                match kind {
                     sheet::REMOVE_VAULT => c.remove_vault(),
                     sheet::STOP_SYNC => c.sync_stop(),
                     sheet::REMOVE_DEVICE => {
-                        let index = app.get_sync_removing();
                         app.set_sync_removing(-1);
-                        c.sync_remove_device(index);
+                        c.sync_remove_device(removing);
                     }
                     sheet::REMOVE_BACKUP => c.sync_remove_backup(),
                     sheet::ADD_DEVICE => c.sync_add_device(),
                     sheet::REMOVE_AFTER_FAILURES => c.remove_after_confirmed(),
                     sheet::NOTIFY_LEAKS => c.notify_leaks_on(),
+                    sheet::REMEMBER_MINUTE => c.check_lasts_changed(1),
+                    sheet::REMEMBER_FIVE => c.check_lasts_changed(2),
+                    sheet::LOCKED_ONLY => c.check_lasts_changed(3),
+                    sheet::ALLOW_CAPTURE => c.allow_capture_changed(true),
                     _ => {}
                 }
             },
@@ -852,6 +933,7 @@ impl Controller {
         self.sync_stop();
         self.forget_biometrics(&id);
         self.forget_lock_biometrics(&id);
+        guard_attempts::forget(&self.folder(), &id);
         let _ = secret_store::forget(&id);
         self.state.borrow_mut().closed_dirty = false;
         self.lock();
@@ -1004,9 +1086,15 @@ impl Controller {
                 GuardCheck::Pin => 1,
                 GuardCheck::Password => 2,
             };
-            (check, guard.all_items, vault.settings().lock_every_item)
+            (
+                check,
+                guard.all_items,
+                vault.settings().lock_every_item,
+                guard.master_can_reset(),
+            )
         });
-        if let Some((check, all, whole)) = guard {
+        if let Some((check, all, whole, can_reset)) = guard {
+            app.set_guard_can_reset(can_reset);
             app.set_guard_current_check(check);
             app.set_guard_check(check);
             app.set_guard_all(all);
@@ -1037,6 +1125,7 @@ impl Controller {
             Ok(()) => {
                 app.set_master_session_hours(hours as i32);
                 self.keep_autofill_accounts();
+                self.notify(notice::SETTINGS_SAVED, "");
             }
             Err(detail) => {
                 let saved = self.state.borrow().prefs.master_session_hours;
@@ -1085,8 +1174,12 @@ impl Controller {
         };
         self.set_error(error::NONE, "");
         if !on {
+            if matches!(self.state.borrow().bio, BioPending::Sealing(..)) {
+                self.state.borrow_mut().bio = BioPending::None;
+            }
             self.forget_biometrics(&id);
             app.set_bio_on(false);
+            self.notify(notice::SETTINGS_SAVED, "");
             return;
         }
         let made = (|| {
@@ -1126,7 +1219,16 @@ impl Controller {
     ///
     /// Turning phone unlock on uses the last verified master password time.
     pub fn biometric_sealed(&self, sealed: Result<Vec<u8>, String>) {
-        let pending = std::mem::take(&mut self.state.borrow_mut().bio);
+        let pending = {
+            let mut state = self.state.borrow_mut();
+            if !matches!(
+                state.bio,
+                BioPending::Sealing(..) | BioPending::GuardSealing(..)
+            ) {
+                return;
+            }
+            std::mem::take(&mut state.bio)
+        };
         let (id, sealed_key) = match pending {
             BioPending::Sealing(id, sealed_key) => (id, sealed_key),
             BioPending::GuardSealing(id, sealed_guard) => {
@@ -1161,132 +1263,97 @@ impl Controller {
         }
     }
 
-    /// Settings, Security: the item lock chosen there (its check, every secret, every item,
-    /// the fingerprint here), saved once the master password typed in the sheet opens the
-    /// vault file (`ask(24)`). A new PIN or password is typed twice; left empty, a PIN or
-    /// password lock keeps its own. Every device takes the new lock at its next sync.
+    /// Establishing the first PIN makes a master-password reset slot. Later
+    /// changes authenticate with the existing PIN and retain that slot unchanged.
     pub(super) fn save_item_lock(&self) {
         let app = self.app();
-        if app.get_busy() {
-            return;
-        }
-        let master = self.secret(field::EXPORT_MASTER);
-        if master.is_empty() {
-            return self.set_error(error::WRONG_CURRENT, "");
-        }
         let check = match app.get_guard_check() {
             1 => GuardCheck::Pin,
             2 => GuardCheck::Password,
-            _ => GuardCheck::Master,
+            0 => GuardCheck::Master,
+            _ => return,
         };
-        let current = self.secret(field::ITEM_CHECK);
         let new = self.secret(field::GUARD_NEW);
         if check != GuardCheck::Master && *new != *self.secret(field::GUARD_AGAIN) {
             return self.set_error(error::MISMATCH, "");
         }
         let secret = (check != GuardCheck::Master && !new.is_empty()).then_some(new);
-        if let Some(secret) = &secret
-            && ItemGuard::check_secret(check, secret).is_err()
+        if ((app.get_guard_reset() || app.get_change_item_secret())
+            && check != GuardCheck::Master
+            && secret.is_none())
+            || secret
+                .as_ref()
+                .is_some_and(|s| ItemGuard::check_secret(check, s).is_err())
         {
             return self.set_error(error::GUARD_SECRET, "");
         }
-        let (all, whole, with_bio) = (
-            app.get_guard_all(),
-            app.get_guard_whole(),
-            app.get_guard_bio(),
-        );
-        self.set_error(error::NONE, "");
-        let Some((vault, secret_key, session)) = self.lend_vault() else {
+        let Some(auth) = self.confirmation(sheet::ITEM_LOCK) else {
             return;
         };
-        let path = self.state.borrow().path.clone();
-        struct Saved {
-            vault: Vault,
-            secret_key: SecretKey,
-            outcome: Result<(), (i32, String)>,
-        }
+        let scope = GuardScope::from_flags(app.get_guard_all(), app.get_guard_whole());
+        let with_bio = check != GuardCheck::Master && app.get_guard_bio();
+        let Some((mut vault, secret_key, session)) = self.lend_vault() else {
+            return;
+        };
+        let change = secret.is_some() || !vault.item_lock_matches(check, scope);
+        let keep_bio = with_bio
+            && secret.is_none()
+            && vault.item_guard().check == check
+            && bio::read_item_lock(&self.folder(), &vault.id_hex()).is_some();
         self.run(
             move || {
-                let mut vault = vault;
-                let outcome = files::read(&path)
-                    .map_err(|e| (error::UNREADABLE, e.to_string()))
-                    .and_then(|bytes| {
-                        Vault::open(
-                            &bytes,
-                            Unlock::Password {
-                                password: &master,
-                                secret_key: &secret_key,
-                            },
+                let before = change.then(|| vault.snapshot());
+                let outcome = auth.verify(&mut vault, &secret_key, true).and_then(|()| {
+                    if !change {
+                        return Ok(());
+                    }
+                    vault
+                        .set_item_lock(
+                            scope,
+                            check,
+                            secret.as_deref().map(String::as_str),
+                            (!auth.item).then_some(auth.typed.as_str()),
                         )
-                        .map(drop)
                         .map_err(|err| match err {
-                            CoreError::DecryptionFailed => (error::WRONG_CURRENT, String::new()),
-                            other => (error::UNREADABLE, other.to_string()),
+                            CoreError::InvalidGuardSecret => (error::GUARD_SECRET, String::new()),
+                            CoreError::SecretsLocked => (error::GUARD_CLOSED, String::new()),
+                            other => (error::NOT_SAVED, other.to_string()),
                         })
-                    })
-                    .and_then(|()| {
-                        if !current.is_empty()
-                            && !vault.secrets_open()
-                            && !vault.unlock_secrets(&current).unwrap_or(false)
-                        {
-                            return Err((error::WRONG_CHECK, String::new()));
-                        }
-                        let before = vault.snapshot();
-                        let mut settings = vault.settings().clone();
-                        settings.lock_every_item = whole;
-                        vault
-                            .set_settings(settings)
-                            .and_then(|()| {
-                                vault.set_item_guard(
-                                    all,
-                                    check,
-                                    secret.as_ref().map(|s| s.as_str()),
-                                    Some(&master),
-                                )
-                            })
-                            .map_err(|err| {
-                                vault.roll_back(before);
-                                vault.lock_secrets();
-                                match err {
-                                    CoreError::InvalidGuardSecret => {
-                                        (error::GUARD_SECRET, String::new())
-                                    }
-                                    CoreError::SecretsLocked => {
-                                        (error::GUARD_CLOSED, String::new())
-                                    }
-                                    other => (error::NOT_SAVED, other.to_string()),
-                                }
-                            })
-                    });
-                Saved {
-                    vault,
-                    secret_key,
-                    outcome,
-                }
+                });
+                (vault, secret_key, before, outcome)
             },
-            move |c, saved| {
-                if !c.take_back(saved.vault, saved.secret_key, session) {
+            move |c, (vault, key, before, result)| {
+                if !c.take_back(vault, key, session) {
                     return;
                 }
-                c.clear_fields(&[
-                    field::EXPORT_MASTER,
-                    field::ITEM_CHECK,
-                    field::GUARD_NEW,
-                    field::GUARD_AGAIN,
-                ]);
-                if let Err((code, detail)) = saved.outcome {
-                    return c.set_error(code, &detail);
-                }
-                if !c.save() {
+                c.clear_fields(Self::sheet_fields(sheet::ITEM_LOCK));
+                if result.is_err()
+                    || c.app().get_confirming() != sheet::ITEM_LOCK
+                    || (change && !c.save())
+                {
+                    if let Some(vault) = c.state.borrow_mut().vault.as_mut() {
+                        if let Some(before) = before {
+                            vault.roll_back(before);
+                        }
+                        vault.lock_secrets();
+                    }
+                    if let Err(problem) = result {
+                        c.settings_error(problem);
+                    }
                     return;
+                }
+                if let Some(id) = c.state.borrow().vault.as_ref().map(Vault::id_hex) {
+                    guard_attempts::forget(&c.folder(), &id);
                 }
                 c.close_sheet(sheet::ITEM_LOCK);
-                // The fingerprint's copy is bound to the lock's key and PIN: made again now,
-                // while the new lock is open, or dropped.
-                c.seal_lock_for_biometrics(with_bio);
+                if !keep_bio {
+                    c.seal_lock_for_biometrics(with_bio);
+                }
                 c.after_guard_changed();
-                c.refresh_security();
-                c.notify(notice::ITEM_LOCK_SAVED, "");
+                c.refresh_list();
+                if !with_bio || keep_bio {
+                    c.notify(notice::ITEM_LOCK_SAVED, "");
+                }
             },
         );
     }
@@ -1299,8 +1366,11 @@ impl Controller {
             return;
         };
         self.forget_lock_biometrics(&id);
-        if !with_bio || !self.system().biometrics() {
+        if !with_bio {
             return;
+        }
+        if !self.system().biometrics() {
+            return self.notify(notice::GUARD_BIO_OFF, "");
         }
         let made = (|| {
             let state = self.state.borrow();
@@ -1310,7 +1380,7 @@ impl Controller {
             Some((secret, sealed_guard))
         })();
         let Some((secret, sealed_guard)) = made else {
-            return;
+            return self.notify(notice::GUARD_BIO_OFF, "");
         };
         let app = self.app();
         self.state.borrow_mut().bio = BioPending::GuardSealing(id.clone(), sealed_guard);
@@ -1325,6 +1395,7 @@ impl Controller {
         {
             self.state.borrow_mut().bio = BioPending::None;
             self.set_error(error::BIOMETRICS, &detail);
+            self.notify(notice::GUARD_BIO_OFF, "");
         }
     }
 
@@ -1346,10 +1417,14 @@ impl Controller {
                 },
             )
         });
-        if let Err(detail) = written
-            && !detail.is_empty()
-        {
-            self.set_error(error::BIOMETRICS, &detail);
+        if let Err(detail) = written {
+            self.forget_lock_biometrics(id);
+            self.notify(notice::GUARD_BIO_OFF, "");
+            if !detail.is_empty() {
+                self.set_error(error::BIOMETRICS, &detail);
+            }
+        } else {
+            self.notify(notice::ITEM_LOCK_SAVED, "");
         }
         self.refresh_security();
     }
@@ -1392,7 +1467,16 @@ impl Controller {
     /// ("" when the person chose the master password instead; "invalidated" when the phone's
     /// fingerprints changed since, which retires the key).
     pub fn biometric_opened(&self, secret: Result<Zeroizing<Vec<u8>>, String>) {
-        let pending = std::mem::take(&mut self.state.borrow_mut().bio);
+        let pending = {
+            let mut state = self.state.borrow_mut();
+            if !matches!(
+                state.bio,
+                BioPending::Opening(_) | BioPending::GuardOpening(_)
+            ) {
+                return;
+            }
+            std::mem::take(&mut state.bio)
+        };
         let id = match pending {
             BioPending::Opening(id) => id,
             BioPending::GuardOpening(id) => return self.lock_opened_by_biometrics(&id, secret),

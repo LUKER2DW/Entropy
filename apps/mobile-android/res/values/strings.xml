@@ -26,8 +26,15 @@
     <string name="autofill_title">Fill from Entropy</string>
     <string name="autofill_cancel">Cancel</string>
     <string name="autofill_nothing">No login in Entropy is saved for this site or app.</string>
-    <string name="autofill_protected">Protected login · Open Entropy</string>
-    <string name="autofill_protected_detail">A matching login is protected. Open it in Entropy to use its password.</string>
+    <string name="autofill_protected">Unlock protected items</string>
+    <string name="autofill_item_title">Unlock this item</string>
+    <string name="autofill_item_pin">Item PIN</string>
+    <string name="autofill_item_password">Item password</string>
+    <string name="autofill_backspace">Delete digit</string>
+    <string name="autofill_wrong">Incorrect PIN or item password. Try again.</string>
+    <string name="autofill_too_many">Too many incorrect answers. Unlock Entropy again.</string>
+    <string name="autofill_wait">Wait %1$s seconds before trying again.</string>
+    <string name="autofill_changed">This offer is no longer available. Tap the field again.</string>
     <string name="autofill_no_personal">No item in Entropy has a value for this field.</string>
     <string name="autofill_open_app">Unlock Entropy, then come back and tap the field again.</string>
     <string name="autofill_suggest">Generate password</string>

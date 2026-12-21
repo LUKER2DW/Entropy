@@ -153,6 +153,7 @@ impl Controller {
         self.forget_sync_here(vault_id);
         self.forget_biometrics(vault_id);
         self.forget_lock_biometrics(vault_id);
+        crate::guard_attempts::forget(&self.folder(), vault_id);
         self.state.borrow_mut().pending_watches.remove(vault_id);
         let _ = self.system().keep_closed_watch(vault_id, None);
         let _ = crate::platform::secret_store::forget(vault_id);
@@ -215,7 +216,7 @@ impl Controller {
         app.set_remove_after(on);
     }
 
-    /// The switch: on asks first (the sheet says exactly what goes, and the master password
+    /// The switch: on asks first (the sheet says exactly what goes, and the current credential
     /// confirms it); off at once.
     pub(super) fn remove_after_toggled(&self, on: bool) {
         let id = self
@@ -228,7 +229,7 @@ impl Controller {
             return;
         };
         if on {
-            // Stays off until the master password confirms it.
+            // Stays off until a fresh credential check confirms it.
             self.app().set_remove_after(false);
             if Self::syncs(&id) {
                 self.set_error(error::NONE, "");
@@ -236,13 +237,13 @@ impl Controller {
             }
             return;
         }
-        self.change_prefs(|prefs| {
+        self.save_preference(|prefs| {
             prefs.remove_after_failures.remove(&id);
         });
         self.refresh_failed_unlocks_setting();
     }
 
-    /// The master password confirmed the switch.
+    /// The current credential confirmed the switch.
     pub(super) fn remove_after_confirmed(&self) {
         let id = self
             .state
@@ -253,7 +254,7 @@ impl Controller {
         if let Some(id) = id
             && Self::syncs(&id)
         {
-            self.change_prefs(|prefs| {
+            self.save_preference(|prefs| {
                 prefs.remove_after_failures.insert(id);
             });
         }

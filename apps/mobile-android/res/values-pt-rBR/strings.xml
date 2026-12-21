@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autofill_protected">Login protegido · Abrir Entropy</string>
-    <string name="autofill_protected_detail">Há um login correspondente protegido. Abra o item no Entropy para usar a senha.</string>
+    <string name="autofill_protected">Desbloquear itens protegidos</string>
+    <string name="autofill_item_title">Desbloquear este item</string>
+    <string name="autofill_item_pin">PIN do item</string>
+    <string name="autofill_item_password">Senha do item</string>
+    <string name="autofill_backspace">Apagar dígito</string>
+    <string name="autofill_wrong">PIN ou senha do item incorretos. Tente novamente.</string>
+    <string name="autofill_too_many">Muitas tentativas incorretas. Destranque o Entropy de novo.</string>
+    <string name="autofill_wait">Aguarde %1$s segundos para tentar de novo.</string>
+    <string name="autofill_changed">Esta sugestão não está mais disponível. Toque no campo novamente.</string>
     <string name="notice_channel_sync">Sincronização do Entropy</string>
     <string name="notice_channel_updates">Atualizações do Entropy</string>
     <string name="notice_channel_leaks">Saúde das senhas</string>

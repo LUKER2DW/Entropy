@@ -218,6 +218,8 @@ mod native {
         /// When the servers were last asked for an update (Unix seconds): `None` until the
         /// first round since unlock, and again after Sync now.
         update_asked_at: Option<i64>,
+        /// Only this job may publish progress or hand a package to Android.
+        update_job: Option<Arc<()>>,
         /// The version put off with Later since unlock: not offered again until the next one.
         update_put_off: Option<String>,
         failure_notified: bool,
@@ -306,16 +308,18 @@ mod native {
 
     /// How GitHub is asked: `vault_platform::updates`, or a stand-in in tests (which never
     /// reach the network). Either hands back a release only with its manifest checked.
+    type Download = fn(&GithubRelease, &mut dyn FnMut(u64, u64)) -> Result<Vec<u8>, String>;
+
     #[derive(Debug, Clone, Copy)]
     pub(crate) struct Github {
         pub latest: fn() -> Result<GithubRelease, String>,
-        pub package: fn(&GithubRelease) -> Result<Vec<u8>, String>,
+        pub package: Download,
     }
 
     impl Github {
         const REAL: Self = Self {
             latest: vault_platform::updates::latest,
-            package: vault_platform::updates::phone_package,
+            package: vault_platform::updates::phone_package_with_progress,
         };
     }
 
@@ -418,6 +422,7 @@ mod native {
             self.sync_soon.stop();
             self.stop_watch();
             self.sync_close_backup_form();
+            self.reset_update();
             let mut state = self.state.borrow_mut();
             state.sync.tags = KnownTags::default();
             state.sync.problems.clear();
@@ -1033,19 +1038,25 @@ mod native {
             } else {
                 prefs::UPDATES_FROM_GITHUB
             };
-            self.change_prefs(|prefs| prefs.update_source = source);
+            if !self.save_preference(|prefs| prefs.update_source = source) {
+                self.app()
+                    .set_update_source(i32::from(self.state.borrow().prefs.update_source));
+                return;
+            }
             self.state.borrow_mut().sync.update_asked_at = None;
-            let app = self.app();
-            app.set_update_source(i32::from(source));
-            app.set_update_state(0);
-            app.set_update_version(SharedString::new());
+            self.app().set_update_source(i32::from(source));
+            self.reset_update();
             // Only GitHub's updates are looked for while the app is closed.
             self.background_changed();
         }
 
         /// Settings → About and updates → "Look for updates by itself".
         pub(in crate::controller) fn update_checks_changed(&self, on: bool) {
-            self.change_prefs(|prefs| prefs.update_checks = on);
+            if !self.save_preference(|prefs| prefs.update_checks = on) {
+                self.app()
+                    .set_update_checks(self.state.borrow().prefs.update_checks);
+                return;
+            }
             if on {
                 self.ask_for_update_soon();
             }
@@ -1268,19 +1279,51 @@ mod native {
             }
         }
 
+        fn reset_update(&self) {
+            self.state.borrow_mut().sync.update_job = None;
+            let app = self.app();
+            app.set_update_state(0);
+            app.set_update_percent(-1);
+            app.set_update_version(SharedString::new());
+        }
+
+        fn current_update(&self, job: &Arc<()>) -> bool {
+            self.state
+                .borrow()
+                .sync
+                .update_job
+                .as_ref()
+                .is_some_and(|current| Arc::ptr_eq(current, job))
+        }
+
         /// Asks for an update; `quietly` (on its own) only a newer version is told, and
         /// nothing that went wrong.
         fn ask_for_update(&self, quietly: bool) {
+            if matches!(
+                self.app().get_update_state(),
+                update::ASKING | update::FETCHING
+            ) || (quietly && self.state.borrow().sync.update_job.is_some())
+            {
+                return;
+            }
             let Some(source) = self.update_source() else {
                 return;
             };
             let installed = self.app().get_app_version().to_string();
+            let ticket = Arc::new(());
+            self.state.borrow_mut().sync.update_job = Some(ticket.clone());
             if !quietly {
+                self.set_error(error::NONE, "");
+                self.app().set_update_percent(-1);
                 self.app().set_update_state(update::ASKING);
             }
             let from_github = matches!(source, Source::Github(_));
             let job = move || Self::newest_release(&source, &installed);
             self.off_thread(job, move |controller, result| {
+                if !controller.current_update(&ticket) {
+                    return;
+                }
+                controller.state.borrow_mut().sync.update_job = None;
                 let app = controller.app();
                 match result {
                     Ok(Release::Newer(version, _)) => {
@@ -1330,28 +1373,74 @@ mod native {
         /// the same certificate (`Updates.java`); Android asks the person and checks the
         /// signature again.
         pub(in crate::controller) fn install_update(&self) {
+            let app = self.app();
+            if app.get_update_state() != update::WAITING {
+                return;
+            }
             let Some(source) = self.update_source() else {
                 return;
             };
-            let installed = self.app().get_app_version().to_string();
-            self.app().set_update_state(update::FETCHING);
+            let installed = app.get_app_version().to_string();
+            let chosen = app.get_update_version().to_string();
+            let ticket = Arc::new(());
+            self.state.borrow_mut().sync.update_job = Some(ticket.clone());
+            app.set_update_percent(-1);
+            app.set_update_state(update::FETCHING);
+            self.set_error(error::NONE, "");
+            let pending = ticket.clone();
+            let inline = self.runs_inline();
             let job = move || -> Result<Vec<u8>, String> {
+                // Coalesce network chunks to at most one UI event per percent.
+                let mut last = -1;
+                let mut progress = |received: u64, size: u64| {
+                    if size == 0 || received > size {
+                        return;
+                    }
+                    let percent = (received.saturating_mul(100) / size) as i32;
+                    if percent == last {
+                        return;
+                    }
+                    last = percent;
+                    let current = pending.clone();
+                    let publish = move || {
+                        if let Some(controller) = CURRENT.with(|c| c.borrow().upgrade())
+                            && controller.current_update(&current)
+                        {
+                            controller.app().set_update_percent(percent);
+                        }
+                    };
+                    if inline {
+                        publish();
+                    } else {
+                        let _ = slint::invoke_from_event_loop(publish);
+                    }
+                };
                 match source {
                     Source::Github(github) => {
                         let release = (github.latest)()?;
-                        if !release.is_newer_than(&installed) {
-                            return Err("GitHub has no newer version any more".into());
+                        if !release.is_newer_than(&installed) || release.version() != chosen {
+                            return Err("the release changed, check for updates again".into());
                         }
-                        (github.package)(&release)
+                        (github.package)(&release, &mut progress)
                     }
-                    Source::Servers(place, keys) => {
-                        Self::package_from_servers(&place, &keys, &installed)
-                    }
+                    Source::Servers(place, keys) => Self::package_from_servers(
+                        &place,
+                        &keys,
+                        &installed,
+                        &chosen,
+                        &mut progress,
+                    ),
                 }
             };
-            self.off_thread(job, |controller, result| {
-                let handed =
-                    result.and_then(|package| controller.system().install_update(&package));
+            self.off_thread(job, move |controller, result| {
+                if !controller.current_update(&ticket) {
+                    return;
+                }
+                controller.state.borrow_mut().sync.update_job = None;
+                let handed = result.and_then(|package| {
+                    controller.app().set_update_percent(100);
+                    controller.system().install_update(&package)
+                });
                 if let Err(why) = handed {
                     controller.set_error(error::UPDATE, &why);
                     controller.app().set_update_state(update::FAILED);
@@ -1365,6 +1454,8 @@ mod native {
             place: &Place,
             keys: &[String],
             installed: &str,
+            chosen: &str,
+            progress: &mut dyn FnMut(u64, u64),
         ) -> Result<Vec<u8>, String> {
             let Release::Newer(_, Some(role)) = Self::newest_on_servers(place, keys, installed)?
             else {
@@ -1378,13 +1469,13 @@ mod native {
             let release = server
                 .app_release()
                 .map_err(|err| format!("{err:#}"))?
-                .filter(|r| vault_sync_wire::is_newer(&r.version, installed))
+                .filter(|r| r.version == chosen && vault_sync_wire::is_newer(&r.version, installed))
                 .ok_or("the server has no newer version any more")?;
             let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
             releases::verify_app_release(&release, &keys)
                 .map_err(|err| format!("the server's update isn't taken: {err}"))?;
             server
-                .app_package(&release)
+                .app_package_with_progress(&release, progress)
                 .map_err(|err| format!("{err:#}"))
         }
 

@@ -451,8 +451,8 @@ public class VaultActivity extends NativeActivity {
     }
 
     /**
-     * Asks for a strong biometric or the screen lock before one use of a secret (Settings, "Ask
-     * for the fingerprint or screen lock every time"): the system's own prompt, as before every
+     * Asks for a strong biometric or the screen lock before one use of a secret (Settings,
+     * Security, "When to confirm"). This is the system's own prompt, as before every
      * autofill. The answer comes to {@link #bioDone}: an empty array once passed, else "" when
      * cancelled, "no_lock" when the phone has no screen lock, or what went wrong.
      */

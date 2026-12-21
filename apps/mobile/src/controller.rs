@@ -166,6 +166,9 @@ mod error {
     pub const GUARD_SECRET: i32 = 48;
     /// The closed item lock needs its current PIN or password to change.
     pub const GUARD_CLOSED: i32 = 49;
+    pub const GUARD_WAIT: i32 = 50;
+    pub const GUARD_LOCKED: i32 = 51;
+    pub const GUARD_UNAVAILABLE: i32 = 52;
     /// An identity's CEP: not eight digits; no address has it; the service didn't answer (the
     /// detail says why).
     pub const NOT_A_CEP: i32 = 220;
@@ -194,7 +197,7 @@ mod error {
 
 /// The sheets that ask for a password (app.slint `ask`, `confirming`).
 mod sheet {
-    /// The sensitive changes the master password confirms (`check_master_then`).
+    /// Sensitive operations confirmed through `check_settings_then`.
     pub const REMOVE_VAULT: i32 = 1;
     pub const STOP_SYNC: i32 = 2;
     pub const REMOVE_DEVICE: i32 = 3;
@@ -219,6 +222,10 @@ mod sheet {
     /// Settings, Notifications: new leaks told while the app is closed (what the phone keeps,
     /// and the master password).
     pub const NOTIFY_LEAKS: i32 = 26;
+    pub const REMEMBER_MINUTE: i32 = 27;
+    pub const REMEMBER_FIVE: i32 = 28;
+    pub const LOCKED_ONLY: i32 = 29;
+    pub const ALLOW_CAPTURE: i32 = 30;
     /// Settings, Security: the item lock chosen there, saved after the master password.
     pub const ITEM_LOCK: i32 = 24;
     /// Linking a code to a login that has one already: replace it?
@@ -301,8 +308,8 @@ mod notice {
     pub const SYNCED: i32 = 9;
     pub const PASSWORD_CHANGED: i32 = 10;
     pub const BACKUP_CONFIRMED: i32 = 11;
-    pub const AUTOMATIC_BACKUP_FAILED: i32 = 38;
-    pub const BACKUP_REMOVAL_FAILED: i32 = 39;
+    pub const AUTOMATIC_BACKUP_FAILED: i32 = 224;
+    pub const BACKUP_REMOVAL_FAILED: i32 = 225;
     pub const FILE_SAVED: i32 = 12;
     pub const COPIED_PLAIN: i32 = 13;
     pub const BIO_ON: i32 = 14;
@@ -348,6 +355,8 @@ mod notice {
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub const SYNC_UNREADABLE: i32 = 33;
     pub const ITEM_LOCK_SAVED: i32 = 34;
+    pub const SETTINGS_SAVED: i32 = 226;
+    pub const GUARD_BIO_OFF: i32 = 227;
     /// Password health's "Check": no saved password is in a known leak.
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub const LEAKS_NONE: i32 = 35;
@@ -1117,24 +1126,44 @@ impl Controller {
         on!(on_gen_changed, |c| c.generate());
         on!(on_gen_copy, |c| c.copy_generated());
         on!(on_theme_changed, |c, dark| {
-            c.app().global::<Theme>().set_dark(dark);
-            c.change_prefs(|prefs| prefs.dark_theme = dark);
+            c.save_preference(|prefs| prefs.dark_theme = dark);
+            c.app()
+                .global::<Theme>()
+                .set_dark(c.state.borrow().prefs.dark_theme);
         });
         on!(on_lock_choice_changed, |c, index| {
             let index = usize::try_from(index).unwrap_or(1).min(2);
-            c.state.borrow_mut().lock_after = LOCK_CHOICES[index];
-            c.change_prefs(|prefs| prefs.lock_choice = u8::try_from(index).unwrap_or(1));
+            if c.save_preference(|prefs| prefs.lock_choice = u8::try_from(index).unwrap_or(1)) {
+                c.state.borrow_mut().lock_after = LOCK_CHOICES[index];
+            } else {
+                c.app()
+                    .set_lock_choice(i32::from(c.state.borrow().prefs.lock_choice));
+            }
         });
         on!(on_clipboard_choice_changed, |c, index| {
             let seconds = CLIPBOARD_CHOICES[usize::try_from(index).unwrap_or(1).min(2)];
-            c.change_prefs(|prefs| prefs.clipboard_seconds = seconds);
+            if !c.save_preference(|prefs| prefs.clipboard_seconds = seconds) {
+                let saved = c.state.borrow().prefs.clipboard_seconds;
+                c.app().set_clipboard_choice(
+                    CLIPBOARD_CHOICES
+                        .iter()
+                        .position(|s| *s == saved)
+                        .unwrap_or(1) as i32,
+                );
+            }
         });
         on!(on_backdrop_changed, |c, on| {
-            c.app().global::<Theme>().set_backdrop(i32::from(on));
-            c.change_prefs(|prefs| prefs.backdrop = on);
+            c.save_preference(|prefs| prefs.backdrop = on);
+            c.app()
+                .global::<Theme>()
+                .set_backdrop(i32::from(c.state.borrow().prefs.backdrop));
         });
         on!(on_website_icons_changed, |c, on| {
-            c.change_prefs(|prefs| prefs.website_icons = on);
+            if !c.save_preference(|prefs| prefs.website_icons = on) {
+                c.app()
+                    .set_website_icons(c.state.borrow().prefs.website_icons);
+                return;
+            }
             if on {
                 c.load_icons();
                 c.fetch_icons();
@@ -1150,8 +1179,14 @@ impl Controller {
             .master_session_hours_changed());
         on!(on_lock_on_leave_changed, |c, on| c
             .lock_on_leave_changed(on));
-        on!(on_allow_capture_changed, |c, on| c
-            .allow_capture_changed(on));
+        on!(on_allow_capture_changed, |c, on| {
+            if on && c.has_item_credential() {
+                c.app().set_allow_capture(false);
+                c.app().invoke_ask(sheet::ALLOW_CAPTURE);
+            } else {
+                c.allow_capture_changed(on);
+            }
+        });
         let weak = Rc::downgrade(self);
         app.on_capture_protection_changed(move |blocked| {
             if let Some(c) = weak.upgrade() {
@@ -1159,7 +1194,10 @@ impl Controller {
             }
         });
         on!(on_leak_watch_changed, |c, on| {
-            c.change_prefs(|prefs| prefs.leak_watch = on);
+            if !c.save_preference(|prefs| prefs.leak_watch = on) {
+                c.app().set_leak_watch(c.state.borrow().prefs.leak_watch);
+                return;
+            }
             c.watch_leaks();
             c.refresh_list();
             // The closed-app leak watch works with it, and goes without it.
@@ -1169,7 +1207,7 @@ impl Controller {
         on!(on_notify_updates_changed, |c, on| c
             .notify_updates_changed(on));
         on!(on_notify_leaks_changed, |c, on| {
-            // Turned on only through the master password's sheet (`check_master_then`).
+            // Enabling the background watch requires a fresh check.
             if !on {
                 c.notify_leaks_off();
             }
@@ -1236,7 +1274,7 @@ impl Controller {
             .vault_icon_changed(&name, color, background));
         on!(on_vault_rename, |c| c.vault_rename());
         on!(on_export_vault, |c, format| c.export_vault(format));
-        on!(on_check_master, |c, kind| c.check_master_then(kind));
+        on!(on_check_master, |c, kind| c.check_settings_then(kind));
         on!(on_ssh_passphrase, |c| c.ssh_passphrase());
         on!(on_toggle_card, |c| {
             if c.state.borrow().show_card {
@@ -1255,7 +1293,7 @@ impl Controller {
             }
         });
         on!(on_check_lasts_changed, |c, choice| c
-            .check_lasts_changed(choice));
+            .request_frequency(choice));
         on!(on_next_code, |c| {
             let selected = c.state.borrow().selected;
             if let Some(id) = selected {
@@ -1351,7 +1389,6 @@ impl Controller {
         on!(on_security_log_clear, |c| c.clear_security_log());
         on!(on_import_retry, |c| c.import_retry());
         on!(on_use_checked, |c| c.use_lock_checked());
-        on!(on_ask_each_use_changed, |c, on| c.ask_each_use_changed(on));
         on!(on_sheet_opened, |c, kind| c.sheet_opened(kind));
         on!(on_sheet_closed, |c, kind| c.sheet_closed(kind));
 
@@ -1417,20 +1454,22 @@ impl Controller {
         });
         let weak = Rc::downgrade(self);
         secrets.on_move_caret(move |id, to| {
-            if let Some(c) = weak.upgrade() {
-                if id == field::PASSWORD_TO_CHECK as i32 {
-                    let mut state = c.state.borrow_mut();
-                    let index = field::PASSWORD_TO_CHECK;
-                    state.carets[index] = usize::try_from(to)
-                        .unwrap_or(0)
-                        .min(state.secrets[index].char_count());
-                    drop(state);
-                    c.publish_lengths();
-                    return;
-                }
-                c.with_secret_at(id, |buffer, caret| {
-                    *caret = usize::try_from(to).unwrap_or(0).min(buffer.char_count());
-                });
+            if let Some(c) = weak.upgrade()
+                && let Some(index) = usize::try_from(id).ok().filter(|i| *i < field::COUNT)
+            {
+                // Do not republish the secret, reset warnings or start another
+                // password analysis just because the pointer moved.
+                let mut state = c.state.borrow_mut();
+                let at = usize::try_from(to)
+                    .unwrap_or(0)
+                    .min(state.secrets[index].char_count());
+                state.carets[index] = at;
+                state.last_touch = Instant::now();
+                drop(state);
+                c.app()
+                    .global::<Secrets>()
+                    .get_carets()
+                    .set_row_data(index, at as i32);
             }
         });
         // Offsets in a field's input (stand-ins, bytes) and character counts.
@@ -1547,6 +1586,25 @@ impl Controller {
         let mut state = self.state.borrow_mut();
         change(&mut state.prefs);
         state.prefs.save(&prefs::path_for(&state.path));
+    }
+
+    /// A setting chosen by the user. Only acknowledge a durable change and
+    /// leave the previous preference in force if writing it failed.
+    fn save_preference(&self, change: impl FnOnce(&mut Prefs)) -> bool {
+        let mut next = self.state.borrow().prefs.clone();
+        change(&mut next);
+        if next == self.state.borrow().prefs {
+            return true;
+        }
+        let path = prefs::path_for(&self.state.borrow().path);
+        if let Err(detail) = next.save_checked(&path) {
+            self.set_error(error::NOT_SAVED, &detail);
+            return false;
+        }
+        self.state.borrow_mut().prefs = next;
+        self.set_error(error::NONE, "");
+        self.notify(notice::SETTINGS_SAVED, "");
+        true
     }
 
     // ---- secure fields ----
@@ -1808,6 +1866,9 @@ impl Controller {
     fn new_session(&self) {
         let mut state = self.state.borrow_mut();
         state.session = state.session.wrapping_add(1);
+        // A system dialog may outlive the window or the open vault. A
+        // late hardware response cannot enroll or reopen a later session.
+        state.bio = settings::BioPending::None;
     }
 
     /// [`Controller::run`] for work done for what is on screen now (the vault open now, or the
@@ -2094,6 +2155,14 @@ impl Controller {
     /// "Forgot your master password?" (`mode` 0) or "No Secret Key? Use two recovery parts"
     /// (1), from the unlock screen.
     fn start_recovery(&self, mode: i32) {
+        if self.app().get_busy() {
+            return;
+        }
+        if self.is_unlocked() {
+            // Recovery must never retain an open session or a previous check.
+            self.close_password_change();
+            self.lock();
+        }
         self.clear_secrets();
         self.set_error(error::NONE, "");
         let app = self.app();
@@ -2851,7 +2920,10 @@ impl Controller {
             }
             sheet::REMOVE_VAULT..=sheet::REMOVE_BACKUP
             | sheet::ADD_DEVICE
-            | sheet::NOTIFY_LEAKS => &[field::EXPORT_MASTER],
+            | sheet::REMOVE_AFTER_FAILURES
+            | sheet::NOTIFY_LEAKS..=sheet::ALLOW_CAPTURE => {
+                &[field::EXPORT_MASTER, field::ITEM_CHECK]
+            }
             sheet::TAKE_KEY => &[field::SECRET_KEY, field::EXPORT_MASTER],
             sheet::IMPORT => &[field::IMPORT_PASSWORD],
             sheet::MASTER_PASSWORD => &[field::CURRENT, field::NEW, field::NEW_AGAIN],
@@ -2883,13 +2955,7 @@ impl Controller {
         self.clear_fields(Self::sheet_fields(kind));
         self.set_error(error::NONE, "");
         if kind == sheet::ITEM_LOCK {
-            // A closed PIN or password lock that the master password can't reset opens with
-            // its own PIN or password first.
-            let needs = self.state.borrow().vault.as_ref().is_some_and(|vault| {
-                let guard = vault.item_guard();
-                guard.encrypts() && !vault.secrets_open() && !guard.master_can_reset()
-            });
-            self.app().set_guard_needs_current(needs);
+            self.app().set_guard_reset(false);
         }
     }
 
@@ -2906,6 +2972,10 @@ impl Controller {
         }
         if kind == sheet::UPDATE {
             self.update_put_off();
+        }
+        if kind == sheet::ITEM_LOCK {
+            self.app().set_guard_reset(false);
+            self.refresh_security();
         }
         if kind == sheet::USE_CHECK {
             self.use_check_dropped();
@@ -3518,11 +3588,14 @@ impl Controller {
             .vault
             .as_ref()
             .is_some_and(Vault::secrets_open);
-        let right = self.open_item_lock(&typed);
-        if right && !was_open && self.selected_detail_waits() {
+        if !self.open_item_lock(&typed) {
+            self.clear_fields(&[field::ITEM_CHECK]);
+            return;
+        }
+        if !was_open && self.selected_detail_waits() {
             self.state.borrow_mut().detail_guard_only = true;
         }
-        self.item_checked(right);
+        self.item_checked(true);
     }
 
     fn verify_item_master(
@@ -3561,17 +3634,30 @@ impl Controller {
     /// Opens the item lock with its PIN or password; `false` when it is wrong. Items added
     /// while it was closed are sealed under it, and the vault saved.
     fn open_item_lock(&self, typed: &str) -> bool {
-        let right = {
+        let folder = self.folder();
+        let clock = self.clock();
+        let result = {
             let mut state = self.state.borrow_mut();
-            state
-                .vault
-                .as_mut()
-                .is_some_and(|vault| vault.unlock_secrets(typed).unwrap_or(false))
+            let Some(vault) = state.vault.as_mut() else {
+                return false;
+            };
+            crate::guard_attempts::check(&folder, &vault.id_hex(), clock, || {
+                vault.unlock_secrets(typed).unwrap_or(false)
+            })
         };
-        if right {
-            self.lock_opened();
+        match result {
+            Ok(()) => {
+                self.lock_opened();
+                true
+            }
+            Err(refused) => {
+                if let Some(vault) = self.state.borrow_mut().vault.as_mut() {
+                    vault.lock_secrets();
+                }
+                self.settings_error(settings::item_error(refused));
+                false
+            }
         }
-        right
     }
 
     /// The item lock opened: items added while it was closed are sealed under it now, and the

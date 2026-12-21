@@ -125,7 +125,7 @@ public class VaultAutofillService extends AutofillService {
                 && fields.focusedField.equals(fields.username);
         FillResponse.Builder response = new FillResponse.Builder();
         int shown = emailLogin ? addLogins(response, fields, place, inline, icon) : 0;
-        String[] choices = Autofill.personal(place, fields.personalField, null);
+        String[] choices = Autofill.choices(place, fields.personalField, false);
         if (emailLogin && canSave) delayUsernameSave(response, fields);
         if (choices == null && !emailLogin) {
             Intent intent = asking(place, fields, null).putExtra(AutofillActivity.PERSONAL, fields.personalField);
@@ -133,11 +133,11 @@ public class VaultAutofillService extends AutofillService {
             response.addDataset(confirmedField(fields.focusedField, intent, label,
                     place.shown(recipient), inline, shown++, icon));
         }
-        if (choices == null || choices.length < 2) {
+        if (choices == null || choices.length < 3) {
             return shown == 0 && !(emailLogin && canSave) ? null : response.build();
         }
-        for (int i = 0; i + 1 < choices.length; i += 2) {
-            String title = choices[i + 1];
+        for (int i = 0; i + 2 < choices.length; i += 3) {
+            String title = choices[i].startsWith("protected:") ? Autofill.word(this, "autofill_protected") : choices[i + 1];
             Intent intent = asking(place, fields, choices[i])
                     .putExtra(AutofillActivity.PERSONAL, fields.personalField);
             response.addDataset(confirmedField(fields.focusedField, intent, title,
@@ -149,12 +149,17 @@ public class VaultAutofillService extends AutofillService {
     /** The offers for a one-time code's field: each login for the place that has a code. */
     private FillResponse respondCode(Fields fields, Place place, InlineSuggestionsRequest inline, Icon icon) {
         // id, title, username for each login with a code (no code until one is chosen).
-        String[] codes = Autofill.openCodes(place);
+        String[] codes = Autofill.choices(place, null, true);
         boolean quick = codes == null;
         // Locked: the names kept for quick unlock, which only the fingerprint can use.
         if (quick && !Biometrics.available(this)) return null;
         if (quick) codes = Autofill.lockedAccounts(this, place, true);
-        if (codes == null || codes.length == 0) return null;
+        if (codes == null || codes.length == 0) {
+            if (!quick || Autofill.lockedVault(getFilesDir().getAbsolutePath()) == null) return null;
+            // Protected account labels are never in the quick-unlock cache.
+            return new FillResponse.Builder().addDataset(codeOffer(fields, place, null, true,
+                    Autofill.word(this, "autofill_unlock"), null, inline, 0, icon)).build();
+        }
         FillResponse.Builder response = new FillResponse.Builder();
         String detail = Autofill.word(this, "autofill_code_detail");
         int shown = 0;
@@ -165,13 +170,15 @@ public class VaultAutofillService extends AutofillService {
                     first.isEmpty() ? detail : first, first.isEmpty() ? null : detail,
                     inline, shown++, icon));
         }
+        if (quick) response.addDataset(codeOffer(fields, place, null, true,
+                Autofill.word(this, "autofill_choose_account"), null, inline, shown++, icon));
         return shown == 0 ? null : response.build();
     }
 
     private int addLogins(FillResponse.Builder response, Fields fields, Place place,
             InlineSuggestionsRequest inline, Icon icon) {
         // id, title, username for each login (no passwords until one is chosen and confirmed).
-        String[] logins = Autofill.openLogins(place);
+        String[] logins = Autofill.choices(place, null, false);
         boolean quick = logins == null;
         if (quick && Biometrics.available(this)) logins = Autofill.lockedAccounts(this, place, false);
         if (quick && (logins == null || logins.length == 0)) {
@@ -180,11 +187,6 @@ public class VaultAutofillService extends AutofillService {
             // the app opens to be unlocked first ({@link AutofillActivity}).
             response.addDataset(loginOffer(fields, place, null, true, false,
                     Autofill.word(this, "autofill_unlock"), null, inline, 0, icon));
-            return 1;
-        }
-        if (logins != null && logins.length == 1 && "protected_login".equals(logins[0])) {
-            response.addDataset(loginOffer(fields, place, logins[0], false, false,
-                    Autofill.word(this, "autofill_protected"), null, inline, 0, icon));
             return 1;
         }
         if (logins == null || logins.length == 0) {
@@ -197,14 +199,14 @@ public class VaultAutofillService extends AutofillService {
         int direct = Math.min(count, MAX_DIRECT_ACCOUNTS);
         int slots = inline == null ? 0 : inline.getMaxSuggestionCount();
         boolean inlineOverflow = slots > 0 && count > slots;
-        boolean picker = (slots != 1 && inlineOverflow) || count > direct;
+        boolean picker = quick || inlineOverflow || count > direct;
         for (int index = 0; index < direct; index++) {
             int i = 3 * index;
-            String title = logins[i + 1];
+            String title = logins[i].startsWith("protected:") ? Autofill.word(this, "autofill_protected") : logins[i + 1];
             String user = logins[i + 2];
             String first = user.isEmpty() ? title : user;
             String second = user.isEmpty() || title.isEmpty() || title.equals(user) ? null : title;
-            int chip = picker && slots > 1 && index >= slots - 1 ? -1 : index;
+            int chip = picker && slots > 0 && index >= slots - 1 ? -1 : index;
             response.addDataset(loginOffer(fields, place, logins[i], quick, false,
                     first.isEmpty() ? Autofill.word(this, "autofill_saved_password") : first,
                     second, inline, chip, icon));
@@ -212,7 +214,7 @@ public class VaultAutofillService extends AutofillService {
         if (picker) {
             response.addDataset(loginOffer(fields, place, null, quick, true,
                         Autofill.word(this, "autofill_select_password"), null,
-                        inline, slots <= 1 ? -1 : Math.min(direct, slots - 1), icon));
+                        inline, slots == 0 ? -1 : Math.min(direct, slots - 1), icon));
         }
         return direct + (picker ? 1 : 0);
     }

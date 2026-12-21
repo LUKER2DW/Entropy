@@ -59,10 +59,6 @@ msgid "That isn't the current master password."
 msgstr "Esta não é a senha mestra atual."
 
 msgctxt "Words"
-msgid "The two new passwords are different. Type them again."
-msgstr "As duas novas senhas são diferentes. Digite-as de novo."
-
-msgctxt "Words"
 msgid "Use at least 12 characters. A few random words are easiest."
 msgstr "Use pelo menos 12 caracteres. Algumas palavras aleatórias são o mais fácil."
 
@@ -1078,10 +1074,6 @@ msgstr "Cada site salvo é consultado uma vez, diretamente, para o ícone. Quem 
 msgctxt "PhoneWindow"
 msgid "Asking your vault server…"
 msgstr "Consultando seu servidor de cofre…"
-
-msgctxt "PhoneWindow"
-msgid "Fetching version {}…"
-msgstr "Baixando a versão {}…"
 
 msgctxt "PhoneWindow"
 msgid "Android asks you to confirm the update. The vault stays as it is."
@@ -2452,14 +2444,6 @@ msgid "Privacy"
 msgstr "Privacidade"
 
 msgctxt "PhoneWindow"
-msgid "The leak check sends only the first 5 characters of each password's SHA-1 fingerprint to Have I Been Pwned, never a password. Screenshots off keeps the app out of screenshots, recordings and the recent apps view."
-msgstr "A verificação de vazamentos envia ao Have I Been Pwned só os 5 primeiros caracteres da impressão SHA-1 de cada senha, nunca uma senha. Com capturas desligadas, o app fica fora de capturas de tela, gravações e da lista de apps recentes."
-
-msgctxt "PhoneWindow"
-msgid "New leaks are told and marked in the list"
-msgstr "Vazamentos novos são avisados e marcados na lista"
-
-msgctxt "PhoneWindow"
 msgid "The Secret Key and your emergency kit stay the same. Devices that sync this vault ask for the new password at their next unlock."
 msgstr "A chave secreta e o seu kit de emergência continuam os mesmos. Os aparelhos que sincronizam este cofre pedem a nova senha no próximo desbloqueio."
 
@@ -3413,10 +3397,6 @@ msgid "Version {} of the app is out. Install it in Settings, About and updates."
 msgstr "Saiu a versão {} do app. Instale em Configurações, Sobre e atualizações."
 
 msgctxt "PhoneWindow"
-msgid "Updates come from the project's releases on GitHub, and the file is taken only if it matches the SHA-256 GitHub lists for it. Android installs one only if it is signed with the same key as the app already here, and asks you first."
-msgstr "As atualizações vêm das versões publicadas do projeto no GitHub, e o arquivo só é aceito se bater com o SHA-256 que o GitHub lista para ele. O Android instala uma somente se estiver assinada com a mesma chave do app já instalado aqui, e pergunta antes."
-
-msgctxt "PhoneWindow"
 msgid "Updates come from your own vault server: what it fetched from the project's releases, or what a computer put there (vault-server publish-app). Android installs one only if it is signed with the same key as the app already here, and asks you first."
 msgstr "As atualizações vêm do seu próprio servidor do cofre: o que ele buscou nas versões publicadas do projeto, ou o que um computador colocou lá (vault-server publish-app). O Android instala uma somente se estiver assinada com a mesma chave do app já instalado aqui, e pergunta antes."
 
@@ -3629,48 +3609,8 @@ msgid "Confirm it's you"
 msgstr "Confirme que é você"
 
 msgctxt "Words"
-msgid "Nothing was shown or copied: this phone has no screen lock to ask. Set one in Android's settings, or turn off “Ask for the fingerprint or screen lock every time” in Settings, Security."
-msgstr "Nada foi mostrado nem copiado: este celular não tem bloqueio de tela para pedir. Configure um nas configurações do Android, ou desative “Pedir a digital ou o bloqueio de tela toda vez” em Configurações, Segurança."
-
-msgctxt "Words"
 msgid "Nothing was shown or copied: the phone's check didn't pass ({})."
 msgstr "Nada foi mostrado nem copiado: a verificação do celular não passou ({})."
-
-msgctxt "PhoneWindow"
-msgid "Each password"
-msgstr "Cada senha"
-
-msgctxt "PhoneWindow"
-msgid "Off: a password, a code or a card shows and copies with a tap while the vault is open."
-msgstr "Desligado: uma senha, um código ou um cartão aparece e é copiado com um toque enquanto o cofre está aberto."
-
-msgctxt "PhoneWindow"
-msgid "Before a password, a one-time code, a card's number or code, a secure note or a file shows or is copied, and before an item opens in the editor, the phone asks for your fingerprint, face or screen lock. Each time: nothing is remembered in between."
-msgstr "Antes que uma senha, um código de uso único, o número ou o código de um cartão, uma nota segura ou um arquivo apareça ou seja copiado, e antes que um item abra no editor, o celular pede sua digital, rosto ou bloqueio de tela. Toda vez: nada fica lembrado de um uso para o outro."
-
-msgctxt "PhoneWindow"
-msgid "This phone has no screen lock, so the item PIN is asked each time instead. Set a screen lock in Android's settings to use the fingerprint."
-msgstr "Este celular não tem bloqueio de tela, então o PIN do item é pedido toda vez no lugar dele. Configure um bloqueio de tela nas configurações do Android para usar a digital."
-
-msgctxt "PhoneWindow"
-msgid "This phone has no screen lock, so the item password is asked each time instead. Set a screen lock in Android's settings to use the fingerprint."
-msgstr "Este celular não tem bloqueio de tela, então a senha do item é pedida toda vez no lugar dele. Configure um bloqueio de tela nas configurações do Android para usar a digital."
-
-msgctxt "PhoneWindow"
-msgid "This phone has no screen lock, so nothing can ask for you: passwords, codes and cards don't show or copy until you set one in Android's settings, or turn this off."
-msgstr "Este celular não tem bloqueio de tela, então nada pode pedir por você: senhas, códigos e cartões não aparecem nem são copiados até você configurar um nas configurações do Android, ou desativar isto."
-
-msgctxt "PhoneWindow"
-msgid "Nothing on this device can ask for a fingerprint or a screen lock, so nothing is asked here."
-msgstr "Nada neste aparelho pode pedir uma digital ou um bloqueio de tela, então nada é pedido aqui."
-
-msgctxt "PhoneWindow"
-msgid "Ask for the fingerprint or screen lock every time"
-msgstr "Pedir a digital ou o bloqueio de tela toda vez"
-
-msgctxt "PhoneWindow"
-msgid "Before each password shows or is copied"
-msgstr "Antes de cada senha aparecer ou ser copiada"
 
 msgctxt "PhoneWindow"
 msgid "Show the note"
@@ -3823,10 +3763,6 @@ msgstr "Após 5 tentativas erradas seguidas a próxima espera, até 15 minutos, 
 msgctxt "PhoneWindow"
 msgid "Remove this phone's copy after 10 failed tries"
 msgstr "Apagar a cópia deste celular após 10 tentativas erradas"
-
-msgctxt "PhoneWindow"
-msgid "Asks for the master password to turn on"
-msgstr "Pede a senha mestra para ligar"
 
 msgctxt "Messages"
 msgid "That password is too easy to guess to guard this file on its own: whoever gets the file can try guesses for as long as they like, with nothing else to stop them. Use a generated passphrase, or a longer password that isn't made of common words."
@@ -5353,18 +5289,6 @@ msgid "Show the security code"
 msgstr "Mostrar o código de segurança"
 
 msgctxt "PhoneWindow"
-msgid "Before a password, a one-time code, a card's number or code, a secure note or a file shows or is copied, and before an item opens in the editor, the phone asks for your fingerprint, face or screen lock. One right answer lasts for the uses after it, for the time chosen below; an SSH private key asks every time."
-msgstr "Antes que uma senha, um código de uso único, o número ou o código de um cartão, uma nota segura ou um arquivo apareça ou seja copiado, e antes que um item abra no editor, o celular pede sua digital, rosto ou bloqueio de tela. Uma resposta certa vale para os usos seguintes pelo tempo escolhido abaixo; uma chave privada SSH pede toda vez."
-
-msgctxt "PhoneWindow"
-msgid "One right answer lasts"
-msgstr "Uma resposta certa vale por"
-
-msgctxt "PhoneWindow"
-msgid "One use"
-msgstr "Um uso"
-
-msgctxt "PhoneWindow"
 msgid "Newer"
 msgstr "Mais recentes"
 
@@ -6226,18 +6150,6 @@ msgid "A PIN is 4 to 12 digits, an item password at least 6 characters."
 msgstr "Um PIN tem de 4 a 12 dígitos; uma senha do item, pelo menos 6 caracteres."
 
 msgctxt "Words"
-msgid "Save the item lock?"
-msgstr "Salvar a trava de itens?"
-
-msgctxt "Words"
-msgid "Your master password confirms the change. Every device that syncs this vault takes the new item lock at its next sync."
-msgstr "Sua senha mestra confirma a mudança. Cada dispositivo que sincroniza este cofre recebe a nova trava de itens na próxima sincronização."
-
-msgctxt "Words"
-msgid "Save"
-msgstr "Salvar"
-
-msgctxt "Words"
 msgid "Item lock saved."
 msgstr "Trava de itens salva."
 
@@ -6262,20 +6174,8 @@ msgid "Use the item password"
 msgstr "Usar a senha do item"
 
 msgctxt "PhoneWindow"
-msgid "Open locked items with the fingerprint"
-msgstr "Abrir itens trancados com a digital"
-
-msgctxt "PhoneWindow"
-msgid "New PIN, or empty to keep it"
-msgstr "Novo PIN, ou vazio para manter o atual"
-
-msgctxt "PhoneWindow"
 msgid "New PIN, 4 to 12 digits"
 msgstr "Novo PIN, de 4 a 12 dígitos"
-
-msgctxt "PhoneWindow"
-msgid "New item password, or empty to keep it"
-msgstr "Nova senha do item, ou vazio para manter a atual"
 
 msgctxt "PhoneWindow"
 msgid "New item password"
@@ -6291,46 +6191,10 @@ msgctxt "PhoneWindow"
 msgid "Item lock"
 msgstr "Trava de itens"
 
-msgctxt "PhoneWindow"
-msgid "A second check before an open vault shows passwords, codes and hidden fields; names, usernames and websites stay visible. With the master password as the check nothing extra is encrypted."
-msgstr "Uma segunda verificação antes que o cofre aberto mostre senhas, códigos e campos ocultos; nomes, usuários e sites continuam visíveis. Com a senha mestra como verificação, nada a mais é criptografado."
-
-msgctxt "PhoneWindow"
-msgid "Locked secrets are encrypted, and only the PIN opens them (or your fingerprint, where it is turned on below). If you forget both the PIN and your master password, they can't be recovered, not even with your emergency kit."
-msgstr "Os segredos trancados são criptografados, e só o PIN os abre (ou sua digital, se estiver ativada abaixo). Se você esquecer o PIN e a senha mestra, eles não podem ser recuperados, nem com o kit de emergência."
-
-msgctxt "PhoneWindow"
-msgid "Locked secrets are encrypted, and only this password opens them (or your fingerprint, where it is turned on below). If you forget both it and your master password, they can't be recovered, not even with your emergency kit."
-msgstr "Os segredos trancados são criptografados, e só esta senha os abre (ou sua digital, se estiver ativada abaixo). Se você esquecer esta senha e a senha mestra, eles não podem ser recuperados, nem com o kit de emergência."
-
 
 msgctxt "PhoneWindow"
 msgid "Lock every secret"
 msgstr "Bloquear todos os segredos"
-
-msgctxt "PhoneWindow"
-msgid "Passwords, codes and hidden fields of every item ask first"
-msgstr "Senhas, códigos e campos ocultos de todos os itens pedem a verificação antes"
-
-msgctxt "PhoneWindow"
-msgid "Lock every item"
-msgstr "Bloquear todos os itens"
-
-msgctxt "PhoneWindow"
-msgid "Every item shows only its name until the check"
-msgstr "Cada item mostra só o nome até a verificação"
-
-msgctxt "PhoneWindow"
-msgid "Open locked items with the fingerprint too"
-msgstr "Abrir itens trancados também com a digital"
-
-msgctxt "PhoneWindow"
-msgid "Asked first on this phone; the PIN or password stays the other way in"
-msgstr "Pedida primeiro neste celular; o PIN ou a senha continuam como a outra forma de abrir"
-
-msgctxt "PhoneWindow"
-msgid "Save item lock"
-msgstr "Salvar a trava de itens"
 
 msgctxt "PhoneWindow"
 msgid "Locks in {} s without use. Touch the app to keep it open."
@@ -6355,10 +6219,6 @@ msgstr "O cliente OpenSSH do Windows não está instalado. Adicione-o em Configu
 msgctxt "Messages"
 msgid "ssh didn't start: {}"
 msgstr "O ssh não iniciou: {}"
-
-msgctxt "Words"
-msgid "The item lock is closed: type its current PIN or password too."
-msgstr "A trava de itens está fechada: digite também o PIN ou a senha atual."
 
 msgctxt "PhoneWindow"
 msgid "Current PIN"
@@ -6750,10 +6610,6 @@ msgid "Android doesn't let Entropy show them. Allow them in the app's settings, 
 msgstr "O Android não deixa o Entropy mostrá-las. Permita nas configurações do app, em Notificações."
 
 msgctxt "PhoneWindow"
-msgid "Asks for the master password"
-msgstr "Pede a senha mestra"
-
-msgctxt "PhoneWindow"
 msgid "Battery and background"
 msgstr "Bateria e segundo plano"
 
@@ -6825,10 +6681,6 @@ msgctxt "PhoneWindow"
 msgid "Weekly"
 msgstr "Toda semana"
 
-msgctxt "PhoneWindow"
-msgid "With the app closed and the vault locked, Android lets Entropy look about once an hour, when the phone has a network and the battery isn't low. Notifications say what happened, never which login or site."
-msgstr "Com o app fechado e o cofre trancado, o Android deixa o Entropy verificar cerca de uma vez por hora, quando o celular tem rede e a bateria não está baixa. As notificações dizem o que aconteceu, nunca qual login ou site."
-
 msgctxt "Words"
 msgid "For each strong login password, this phone keeps 13 characters of its SHA-1 fingerprint and how often it was found in breaches, outside the vault, sealed by its secure hardware. Nothing says which login it belongs to. While the app is closed, Android checks them against new breaches and Entropy tells you if one turns up. Turning it off deletes that file, and so do 14 days without opening the app."
 msgstr "Para cada senha forte de login, este celular guarda 13 caracteres da impressão SHA-1 dela e quantas vezes foi achada em vazamentos, fora do cofre, selados pelo hardware seguro. Nada diz de qual login ela é. Com o app fechado, o Android as compara com novos vazamentos e o Entropy avisa se alguma aparecer. Desligar apaga esse arquivo, e 14 dias sem abrir o app também."
@@ -6842,3 +6694,259 @@ msgid "{n} strong password watched"
 msgid_plural "{n} strong passwords watched"
 msgstr[0] "{n} senha forte vigiada"
 msgstr[1] "{n} senhas fortes vigiadas"
+
+msgctxt "Messages"
+msgid "Could not set up unlock with your Linux password. Check that your desktop's authentication agent is running."
+msgstr "Não foi possível ativar o desbloqueio com a sua senha do Linux. Verifique se o agente de autenticação da sua área de trabalho está em execução."
+
+msgctxt "Messages"
+msgid "Unlock with your item PIN or password and set up your Linux password for locked items again."
+msgstr "Desbloqueie com o PIN ou a senha do item e configure de novo a sua senha do Linux para os itens bloqueados."
+
+msgctxt "Messages"
+msgid "Your Linux password wasn't confirmed. Use your master password."
+msgstr "A sua senha do Linux não foi confirmada. Use a sua senha mestra."
+
+msgctxt "Messages"
+msgid "Your Linux password can't open this vault here now. Unlock with your master password."
+msgstr "A sua senha do Linux não pode abrir este cofre aqui agora. Desbloqueie com a sua senha mestra."
+
+msgctxt "Messages"
+msgid "Your Linux password didn't open the item lock ({}). Type the item lock's PIN or password instead."
+msgstr "A sua senha do Linux não abriu a trava de itens ({}). Digite o PIN ou a senha da trava de itens."
+
+msgctxt "Messages"
+msgid "You can now unlock this vault with your Linux password during this session."
+msgstr "Agora você pode desbloquear este cofre com a sua senha do Linux durante esta sessão."
+
+msgctxt "Messages"
+msgid "Unlock with your Linux password is off for this vault."
+msgstr "O desbloqueio com a sua senha do Linux está desligado para este cofre."
+
+msgctxt "Messages"
+msgid "Could not set up the selected method. The item lock was not changed."
+msgstr "Não foi possível configurar o método escolhido. A trava de itens não mudou."
+
+msgctxt "Messages"
+msgid "Quick unlock is off for this vault. Turn it on again to use the new method."
+msgstr "O desbloqueio rápido deste cofre está desativado. Ative-o de novo para usar o novo método."
+
+msgctxt "PhoneWindow"
+msgid "Forgot your item PIN?"
+msgstr "Esqueceu o PIN dos itens?"
+
+msgctxt "PhoneWindow"
+msgid "Forgot your item password?"
+msgstr "Esqueceu a senha dos itens?"
+
+msgctxt "Words"
+msgid "Enter the current item PIN or password."
+msgstr "Digite o PIN ou a senha atual dos itens."
+
+msgctxt "Messages"
+msgid "Enter the current item PIN or password."
+msgstr "Digite o PIN ou a senha atual dos itens."
+
+msgctxt "Messages"
+msgid "You can try again now."
+msgstr "Já pode tentar de novo."
+
+msgctxt "PhoneWindow"
+msgid "Unlock method"
+msgstr "Método de desbloqueio"
+
+msgctxt "PhoneWindow"
+msgid "What to lock"
+msgstr "O que trancar"
+
+msgctxt "PhoneWindow"
+msgid "Change item PIN"
+msgstr "Alterar PIN dos itens"
+
+msgctxt "PhoneWindow"
+msgid "Change item password"
+msgstr "Alterar senha dos itens"
+
+msgctxt "Words"
+msgid "Wait {} seconds before trying again."
+msgstr "Aguarde {} segundos antes de tentar de novo."
+
+msgctxt "Words"
+msgid "Too many incorrect answers. Unlock the vault again."
+msgstr "Muitas tentativas incorretas. Destranque o cofre de novo."
+
+msgctxt "Words"
+msgid "Could not verify this change. Reopen the vault and try again."
+msgstr "Não foi possível verificar esta alteração. Reabra o cofre e tente de novo."
+
+msgctxt "Words"
+msgid "The lock applies to all synced devices. Fingerprint and screen lock settings stay on this phone."
+msgstr "A trava vale em todos os dispositivos sincronizados. As opções de digital e bloqueio de tela ficam só neste celular."
+
+msgctxt "Words"
+msgid "Settings saved."
+msgstr "Configurações salvas."
+
+msgctxt "Words"
+msgid "Item lock saved. Use your item PIN or password until you enable the phone check."
+msgstr "Trava dos itens salva. Use o PIN ou a senha dos itens até ativar a verificação pelo celular."
+
+msgctxt "PhoneWindow"
+msgid "Checking the signed release…"
+msgstr "Verificando a assinatura da versão…"
+
+msgctxt "PhoneWindow"
+msgid "Verifying the package…"
+msgstr "Verificando o pacote…"
+
+msgctxt "PhoneWindow"
+msgid "Downloading version {} · {}%"
+msgstr "Baixando a versão {} · {}%"
+
+msgctxt "PhoneWindow"
+msgid "Checking for updates…"
+msgstr "Procurando atualizações…"
+
+msgctxt "PhoneWindow"
+msgid "A phone check can confirm your identity. A separate PIN or item password also encrypts the protected secrets."
+msgstr "O celular pode confirmar sua identidade. Um PIN ou uma senha dos itens também criptografa os segredos protegidos."
+
+msgctxt "PhoneWindow"
+msgid "The PIN or item password encrypts protected secrets. If you lose it and your master password, the emergency kit cannot recover those secrets."
+msgstr "O PIN ou a senha dos itens criptografa os segredos protegidos. Se você perder essa credencial e a senha mestra, o kit de emergência não poderá recuperar esses segredos."
+
+msgctxt "PhoneWindow"
+msgid "Only items marked as locked"
+msgstr "Só itens marcados como trancados"
+
+msgctxt "PhoneWindow"
+msgid "Every secret, with account details visible"
+msgstr "Todos os segredos, mantendo os dados da conta visíveis"
+
+msgctxt "PhoneWindow"
+msgid "Every item, with only its name visible"
+msgstr "Todos os itens, mostrando apenas o nome"
+
+msgctxt "PhoneWindow"
+msgid "Use the phone to unlock items"
+msgstr "Usar o celular para destrancar itens"
+
+msgctxt "PhoneWindow"
+msgid "Use a fingerprint, face or screen lock instead of typing the item PIN or password, including for autofill."
+msgstr "Use a digital, o rosto ou o bloqueio de tela no lugar do PIN ou da senha dos itens, inclusive no preenchimento automático."
+
+msgctxt "PhoneWindow"
+msgid "Requires confirmation to turn on"
+msgstr "Exige confirmação para ativar"
+
+msgctxt "PhoneWindow"
+msgid "Using secrets on this phone"
+msgstr "Uso de segredos neste celular"
+
+msgctxt "PhoneWindow"
+msgid "The item lock still applies. Autofill always asks for confirmation."
+msgstr "A trava dos itens continua valendo. O preenchimento automático sempre pede confirmação."
+
+msgctxt "PhoneWindow"
+msgid "Without a screen lock, the item PIN confirms each use."
+msgstr "Sem bloqueio de tela, o PIN dos itens confirma cada uso."
+
+msgctxt "PhoneWindow"
+msgid "Without a screen lock, the item password confirms each use."
+msgstr "Sem bloqueio de tela, a senha dos itens confirma cada uso."
+
+msgctxt "PhoneWindow"
+msgid "Set a screen lock or an item PIN to use secrets on this phone."
+msgstr "Configure o bloqueio de tela ou o PIN dos itens para usar segredos neste celular."
+
+msgctxt "PhoneWindow"
+msgid "Applies when showing, copying or editing secrets. Autofill and SSH private keys always require a fresh check."
+msgstr "Vale ao mostrar, copiar ou editar segredos. O preenchimento automático e as chaves privadas SSH sempre exigem uma nova confirmação."
+
+msgctxt "PhoneWindow"
+msgid "When to confirm"
+msgstr "Quando confirmar"
+
+msgctxt "PhoneWindow"
+msgid "Every use"
+msgstr "A cada uso"
+
+msgctxt "PhoneWindow"
+msgid "After 1 minute"
+msgstr "Após 1 minuto"
+
+msgctxt "PhoneWindow"
+msgid "After 5 minutes"
+msgstr "Após 5 minutos"
+
+msgctxt "PhoneWindow"
+msgid "Only when the item is locked"
+msgstr "Só quando o item estiver trancado"
+
+msgctxt "PhoneWindow"
+msgid "Entropy verifies the signed release and the downloaded package. Android checks the app signature and asks before installing."
+msgstr "O Entropy verifica a assinatura da versão e o pacote baixado. O Android confere a assinatura do app e pede confirmação antes de instalar."
+
+msgctxt "PhoneWindow"
+msgid "{}%"
+msgstr "{}%"
+
+msgctxt "Words"
+msgid "Confirm item lock changes"
+msgstr "Confirmar alterações na trava de itens"
+
+msgctxt "Words"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "PhoneWindow"
+msgid "Keep screenshots off to hide the vault in recordings and recent apps."
+msgstr "Mantenha as capturas de tela desativadas para ocultar o cofre nas gravações e nos apps recentes."
+
+msgctxt "PhoneWindow"
+msgid "While the app is closed, Android runs the checks below when the network and battery allow it. Notifications never name a login or site."
+msgstr "Com o app fechado, o Android faz as verificações abaixo quando há conexão e bateria suficiente. As notificações nunca mostram o nome do login ou do site."
+
+msgctxt "Words"
+msgid "Remember checks for one minute?"
+msgstr "Lembrar a confirmação por um minuto?"
+
+msgctxt "Words"
+msgid "Remember checks for five minutes?"
+msgstr "Lembrar a confirmação por cinco minutos?"
+
+msgctxt "Words"
+msgid "Allow screenshots?"
+msgstr "Permitir capturas de tela?"
+
+msgctxt "Words"
+msgid "Stop asking on every use?"
+msgstr "Parar de pedir confirmação a cada uso?"
+
+msgctxt "Words"
+msgid "Anyone using this open vault may see or copy secrets without a new check. Item locks and autofill still require confirmation."
+msgstr "Quem usar o cofre aberto poderá ver ou copiar segredos sem uma nova verificação. A trava dos itens e o preenchimento automático ainda exigirão confirmação."
+
+msgctxt "Words"
+msgid "Other apps may capture this screen. Entropy will still hide visible passwords from screenshots."
+msgstr "Outros apps poderão capturar esta tela. O Entropy continuará protegendo senhas visíveis contra capturas."
+
+msgctxt "Words"
+msgid "The two entries do not match. Type them again."
+msgstr "Os dois valores não coincidem. Digite-os de novo."
+
+msgctxt "Messages"
+msgid "The two entries do not match. Type them again."
+msgstr "Os dois valores não coincidem. Digite-os de novo."
+
+msgctxt "Words"
+msgid "Nothing was shown or copied. Set up a screen lock in Android or an item PIN in Settings → Security."
+msgstr "Nada foi exibido ou copiado. Configure um bloqueio de tela no Android ou um PIN de itens em Configurações → Segurança."
+
+msgctxt "Messages"
+msgid "Device verification could not be saved. Use the item PIN or password."
+msgstr "Não foi possível salvar a verificação do dispositivo. Use o PIN ou a senha dos itens."
+
+msgctxt "PhoneWindow"
+msgid "Autofill now works with every secret locked. Choose what to protect and when to confirm in Security. Your item PIN or password can confirm settings. Password recovery is available on the password change screen. Updates show download progress. Choose background update and leak checks in Notifications."
+msgstr "O preenchimento automático agora funciona com todos os segredos trancados. Escolha o que proteger e quando confirmar em Segurança. Use o PIN ou a senha dos itens para confirmar ajustes. A recuperação está disponível na tela de troca da senha mestra. As atualizações mostram o progresso do download. Escolha as verificações de atualizações e vazamentos em segundo plano em Notificações."

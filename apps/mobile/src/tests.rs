@@ -1193,6 +1193,14 @@ fn the_phone_app_from_a_computer_vault_to_a_locked_one() {
         "out of screenshots by default"
     );
     app.invoke_allow_capture_changed(true);
+    assert_eq!(app.get_confirming(), 30);
+    assert_eq!(
+        system.off_screenshots.get(),
+        Some(true),
+        "still protected before the check"
+    );
+    type_secret(&app, 2, "4821");
+    app.invoke_confirmed(30);
     assert_eq!(system.off_screenshots.get(), Some(false));
     app.invoke_allow_capture_changed(false);
     assert!(app.get_autofill_available() && !app.get_autofill_on());
@@ -1715,16 +1723,16 @@ fn the_phone_app_from_a_computer_vault_to_a_locked_one() {
         [("Phone".to_owned(), true), ("PC".to_owned(), false)]
     );
     // Settings → Sync, as on a computer: invite another device (a QR code and its line),
-    // once the master password is typed again in the sheet.
+    // once the configured item PIN is typed in the sheet.
     app.invoke_ask(16);
-    type_secret(&app, 10, "not the password");
+    type_secret(&app, 2, "0000");
     app.invoke_confirmed(16);
-    assert_eq!((app.get_error_code(), app.get_confirming()), (13, 16));
+    assert_eq!((app.get_error_code(), app.get_confirming()), (7, 16));
     assert!(app.get_sync_invite().is_empty(), "no invite without it");
-    type_secret(&app, 10, PASSWORD);
+    type_secret(&app, 2, "4821");
     app.invoke_confirmed(16);
     assert_eq!(app.get_confirming(), 0);
-    assert_eq!(length(&app, 10), 0);
+    assert_eq!(length(&app, 2), 0);
     assert!(
         app.get_sync_invite().starts_with("vaultsync:"),
         "{}",
@@ -1874,6 +1882,7 @@ fn the_phone_app_from_a_computer_vault_to_a_locked_one() {
         app.get_error_detail()
     );
     app.invoke_install_update();
+    assert_eq!(app.get_update_percent(), 100);
     assert_eq!(
         system.installed.borrow().as_deref(),
         Some(package.as_slice())
@@ -2412,6 +2421,29 @@ fn two_part_recovery_keeps_the_parts_when_it_cannot_finish() {
 }
 
 #[test]
+fn late_phone_enrollment_does_not_survive_a_lock_or_explicit_opt_out() {
+    let phone = Phone::open(each_use_vault);
+    let (app, controller) = (&phone.app, &phone.controller);
+    let system = Rc::new(FakeSystem::default());
+    controller.set_system(system.clone());
+    app.invoke_bio_toggled(true);
+    let pending = system.handed.borrow_mut().take().unwrap();
+    app.invoke_bio_toggled(false);
+    controller.biometric_sealed(Ok(flip(&pending)));
+    assert!(!app.get_bio_on());
+    app.set_guard_bio(true);
+    app.invoke_ask(24);
+    type_secret(app, 2, ITEM_PIN);
+    app.invoke_confirmed(24);
+    let pending = system.handed.borrow_mut().take().unwrap();
+    app.invoke_lock_now();
+    phone.unlock(PASSWORD);
+    controller.biometric_sealed(Ok(flip(&pending)));
+    assert!(!app.get_guard_bio());
+    assert!(crate::bio::read_item_lock(phone.path.parent().unwrap(), &phone.vault_id).is_none());
+}
+
+#[test]
 fn fingerprint_unlock_renews_nothing_but_the_master_password() {
     let phone = Phone::open(|_, _| {});
     let (app, controller) = (&phone.app, &phone.controller);
@@ -2649,21 +2681,31 @@ fn locked_secrets_ask_on_their_eye_and_the_fingerprint_opens_them() {
     // Settings: the fingerprint opens the lock too, asked once when it is saved.
     let system = Rc::new(FakeSystem::default());
     phone.controller.set_system(system.clone());
-    // The lock is closed and has no copy for the master password: its PIN is asked too
-    // (from now on the master password can replace a forgotten one).
+    let before_enrollment = std::fs::read(&phone.path).unwrap();
+    // Enrolling the phone requires the PIN, never the master password instead.
     app.set_guard_bio(true);
     app.invoke_ask(24);
     assert!(app.get_guard_needs_current());
     type_secret(app, 10, PASSWORD);
     app.invoke_confirmed(24);
     assert_eq!(app.get_error_code(), 49, "the current PIN is needed");
-    type_secret(app, 10, PASSWORD);
+    assert_eq!(length(app, 10), 0);
     type_secret(app, 2, PIN);
     app.invoke_confirmed(24);
-    assert_eq!(app.get_notice_code(), 34, "{}", app.get_error_detail());
+    assert_ne!(
+        app.get_notice_code(),
+        34,
+        "no success before device confirmation"
+    );
     let secret = system.handed.borrow_mut().take().expect("a secret to seal");
     phone.controller.biometric_sealed(Ok(flip(&secret)));
+    assert_eq!(app.get_notice_code(), 34, "{}", app.get_error_detail());
     assert!(app.get_guard_bio());
+    assert_eq!(
+        std::fs::read(&phone.path).unwrap(),
+        before_enrollment,
+        "phone-only enrollment must not sync"
+    );
 
     // The eye asks the fingerprint, and the password shows without the PIN.
     phone.open_item("Sealed");
@@ -2699,16 +2741,13 @@ fn locked_secrets_ask_on_their_eye_and_the_fingerprint_opens_them() {
     app.set_guard_whole(true);
     app.set_guard_bio(false);
     app.invoke_ask(24);
-    assert!(
-        !app.get_guard_needs_current(),
-        "the master password opens it now"
-    );
-    type_secret(app, 10, PASSWORD);
+    assert!(app.get_guard_needs_current());
+    type_secret(app, 2, PIN);
     type_secret(app, 18, NEW_PIN);
     type_secret(app, 19, "135791");
     app.invoke_confirmed(24);
     assert_eq!(app.get_error_code(), 14, "typed differently");
-    type_secret(app, 10, PASSWORD);
+    type_secret(app, 2, PIN);
     type_secret(app, 18, NEW_PIN);
     type_secret(app, 19, NEW_PIN);
     app.invoke_confirmed(24);
@@ -2995,8 +3034,21 @@ fn autofill_changes_no_login_behind_the_item_lock() {
     let (app, controller) = (&phone.app, &phone.controller);
     let from = form_of("com.example.app");
     let offered = || -> Vec<String> {
-        let logins = controller.autofill_logins(&from).unwrap();
-        logins.into_iter().map(|login| login.username).collect()
+        let rows = controller
+            .autofill_offers(&from, autofill::selection::Field::Login, false)
+            .unwrap();
+        assert!(
+            rows.as_chunks::<3>()
+                .0
+                .iter()
+                .any(|r| r[0].starts_with("protected:") && r[1].is_empty() && r[2].is_empty())
+        );
+        rows.as_chunks::<3>()
+            .0
+            .iter()
+            .filter(|r| r[0].starts_with("plain:"))
+            .map(|r| r[2].clone())
+            .collect()
     };
     let entry = |username: &str, password: &str, locked: bool| {
         (username.to_owned(), password.to_owned(), locked)
@@ -3026,7 +3078,11 @@ fn autofill_changes_no_login_behind_the_item_lock() {
 
     // Locked, the vault neither offers nor takes anything here (the drop box does that).
     app.invoke_lock_now();
-    assert!(controller.autofill_logins(&from).is_none());
+    assert!(
+        controller
+            .autofill_offers(&from, autofill::selection::Field::Login, false)
+            .is_none()
+    );
     assert_eq!(save("open", "late-pw"), None);
 }
 
@@ -3427,10 +3483,24 @@ fn what_autofill_saves_is_in_the_vault_only_once_it_is_written() {
     let (app, controller) = (&phone.app, &phone.controller);
     let from = form_of("com.example.app");
     let offered = || -> Vec<(String, String)> {
-        let logins = controller.autofill_logins(&from).unwrap();
-        logins
-            .into_iter()
-            .map(|login| (login.username, login.password.to_string()))
+        use autofill::selection::{Field, Proof, Request};
+        controller
+            .autofill_offers(&from, Field::Login, false)
+            .unwrap()
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .map(|row| {
+                let answer = controller
+                    .autofill_select(Request {
+                        to: from.clone(),
+                        field: Field::Login,
+                        choice: row[0].clone(),
+                        proof: Proof::Presence,
+                    })
+                    .unwrap();
+                (answer.values[0].clone(), answer.values[1].clone())
+            })
             .collect()
     };
     let open = ("open".to_owned(), "old-pw".to_owned());
@@ -3602,8 +3672,14 @@ fn updates_come_from_github_unless_the_server_is_chosen() {
     fn offline() -> Result<GithubRelease, String> {
         Err("offline".into())
     }
-    fn package(release: &GithubRelease) -> Result<Vec<u8>, String> {
+    fn package(
+        release: &GithubRelease,
+        progress: &mut dyn FnMut(u64, u64),
+    ) -> Result<Vec<u8>, String> {
         assert_eq!(release.version(), "99.0.0");
+        progress(0, 32);
+        progress(8, 32);
+        progress(32, 32);
         Ok(b"PK a test package from GitHub".to_vec())
     }
     let github = |latest| Github { latest, package };
@@ -3645,6 +3721,7 @@ fn updates_come_from_github_unless_the_server_is_chosen() {
         (3, "99.0.0")
     );
     app.invoke_install_update();
+    assert_eq!(app.get_update_percent(), 100);
     assert_eq!(
         system.installed.borrow().as_deref(),
         Some(b"PK a test package from GitHub".as_slice())
@@ -4409,7 +4486,10 @@ fn every_use_of_a_secret_asks_the_phone_each_time() {
     app.invoke_close_item();
 
     // Turned off: nothing more is asked, and the phone remembers it.
-    app.invoke_ask_each_use_changed(false);
+    app.invoke_check_lasts_changed(3);
+    assert_eq!(app.get_confirming(), 29);
+    type_secret(app, 2, ITEM_PIN);
+    app.invoke_confirmed(29);
     phone.open_item("Mail");
     app.invoke_toggle_password();
     assert_eq!(app.get_d_password(), "mail-test-password");
@@ -4483,7 +4563,10 @@ fn a_phone_without_a_screen_lock_asks_the_item_pin_each_time() {
     app.invoke_close_item();
 
     // Off: nothing is asked.
-    app.invoke_ask_each_use_changed(false);
+    app.invoke_check_lasts_changed(3);
+    assert_eq!(app.get_confirming(), 29);
+    type_secret(app, 2, ITEM_PIN);
+    app.invoke_confirmed(29);
     phone.open_item("Mail");
     app.invoke_toggle_password();
     assert_eq!(app.get_confirming(), 0);
@@ -4704,7 +4787,10 @@ fn one_time_codes_show_after_the_phone_asks_until_hidden_again() {
     app.invoke_close_item();
 
     // Off: codes show as before, with no eye.
-    app.invoke_ask_each_use_changed(false);
+    app.invoke_check_lasts_changed(3);
+    assert_eq!(app.get_confirming(), 29);
+    type_secret(app, 2, ITEM_PIN);
+    app.invoke_confirmed(29);
     phone.open_item("Mail");
     assert!(!app.get_d_code_hidden() && !app.get_d_code_eye());
     assert_eq!(app.get_d_code(), code_now("JBSWY3DPEHPK3PXP"));
@@ -5208,7 +5294,7 @@ fn sensitive_items_freshly_verify_even_when_a_recent_phone_check_counts() {
     let app = &phone.app;
     let system = CheckingSystem::with_screen_lock(true);
     phone.controller.set_system(system.clone());
-    app.invoke_ask_each_use_changed(true);
+    app.invoke_check_lasts_changed(0);
     app.invoke_check_lasts_changed(2);
     phone.open_item("Mail");
     app.invoke_copy(1);
@@ -5335,7 +5421,8 @@ fn an_ssh_key_keeps_its_connection_and_its_private_key_asks_every_time() {
     let system = CheckingSystem::with_screen_lock(true);
     controller.set_system(system.clone());
     // Every use's setting off: the private key asks all the same.
-    app.invoke_ask_each_use_changed(false);
+    app.invoke_check_lasts_changed(3);
+    assert_eq!(app.get_confirming(), 0);
     app.invoke_new_item();
     app.set_ed_kind(4);
     app.invoke_ed_kind_changed();
@@ -5765,23 +5852,24 @@ fn one_right_answer_lasts_the_time_chosen() {
         60,
         "kept in the phone's settings"
     );
-    // The answer just given counts from now on too.
+    // An answer for one use cannot become a reusable grant after the fact.
     app.invoke_toggle_password();
-    assert_eq!(system.asked(), 2);
-    assert_eq!(app.get_d_password(), "9135", "shown without asking");
+    assert_eq!(system.asked(), 3);
+    controller.person_checked(Ok(()));
+    assert_eq!(app.get_d_password(), "9135");
     app.invoke_toggle_card();
     app.invoke_toggle_card();
     assert!(app.get_d_card_shown(), "shown without asking");
     app.invoke_toggle_card_code();
     app.invoke_toggle_card_code();
     assert_eq!(app.get_d_card_code(), "737");
-    assert_eq!(system.asked(), 2);
+    assert_eq!(system.asked(), 3);
 
     // Shorter again: the answer given no longer counts.
     app.invoke_check_lasts_changed(0);
     app.invoke_toggle_card_code();
     app.invoke_toggle_card_code();
-    assert_eq!(system.asked(), 3);
+    assert_eq!(system.asked(), 4);
     assert_eq!(app.get_d_card_code(), "", "waits for the answer");
     controller.person_checked(Ok(()));
 
@@ -5792,7 +5880,7 @@ fn one_right_answer_lasts_the_time_chosen() {
     phone.unlock(PASSWORD);
     phone.open_item("Visa");
     app.invoke_toggle_card();
-    assert_eq!(system.asked(), 4, "a new session asks first");
+    assert_eq!(system.asked(), 5, "a new session asks first");
 }
 
 /// A 4096-bit RSA test key's numbers, as Android's generator would hand them over.
@@ -6427,4 +6515,83 @@ fn notifications_are_off_until_turned_on_and_the_leak_watch_asks_the_master_pass
         Some(&false),
         "the job stops"
     );
+}
+
+#[test]
+fn the_current_pin_confirms_a_setting_without_unlocking_items_or_extending_a_session() {
+    let phone = Phone::open(each_use_vault);
+    let app = &phone.app;
+    let before = std::fs::read(&phone.path).unwrap();
+    app.invoke_check_lasts_changed(2);
+    assert_eq!(app.get_confirming(), 28);
+    assert_eq!(app.get_check_lasts(), 0);
+    type_secret(app, 2, "0000");
+    app.invoke_confirmed(28);
+    assert_eq!(app.get_error_code(), 7);
+    assert_eq!(length(app, 2), 0);
+    assert_eq!(app.get_check_lasts(), 0);
+    type_secret(app, 2, ITEM_PIN);
+    app.invoke_confirmed(28);
+    assert_eq!(app.get_confirming(), 0);
+    assert_eq!(app.get_check_lasts(), 2);
+    assert_eq!(app.get_notice_code(), 226);
+    assert_eq!(std::fs::read(&phone.path).unwrap(), before);
+    phone.open_item("Sealed");
+    assert_eq!(app.get_d_check(), 2);
+    app.invoke_close_item();
+    app.invoke_ask(12);
+    type_secret(app, 5, "discard these test values");
+    type_secret(app, 7, "also discarded");
+    app.invoke_start_recovery(0);
+    assert_eq!(app.get_screen(), Screen::Recover);
+    assert_eq!((length(app, 5), length(app, 7)), (0, 0));
+    assert!(!phone.controller.is_unlocked());
+    app.invoke_cancel_recovery();
+    assert_eq!(app.get_screen(), Screen::Unlock);
+}
+
+#[test]
+fn item_pin_changes_preserve_recovery_and_roll_back_on_an_external_edit() {
+    let phone = Phone::open(|vault, _| {
+        vault
+            .add_item(&ItemData::login(
+                "Test",
+                "sample",
+                "fixture",
+                "https://test.example",
+            ))
+            .unwrap();
+        vault
+            .set_item_guard(true, GuardCheck::Pin, Some(ITEM_PIN), Some(PASSWORD))
+            .unwrap();
+    });
+    let app = &phone.app;
+    app.set_change_item_secret(true);
+    app.invoke_ask(24);
+    type_secret(app, 2, ITEM_PIN);
+    type_secret(app, 18, "576438");
+    type_secret(app, 19, "576438");
+    app.invoke_confirmed(24);
+    assert_eq!(app.get_error_code(), 0);
+    assert!(!phone.file().verify_guard(ITEM_PIN).unwrap());
+    assert!(phone.file().verify_guard("576438").unwrap());
+    assert!(phone.file().unlock_secrets_with_master(PASSWORD).unwrap());
+    app.invoke_ask(24);
+    app.set_guard_reset(true);
+    type_secret(app, 10, PASSWORD);
+    type_secret(app, 18, "395168");
+    type_secret(app, 19, "395168");
+    app.invoke_confirmed(24);
+    assert!(phone.file().verify_guard("395168").unwrap());
+    app.set_guard_whole(true);
+    app.set_change_item_secret(false);
+    app.invoke_ask(24);
+    let newer = phone.file().to_bytes().unwrap();
+    std::fs::write(&phone.path, &newer).unwrap();
+    type_secret(app, 2, "395168");
+    app.invoke_confirmed(24);
+    assert_eq!(app.get_error_code(), 52);
+    assert_eq!(std::fs::read(&phone.path).unwrap(), newer);
+    app.invoke_sheet_closed(24);
+    assert!(!app.get_guard_whole());
 }

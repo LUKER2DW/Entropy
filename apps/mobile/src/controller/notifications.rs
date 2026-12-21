@@ -6,7 +6,11 @@ use super::{Controller, notice};
 
 impl Controller {
     pub(super) fn android_notifications_changed(&self, on: bool) {
-        self.change_prefs(|prefs| prefs.android_notifications = on);
+        if !self.save_preference(|prefs| prefs.android_notifications = on) {
+            self.app()
+                .set_android_notifications(self.state.borrow().prefs.android_notifications);
+            return;
+        }
         self.system().configure_notifications(on);
         self.refresh_android_notifications();
     }

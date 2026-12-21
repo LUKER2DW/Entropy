@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 /**
  * What autofill asks of the app (a Rust library, src/autofill.rs), and the rows of its offers.
  * Every question says who asks ({@link Place}); only logins saved for exactly that website or app
- * come back, and none behind the item lock. The native methods work out from the place's parts,
+ * come back. The item lock is checked again at selection. The native methods work out from the place's parts,
  * each time, who it is and whether it gets anything.
  */
 final class Autofill {
@@ -46,27 +46,37 @@ final class Autofill {
         return recipient(at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
     }
 
-    /** id, title, username of each login for this place in the vault open in the app; null when locked. */
-    static String[] openLogins(Place at) {
-        return openLogins(at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
+    /** The service can see a generic protected row. Only the private picker,
+     * after device verification, can ask for the matching account labels. */
+    static String[] choices(Place at, String personal, boolean code) {
+        return choices(null, null, false, personal, code, at.app, at.autofillSigners,
+                at.browser, at.domain, at.scheme);
     }
+
+    static String[] privateChoices(Place at, String home, byte[] key, String personal, boolean code) {
+        return choices(home, key, true, personal, code, at.app, at.autofillSigners,
+                at.browser, at.domain, at.scheme);
+    }
+
+    private static native String[] choices(String home, byte[] key, boolean authenticated,
+            String personal, boolean code, String app, byte[] signers, boolean browser, String domain, String scheme);
+
+    static native byte[] itemHardware(String home, String vaultId);
+
+    static String[] selected(Place at, String home, byte[] key, String choice, byte[] device,
+            byte[] typed, String personal, boolean code, boolean website, boolean remember) {
+        return selected(home, key, choice, device, typed, personal, code, website, remember, at.app, at.autofillSigners,
+                at.browser, at.domain, at.scheme);
+    }
+
+    private static native String[] selected(String home, byte[] key, String choice, byte[] device,
+            byte[] typed, String personal, boolean code, boolean website, boolean remember,
+            String app, byte[] signers, boolean browser,
+            String domain, String scheme);
 
     static String[] lockedAccounts(Context context, Place at, boolean code) {
         return lockedAccounts(context, context.getFilesDir().getAbsolutePath(),
                 at.app, at.autofillSigners, at.browser, at.domain, at.scheme, code);
-    }
-
-    /** username, password of one of those logins; null when the vault is locked or it doesn't fit. */
-    static String[] openLogin(String item, Place at) {
-        return openLogin(item, at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
-    }
-
-    /**
-     * title, username, password of the chosen login, or of all matching logins when no account
-     * was chosen yet. Opens the vault with the device secret; null when it can't.
-     */
-    static String[] openWithSecret(String home, byte[] secret, String item, Place at) {
-        return openWithSecret(home, secret, item, at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
     }
 
     /**
@@ -76,24 +86,6 @@ final class Autofill {
      */
     static boolean checkLinks(Place at) {
         return checkLinks(at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
-    }
-
-    /**
-     * id, title, username of each login for this place with a time-based one-time code, in the
-     * vault open in the app; null when locked.
-     */
-    static String[] openCodes(Place at) {
-        return openCodes(at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
-    }
-
-    /** The current code of one of those logins; null when the vault is locked or it doesn't fit. */
-    static String openCode(String item, Place at) {
-        return openCode(item, at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
-    }
-
-    /** The chosen login's code after opening the vault with the device secret. */
-    static String codeWithSecret(String home, byte[] secret, String item, Place at) {
-        return codeWithSecret(home, secret, item, at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
     }
 
     /**
@@ -111,36 +103,15 @@ final class Autofill {
      */
     static native int link(String number, int choice, boolean link, boolean takePassword);
 
-    static String[] accountChoices(String home, byte[] key, Place at) {
-        return accountChoices(home, key, at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
-    }
-
-    private static native String[] accountChoices(String home, byte[] key, String app,
-            byte[] signers, boolean browser, String domain, String scheme);
-
     /** Only called by the authenticated picker activity, never to populate the keyboard. */
-    static String[] website(Place at, String home, byte[] key, String choice, boolean remember) {
-        return website(home, key, choice, remember, at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
+    static String[] website(Place at, String home, byte[] key) {
+        return website(home, key, at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
     }
 
-    private static native String[] website(String home, byte[] key, String choice, boolean remember,
-            String app, byte[] signers, boolean browser, String domain, String scheme);
-
-    static String[] personal(Place at, String field, String item) {
-        return personal(at, field, item, null, null);
-    }
-
-    static String[] personal(Place at, String field, String item, String home, byte[] secret) {
-        return personal(field, item, home, secret, at.app, at.autofillSigners, at.browser, at.domain, at.scheme);
-    }
-
-    private static native String[] personal(String field, String item, String home, byte[] secret,
+    private static native String[] website(String home, byte[] key,
             String app, byte[] signers, boolean browser, String domain, String scheme);
 
     private static native String recipient(String app, byte[] signers, boolean browser,
-            String domain, String scheme);
-
-    private static native String[] openLogins(String app, byte[] signers, boolean browser,
             String domain, String scheme);
 
     private static native String[] lockedAccounts(Context context, String home, String app,
@@ -148,26 +119,11 @@ final class Autofill {
 
     private static native byte[] websiteIcon(String host);
 
-    private static native String[] openLogin(String item, String app, byte[] signers,
-            boolean browser, String domain, String scheme);
-
-    private static native String[] openWithSecret(String home, byte[] secret, String item, String app,
-            byte[] signers, boolean browser, String domain, String scheme);
-
     private static native String[] save(String home, String app, byte[] signers, boolean browser,
             String domain, String scheme, String username, String password);
 
     private static native boolean checkLinks(String app, byte[] signers, boolean browser,
             String domain, String scheme);
-
-    private static native String[] openCodes(String app, byte[] signers, boolean browser,
-            String domain, String scheme);
-
-    private static native String openCode(String item, String app, byte[] signers,
-            boolean browser, String domain, String scheme);
-
-    private static native String codeWithSecret(String home, byte[] secret, String item, String app,
-            byte[] signers, boolean browser, String domain, String scheme);
 
     /**
      * The app's own folder, where the answers of sites' lists of apps are kept: each entry

@@ -92,6 +92,19 @@ impl Camera {
         self.shots.push((file, caption.to_owned()));
     }
 
+    /// A tap on the rendered page in logical pixels.
+    fn tap(&self, x: f32, y: f32) {
+        let position = slint::LogicalPosition::new(x, y);
+        let button = slint::platform::PointerEventButton::Left;
+        self.window
+            .dispatch_event(WindowEvent::PointerMoved { position });
+        self.window
+            .dispatch_event(WindowEvent::PointerPressed { position, button });
+        self.window
+            .dispatch_event(WindowEvent::PointerReleased { position, button });
+        advance(500);
+    }
+
     /// A finger drag from (x, `from_y`) to (x, `to_y`) in logical pixels, in small steps, as a
     /// phone sends it: scrolls what is under it.
     fn drag(&self, from_y: f32, to_y: f32) {
@@ -423,7 +436,11 @@ fn main() {
         app.set_guard_whole(false);
         app.set_guard_bio(false);
         app.invoke_ask(24);
-        type_secret(&app, 10, PASSWORD);
+        if app.get_guard_needs_current() {
+            type_secret(&app, 2, "482193");
+        } else {
+            type_secret(&app, 10, PASSWORD);
+        }
         type_secret(&app, 18, pin);
         type_secret(&app, 19, pin);
         app.invoke_confirmed(24);
@@ -881,6 +898,29 @@ fn main() {
         "settings-security",
         "Security: fingerprint, the item lock, every use asks, locking, screenshots, clipboard",
     );
+    camera.window.set_size(PhysicalSize::new(
+        (320.0 * scale) as u32,
+        (1750.0 * scale) as u32,
+    ));
+    app.set_notice_code(226);
+    camera.shot(
+        "settings-security-narrow",
+        "Item protection and confirmation settings at 320 logical pixels",
+    );
+    app.set_notice_code(0);
+    camera.tap(155.0, 465.0);
+    camera.shot(
+        "settings-unlock-method-narrow",
+        "Unlock choices on a narrow phone",
+    );
+    camera.tap(155.0, 465.0);
+    camera.tap(155.0, 532.0);
+    camera.shot(
+        "settings-lock-scope-narrow",
+        "The scope of item protection at 320 logical pixels",
+    );
+    camera.tap(155.0, 532.0);
+    tall(&mut camera, 3.0);
     app.set_ask_each_use_state(1);
     camera.shot(
         "settings-security-no-lock",
@@ -927,11 +967,35 @@ fn main() {
     app.invoke_ask(21);
     camera.shot(
         "settings-remove-after",
-        "Turning it on: exactly what goes, the master password asked",
+        "Turning it on: exactly what goes and the credential required",
     );
     app.set_confirming(0);
     app.set_can_remove_after(false);
+    camera.window.set_size(PhysicalSize::new(
+        (320.0 * scale) as u32,
+        (640.0 * scale) as u32,
+    ));
+    app.set_change_item_secret(true);
+    app.set_guard_can_reset(true);
+    app.invoke_ask(24);
+    camera.shot(
+        "settings-pin-narrow",
+        "Changing the PIN with the existing item credential",
+    );
+    app.set_inset_bottom(312.0);
+    camera.shot(
+        "settings-pin-keyboard",
+        "The first field stays above the Android keyboard",
+    );
+    app.set_inset_bottom(0.0);
+    app.set_confirming(0);
+    app.set_change_item_secret(false);
     app.invoke_ask(12);
+    camera.shot(
+        "settings-password-narrow",
+        "Emergency kit recovery in a narrow window",
+    );
+    tall(&mut camera, 1.0);
     camera.shot(
         "settings-password",
         "Security: changing the master password, in the sheet",
@@ -1096,11 +1160,31 @@ fn main() {
     app.set_updates_available(true);
     app.set_update_checks(true);
     app.set_update_state(3);
-    app.set_update_version("0.5.0".into());
+    // Show a later test version, even as the installed patch version changes.
+    app.set_update_version(
+        format!(
+            "{}.{}.{}",
+            env!("CARGO_PKG_VERSION_MAJOR"),
+            env!("CARGO_PKG_VERSION_MINOR"),
+            env!("CARGO_PKG_VERSION_PATCH").parse::<u32>().unwrap() + 1
+        )
+        .into(),
+    );
     app.set_settings_section(6);
     camera.shot(
         "settings-about",
         "About and updates: the version, updates from GitHub, what changed",
+    );
+    app.set_update_state(1);
+    app.set_update_percent(-1);
+    camera.shot("settings-update-check", "Checking the release");
+    app.set_update_state(4);
+    app.set_update_percent(46);
+    camera.shot("settings-update-download", "Downloading the signed package");
+    app.set_update_percent(100);
+    camera.shot(
+        "settings-update-verify",
+        "Verifying the download before asking Android to install",
     );
     app.set_settings_section(-1);
     app.set_update_source(1);

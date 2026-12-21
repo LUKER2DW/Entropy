@@ -9,6 +9,10 @@ use std::{
 };
 
 const NAME: &str = "vault-desktop.desktop";
+/// The `.vault` handler's own file: another name than the package's launcher, which a user
+/// file of the same name would replace in the menus, and hidden from them (it only offers
+/// Entropy in Open With). Older copies wrote theirs as [`NAME`], removed when it is ours.
+const OPEN_NAME: &str = "vault-desktop-open.desktop";
 const HEADER: &str =
     "[Desktop Entry]\nType=Application\nName=Entropy\nX-Vault-Managed=true\nTerminal=false\n";
 const MIME: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -45,9 +49,18 @@ fn entry(exe: &Path, login: bool) -> Result<String> {
         Ok(format!("{HEADER}Exec={quoted} {}\n", crate::autostart::ARG))
     } else {
         Ok(format!(
-            "{HEADER}Exec={quoted} %f\nMimeType=application/x-vault-desktop;\nCategories=Utility;Security;\nIcon=dialog-password\n"
+            "{HEADER}Exec={quoted} %f\nMimeType=application/x-vault-desktop;\nNoDisplay=true\nIcon=vault-desktop\n"
         ))
     }
+}
+
+/// The `.vault` handler older copies wrote as [`NAME`].
+fn former_open_entry(exe: &Path) -> Result<String> {
+    let current = entry(exe, false)?;
+    Ok(current.replace(
+        "NoDisplay=true\nIcon=vault-desktop\n",
+        "Categories=Utility;Security;\nIcon=dialog-password\n",
+    ))
 }
 
 fn read(path: &Path) -> Result<Option<Vec<u8>>> {
@@ -160,9 +173,14 @@ pub(crate) mod file_types {
     }
 
     pub(super) fn set(root: &Path, exe: &Path, on: bool, live: bool) -> Result<bool> {
-        let desktop = root.join("applications").join(NAME);
+        let desktop = root.join("applications").join(OPEN_NAME);
         let mime = root.join("mime/packages/vault-desktop.xml");
         let wanted = entry(exe, false)?;
+        // An older copy's handler took the package launcher's name: gone either way.
+        let former = remove(
+            &root.join("applications").join(NAME),
+            &former_open_entry(exe)?,
+        )?;
         if on {
             let changed = write(&desktop, &wanted)?;
             let added = match write(&mime, MIME) {
@@ -177,9 +195,9 @@ pub(crate) mod file_types {
             if live {
                 update(root)?;
             }
-            Ok(changed || added)
+            Ok(changed || added || former)
         } else {
-            if !remove(&desktop, &wanted)? {
+            if !remove(&desktop, &wanted)? && !former {
                 return Ok(false);
             }
             remove(&mime, MIME)?;
@@ -200,7 +218,7 @@ pub(crate) mod file_types {
         let check = || -> Result<bool> {
             let root = home()?;
             let wanted = entry(exe, false)?;
-            Ok(read(&root.join("applications").join(NAME))?
+            Ok(read(&root.join("applications").join(OPEN_NAME))?
                 .is_some_and(|b| matches_entry(&b, &wanted))
                 && read(&root.join("mime/packages/vault-desktop.xml"))?
                     .is_some_and(|b| matches_entry(&b, MIME)))
@@ -243,7 +261,7 @@ mod tests {
         assert!(file_types::set(home, exe, true, false).unwrap());
         assert!(!file_types::set(home, exe, true, false).unwrap());
         assert!(!file_types::set(home, Path::new("/other"), false, false).unwrap());
-        let desktop = home.join("applications").join(NAME);
+        let desktop = home.join("applications").join(OPEN_NAME);
         if Path::new("/usr/bin/desktop-file-validate").exists() {
             assert!(
                 Command::new("/usr/bin/desktop-file-validate")
@@ -260,7 +278,7 @@ mod tests {
             assert!(
                 fs::read_to_string(home.join("applications/mimeinfo.cache"))
                     .unwrap()
-                    .contains("application/x-vault-desktop=vault-desktop.desktop")
+                    .contains("application/x-vault-desktop=vault-desktop-open.desktop")
             );
             assert!(
                 fs::read_to_string(home.join("mime/globs"))
@@ -270,5 +288,25 @@ mod tests {
         }
         assert!(file_types::set(home, exe, false, false).unwrap());
         assert!(!desktop.exists());
+    }
+
+    #[test]
+    fn an_older_handler_named_as_the_launcher_is_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe = Path::new("/usr/bin/vault-desktop");
+        let home = dir.path();
+        let former = home.join("applications").join(NAME);
+        write(&former, &former_open_entry(exe).unwrap()).unwrap();
+        assert!(file_types::set(home, exe, true, false).unwrap());
+        assert!(!former.exists());
+        assert!(home.join("applications").join(OPEN_NAME).exists());
+
+        // Only off: removed as well. Someone else's launcher of that name stays.
+        write(&former, &former_open_entry(exe).unwrap()).unwrap();
+        assert!(file_types::set(home, exe, false, false).unwrap());
+        assert!(!former.exists());
+        fs::write(&former, b"[Desktop Entry]\nName=Mine\n").unwrap();
+        assert!(!file_types::set(home, exe, false, false).unwrap());
+        assert!(former.exists());
     }
 }

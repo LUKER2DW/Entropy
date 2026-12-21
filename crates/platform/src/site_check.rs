@@ -59,8 +59,19 @@ pub fn check(origin: &str) -> Trust {
 
 /// A refused certificate, told apart from a site that is down.
 fn judge(err: &ureq::Error) -> Trust {
-    match err {
-        ureq::Error::Rustls(rustls::Error::InvalidCertificate(_)) => Trust::Untrusted,
+    // ClientConnection::complete_io wraps handshake errors in io::Error.
+    // Inspect the typed cause, never error text (which may include a URL).
+    let tls = match err {
+        ureq::Error::Rustls(err) => Some(err),
+        ureq::Error::Io(err) => err
+            .get_ref()
+            .and_then(|cause| cause.downcast_ref::<rustls::Error>()),
+        _ => None,
+    };
+    match tls {
+        Some(rustls::Error::InvalidCertificate(_) | rustls::Error::NoCertificatesPresented) => {
+            Trust::Untrusted
+        }
         _ => Trust::Unknown,
     }
 }
@@ -85,6 +96,13 @@ mod tests {
             rustls::CertificateError::UnknownIssuer,
         ));
         assert_eq!(judge(&bad), Trust::Untrusted);
+        let handshake = std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            rustls::Error::InvalidCertificate(rustls::CertificateError::Expired),
+        );
+        assert_eq!(judge(&handshake.into()), Trust::Untrusted);
+        let other = std::io::Error::from(std::io::ErrorKind::ConnectionReset);
+        assert_eq!(judge(&other.into()), Trust::Unknown);
         assert_eq!(judge(&ureq::Error::ConnectionFailed), Trust::Unknown);
         assert_eq!(judge(&ureq::Error::HostNotFound), Trust::Unknown);
     }

@@ -38,6 +38,9 @@ use crate::paths;
 #[cfg(all(target_os = "linux", feature = "linux-tpm"))]
 pub mod linux;
 
+#[cfg(target_os = "linux")]
+pub mod account;
+
 /// How often the master password is asked even when quick unlock is on, unless the person
 /// chose another interval.
 pub const PASSWORD_INTERVAL_DAYS: u64 = 14;
@@ -99,6 +102,25 @@ pub trait DeviceVerifier: Send + Sync + std::fmt::Debug {
     ) -> Result<Zeroizing<Vec<u8>>, QuickUnlockError> {
         let id = vault.id_hex();
         self.enroll(&if items { item_lock_key_id(&id) } else { id })
+    }
+    /// Enroll the selected device method. Only Linux offers two providers, and the
+    /// vault and its item lock can use different ones.
+    fn enroll_with(
+        &self,
+        vault: &Vault,
+        items: bool,
+        _tpm_pin: bool,
+    ) -> Result<Zeroizing<Vec<u8>>, QuickUnlockError> {
+        self.enroll_for(vault, items)
+    }
+    /// Linux account authentication and TPM PIN availability, respectively.
+    #[cfg(target_os = "linux")]
+    fn linux_methods(&self) -> (bool, bool) {
+        (false, self.is_available())
+    }
+    #[cfg(target_os = "linux")]
+    fn uses_account(&self, _id: &str) -> bool {
+        false
     }
     fn restore(&self, _vault: &Vault) {}
     /// Verifies the user and returns the same secret `enroll` returned.
@@ -208,6 +230,8 @@ pub fn renewed(vault: &Vault, former: &vault_core::FormerKey) -> bool {
     let _ = record_password_unlock(vault);
     #[cfg(all(target_os = "linux", feature = "linux-tpm"))]
     linux::renewed(vault, former);
+    #[cfg(target_os = "linux")]
+    account::renewed(vault, former);
     if let Ok(path) = item_lock_path(&id) {
         crate::files::reseal(&path, vault, former, ITEM_LOCK_PURPOSE);
     }

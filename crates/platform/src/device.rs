@@ -330,6 +330,9 @@ pub struct Settings {
     /// (`vault_browser::agents`): connected with the master password, each fill approved
     /// here. Off by default.
     pub ai_agents: bool,
+    /// Linux vault unlock preference. The item lock chooses its own device method.
+    /// Off prefers the account's password through polkit, on prefers a TPM PIN.
+    pub linux_tpm_pin: bool,
 }
 
 /// What the browser extension may do on one site: the host and every host under it
@@ -402,6 +405,7 @@ impl Default for Settings {
             lock_hotkey: 0,
             cli_link: false,
             ai_agents: false,
+            linux_tpm_pin: false,
         }
     }
 }

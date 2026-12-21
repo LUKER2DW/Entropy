@@ -25,7 +25,7 @@ linux-tpm = ["dep:tss-esapi"]
 # `screen-picture`: the secure prompt's picture drawn into pixels (secure_desktop/picture.rs), for the
 # Linux screen and the screenshots' preview of it.
 screen-picture = ["dep:ab_glyph", "dep:ab_glyph_rasterizer"]
-linux-prompt = ["screen-picture", "dep:smithay-client-toolkit"]
+linux-prompt = ["screen-picture", "dep:smithay-client-toolkit", "dep:wayland-protocols-plasma"]
 # `linux-autotype`: auto-type on Wayland compositors that list windows and take a virtual
 # keyboard (autotype/wayland.rs).
 linux-autotype = ["dep:smithay-client-toolkit"]
@@ -110,6 +110,8 @@ tss-esapi = { version = "7.6", optional = true }
 # The secure screen (secure_desktop/wayland_screen.rs): a layer surface of its own over every
 # output, through a Wayland connection of its own (the release Slint's winit uses).
 smithay-client-toolkit = { version = "0.21", optional = true }
+# Plasma's order of its outputs: the first is the primary one, where the secure screen asks.
+wayland-protocols-plasma = { version = "0.3.12", features = ["client"], optional = true }
 
 [target.'cfg(any(windows, target_os = "linux"))'.dependencies]
 # A site's certificate checked against the system's trust store before the browser fills it

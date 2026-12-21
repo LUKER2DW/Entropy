@@ -10,7 +10,9 @@ use anyhow::{Context, Result};
 use crate::paths;
 
 /// New launcher and native messaging directories are private even with a permissive
-/// umask. Existing XDG directories may be readable, but only their owner may write.
+/// umask. Existing XDG directories may be readable, but only their owner may write: the
+/// group may too only when it is the owner's private group (Debian and Ubuntu give each
+/// account one, with umask 002, so `~/.config/autostart` is usually 0775).
 #[cfg(target_os = "linux")]
 pub(crate) fn user_config_dir(path: &Path) -> Result<()> {
     use std::os::unix::fs::{DirBuilderExt, MetadataExt};
@@ -20,11 +22,69 @@ pub(crate) fn user_config_dir(path: &Path) -> Result<()> {
         .mode(0o700)
         .create(path)?;
     let meta = std::fs::symlink_metadata(path)?;
+    let uid = crate::local_socket::uid();
+    let group_writes = meta.mode() & 0o020 != 0;
     anyhow::ensure!(
-        meta.is_dir() && meta.uid() == crate::local_socket::uid() && meta.mode() & 0o022 == 0,
+        meta.is_dir()
+            && meta.uid() == uid
+            && meta.mode() & 0o002 == 0
+            && (!group_writes || private_group(meta.gid(), uid)),
         "unsafe configuration directory"
     );
     Ok(())
+}
+
+/// Whether `gid` is the private group of the account `uid`: that account's primary group,
+/// named as it, with no listed members and no other account's primary group. Anything else
+/// (a shared group, a name service this can't read) counts as shared.
+#[cfg(target_os = "linux")]
+fn private_group(gid: u32, uid: u32) -> bool {
+    const LIMIT: usize = 4 * 1024 * 1024;
+    let (Ok(groups), Ok(accounts)) = (
+        read_limited(Path::new("/etc/group"), LIMIT),
+        read_limited(Path::new("/etc/passwd"), LIMIT),
+    ) else {
+        return false;
+    };
+    private_group_in(
+        gid,
+        uid,
+        &String::from_utf8_lossy(&groups),
+        &String::from_utf8_lossy(&accounts),
+    )
+}
+
+#[cfg(target_os = "linux")]
+fn private_group_in(gid: u32, uid: u32, groups: &str, accounts: &str) -> bool {
+    let gid_text = gid.to_string();
+    let uid_text = uid.to_string();
+    let mut owner = None;
+    let mut others = false;
+    for fields in accounts
+        .lines()
+        .map(|line| line.split(':').collect::<Vec<_>>())
+    {
+        if fields.len() < 4 || fields[3] != gid_text {
+            continue;
+        }
+        if fields[2] == uid_text && owner.is_none() {
+            owner = Some(fields[0]);
+        } else {
+            others = true;
+        }
+    }
+    let Some(owner) = owner.filter(|_| !others) else {
+        return false;
+    };
+    let mut entries = groups
+        .lines()
+        .map(|line| line.split(':').collect::<Vec<_>>())
+        .filter(|fields| fields.get(2) == Some(&gid_text.as_str()));
+    matches!(
+        (entries.next(), entries.next()),
+        (Some(fields), None)
+            if fields.len() == 4 && fields[0] == owner && fields[3].trim().is_empty()
+    )
 }
 
 /// Reads at most `limit` bytes from an opened regular file. Metadata is an early check
@@ -462,9 +522,38 @@ mod tests {
         let link = root.path().join("link");
         symlink(&folder, &link).unwrap();
         assert!(user_config_dir(&link).is_err());
-        fs::set_permissions(&folder, Permissions::from_mode(0o775)).unwrap();
+        fs::set_permissions(&folder, Permissions::from_mode(0o757)).unwrap();
         assert!(user_config_dir(&folder).is_err());
-        assert_eq!(mode(&folder), 0o775);
+        assert_eq!(mode(&folder), 0o757);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn only_the_owners_private_group_may_write_too() {
+        let accounts = "root:x:0:0::/root:/bin/sh\nalice:x:1000:1000::/home/alice:/bin/sh\n\
+                        bob:x:1001:1001::/home/bob:/bin/sh\n";
+        let groups = "root:x:0:\nalice:x:1000:\nbob:x:1001:\nstaff:x:50:alice,bob\n";
+        assert!(private_group_in(1000, 1000, groups, accounts));
+        // Another account's group, a shared one, one with members, a missing one.
+        assert!(!private_group_in(1001, 1000, groups, accounts));
+        assert!(!private_group_in(50, 1000, groups, accounts));
+        assert!(!private_group_in(
+            1000,
+            1000,
+            "alice:x:1000:bob\n",
+            accounts
+        ));
+        assert!(!private_group_in(1000, 1000, "", accounts));
+        // Named otherwise, listed twice, or another account's primary group as well.
+        assert!(!private_group_in(1000, 1000, "users:x:1000:\n", accounts));
+        assert!(!private_group_in(
+            1000,
+            1000,
+            "alice:x:1000:\nalice:x:1000:\n",
+            accounts
+        ));
+        let shared = format!("{accounts}carol:x:1002:1000::/home/carol:/bin/sh\n");
+        assert!(!private_group_in(1000, 1000, groups, &shared));
     }
 
     /// Windows paths: tested where they mean something.

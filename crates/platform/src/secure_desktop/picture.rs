@@ -55,6 +55,13 @@ impl Canvas<'_> {
         }
     }
 
+    /// Every pixel black: an output other than the one the prompt shows on.
+    pub(super) fn black(&mut self) {
+        for pixel in self.pixels.as_chunks_mut::<4>().0 {
+            *pixel = [0, 0, 0, 0xFF];
+        }
+    }
+
     /// `color` laid over pixel `x`, `y` with `coverage` (0 to 1).
     fn blend(&mut self, x: i32, y: i32, color: [u8; 3], coverage: f32) {
         let Some(i) = self.index(x, y) else {

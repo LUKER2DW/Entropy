@@ -124,10 +124,21 @@ fn api_redirect(location: &str) -> Option<String> {
 /// The phone app's package of `release`, downloaded and checked against what its manifest
 /// lists for it (size and SHA-256). Blocks: call it off the UI thread.
 pub fn phone_package(release: &Verified) -> Result<Vec<u8>, String> {
+    phone_package_with_progress(release, &mut |_, _| {})
+}
+
+/// Report actual bytes received against the size in the signed manifest.
+/// A completed transfer still needs to pass the digest and Android checks.
+pub fn phone_package_with_progress(
+    release: &Verified,
+    progress: &mut dyn FnMut(u64, u64),
+) -> Result<Vec<u8>, String> {
     let package = release
         .phone_package()
         .map_err(|err| format!("release {}: {err}", release.version()))?;
-    download(&package, MAX_APP_BYTES)
+    let bytes = fetch_with_progress(&package.url, package.size, MAX_APP_BYTES, progress)?;
+    check_package(&bytes, package.size, &package.sha256)?;
+    Ok(bytes)
 }
 
 /// Why the extension's zip of a release wasn't had.
@@ -174,6 +185,15 @@ fn download(package: &Package, max: usize) -> Result<Vec<u8>, String> {
 /// The file at `url` (github.com, which sends it on to its file store): `size` bytes, at most
 /// `max`.
 fn fetch(url: &str, size: u64, max: usize) -> Result<Vec<u8>, String> {
+    fetch_with_progress(url, size, max, &mut |_, _| {})
+}
+
+fn fetch_with_progress(
+    url: &str,
+    size: u64,
+    max: usize,
+    progress: &mut dyn FnMut(u64, u64),
+) -> Result<Vec<u8>, String> {
     let capacity = usize::try_from(size).map_err(|_| "the file is too large")?;
     if capacity > max {
         return Err("the file is too large".into());
@@ -188,17 +208,12 @@ fn fetch(url: &str, size: u64, max: usize) -> Result<Vec<u8>, String> {
         .into();
     let mut failed_network = false;
     let bytes = with_retries(&RETRY_WAITS, || {
-        let mut bytes = Vec::with_capacity(capacity);
         let got = agent.get(url).call().and_then(|answer| {
-            answer
-                .into_body()
-                .into_reader()
-                .take(size + 1)
-                .read_to_end(&mut bytes)
+            read_download(answer.into_body().into_reader(), capacity, progress)
                 .map_err(ureq::Error::from)
         });
         failed_network = got.as_ref().is_err_and(network_failed);
-        got.map(|_| bytes)
+        got
     })
     .map_err(|err| {
         if failed_network {
@@ -209,6 +224,33 @@ fn fetch(url: &str, size: u64, max: usize) -> Result<Vec<u8>, String> {
     })?;
     if u64::try_from(bytes.len()).ok() != Some(size) {
         return Err("the file downloaded isn't the size the release lists".into());
+    }
+    Ok(bytes)
+}
+
+/// Shared bounded reader for package downloads from either source. Keep at
+/// most one extra byte so callers can distinguish excess data from exact EOF.
+/// The caller bounds `expected` against its own size limit before allocation.
+pub(crate) fn read_download(
+    mut reader: impl Read,
+    expected: usize,
+    progress: &mut dyn FnMut(u64, u64),
+) -> std::io::Result<Vec<u8>> {
+    let mut bytes = Vec::with_capacity(expected + 1);
+    let mut chunk = [0_u8; 32 * 1024];
+    progress(0, expected as u64);
+    while bytes.len() <= expected {
+        let limit = chunk.len().min(expected + 1 - bytes.len());
+        let n = match reader.read(&mut chunk[..limit]) {
+            Ok(0) => break,
+            Ok(n) => n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e),
+        };
+        bytes.extend_from_slice(&chunk[..n]);
+        if bytes.len() <= expected {
+            progress(bytes.len() as u64, expected as u64);
+        }
     }
     Ok(bytes)
 }
@@ -318,6 +360,25 @@ mod tests {
             None,
             "too long"
         );
+    }
+
+    #[test]
+    fn progress_measures_the_stream_and_never_approves_an_unexpected_size() {
+        let data = vec![7; 100_000];
+        let mut ticks = Vec::new();
+        let exact = read_download(data.as_slice(), data.len(), &mut |n, total| {
+            ticks.push((n, total))
+        })
+        .unwrap();
+        assert_eq!(exact, data);
+        assert_eq!(ticks.first(), Some(&(0, 100_000)));
+        assert_eq!(ticks.last(), Some(&(100_000, 100_000)));
+        assert!(ticks.len() > 3 && ticks.windows(2).all(|w| w[0].0 < w[1].0));
+        let extra = read_download(data.as_slice(), 4, &mut |n, total| assert!(n <= total)).unwrap();
+        assert_eq!(extra.len(), 5);
+        assert!(check_package(&extra, 4, "").is_err());
+        let short = read_download(&data[..3], 4, &mut |_, _| {}).unwrap();
+        assert!(check_package(&short, 4, "").is_err());
     }
 
     #[test]

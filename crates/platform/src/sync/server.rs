@@ -202,10 +202,25 @@ impl ServerTarget {
 
     /// The update's package, checked against the release it belongs to (size and SHA-256).
     pub fn app_package(&self, release: &wire::AppRelease) -> Result<Vec<u8>> {
+        self.app_package_with_progress(release, &mut |_, _| {})
+    }
+
+    /// As `app_package`, reporting the byte count while the verified release downloads.
+    pub fn app_package_with_progress(
+        &self,
+        release: &wire::AppRelease,
+        progress: &mut dyn FnMut(u64, u64),
+    ) -> Result<Vec<u8>> {
+        let expected = usize::try_from(release.size).context("the package is too large")?;
+        if expected > wire::MAX_APP_BYTES {
+            bail!("the package is too large");
+        }
         let mut response =
             self.send(Method::GET, &self.path("/app/android/package"), Vec::new())?;
         check(&mut response)?;
-        let bytes = http::read_body(&mut response, wire::MAX_APP_BYTES)?;
+        let bytes =
+            crate::updates::read_download(response.into_body().into_reader(), expected, progress)
+                .context("reading the package")?;
         let digest: String = sha2::Sha256::digest(&bytes)
             .iter()
             .map(|b| format!("{b:02x}"))

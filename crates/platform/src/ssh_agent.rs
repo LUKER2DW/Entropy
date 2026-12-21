@@ -646,6 +646,196 @@ pub mod openssh_setup {
     }
 }
 
+/// Setting OpenSSH up in one click on Linux: a systemd user unit of the person's that sets
+/// `SSH_AUTH_SOCK` to the app's socket in the session's environment at each sign-in, after
+/// the desktop's own agents (GNOME's gcr, OpenSSH's, GnuPG's sockets set theirs when they
+/// start) and before the graphical session starts. Set up, it also runs at once, so programs
+/// started through systemd from now on ask the app; terminals already open keep what they
+/// had, and some desktops pass it only to what starts after the next sign-in. Undone only
+/// while the unit is the app's: it goes, and the session's value is put back as it was.
+#[cfg(target_os = "linux")]
+pub mod openssh_setup {
+    use std::{
+        fs,
+        path::{Path, PathBuf},
+        process::Command,
+    };
+
+    use anyhow::{Context, Result, ensure};
+
+    use crate::files;
+
+    const UNIT: &str = "entropy-ssh-agent.service";
+    const SYSTEMCTL: &str = "/usr/bin/systemctl";
+    const MARK: &str = "# Written by Entropy (Settings, Security, SSH agent: Set it up for me).";
+    const PREVIOUS: &str = "# Previous SSH_AUTH_SOCK: ";
+
+    fn folder() -> Result<PathBuf> {
+        Ok(dirs::config_dir()
+            .context("missing configuration directory")?
+            .join("systemd/user"))
+    }
+
+    /// A value the unit may carry: an absolute path with nothing systemd or a shell reads.
+    fn plain_path(path: &str) -> bool {
+        path.starts_with('/')
+            && path.len() < 512
+            && path
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'_' | b'-'))
+    }
+
+    /// The unit for `pipe`, remembering the value the session had before (`previous`).
+    pub(super) fn unit(pipe: &str, previous: Option<&str>) -> Result<String> {
+        ensure!(plain_path(pipe), "not a socket path this can set");
+        let previous = previous.filter(|value| plain_path(value) && *value != pipe);
+        Ok(format!(
+            "{MARK}\n{}[Unit]\nDescription=Entropy's SSH agent for programs of this session\n\
+             After=sockets.target gcr-ssh-agent.socket ssh-agent.socket gpg-agent-ssh.socket\n\
+             Before=graphical-session-pre.target\n\n[Service]\nType=oneshot\n\
+             ExecStart={SYSTEMCTL} --user set-environment SSH_AUTH_SOCK={pipe}\n\n\
+             [Install]\nWantedBy=graphical-session-pre.target\n",
+            previous.map_or_else(String::new, |value| format!("{PREVIOUS}{value}\n"))
+        ))
+    }
+
+    /// The socket a unit of the app's names, and the value it remembers.
+    pub(super) fn read_unit(text: &str) -> Option<(String, Option<String>)> {
+        if !text.starts_with(MARK) {
+            return None;
+        }
+        let pipe = text.lines().find_map(|line| {
+            line.strip_prefix(&format!(
+                "ExecStart={SYSTEMCTL} --user set-environment SSH_AUTH_SOCK="
+            ))
+        })?;
+        let previous = text
+            .lines()
+            .find_map(|line| line.strip_prefix(PREVIOUS))
+            .map(str::to_owned);
+        let rebuilt = unit(pipe, previous.as_deref()).ok()?;
+        (rebuilt == text).then(|| (pipe.to_owned(), previous))
+    }
+
+    fn installed(folder: &Path) -> Option<(String, Option<String>)> {
+        let text = files::read_limited(&folder.join(UNIT), 8192).ok()?;
+        read_unit(std::str::from_utf8(&text).ok()?)
+    }
+
+    fn systemctl(args: &[&str]) -> Result<String> {
+        let output = Command::new(SYSTEMCTL)
+            .arg("--user")
+            .args(args)
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .envs(std::env::var_os("XDG_RUNTIME_DIR").map(|dir| ("XDG_RUNTIME_DIR", dir)))
+            .envs(
+                std::env::var_os("DBUS_SESSION_BUS_ADDRESS")
+                    .map(|bus| ("DBUS_SESSION_BUS_ADDRESS", bus)),
+            )
+            .output()
+            .context("systemctl didn't start")?;
+        ensure!(
+            output.status.success(),
+            "systemctl --user {} failed",
+            args.first().copied().unwrap_or_default()
+        );
+        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    }
+
+    /// What the session's environment says now.
+    fn session_value() -> Option<String> {
+        systemctl(&["show-environment"])
+            .ok()?
+            .lines()
+            .find_map(|line| {
+                line.strip_prefix("SSH_AUTH_SOCK=")
+                    .map(|value| value.trim_matches('"').to_owned())
+            })
+    }
+
+    /// Whether the app's unit is there for `pipe`.
+    pub fn points_at(pipe: &str) -> bool {
+        folder()
+            .ok()
+            .and_then(|folder| installed(&folder))
+            .is_some_and(|(named, _)| named == pipe)
+    }
+
+    /// Writes the unit, turns it on and runs it once.
+    pub fn point_at(pipe: &str) -> Result<()> {
+        let folder = folder()?;
+        files::user_config_dir(&folder)?;
+        let previous = session_value();
+        let text = unit(pipe, previous.as_deref())?;
+        let path = folder.join(UNIT);
+        if let Ok(old) = files::read_limited(&path, 8192) {
+            ensure!(
+                std::str::from_utf8(&old).ok().and_then(read_unit).is_some(),
+                "{UNIT} there is someone else's"
+            );
+        }
+        let temporary = folder.join(format!(".{UNIT}.{}", std::process::id()));
+        let _ = fs::remove_file(&temporary);
+        files::write_private_new(&temporary, text.as_bytes())?;
+        if let Err(err) = fs::rename(&temporary, &path) {
+            let _ = fs::remove_file(&temporary);
+            return Err(err.into());
+        }
+        systemctl(&["daemon-reload"])?;
+        systemctl(&["enable", UNIT])?;
+        systemctl(&["start", UNIT])?;
+        Ok(())
+    }
+
+    /// Takes the app's unit away and puts the session's value back. Whether it did.
+    pub fn undo(pipe: &str) -> Result<bool> {
+        let folder = folder()?;
+        let Some((named, previous)) = installed(&folder).filter(|(named, _)| named == pipe) else {
+            return Ok(false);
+        };
+        let _ = systemctl(&["disable", UNIT]);
+        fs::remove_file(folder.join(UNIT))?;
+        let _ = systemctl(&["daemon-reload"]);
+        if session_value().as_deref() == Some(named.as_str()) {
+            match previous.filter(|value| Path::new(value).exists()) {
+                Some(value) => {
+                    systemctl(&["set-environment", &format!("SSH_AUTH_SOCK={value}")])?;
+                }
+                None => {
+                    systemctl(&["unset-environment", "SSH_AUTH_SOCK"])?;
+                }
+            }
+        }
+        Ok(true)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn the_unit_names_the_socket_and_remembers_the_value_before() {
+            let pipe = "/run/user/1000/vault/ssh-agent.sock";
+            let text = unit(pipe, Some("/run/user/1000/gcr/ssh")).unwrap();
+            assert!(text.contains(&format!("SSH_AUTH_SOCK={pipe}\n")));
+            assert!(text.contains("Before=graphical-session-pre.target"));
+            assert_eq!(
+                read_unit(&text),
+                Some((pipe.to_owned(), Some("/run/user/1000/gcr/ssh".to_owned())))
+            );
+            // Nothing a unit or a shell would read in a value; another file isn't the app's.
+            assert!(unit("/run/user/1000/a b", None).is_err());
+            assert!(unit("relative/ssh.sock", None).is_err());
+            assert!(unit("/run/x\nExecStart=/bin/sh", None).is_err());
+            let odd = unit(pipe, Some("/tmp/$HOME")).unwrap();
+            assert!(!odd.contains("Previous"));
+            assert_eq!(read_unit(&text.replace("oneshot", "simple")), None);
+            assert_eq!(read_unit("[Unit]\nDescription=mine\n"), None);
+        }
+    }
+}
+
 #[cfg(target_os = "linux")]
 mod imp {
     use super::{Client, Connection};

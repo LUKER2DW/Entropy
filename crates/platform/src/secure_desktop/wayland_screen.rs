@@ -74,6 +74,9 @@ use smithay_client_toolkit::{
         slot::{Buffer, SlotPool},
     },
 };
+use wayland_protocols_plasma::output_order::v1::client::kde_output_order_v1::{
+    self, KdeOutputOrderV1,
+};
 use zeroize::Zeroize;
 
 use super::picture::{Canvas, Drawn, Face, Scene, paint};
@@ -196,6 +199,9 @@ impl Shell {
 struct Cover {
     shell: Shell,
     output: Option<WlOutput>,
+    /// The output the prompt shows on (the primary one); the others are black, as Windows'
+    /// secure desktop leaves its other screens.
+    main: bool,
     /// In the compositor's logical pixels.
     size: (u32, u32),
     scale: i32,
@@ -250,7 +256,12 @@ impl Cover {
             width,
             height,
         };
-        self.drawn = paint(&mut canvas, face, 96 * scale, scene);
+        if self.main {
+            self.drawn = paint(&mut canvas, face, 96 * scale, scene);
+        } else {
+            canvas.black();
+            self.drawn = Drawn::default();
+        }
         let surface = self.shell.wl_surface();
         surface.set_buffer_scale(scale);
         surface.damage_buffer(0, 0, width, height);
@@ -276,6 +287,10 @@ struct Screen {
     covers: Vec<Cover>,
     /// Every output there is has its cover (new ones get theirs as they come).
     covering: bool,
+    /// Plasma's outputs by name, the primary first (`kde_output_order_v1`), and the list
+    /// being told.
+    order: Vec<String>,
+    order_told: Vec<String>,
     keyboard: Option<WlKeyboard>,
     pointer: Option<WlPointer>,
     shape_device: Option<WpCursorShapeDeviceV1>,
@@ -304,8 +319,51 @@ impl Screen {
             .position(|cover| cover.shell.wl_surface() == surface)
     }
 
+    /// The output the prompt shows on: Plasma's primary one, else the one at the desktop's
+    /// top-left corner, else the first.
+    fn primary(&self, outputs: &[WlOutput]) -> Option<WlOutput> {
+        let named = |name: &str| {
+            outputs.iter().find(|output| {
+                self.outputs
+                    .info(output)
+                    .is_some_and(|info| info.name.as_deref() == Some(name))
+            })
+        };
+        self.order
+            .first()
+            .and_then(|name| named(name))
+            .or_else(|| {
+                outputs.iter().find(|output| {
+                    self.outputs
+                        .info(output)
+                        .is_some_and(|info| info.logical_position == Some((0, 0)))
+                })
+            })
+            .or_else(|| outputs.first())
+            .cloned()
+    }
+
+    /// The prompt moves to another output when its own went away.
+    fn keep_a_main(&mut self) {
+        if !self.covers.is_empty() && !self.covers.iter().any(|cover| cover.main) {
+            let outputs: Vec<WlOutput> = self
+                .covers
+                .iter()
+                .filter_map(|cover| cover.output.clone())
+                .collect();
+            let main = self.primary(&outputs);
+            let index = self
+                .covers
+                .iter()
+                .position(|cover| cover.output.is_some() && cover.output == main)
+                .unwrap_or(0);
+            self.covers[index].main = true;
+            self.dirty = true;
+        }
+    }
+
     /// A cover for `output` (the compositor's choice when `None`).
-    fn cover(&mut self, qh: &QueueHandle<Self>, output: Option<WlOutput>) {
+    fn cover(&mut self, qh: &QueueHandle<Self>, output: Option<WlOutput>, main: bool) {
         let scale = output
             .as_ref()
             .and_then(|o| self.outputs.info(o))
@@ -338,6 +396,7 @@ impl Screen {
         self.covers.push(Cover {
             shell,
             output,
+            main,
             size: (0, 0),
             scale,
             configured: false,
@@ -489,6 +548,8 @@ fn prompt(words: &PromptWords, font: &'static [u8]) -> Result<Prompted> {
     let qh = queue.handle();
     let mut events: EventLoop<'static, Screen> = EventLoop::try_new()?;
     let compositor = CompositorState::bind(&globals, &qh)?;
+    // Plasma tells its outputs' order, the primary first; elsewhere there is none.
+    let order_manager: Option<KdeOutputOrderV1> = globals.bind(&qh, 1..=1, ()).ok();
     // The layer shell where there is one, else full-screen windows (GNOME). A debug build can
     // be told to use windows anyway, for the window mode's tests on a compositor with both.
     let windows_asked = cfg!(debug_assertions)
@@ -518,6 +579,8 @@ fn prompt(words: &PromptWords, font: &'static [u8]) -> Result<Prompted> {
         pool,
         covers: Vec::new(),
         covering: false,
+        order: Vec::new(),
+        order_told: Vec::new(),
         keyboard: None,
         pointer: None,
         shape_device: None,
@@ -542,10 +605,12 @@ fn prompt(words: &PromptWords, font: &'static [u8]) -> Result<Prompted> {
     queue.roundtrip(&mut screen)?;
     let outputs: Vec<WlOutput> = screen.outputs.outputs().collect();
     if outputs.is_empty() {
-        screen.cover(&qh, None);
+        screen.cover(&qh, None, true);
     } else {
+        let main = screen.primary(&outputs);
         for output in outputs {
-            screen.cover(&qh, Some(output));
+            let is_main = main.as_ref() == Some(&output);
+            screen.cover(&qh, Some(output), is_main);
         }
     }
     screen.covering = true;
@@ -589,6 +654,10 @@ fn prompt(words: &PromptWords, font: &'static [u8]) -> Result<Prompted> {
         }
     };
     screen.close(&connection, &mut events);
+    if let Some(order_manager) = order_manager {
+        order_manager.destroy();
+        let _ = connection.flush();
+    }
     Ok(match ended? {
         Ending::Typed => Prompted::Typed(std::mem::take(&mut screen.typing.buffer)),
         Ending::Cancelled => Prompted::Cancelled,
@@ -648,7 +717,8 @@ impl OutputHandler for Screen {
     /// A screen plugged in while the prompt shows gets its cover too.
     fn new_output(&mut self, _: &Connection, qh: &QueueHandle<Self>, output: WlOutput) {
         if self.covering {
-            self.cover(qh, Some(output));
+            self.cover(qh, Some(output), false);
+            self.keep_a_main();
         }
     }
 
@@ -657,6 +727,7 @@ impl OutputHandler for Screen {
     fn output_destroyed(&mut self, _: &Connection, _: &QueueHandle<Self>, output: WlOutput) {
         self.covers
             .retain(|cover| cover.output.as_ref() != Some(&output));
+        self.keep_a_main();
     }
 }
 
@@ -938,4 +1009,25 @@ impl ProvidesRegistryState for Screen {
 }
 
 smithay_client_toolkit::delegate_dispatch2!(Screen);
+
+impl Dispatch<KdeOutputOrderV1, ()> for Screen {
+    fn event(
+        screen: &mut Self,
+        _: &KdeOutputOrderV1,
+        event: kde_output_order_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        match event {
+            kde_output_order_v1::Event::Output { output_name } => {
+                screen.order_told.push(output_name);
+            }
+            kde_output_order_v1::Event::Done => {
+                screen.order = std::mem::take(&mut screen.order_told);
+            }
+            _ => {}
+        }
+    }
+}
 delegate_registry!(Screen);

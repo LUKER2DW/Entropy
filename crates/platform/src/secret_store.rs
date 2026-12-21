@@ -135,6 +135,28 @@ fn system_wrapper() -> Option<Arc<dyn KeyWrapper>> {
     }
 }
 
+/// Whether this computer has a TPM that this account may not use (Linux: `/dev/tpmrm0`
+/// there but refused), so the Secret Key can't go under it until access is given.
+pub fn chip_refused() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        if test_folder().is_some() {
+            return false;
+        }
+        matches!(
+            std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .open("/dev/tpmrm0"),
+            Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied
+        )
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        false
+    }
+}
+
 /// Uses `wrapper` in place of this device's chip from now on in this process; `None` keeps
 /// the plain form only. For tests and the screenshots, which must make no keys in the real
 /// TPM: they set it before anything stores a Secret Key.
